@@ -17,7 +17,7 @@ test('24 Farben: jede neue ist weiter von allen anderen entfernt als das ähnlic
   for (let i = 0; i < 24; i++) for (let j = 0; j < i; j++) { if (i < 10) old = Math.min(old, d(i, j)); else neu = Math.min(neu, d(i, j)); }
   assert.ok(neu > old && neu > 15, 'alt ' + old + ', neu ' + neu);
   const light = L.slice(10).map(x => x[0]); assert.ok(Math.max(...light) > 95 && Math.min(...light) < 20);
-  const pats = PALETTE.map(p => p[2]).filter(Boolean); assert.equal(pats.length, 14); assert.equal(new Set(pats).size, 14); for (const p of pats) assert.ok(PATTERNS[p]);
+  const pats = PALETTE.map(p => p[2]).filter(Boolean); assert.equal(pats.length, 12); assert.equal(new Set(pats).size, 12); assert.ok(PALETTE.every((p, i) => (i >= g.T.PLAIN) === !!p[2])); for (const p of pats) assert.ok(PATTERNS[p]);
 });
 
 test('Schrift auf bunten Knöpfen ist lesbar', () => {   // große, fette Schrift braucht mindestens 3
@@ -37,7 +37,7 @@ test('Fassung 2 der Level ist unverändert, angefangene Level bleiben darin', ()
 test('Größtes Level: 24 Farben, Extra-Glas, alles auf dem Bildschirm, Engine löst es', async t => {
   const g = start({ width: 375, height: 760 }), { WS, T } = g; t.after(() => g.stop());
   let L = 800; while (T.levelSpec(L).colors < 24) L++;
-  WS.load(L); assert.ok(T.Game.many); T.Game.addGlass(); assert.equal(T.glasses.length, 29);
+  WS.load(L); assert.equal(T.Game.colors, 24); T.Game.addGlass(); assert.equal(T.glasses.length, 29);
   for (const x of T.glasses) assert.ok(x.hx > 22 && x.hx < T.view.w - 22 && x.hy > T.view.top && x.hy + 172 < T.view.h);
   assert.ok(T.view.s * 64 > 34, 'antippbar: ' + T.view.s * 64);
   WS.speed(10); const r = await WS.autoplay({ delay: 0 }); assert.equal(r.status, 'won');
@@ -50,4 +50,27 @@ test('Farbvorhang: Wechsel sofort in der Logik, Bild kurz danach, auch bei schne
   await wait(400); assert.equal(Screens.seen, 'settings'); assert.equal(g.el('sSettings').hidden, false); assert.equal(g.el('sMenu').hidden, true);
   Screens.back(); await wait(400); assert.equal(Screens.seen, 'menu');
   g.T.Settings.toggle('calm'); Screens.go('settings'); assert.equal(Screens.seen, 'settings', 'ruhige Einstellung ohne Vorhang');
+});
+
+test('Hilfen kommen spät und zuerst einzeln: normal, Muster, Symbole, beides', () => {
+  const g = start(), { marksFor, PLAIN } = g.T; g.stop();
+  const kind = (n, s = 'auto') => { const m = marksFor(n, s); return (m.pattern ? 'M' : '') + (m.labels !== 'off' ? 'S' : ''); };
+  assert.deepEqual([3, 10, 12, 13, 16, 17, 20, 21, 24].map(n => kind(n)), ['', '', '', 'M', 'M', 'S', 'S', 'MS', 'MS']);
+  assert.equal(marksFor(24, 'auto').from, PLAIN); assert.equal(marksFor(5, 'letters').from, 0); assert.equal(kind(5, 'symbols'), 'S');
+  for (let n = 13; n <= 24; n++) assert.equal(kind(n, 'off'), 'M', 'ohne Zeichen bleiben Muster');
+});
+
+test('Behälter und Menügläser laufen leer und füllen sich mit anderen Farben', () => {
+  const g = start(), { Flows, Menu, volume } = g.T; g.stop();
+  const tank = Flows.tanks[0] || (g.T.advance(.01), Flows.tanks[0]), colors = new Set([tank.c]);
+  let empty = 0, full = 0, low = 9, high = 0, menuColors = new Set(), was = tank.level;
+  for (let i = 0; i < 60 * 90; i++) {
+    g.T.advance(1 / 60);
+    if (tank.level === 0 && was > 0) empty++;
+    if (tank.level === 1 && was < 1) full++;
+    was = tank.level; colors.add(tank.c);
+    for (const x of Menu.glasses) { const v = volume(x); assert.ok(v >= 0 && v <= 4 + 1e-9); low = Math.min(low, v); high = Math.max(high, v); x.layers.forEach(l => menuColors.add(l.c)); }
+    assert.ok(Menu.streams.length < 12 && Flows.tanks.every(t => t.level >= 0 && t.level <= 1));
+  }
+  assert.ok(empty >= 2 && full >= 2 && colors.size >= 3, [empty, full, colors.size].join()); assert.ok(low === 0 && high >= 3 && menuColors.size >= 8);
 });

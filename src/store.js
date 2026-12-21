@@ -71,10 +71,7 @@ const Store = {
 
 const Prefs = {
   get effects() { return Store.data.settings.effects; },
-  get labels() {                                          // 'off', 'symbols' oder 'letters'
-    const l = Store.data.settings.labels;
-    return l !== 'auto' ? l : Screens.seen === 'game' && Game.many ? 'symbols' : 'off';
-  },
+  get marks() { return marksFor(Screens.seen === 'game' ? Game.colors : 0, Store.data.settings.labels); },
   get calm() {                                            // ohne eigene Wahl gilt die Einstellung des Geräts
     const c = Store.data.settings.calm;
     return c === null ? !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) : c;

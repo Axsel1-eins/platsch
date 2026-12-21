@@ -172,17 +172,28 @@ Berichte am Ende jeder Etappe kurz, was geht, was geprüft wurde und was offen i
 Auftrag: Das Spiel bekommt mehr als 20 Farben, die jeder unterscheiden kann, und eine Oberfläche, in der überall Farbe fließt. Physik, Regeln und vorhandene Spielstände bleiben unverändert.
 
 **24 Farben**
-- Die ersten 10 Farben bleiben gleich und glatt. Farbe 11 bis 24 unterscheiden sich vor allem in der Helligkeit, von fast Weiß bis fast Schwarz, und tragen immer ein eigenes Muster (Punkte, Streifen, Wellen, Karos …).
+- Die ersten 10 Farben bleiben gleich. Farbe 11 bis 24 unterscheiden sich vor allem in der Helligkeit, von fast Weiß bis fast Schwarz.
+- Hilfen kommen erst, wenn sie nötig sind, und zuerst einzeln. Farbe 1 bis 12 bleibt dabei immer normal:
+
+| Farben im Level | Hilfe auf den Farben 13 bis 24 |
+|---|---|
+| bis 12 | keine, alle Farben normal |
+| 13 bis 16 | nur Muster |
+| 17 bis 20 | nur Symbole |
+| 21 bis 24 | Muster und Symbole zusammen |
+
 - Abstände in OKLab messen: Jede neue Farbe ist von jeder anderen weiter entfernt als das ähnlichste Paar der ersten 10. Auch zum Hintergrund genug Abstand halten.
 - Muster liegen in der Flüssigkeit und kippen mit ihr, ohne Volumen oder Geometrie zu ändern.
 - Neue Farben kommen erst nach Level 40 dazu, eine nach der anderen. Mehr Farben bekommen mehr leere Gläser. Der Solver beweist weiterhin jedes Level.
 - Bis zu 29 Gläser passen auf ein Handy im Hochformat, notfalls in 5 Reihen, und bleiben antippbar.
 
 **Beschriftungen**
-- Einstellung mit vier Möglichkeiten: Automatisch (Symbole, sobald ein Level mehr als 10 Farben hat), Aus, Symbole, Buchstaben. 24 verschiedene Symbole, weiß mit dunklem Rand, immer aufrecht.
+- Einstellung mit vier Möglichkeiten: Automatisch (nach der Tabelle oben), Aus (dann helfen ab 13 Farben immer Muster), Symbole, Buchstaben (beide auf allen Farben). 24 verschiedene Symbole, weiß mit dunklem Rand, immer aufrecht.
 
 **Farbe überall**
-- Hintergrund: Farbbahnen laufen zäh herunter, stocken, rutschen nach und fließen ab. Im Menü kräftig, im Spiel so blass, dass die Gläser klar im Vordergrund stehen.
+- Hintergrund: Farbe strömt aus kleinen Behältern am oberen Rand, als durchgehender Strahl und nicht als Tropfen. Man sieht den Behälter leer werden, der Strahl wird dünn und reißt ab, dann füllt sich der Behälter mit einer anderen Farbe.
+- Im Startmenü läuft reihum ein Glas unten aus, Schicht für Schicht, und wird von oben mit anderen Farben neu gefüllt. Antippen lässt ein Glas sofort auslaufen.
+- Die Ströme sind im Menü kräftig, im Spiel so blass, dass die Gläser klar im Vordergrund stehen.
 - Bildschirmwechsel: Ein Farbvorhang aus drei Farben deckt den alten Bildschirm zu und gibt den neuen frei. Vorwärts fließt er von oben, zurück steigt er von unten. Unter einer Sekunde.
 - Knöpfe wechseln bei jedem Wechsel ihre Farbe, die Schrift bleibt immer gut lesbar. Beim Drücken breitet sich ein Farbklecks von der Berührungsstelle aus.
 - Titelbuchstaben bunt, Levelübersicht alle zehn Level in einer neuen Farbe. Ist ein Glas fertig, läuft seine Farbe im Hintergrund herunter, beim Sieg alle Farben des Levels.

@@ -1,19 +1,30 @@
 /* =====================================================================
    FARBEN, MUSTER, ZEICHEN
-   Die ersten 10 Farben sind glatt. Farbe 11 bis 24 tragen zusätzlich ein
-   Muster und unterscheiden sich vor allem in der Helligkeit. Der Abstand
-   zu jeder anderen Farbe ist größer als der kleinste unter den ersten 10.
+   Die ersten 12 Farben bleiben immer normal. Farbe 13 bis 24 bekommen je
+   nach Größe des Levels ein Muster, ein Zeichen oder beides, siehe marksFor.
+   Der Abstand jeder neuen Farbe zu allen anderen ist größer als der
+   kleinste unter den ersten 10.
    ===================================================================== */
 const PALETTE = [
   ['Cyan', '#19d3fa'], ['Magenta', '#d91bb8'], ['Gelb', '#ffe01b'], ['Orange', '#ff8412'], ['Königsblau', '#2350f5'],
   ['Grün', '#4fd12c'], ['Rot', '#e8152d'], ['Violett', '#7f2ee6'], ['Pink', '#ffa6d2'], ['Türkis', '#078f84'],
-  ['Weiß', '#fffaff', 'dots'], ['Braun', '#933d00', 'slash'], ['Mint', '#59ffbf', 'waves'], ['Weinrot', '#610019', 'rings'],
+  ['Weiß', '#fffaff'], ['Braun', '#933d00'], ['Mint', '#59ffbf', 'waves'], ['Weinrot', '#610019', 'rings'],
   ['Taubenblau', '#8591ff', 'back'], ['Tannengrün', '#003400', 'grid'], ['Salbei', '#b6bf8e', 'zigzag'], ['Pflaume', '#7a007e', 'bigdots'],
   ['Neonrosa', '#fe6aff', 'bars'], ['Petrol', '#015066', 'plus'], ['Ocker', '#a07f00', 'checker'], ['Schwarz', '#1c0707', 'lines'],
   ['Altrosa', '#c67891', 'triangles'], ['Graulila', '#72629a', 'diamonds']
 ];
 const COLOR_NAMES = PALETTE.map(p => p[0]), COLORS = PALETTE.map(p => p[1]);
-const PLAIN = 10;                                         // so viele Farben kommen ohne Muster aus
+const PLAIN = 12;                                         // so viele Farben kommen ohne jede Hilfe aus
+
+// Hilfen zum Unterscheiden: bis 12 Farben keine, bis 16 nur Muster, bis 20 nur Zeichen, darüber beides
+function marksFor(count, setting) {
+  const pattern = count > PLAIN && count <= 16 || count > 20, auto = count > 16;
+  return {
+    pattern: pattern || (setting === 'off' && count > PLAIN),   // ohne Zeichen helfen immer die Muster
+    labels: setting === 'auto' ? (auto ? 'symbols' : 'off') : setting,
+    from: setting === 'auto' ? PLAIN : 0                  // automatisch nur auf den neuen Farben, selbst gewählt auf allen
+  };
+}
 
 const channels = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 const luminance = hex => {
@@ -26,9 +37,7 @@ const inkOn = hex => { const l = luminance(hex); return 1.05 / (l + .05) > (l + 
 /* Muster werden vierfach vergrößert auf eine Kachel von 12 Einheiten gezeichnet. */
 const TILE = 12, TILE_K = 4;
 const PATTERNS = {
-  dots: c => { for (const [x, y] of [[3, 3], [9, 9]]) { c.moveTo(x + 1.5, y); c.arc(x, y, 1.5, 0, 7); } c.fill(); },
   bigdots: c => { c.arc(6, 6, 3.3, 0, 7); c.fill(); },
-  slash: c => { for (const o of [-12, 0, 12]) { c.moveTo(o - 2, 14); c.lineTo(o + 14, -2); } c.lineWidth = 3; c.stroke(); },
   back: c => { for (const o of [-12, 0, 12]) { c.moveTo(o - 2, -2); c.lineTo(o + 14, 14); } c.lineWidth = 3; c.stroke(); },
   bars: c => { c.rect(1.5, 0, 2.5, 12); c.rect(7.5, 0, 2.5, 12); c.fill(); },
   lines: c => { c.rect(0, 2, 12, 2); c.rect(0, 8, 12, 2); c.fill(); },

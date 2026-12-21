@@ -8,7 +8,7 @@ const Game = {
   level: 1, tubes: [], start: [], hist: [], extra: false, sel: -1, hint: null, plan: null, won: false, queue: [], timer: 0,
   free: '',            // '' = eigener Fortschritt, 'replay' = altes Level nochmals, 'level' oder 'position' = frei geladen
   engine: false,       // API oder Engine war beteiligt
-  par: 0, boss: false, many: false, formula: LEVEL_FORMULA, session: 0, stuckAt: '',
+  par: 0, boss: false, colors: 0, formula: LEVEL_FORMULA, session: 0, stuckAt: '',
 
   load() {                                                // zurück zum gespeicherten Fortschritt
     const c = Store.data.current;
@@ -27,7 +27,7 @@ const Game = {
     this.level = o.level; this.free = o.free || ''; this.engine = !!o.engine;
     const made = o.tubes ? { tubes: o.tubes, par: 0, boss: false } : Levels.get(o.level, o.formula);
     this.start = made.tubes; this.par = made.par; this.boss = made.boss; this.formula = formulaOf(o.formula);
-    this.many = new Set(this.start.flat()).size > PLAIN;   // ab hier helfen Zeichen auf den Farben
+    this.colors = new Set(this.start.flat()).size;        // bestimmt, ob Muster oder Zeichen helfen
     if (o.extra) this.start.push([]);
     this.extra = !!o.extra || this.start.length >= Position.MAX_GLASSES;
     this.reset();
@@ -119,7 +119,7 @@ const Game = {
     Bus.emit('move', info);
   },
   celebrate(g, c) {
-    Drips.pour(g.hx * view.s, c);
+    Flows.pour(g.hx * view.s, c);
     g.cork = 1; g.corkY = -46; g.corkV = 0;
     Sound.cling();
     for (let i = 0; i < 26 && Prefs.effects; i++) {
@@ -141,8 +141,8 @@ const Game = {
         $('wText').textContent = this.title() + ' in ' + n + (n === 1 ? ' Zug' : ' Zügen') + (this.engine ? ' mit Engine' : '') + ' gelöst.' + (st && st < 3 ? ' 3 Sterne gibt es bis ' + Math.ceil(this.par * 1.05) + ' Züge.' : '');
         $('vWin').classList.add('on'); $('bNext').focus({ preventScroll: true });
         Sound.win(); burstConfetti();
-        Drips.boost = 5;                                  // zum Sieg läuft die Farbe des Levels herunter
-        [...new Set(this.start.flat())].forEach((c, i, all) => Drips.pour((i + .5) / all.length * view.cw, c));
+        Flows.boost = 5;                                  // zum Sieg läuft die Farbe des Levels herunter
+        [...new Set(this.start.flat())].forEach((c, i, all) => Flows.pour((i + .5) / all.length * view.cw, c));
       }, 650);
       return;
     }
@@ -294,7 +294,7 @@ function advance(dt) {
   let q = 0, fill = 0;
   for (const p of pours) if (p.flow > 0) { q = Math.max(q, p.flow / QMAX); fill = volume(p.B) / CAP; }
   Sound.flow(q, fill);
-  Drips.step(dt);
+  Flows.step(dt);
   render(acc / DT);
   stepConfetti(dt);
 }

@@ -116,7 +116,7 @@ const NX = (nx, ny) => { let m = -Infinity; for (let i = 0; i < PN; i++) m = Mat
 function drawLiquid(g, nx, ny) {
   const n = g.layers.length;
   if (!n) return;
-  const ux = ny, uy = -nx;
+  const ux = ny, uy = -nx, marks = Prefs.marks, labels = marks.labels;
   let sum = 0;
   for (let i = 0; i < n; i++) { sum += g.layers[i].v; lvls[i] = levelFor(nx, ny, sum * UNIT); }
   const top = lvls[n - 1];
@@ -135,7 +135,7 @@ function drawLiquid(g, nx, ny) {
     const low = i ? lvls[i - 1] + 1.5 : 400;
     pt(260, low); pt(-260, low); ctx.closePath();
     ctx.fillStyle = FILL[g.layers[i].c]; ctx.fill();
-    const pat = patternOf(g.layers[i].c, ctx);
+    const pat = marks.pattern && g.layers[i].c >= PLAIN ? patternOf(g.layers[i].c, ctx) : null;
     if (pat) {                                            // Muster liegt waagrecht wie die Flüssigkeit
       ctx.save(); ctx.rotate(Math.atan2(uy, ux)); ctx.scale(1 / TILE_K, 1 / TILE_K);
       ctx.fillStyle = pat; ctx.fill(); ctx.restore();
@@ -144,11 +144,10 @@ function drawLiquid(g, nx, ny) {
   // helle Oberfläche
   ctx.lineJoin = 'round';
   const thick = Math.min(3.2, sum * 20);
-  const labels = Prefs.labels;
   if (labels !== 'off') {
     for (let i = 0; i < n; i++) {
       const lo = i ? lvls[i - 1] : NX(nx, ny), hi = lvls[i], v = g.layers[i].v, k = Math.max(1, Math.round(v)), size = Math.min(1, v * 1.3);
-      if (size < .3) continue;
+      if (size < .3 || g.layers[i].c < marks.from) continue;
       for (let j = 0; j < k; j++) {
         const d = lerp(hi, lo, (j + .5) / k);
         chordAt(nx, ny, d);
@@ -287,9 +286,10 @@ function render(a) {
     ctx.fillStyle = 'rgba(205,190,255,' + (.10 + .09 * Math.sin(clock * m.v + m.f)) + ')';
     ctx.beginPath(); ctx.arc((m.x + .01 * Math.sin(clock * .3 * m.v + m.f)) * view.cw, y * view.ch, m.r * 1.6, 0, 7); ctx.fill();
   }
-  Drips.draw(ctx);
+  Flows.draw(ctx);
   if (Screens.seen !== 'game') {
     if (Screens.seen !== 'menu') return;
+    Menu.drawStreams(ctx);
     const m = view.dpr * Menu.s;
     ctx.setTransform(m, 0, 0, m, 0, 0);
     for (const g of Menu.glasses) if (!g.off) drawGlass(g, a, -2);

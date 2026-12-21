@@ -17,7 +17,7 @@ function start({ width = 375, height = 812, storage = {}, blocked = false, noHis
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   let src = html.match(/<script>\n([\s\S]*)<\/script>/)[1];
   const end = src.lastIndexOf('})();');
-  src = src.slice(0, end) + `window.T = { Logic, Position, solve, makeLevel, buildLevel, levelSpec, Screens, Overview, Settings, COLORS, COLOR_NAMES, SYMBOLS, PATTERNS, PALETTE, LETTERS, VIVID, inkOn, luminance, Paint, Drips, Curtain, Menu, Game, Api, Bus, Runner, Solver, Store, view, volume, bottomY, advance, layout, physicsStep,
+  src = src.slice(0, end) + `window.T = { Logic, Position, solve, makeLevel, buildLevel, levelSpec, Screens, Overview, Settings, COLORS, COLOR_NAMES, SYMBOLS, PATTERNS, PALETTE, LETTERS, VIVID, inkOn, luminance, Paint, Flows, Curtain, marksFor, PLAIN, Menu, Game, Api, Bus, Runner, Solver, Store, view, volume, bottomY, advance, layout, physicsStep,
     get glasses() { return glasses; }, get pours() { return pours; }, get transfers() { return transfers; } };` + src.slice(end);
   const els = {}, el = id => els[id] || (els[id] = element()), frames = [];
   const no = () => { throw new Error('gesperrt'); };

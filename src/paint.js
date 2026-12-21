@@ -1,5 +1,5 @@
 /* =====================================================================
-   FARBSPIEL  –  herunterlaufende Farbe im Hintergrund, Farbvorhang beim
+   FARBSPIEL  –  strömende Farbe im Hintergrund, Farbvorhang beim
    Bildschirmwechsel, wechselnde Knopffarben und Farbkleckse beim Drücken
    ===================================================================== */
 const VIVID = [0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 14, 18];    // kräftige Farben für Oberfläche und Hintergrund
@@ -48,70 +48,103 @@ const Paint = {
   }
 };
 
-/* Farbbahnen: hängen am oberen Rand, laufen ruckweise nach unten und fließen dann ab. */
-const Drips = {
-  list: [], cw: 0, ch: 0, power: 0, boost: 0,
-  make(x, w, c, start) { return { x, w, c, head: start, tail: -60, v: 0, want: rand(18, 60), t: rand(.2, 1.4), f: rand(0, 6), hold: rand(2, 7) }; },
+/* Farbstrahl: durchgehend, ohne Tropfenform. Er fällt von y0 bis y1; versiegt die Quelle, fällt sein Ende nach. */
+class Stream {
+  constructor(x, y0, y1, w, c) { this.x = x; this.y0 = y0; this.y1 = y1; this.w = w; this.c = c; this.head = this.tail = y0; this.vh = this.vt = 60; this.on = true; this.f = rand(0, 6); }
+  get landed() { return this.head >= this.y1; }
+  get gone() { return !this.on && this.tail >= this.y1; }
+  step(dt) {
+    this.vh = Math.min(560, this.vh + 900 * dt); this.head = Math.min(this.y1, this.head + this.vh * dt);
+    if (this.on) { this.tail = this.y0; return; }
+    this.vt = Math.min(560, this.vt + 900 * dt); this.tail = Math.min(this.y1, this.tail + this.vt * dt);
+  }
+  draw(c, time) {
+    const a = this.tail, b = this.head, len = b - a;
+    if (len < 2) return;
+    const n = Math.max(3, Math.ceil(len / 15)), left = [], right = [];
+    for (let i = 0; i <= n; i++) {
+      const y = a + len * i / n, wave = Math.sin(y * .034 - time * 8 + this.f), sway = Math.sin(y * .011 - time * 2.6 + this.f) * this.w * .09;
+      let h = this.w / 2 * (1 - .2 * Math.min(1, (y - this.y0) / 320)) + wave * this.w * .035;
+      if (!this.on) h *= Math.min(1, .12 + (y - a) / 70);    // abgerissenes Ende läuft spitz zu
+      if (!this.landed) h *= Math.min(1, .25 + (b - y) / 45);
+      left.push([this.x + sway - h, y]); right.push([this.x + sway + h, y]);
+    }
+    c.fillStyle = COLORS[this.c];
+    c.beginPath(); left.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]));
+    for (let i = n; i >= 0; i--) c.lineTo(right[i][0], right[i][1]);
+    c.closePath(); c.fill();
+    c.save(); c.globalAlpha *= .42; c.strokeStyle = '#fff'; c.lineCap = 'round'; c.lineWidth = Math.max(1, this.w * .1);   // mitlaufender Glanz
+    c.setLineDash([34, 58, 14, 80]); c.lineDashOffset = -time * 300;
+    c.beginPath(); left.forEach((p, i) => { const x = lerp(p[0], right[i][0], .27); if (i) c.lineTo(x, p[1]); else c.moveTo(x, p[1]); }); c.stroke();
+    c.restore();
+  }
+}
+
+/* Behälter am oberen Rand: Farbe strömt heraus, bis sie leer sind. Dann füllen sie sich mit einer anderen Farbe. */
+const Flows = {
+  tanks: [], extra: [], cw: 0, ch: 0, power: 0, boost: 0, time: 0,
   fit() {
     if (this.cw === view.cw && this.ch === view.ch) return;
-    this.cw = view.cw; this.ch = view.ch;
-    const n = Math.round(clamp(view.cw / 62, 6, 20));
-    this.list = [];
-    for (let i = 0; i < n; i++) this.list.push(this.fresh(i, n, rand(-.1, .95) * view.ch));
+    this.cw = view.cw; this.ch = view.ch; this.extra = [];
+    const n = Math.round(clamp(view.cw / 88, 4, 14));
+    this.tanks = [];
+    for (let i = 0; i < n; i++) {
+      const t = { x: (i + .5) / n * view.cw + rand(-9, 9), w: rand(9, 17), c: Paint.next(), level: rand(.15, 1), drain: rand(9, 17), state: 'flow', wait: 0, stream: null };
+      if (i % 3 !== 2) { t.stream = this.source(t); t.stream.head = view.ch + 20; }
+      else { t.state = 'wait'; t.wait = rand(.5, 4); t.level = 1; }
+      this.tanks.push(t);
+    }
   },
-  fresh(i, n, start) {
-    const d = this.make((i + rand(.2, .8)) / n * view.cw, rand(9, 24), Paint.next(), start === undefined ? -40 : start);
-    d.i = i; d.n = n;
-    return d;
-  },
-  // zusätzliche Bahn, z. B. wenn ein Glas fertig ist
+  source(t) { return new Stream(t.x, 30, view.ch + 20, t.w, t.c); },
+  // zusätzlicher Strahl, z. B. wenn ein Glas fertig ist
   pour(x, c) {
-    if (!Prefs.effects || Prefs.calm || this.list.length > 40) return;
-    const d = this.make(x, rand(16, 26), c, -20); d.want = rand(220, 320); d.t = 3; d.hold = 1.5; d.extra = true;
-    this.list.push(d);
+    if (!Prefs.effects || Prefs.calm || this.extra.length > 24) return;
+    const q = new Stream(x, -12, view.ch + 20, rand(14, 22), c); q.left = 1.6;
+    this.extra.push(q);
   },
   step(dt) {
     this.fit();
     this.boost = Math.max(0, this.boost - dt);
-    const goal = !Prefs.effects ? 0 : this.boost ? .55 : Screens.seen === 'menu' ? .62 : Screens.seen === 'game' ? .20 : .50;
+    const goal = !Prefs.effects ? 0 : this.boost ? .55 : Screens.seen === 'menu' ? .72 : Screens.seen === 'game' ? .20 : .50;
     this.power += (goal - this.power) * Math.min(1, dt * 5);
-    if (Prefs.calm || !Prefs.effects) return;             // ruhige Einstellung: Bahnen stehen still
-    for (let i = this.list.length - 1; i >= 0; i--) {
-      const d = this.list[i];
-      d.t -= dt;
-      if (d.t <= 0) { d.t = rand(.4, 2.2); d.want = Math.random() < .3 ? rand(2, 8) : rand(18, 95); }   // zähe Farbe stockt und rutscht nach
-      d.v += (d.want - d.v) * Math.min(1, dt * 2.5);
-      if (d.head < view.ch + 60) d.head += d.v * dt;
-      else if (d.hold > 0) d.hold -= dt;
-      else {
-        d.tail += (90 + d.v) * dt;
-        if (d.tail > view.ch + 60) { if (d.extra) this.list.splice(i, 1); else this.list[i] = this.fresh(d.i, d.n); }
+    if (Prefs.calm || !Prefs.effects) return;             // ruhige Einstellung: alles steht still
+    this.time += dt;
+    for (const t of this.tanks) {
+      if (t.stream) {
+        t.stream.w = t.w * (.4 + .6 * Math.min(1, t.level * 3));                      // fast leer: der Strahl wird dünn
+        t.stream.step(dt);
+        if (t.stream.gone) t.stream = null;
       }
+      if (t.state === 'flow') {
+        t.level -= dt / t.drain;
+        if (t.level <= 0) { t.level = 0; t.stream.on = false; t.state = 'empty'; t.wait = rand(.7, 1.6); }
+      } else if (t.state === 'empty') {
+        t.wait -= dt;
+        if (t.wait <= 0 && !t.stream) { const old = t.c; while (t.c === old) t.c = Paint.next(); t.state = 'fill'; }
+      } else if (t.state === 'fill') {
+        t.level = Math.min(1, t.level + dt / 1.8);
+        if (t.level === 1) { t.state = 'wait'; t.wait = rand(.3, 2.5); }
+      } else if ((t.wait -= dt) <= 0) { t.state = 'flow'; t.drain = rand(9, 17); t.stream = this.source(t); }
     }
+    for (const q of this.extra) { q.left -= dt; if (q.left <= 0) q.on = false; q.step(dt); }
+    this.extra = this.extra.filter(q => !q.gone);
   },
   draw(c) {
     if (this.power < .01) return;
-    for (const d of this.list) {
-      const r = d.w / 2, bulb = r * 1.32, top = d.tail < -30 ? -10 : d.tail, y = d.head, len = y - top;
-      if (len < bulb) continue;
-      const neck = Math.max(top, y - bulb * 3.4), mid = (top + neck) / 2, sway = Math.sin(d.f) * r * .35;
-      c.globalAlpha = this.power;
-      c.fillStyle = COLORS[d.c];
-      c.beginPath();
-      if (top < 0) {                                      // breiter Ansatz am oberen Rand
-        c.moveTo(d.x - r * 3.2, -10); c.quadraticCurveTo(d.x - r, -4, d.x - r, Math.min(neck, r * 2.6));
-      } else { c.moveTo(d.x, top); c.quadraticCurveTo(d.x - r, top + r, d.x - r, Math.min(neck, top + r * 3)); }
-      c.quadraticCurveTo(d.x - r * .74 + sway, mid, d.x - r * .8, neck);
-      c.bezierCurveTo(d.x - bulb, y - bulb * 1.6, d.x - bulb * 1.15, y, d.x, y);
-      c.bezierCurveTo(d.x + bulb * 1.15, y, d.x + bulb, y - bulb * 1.6, d.x + r * .8, neck);
-      if (top < 0) {
-        c.quadraticCurveTo(d.x + r * .74 + sway, mid, d.x + r, Math.min(neck, r * 2.6));
-        c.quadraticCurveTo(d.x + r, -4, d.x + r * 3.2, -10);
-      } else { c.quadraticCurveTo(d.x + r * .74 + sway, mid, d.x + r, Math.min(neck, top + r * 3)); c.quadraticCurveTo(d.x + r, top + r, d.x, top); }
-      c.closePath(); c.fill();
-      c.globalAlpha = this.power * .5;                    // nasser Glanz
-      c.strokeStyle = '#fff'; c.lineWidth = Math.max(1.2, r * .22); c.lineCap = 'round';
-      c.beginPath(); c.moveTo(d.x - bulb * .52, y - bulb * 1.15); c.quadraticCurveTo(d.x - bulb * .62, y - bulb * .75, d.x - bulb * .42, y - bulb * .45); c.stroke();
+    c.globalAlpha = this.power;
+    for (const q of this.extra) q.draw(c, this.time);
+    for (const t of this.tanks) {
+      if (t.stream) t.stream.draw(c, this.time);
+      const cup = () => { c.beginPath(); c.moveTo(t.x - 21, -4); c.lineTo(t.x - 21, 13); c.quadraticCurveTo(t.x - 21, 23, t.x - t.w / 2 - 2, 24); c.lineTo(t.x - t.w / 2 - 2, 31); c.lineTo(t.x + t.w / 2 + 2, 31); c.lineTo(t.x + t.w / 2 + 2, 24); c.quadraticCurveTo(t.x + 21, 23, t.x + 21, 13); c.lineTo(t.x + 21, -4); };
+      cup(); c.fillStyle = 'rgba(200,205,255,.16)'; c.fill();
+      if (t.level > 0) {
+        c.save(); cup(); c.clip();
+        const y = 31 - 33 * t.level;
+        c.fillStyle = COLORS[t.c]; c.beginPath(); c.moveTo(t.x - 24, 34);
+        for (let i = 0; i <= 6; i++) c.lineTo(t.x - 24 + i * 8, y + Math.sin(this.time * 5 + i * 1.1 + t.x) * 1.1);
+        c.lineTo(t.x + 24, 34); c.closePath(); c.fill(); c.restore();
+      }
+      cup(); c.strokeStyle = 'rgba(232,236,255,.85)'; c.lineWidth = 1.6; c.stroke();
     }
     c.globalAlpha = 1;
   }
@@ -125,13 +158,13 @@ const Curtain = {
     if (this.on && !this.opened) return;
     this.on = true; this.opened = false; this.t = 0; this.up = up;
     this.colors = [Paint.next(), Paint.next(), Paint.next()];
-    const n = Math.round(clamp(view.cw / 46, 8, 34));
+    const n = Math.round(clamp(view.cw / 95, 4, 16));
     this.cols = [];
     for (let i = 0; i <= n; i++) this.cols.push([rand(0, 1), rand(0, 1), rand(0, 1), rand(0, 1)]);
   },
   open() { if (this.on && !this.opened) { this.opened = true; this.t = 0; } },
-  edge(k, p, c) {                                         // welliger Rand mit Nasen; p = 0 bis 1 über die Höhe
-    const n = this.cols.length - 1, w = view.cw / n, H = view.ch, reach = Math.min(170, H * .24);
+  edge(k, p, c) {                                         // sanft welliger Rand; p = 0 bis 1 über die Höhe
+    const n = this.cols.length - 1, w = view.cw / n, H = view.ch, reach = Math.min(90, H * .14);
     const y = i => { const v = p * (H + reach * 1.3) - reach * this.cols[i][k]; return this.up ? H - v : v; };
     c.lineTo(0, y(0));
     for (let i = 0; i < n; i++) c.bezierCurveTo((i + .5) * w, y(i), (i + .5) * w, y(i + 1), (i + 1) * w, y(i + 1));
