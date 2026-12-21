@@ -14,6 +14,11 @@ function candidateMoves(T) {
       const n = Logic.amount(T, a, b);
       if (!n) continue;
       let score = n;
+      const mix = Logic.mixes(T, a, b);
+      if (mix) {                                           // nur Gesuchtes mischen, alles andere führt nie zum Ziel
+        if (T.orders.includes(mix[2])) moves.push({ a, b, n, mix, score: 12 + 3 * n + (n === run ? 3 : 0) });
+        continue;
+      }
       if (!T[b].length) {
         const plain = !T.kinds || !Logic.kind(T, b);
         if (pure && Logic.pointless(T, a, b) || plain && emptyTried) continue;             // leere normale Gläser sind gleichwertig
@@ -41,7 +46,7 @@ function* solveSteps(start, limit) {
     if (!seen.has(k)) { seen.add(k); stack.push({ moves: candidateMoves(T), i: 0, m: null }); }
     let f;
     while ((f = stack[stack.length - 1])) {               // zurück bis zur nächsten offenen Möglichkeit
-      if (f.m) { Logic.move(T, f.m.b, f.m.a, f.m.n); path.pop(); f.m = null; }
+      if (f.m) { Logic.back(T, f.m); path.pop(); f.m = null; }
       if (f.i < f.moves.length) break;
       stack.pop();
     }

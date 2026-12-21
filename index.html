@@ -28,7 +28,7 @@
     pointer-events: none;
     padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right));
   }
-  header { top: 0; justify-content: space-between; padding-top: max(10px, env(safe-area-inset-top)); }
+  header { top: 0; flex-wrap: wrap; row-gap: 8px; justify-content: space-between; padding-top: max(10px, env(safe-area-inset-top)); }
   footer { bottom: 0; justify-content: center; gap: 8px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   header > *, footer > * { pointer-events: auto; }
   .level { font-size: 24px; font-weight: 800; line-height: 1.1; }
@@ -46,7 +46,7 @@
   button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
   #bSound, #bPause { width: 46px; height: 46px; display: grid; place-items: center; }
   [hidden] { display: none !important; }
-  #bEngine { display: flex; align-items: center; gap: 8px; max-width: 46vw; min-height: 38px; padding: 0 14px 0 10px; font-size: 14px; font-weight: 650; border-color: var(--accent); color: var(--accent); }
+  #bEngine { display: flex; align-items: center; gap: 8px; max-width: 34vw; min-height: 38px; padding: 0 14px 0 10px; font-size: 14px; font-weight: 650; border-color: var(--accent); color: var(--accent); }
   #bEngine svg { flex: none; width: 18px; height: 18px; fill: currentColor; }
   #bEngine span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tool {
@@ -84,7 +84,7 @@
   .card button { flex: 1 1 130px; min-height: 50px; padding: 0 14px; font-size: 16px; font-weight: 700; }
   .card button.main { background: var(--paint, var(--accent)); color: var(--paint-ink, #2b1a02); border-color: transparent; }
   .card button.main:hover { filter: brightness(1.1); }
-  .left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .left { flex: 1 1 0; display: flex; align-items: center; gap: 12px; min-width: 0; }
   .left .back { flex: none; }
   .right { display: flex; gap: 8px; }
   .level.boss { color: var(--accent); }
@@ -112,8 +112,22 @@
   .big, .wideb { background: var(--paint, var(--accent)); border-color: transparent; color: var(--paint-ink, #2b1a02); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .3), inset 0 -5px 0 rgba(20, 4, 50, .22), 0 6px 18px rgba(10, 2, 35, .4); }
   .big:hover, .wideb:hover { background: var(--paint); filter: brightness(1.1); }
   #info { position: absolute; z-index: 4; max-width: min(270px, calc(100vw - 16px)); padding: 11px 14px 12px; border-radius: 14px; background: rgba(28, 13, 66, .97); border: 2px solid var(--tint, #fff); box-shadow: 0 10px 30px rgba(8, 2, 30, .55); font-size: 15px; line-height: 1.4; pointer-events: none; visibility: hidden; opacity: 0; transition: opacity .15s; }
+  #info { display: flex; align-items: center; gap: 11px; max-width: min(320px, calc(100vw - 16px)); }
+  #iIcon, #aIcon { position: static; flex: none; width: 58px; height: 58px; }
+  #aIcon { width: 58px; margin: 0 auto 8px; }
   #info.on { visibility: visible; opacity: 1; }
   #info b { display: block; margin-bottom: 3px; font-size: 16px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+  .wideb { padding: 0 6px; } .wideb b, .wideb small { display: block; } .wideb small { font-size: 13px; font-weight: 600; }
+  #orders { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  #orderList { display: flex; flex-wrap: wrap; gap: 5px; }
+  .order { width: 25px; height: 32px; display: grid; place-items: center; border: 2px solid rgba(255, 255, 255, .75); border-radius: 5px 5px 12px 12px; font: 800 16px/1 system-ui, sans-serif; }
+  .order.ok { border-color: #fff; box-shadow: 0 0 10px rgba(255, 255, 255, .5); }
+  #bRecipes { min-height: 40px; padding: 0 14px; font-size: 14.5px; font-weight: 700; }
+  .dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .8); }
+  .recipe { display: grid; grid-template-columns: 20px .8fr 20px 1fr 20px 1fr; align-items: center; gap: 7px; padding: 8px 6px; font-size: 14.5px; font-weight: 650; text-align: left; border-radius: 10px; }
+  .recipe.need { background: rgba(255, 255, 255, .12); }
+  #rList { margin: 0 -8px 16px; }
   .drip { z-index: -1; border-radius: inherit; pointer-events: none; }
   .wet b, .wet small, .wideb.wet { text-shadow: 0 0 3px var(--paint), 0 0 3px var(--paint), 0 0 5px var(--paint), 0 0 5px var(--paint), 0 0 7px var(--paint); }
   .big { min-height: 72px; }
@@ -208,6 +222,7 @@
   <button id="bSound" type="button" aria-label="Ton ausschalten"></button>
   <button id="bPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
   </div>
+  <div id="orders" hidden><span id="orderList"></span><button id="bRecipes" type="button">Rezepte</button></div>
 </header>
 
 <footer>
@@ -217,7 +232,7 @@
   <button class="tool" id="bExtra" type="button"><svg viewBox="0 0 24 24"><path d="M5 3h8M6.500 3v14a2.500 2.500 0 0 0 5 0V3"/><path d="M18 8v6M15 11h6"/></svg>Extra-Glas</button>
 </footer>
 
-<div id="info" role="tooltip"><b id="iName"></b><span id="iText"></span></div>
+<div id="info" role="tooltip"><canvas id="iIcon"></canvas><div><b id="iName"></b><span id="iText"></span></div></div>
 
 <main class="screen" id="sMenu" hidden>
   <div id="menuCol">
@@ -225,7 +240,10 @@
     <div id="menuGap"></div>
     <nav>
       <button class="big" id="bPlay" type="button"><b id="tPlay">Spielen</b><small id="tPlaySub"></small></button>
-      <button class="wideb" id="bLevels" type="button">Levelübersicht</button>
+      <div class="two">
+        <button class="wideb" id="bLevels" type="button">Levelübersicht</button>
+        <button class="wideb" id="bMix" type="button"><b>Mischlabor</b><small id="tMixSub"></small></button>
+      </div>
       <button class="wideb" id="bSettings" type="button">Einstellungen</button>
     </nav>
   </div>
@@ -296,6 +314,15 @@
   </div>
 </div>
 
+<div class="veil" id="vRecipes" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+  <div class="card">
+    <h2 id="rTitle">Farben mischen</h2>
+    <p>Gieße eine Grundfarbe auf eine andere. Gleich viele Einheiten verbinden sich. Oben siehst du, welche Farben je ein volles Glas brauchen.</p>
+    <div id="rList"></div>
+    <div class="row"><button class="main" id="bRecipesOk" type="button">Verstanden</button></div>
+  </div>
+</div>
+
 <div class="veil" id="vCode" role="dialog" aria-modal="true" aria-labelledby="cTitle">
   <div class="card">
     <h2 id="cTitle"></h2>
@@ -307,6 +334,7 @@
 
 <div class="veil" id="vAsk" role="dialog" aria-modal="true" aria-labelledby="aTitle">
   <div class="card">
+    <canvas id="aIcon" hidden></canvas>
     <h2 id="aTitle">Engine verbinden?</h2>
     <p id="aText"></p>
     <div class="row">
@@ -343,6 +371,7 @@ const Logic = {
   copy(tubes) {
     const T = tubes.map(t => t.slice());
     if (tubes.kinds) { T.kinds = tubes.kinds; T.used = tubes.used | 0; }
+    if (tubes.mix) { T.mix = true; T.orders = tubes.orders; }
     return T;
   },
   run(t) {                                   // Länge des obersten Farbblocks
@@ -351,7 +380,15 @@ const Logic = {
     return n;
   },
   done(t) { return t.length === CAP && Logic.run(t) === CAP; },
-  won(tubes) { return tubes.every(t => t.length === 0 || Logic.done(t)); },
+  won(tubes) {
+    if (!tubes.every(t => t.length === 0 || Logic.done(t))) return false;
+    return !tubes.mix || tubes.filter(t => t.length).map(t => t[0]).sort((a, b) => a - b).join() === tubes.orders.join();
+  },
+  closed(tubes, i) {                         // fertig und damit gesperrt; im Mischlabor nur, wenn die Farbe so oft gesucht ist
+    const t = tubes[i];
+    if (!Logic.done(t)) return false;
+    return !tubes.mix || tubes.filter(q => q[0] === t[0] && Logic.done(q)).length <= tubes.orders.filter(c => c === t[0]).length;
+  },
   missing(tubes, i) {                        // so viele fertige Gläser fehlen noch, bis Schloss i aufgeht
     const k = tubes.kinds && tubes.kinds[i];
     if (!k || k[0] !== 'L') return 0;
@@ -368,8 +405,8 @@ const Logic = {
   },
   amount(tubes, a, b) {                      // 0 = Zug ungültig
     const A = tubes[a], B = tubes[b];
-    if (a === b || !A || !B || !A.length || B.length >= CAP || Logic.done(A)) return 0;
-    if (B.length && B[B.length - 1] !== A[A.length - 1]) return 0;
+    if (a === b || !A || !B || !A.length || B.length >= CAP || Logic.closed(tubes, a)) return 0;
+    if (B.length && B[B.length - 1] !== A[A.length - 1]) return tubes.mix && mixOf(A[A.length - 1], B[B.length - 1]) >= 0 ? Math.min(Logic.run(A), Logic.run(B), CAP - B.length) : 0;
     if (tubes.kinds) {
       const ka = Logic.kind(tubes, a), kb = Logic.kind(tubes, b);
       if (ka === 'V' || ka[0] === 'L' || kb[0] === 'L') return 0;
@@ -379,8 +416,20 @@ const Logic = {
   },
   canSpin(tubes, a) { return !!tubes[a] && Logic.kind(tubes, a) === 'Z' && tubes[a].length > Logic.run(tubes[a]); },
   legal(tubes, a, b) { return a === b ? Logic.canSpin(tubes, a) : Logic.amount(tubes, a, b) > 0; },
-  move(tubes, a, b, n) {                     // rückwärts (b, a, n) macht den Zug ungeschehen, auch beim Umdrehen
+  mixes(tubes, a, b) {                       // [Quelle, Ziel, Ergebnis], wenn dieser Zug mischt, sonst null
+    const x = tubes[a][tubes[a].length - 1], y = tubes[b][tubes[b].length - 1];
+    return tubes.mix && a !== b && y !== undefined && x !== y ? [x, y, mixOf(x, y)] : null;
+  },
+  back(tubes, m) {                           // macht einen Zug {a, b, n, mix} ungeschehen
+    if (m.a === m.b) { Logic.move(tubes, m.a, m.a, 0); return; }
+    if (!m.mix) { for (let i = 0; i < m.n; i++) tubes[m.a].push(tubes[m.b].pop()); return; }
+    tubes[m.b].length -= 2 * m.n;
+    for (let i = 0; i < m.n; i++) { tubes[m.b].push(m.mix[1]); tubes[m.a].push(m.mix[0]); }
+  },
+  move(tubes, a, b, n) {
     if (a === b) { tubes[a].reverse(); tubes.used ^= 1 << a; return; }
+    const mix = Logic.mixes(tubes, a, b);
+    if (mix) { tubes[a].length -= n; tubes[b].length -= n; for (let i = 0; i < 2 * n; i++) tubes[b].push(mix[2]); return; }
     for (let i = 0; i < n; i++) tubes[b].push(tubes[a].pop());
   },
   // Ein einfarbiges Glas in ein leeres gleicher Art umzufüllen ändert nichts und zählt nicht als Ausweg.
@@ -401,19 +450,20 @@ const Logic = {
 /* Stellung als kurzer Text: "4:0011/1100//" = Kapazität, dann je Glas die
    Farben von unten nach oben; leere Gläser sind leere Abschnitte.
    Farbe 0 bis 9 sind Ziffern, 10 bis 23 die Buchstaben a bis n.
+   Im Mischlabor stehen die Aufträge davor: "4M35:0246/…".
    Spezialgläser beginnen mit L1, F0, V oder Z, eine benutzte Zentrifuge mit Y. */
 const Position = {
   MAX_GLASSES: 30, COLORS: 24, DIGITS: '0123456789abcdefghijklmn',
   write(tubes) {
     const sign = i => { const k = tubes.kinds && tubes.kinds[i] || ''; return k === 'Z' && tubes.used >> i & 1 ? 'Y' : k; };
-    return CAP + ':' + tubes.map((t, i) => sign(i) + t.map(c => Position.DIGITS[c]).join('')).join('/');
+    return CAP + (tubes.mix ? 'M' + tubes.orders.map(c => Position.DIGITS[c]).join('') : '') + ':' + tubes.map((t, i) => sign(i) + t.map(c => Position.DIGITS[c]).join('')).join('/');
   },
   read(text) {                                            // liefert Gläser oder wirft einen Fehler mit Begründung
     if (typeof text !== 'string' || text.length > 260) throw new Error('Die Stellung muss ein kurzer Text sein, z. B. 4:0011/1100//');
-    const m = /^(\d+):([0-9a-nLFVZY/]*)$/.exec(text.trim());
+    const m = /^(\d+)(?:M([0-9a-n]{1,29}))?:([0-9a-nLFVZY/]*)$/.exec(text.trim());
     if (!m) throw new Error('Unbekanntes Format. Beispiel: 4:0011/1100//');
     if (+m[1] !== CAP) throw new Error('Nur Gläser mit ' + CAP + ' Einheiten sind möglich.');
-    const kinds = [], parts = m[2].split('/');
+    const kinds = [], parts = m[3].split('/');
     let used = 0;
     if (parts.length < 2 || parts.length > Position.MAX_GLASSES) throw new Error('Erlaubt sind 2 bis ' + Position.MAX_GLASSES + ' Gläser.');
     const tubes = parts.map((p, i) => {
@@ -429,6 +479,14 @@ const Position = {
       if (kinds[i][0] === 'F' && t.some(c => Position.DIGITS[c] !== kinds[i][1])) throw new Error('Im Filterglas ' + i + ' ist eine falsche Farbe.');
       for (const c of t) sum[c]++;
     });
+    if (m[2]) {                                           // Mischlabor: die Grundfarben müssen genau für die Aufträge reichen
+      const orders = [...m[2]].map(c => Position.DIGITS.indexOf(c)).sort((a, b) => a - b), units = tubes.flat();
+      if (![...orders, ...units].every(c => MIX_COLORS.includes(c))) throw new Error('Diese Farbe gibt es im Mischlabor nicht.');
+      if (kinds.some(Boolean)) throw new Error('Im Mischlabor gibt es keine Spezialgläser.');
+      if (pigments(orders, CAP) !== pigments(units, 1)) throw new Error('Die Farben gehen für die Aufträge nicht genau auf.');
+      tubes.mix = true; tubes.orders = orders;
+      return tubes;
+    }
     sum.forEach((n, c) => { if (n % CAP) throw new Error('Farbe ' + c + ' hat ' + n + ' Einheiten, nötig ist ein Vielfaches von ' + CAP + '.'); });
     if (kinds.some(Boolean)) { tubes.kinds = kinds; tubes.used = used; }
     return tubes;
@@ -450,6 +508,11 @@ function candidateMoves(T) {
       const n = Logic.amount(T, a, b);
       if (!n) continue;
       let score = n;
+      const mix = Logic.mixes(T, a, b);
+      if (mix) {                                           // nur Gesuchtes mischen, alles andere führt nie zum Ziel
+        if (T.orders.includes(mix[2])) moves.push({ a, b, n, mix, score: 12 + 3 * n + (n === run ? 3 : 0) });
+        continue;
+      }
       if (!T[b].length) {
         const plain = !T.kinds || !Logic.kind(T, b);
         if (pure && Logic.pointless(T, a, b) || plain && emptyTried) continue;             // leere normale Gläser sind gleichwertig
@@ -477,7 +540,7 @@ function* solveSteps(start, limit) {
     if (!seen.has(k)) { seen.add(k); stack.push({ moves: candidateMoves(T), i: 0, m: null }); }
     let f;
     while ((f = stack[stack.length - 1])) {               // zurück bis zur nächsten offenen Möglichkeit
-      if (f.m) { Logic.move(T, f.m.b, f.m.a, f.m.n); path.pop(); f.m = null; }
+      if (f.m) { Logic.back(T, f.m); path.pop(); f.m = null; }
       if (f.i < f.moves.length) break;
       stack.pop();
     }
@@ -632,9 +695,59 @@ function buildLevel(L, formula) {
 
 // Level als kurzer Text, so liegt es im Vorrat
 function packLevel(L, formula) { const b = buildLevel(L, formula); return { text: Position.write(b.tubes), par: b.par }; }
-return { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, LEVEL_FORMULA, LEVEL_MAX };
+/* =====================================================================
+   MISCHEN  –  Rezepte und Level für das Mischlabor
+   Eine Stellung mit tubes.mix hat Aufträge in tubes.orders: diese Farben
+   müssen am Ende je ein volles Glas haben. Aus gleich vielen Einheiten
+   zweier Grundfarben wird die doppelte Menge der gemischten Farbe.
+   ===================================================================== */
+const RECIPES = [[6, 2, 3], [2, 4, 5], [6, 4, 7], [6, 10, 8], [4, 10, 14]];       // Rot+Gelb=Orange, Gelb+Blau=Grün, Rot+Blau=Violett, Rot+Weiß=Pink, Blau+Weiß=Taubenblau
+const mixOf = (a, b) => { const r = RECIPES.find(r => r[0] === a && r[1] === b || r[0] === b && r[1] === a); return r ? r[2] : -1; };
+const partsOf = c => { const r = RECIPES.find(r => r[2] === c); return r ? [r[0], r[1]] : [c]; };
+const MIX_COLORS = [6, 2, 4, 10, 3, 5, 7, 8, 14];
+
+// So viele Einheiten jeder Grundfarbe stecken in einer Menge von Farben
+function pigments(colors, each) {
+  const sum = {};
+  for (const c of colors) { const p = partsOf(c); for (const x of p) sum[x] = (sum[x] || 0) + each / p.length; }
+  return MIX_COLORS.filter(c => sum[c]).map(c => c + 'x' + sum[c]).join();
 }
-const { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, LEVEL_FORMULA, LEVEL_MAX } = coreModule();
+
+function mixSpec(L) {
+  const open = [[1, 0], [3, 1], [6, 2], [12, 3], [18, 4]].filter(x => L >= x[0]).map(x => RECIPES[x[1]]);
+  return { open, orders: Math.min(10, 1 + Math.floor(1.5 * Math.log2(L + 1))), fresh: [3, 6, 12, 18].includes(L) ? open[open.length - 1] : null, picks: L < 8 ? 2 : 3 };
+}
+
+function mixLevel(L) {
+  const spec = mixSpec(L);
+  for (let empty = spec.orders > 8 ? 3 : 2; ; empty++) {
+    let best = null, found = 0;
+    for (let attempt = 0; attempt < 40 && found < spec.picks; attempt++) {
+      const rnd = rng(Math.imul(L, 0x2C1B3C6D) ^ Math.imul(attempt + 1 + 100 * empty, 0x297A2D39)), any = a => a[Math.floor(rnd() * a.length)];
+      const orders = [(spec.fresh || any(spec.open))[2]], bases = [...new Set(spec.open.flatMap(r => [r[0], r[1]]))];
+      while (orders.length < spec.orders) {
+        const c = rnd() < .62 ? any(spec.open)[2] : any(bases);
+        if (orders.filter(x => x === c).length < 2) orders.push(c);
+      }
+      const units = [];
+      for (const c of orders) { const p = partsOf(c); for (let i = 0; i < CAP; i++) units.push(p[i % p.length]); }
+      for (let i = units.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [units[i], units[j]] = [units[j], units[i]]; }
+      const tubes = [];
+      for (let i = 0; i < orders.length; i++) tubes.push(units.slice(i * CAP, i * CAP + CAP));
+      if (tubes.some(Logic.done)) continue;
+      for (let i = 0; i < empty; i++) tubes.push([]);
+      tubes.mix = true; tubes.orders = orders.sort((a, b) => a - b);
+      const r = solve(tubes, 3000);
+      if (!r.ok) continue;
+      found++;
+      if (!best || r.path.length > best.par) best = { tubes, par: r.path.length, boss: false };
+    }
+    if (best) return best;
+  }
+}
+return { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, LEVEL_FORMULA, LEVEL_MAX };
+}
+const { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, LEVEL_FORMULA, LEVEL_MAX } = coreModule();
 
 /* =====================================================================
    HINTERGRUND-RECHNER  –  Web Worker, damit das Bild nie stockt.
@@ -769,10 +882,21 @@ const Store = {
   fresh() {
     return {
       v: 2, sound: true, settings: { effects: true, calm: null, labels: 'auto' },
-      current: this.begin(1), max: 1, known: [], results: {}
+      current: this.begin(1), max: 1, known: [], results: {}, mix: { current: this.beginMix(1), max: 1, results: {} }
     };
   },
   begin(level) { return { level: Math.min(level, LEVEL_MAX), formula: LEVEL_FORMULA, extra: false, moves: [], engine: false }; },
+  beginMix(level) { return { level: Math.min(level, LEVEL_MAX), extra: false, moves: [], engine: false }; },
+  moves(list) { return (Array.isArray(list) ? list : []).filter(m => Array.isArray(m) && Number.isInteger(m[0]) && Number.isInteger(m[1])).map(m => [m[0], m[1]]); },
+  results(list, max) {
+    const out = {};
+    for (const k of Object.keys(list && typeof list === 'object' ? list : {})) {
+      const r = list[k];
+      if (!/^[1-9]\d{0,9}$/.test(k) || +k > max || !r || !Number.isInteger(r.moves) || r.moves < 1) continue;
+      out[k] = { moves: r.moves, stars: [1, 2, 3].includes(r.stars) ? r.stars : 1, engine: !!r.engine };
+    }
+    return out;
+  },
   level(x) { return Number.isInteger(x) && x > 0 && x <= LEVEL_MAX ? x : 1; },
   parse(text) { try { const d = JSON.parse(text); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; } catch (e) { return null; } },
   read(key) { try { return this.parse(localStorage.getItem(key)); } catch (e) { return null; } },
@@ -792,17 +916,17 @@ const Store = {
       if (begun) {                                        // Angefangenes in der Fassung zu Ende spielen, in der es begonnen wurde
         d.current.formula = cur.formula === undefined ? 1 : formulaOf(cur.formula);
         d.current.extra = !!cur.extra; d.current.engine = !!cur.engine;
-        d.current.moves = (Array.isArray(cur.moves) ? cur.moves : []).filter(m => Array.isArray(m) && Number.isInteger(m[0]) && Number.isInteger(m[1])).map(m => [m[0], m[1]]);
+        d.current.moves = this.moves(cur.moves);
       }
     }
-    d.known = Array.isArray(s.known) ? ['L', 'F', 'V', 'Z'].filter(k => s.known.includes(k)) : [];
+    d.known = Array.isArray(s.known) ? ['L', 'F', 'V', 'Z', 'M'].filter(k => s.known.includes(k)) : [];
     d.max = Math.max(this.level(s.max), d.current.level);
-    if (s.results && typeof s.results === 'object') {
-      for (const k of Object.keys(s.results)) {
-        const r = s.results[k];
-        if (!/^[1-9]\d{0,9}$/.test(k) || +k > d.max || !r || !Number.isInteger(r.moves) || r.moves < 1) continue;
-        d.results[k] = { moves: r.moves, stars: [1, 2, 3].includes(r.stars) ? r.stars : 1, engine: !!r.engine };
-      }
+    d.results = this.results(s.results, d.max);
+    const m = s.mix, mc = m && m.current;
+    if (mc && typeof mc === 'object') {
+      d.mix.current = Object.assign(this.beginMix(this.level(mc.level)), { extra: !!mc.extra, engine: !!mc.engine, moves: this.moves(mc.moves) });
+      d.mix.max = Math.max(this.level(m.max), d.mix.current.level);
+      d.mix.results = this.results(m.results, d.mix.max);
     }
     return d;
   },
@@ -823,10 +947,10 @@ const Store = {
 
   stars(moves, par) { return moves <= Math.ceil(par * 1.05) ? 3 : moves <= Math.ceil(par * 1.35) ? 2 : 1; },
   // Selbst gelöst zählt mehr als mit Engine gelöst, danach entscheidet die Zugzahl.
-  result(level, moves, par, engine) {
-    const r = this.data.results[level], n = { moves, stars: this.stars(moves, par), engine };
-    if (!r || (r.engine && !engine) || (r.engine === engine && moves < r.moves)) this.data.results[level] = n;
-    this.data.max = Math.max(this.data.max, Math.min(level + 1, LEVEL_MAX));
+  result(level, moves, par, engine, mix) {
+    const box = mix ? this.data.mix : this.data, r = box.results[level], n = { moves, stars: this.stars(moves, par), engine };
+    if (!r || (r.engine && !engine) || (r.engine === engine && moves < r.moves)) box.results[level] = n;
+    box.max = Math.max(box.max, Math.min(level + 1, LEVEL_MAX));
   }
 };
 
@@ -1190,9 +1314,14 @@ function stepPourFlow(p) {
 
 function land(p, q) {
   const B = p.B;
-  let top = B.layers[B.layers.length - 1];
-  if (!top || top.c !== p.c) { top = { c: p.c, v: 0 }; B.layers.push(top); }
-  top.v += q.dv; p.arrived += q.dv;
+  const c = p.mix ? p.mix[2] : p.c;
+  let top = B.layers[B.layers.length - 1], dv = q.dv;
+  if (!top || top.c !== c) { top = { c, v: 0 }; B.layers.push(top); }
+  if (p.mix) {                                            // die Farbe darunter wird verbraucht, das Gemisch wächst doppelt so schnell
+    const y = B.layers[B.layers.length - 2];
+    if (y && y.c === p.mix[1]) { const used = Math.min(y.v, q.dv); y.v -= used; dv += used; if (y.v < 1e-7) B.layers.splice(B.layers.length - 2, 1); }
+  }
+  top.v += dv; p.arrived += q.dv;
   const f = q.dv * UNIT / (QMAX * DT);                    // 0..1 relative Stärke
   kick(B, q.x, -rand(6, 24) * f);
   B.phiV += p.dir * rand(-.10, .16) * f;
@@ -1764,7 +1893,8 @@ const SPECIALS = {
   V: { name: 'Ventil', tint: '#6fe3ff', text: 'In dieses Glas kannst du nur hineingießen. Heraus kommt nichts mehr, also überlege gut.' },
   Z: { name: 'Zentrifuge', tint: '#ff8df0', text: 'Dieses Glas kann seinen Inhalt einmal pro Level auf den Kopf drehen. Tippe dafür auf den Drehpfeil unten am Glas.' }
 };
-const BADGE_R = 13;                                       // Plakette unten am Glas
+const BADGE_R = 15;                                       // Plakette unten am Glas, auf kleinen Gläsern im Verhältnis größer
+const badgeScale = () => clamp(.95 / view.s, 1, 1.5);
 
 const Special = {
   tint(k) { return k[0] === 'F' ? COLORS[Position.DIGITS.indexOf(k[1])] : SPECIALS[k[0]].tint; },
@@ -1809,7 +1939,7 @@ const Special = {
     const g = glasses[i];
     if (!g || !g.kind || Screens.now !== 'game') return;
     const e = $('info'), x = g.hx * view.s, top = (g.hy - 10) * view.s, low = (g.hy + DEPTH + 18) * view.s;
-    $('iName').textContent = SPECIALS[g.kind[0]].name; $('iText').textContent = this.describe(i);
+    this.put($('iIcon'), g.kind, g.lock, g.kind === 'Z' && !!(Game.tubes.used >> i & 1)); $('iName').textContent = SPECIALS[g.kind[0]].name; $('iText').textContent = this.describe(i);
     e.style.setProperty('--tint', this.tint(g.kind)); e.classList.add('on');
     const r = e.getBoundingClientRect(), above = top - r.height > 70;
     e.style.left = clamp(x - r.width / 2, 8, Math.max(8, view.cw - r.width - 8)) + 'px';
@@ -1821,38 +1951,89 @@ const Special = {
     const k = Game.start.kinds.map(x => x && x[0]).find(x => x && !Store.data.known.includes(x));
     if (!k) return;
     Store.data.known.push(k); Store.flush();
+    const n = Game.start.kinds.findIndex(x => x && x[0] === k);
+    this.put($('aIcon'), Game.start.kinds[n], Logic.missing(Game.start, n)); $('aIcon').hidden = false;
     Ask.open('Neu: ' + SPECIALS[k].name, SPECIALS[k].text, 'Verstanden', null).then(() => this.introduce());
+  },
+
+  /* Symbole, gezeichnet um den Nullpunkt in einem Kreis mit Radius 15. n: Zahl am Schloss, used: Zentrifuge verbraucht */
+  disc(c, rim, light, dark) {
+    c.fillStyle = 'rgba(8,2,30,.45)'; c.beginPath(); c.arc(0, 2, 16.2, 0, 7); c.fill();
+    const g = c.createLinearGradient(0, -15, 0, 15); g.addColorStop(0, light); g.addColorStop(1, dark);
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, 15, 0, 7); c.fill(); c.strokeStyle = rim; c.lineWidth = 2.4; c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, 11.9, 3.7, 5.3); c.stroke();
+  },
+  icon(c, k, n, used, spin) {
+    c.save(); c.lineCap = c.lineJoin = 'round';
+    if (k[0] === 'L') {
+      c.fillStyle = 'rgba(8,2,30,.4)'; c.beginPath(); c.ellipse(0, 16, 14, 3, 0, 0, 7); c.fill();
+      const bow = () => { c.beginPath(); c.moveTo(-8, 0); c.lineTo(-8, -6); c.arc(0, -6, 8, Math.PI, 0); c.lineTo(8, 0); };
+      bow(); c.strokeStyle = '#5b6079'; c.lineWidth = 6.4; c.stroke(); bow(); c.strokeStyle = '#e9edfb'; c.lineWidth = 3.6; c.stroke();
+      const g = c.createLinearGradient(0, -3, 0, 16); g.addColorStop(0, '#ffe58a'); g.addColorStop(.5, '#ffc02e'); g.addColorStop(1, '#e08a00');
+      c.beginPath(); c.moveTo(-10, -3); c.arcTo(14, -3, 14, 16, 4); c.arcTo(14, 16, -14, 16, 5); c.arcTo(-14, 16, -14, -3, 5); c.arcTo(-14, -3, 14, -3, 4); c.closePath(); c.fillStyle = g; c.fill(); c.strokeStyle = '#7a4a00'; c.lineWidth = 1.8; c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-9, -.2); c.lineTo(9, -.2); c.stroke();
+      c.fillStyle = '#3a2000';
+      if (n) { c.font = '900 16px "Segoe UI", Roboto, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(n), 0, 7.6); }
+      else { c.beginPath(); c.arc(0, 5, 2.7, 0, 7); c.fill(); c.fillRect(-1.3, 6, 2.6, 6); }
+    } else if (k[0] === 'F') {                             // Trichter in der erlaubten Farbe, darunter ein Tropfen
+      const tint = this.tint(k);
+      this.disc(c, '#fff', '#4a3590', '#1c0d44');
+      c.beginPath(); c.moveTo(-9.5, -8.5); c.lineTo(9.5, -8.5); c.lineTo(2.6, .5); c.lineTo(2.6, 4.5); c.lineTo(-2.6, 4.5); c.lineTo(-2.6, .5); c.closePath();
+      c.strokeStyle = '#fff'; c.lineWidth = 3.6; c.stroke(); c.fillStyle = tint; c.fill();
+      c.beginPath(); c.arc(0, 9.6, 2.5, 0, 7); c.lineWidth = 2.2; c.stroke(); c.fill();
+    } else if (k === 'V') {                                // Pfeil durch die offene Klappe hinein, der Rückweg ist zu
+      this.disc(c, '#6fe3ff', '#1f8fc4', '#0b3a6b');
+      const arrow = () => { c.beginPath(); c.moveTo(0, -9.5); c.lineTo(0, 2); c.moveTo(-5.8, -3); c.lineTo(0, 3); c.lineTo(5.8, -3); c.moveTo(-8, 8.5); c.lineTo(8, 8.5); };
+      arrow(); c.strokeStyle = 'rgba(4,24,56,.75)'; c.lineWidth = 6; c.stroke(); arrow(); c.strokeStyle = '#fff'; c.lineWidth = 3.4; c.stroke();
+    } else {                                               // Zentrifuge: zwei Pfeile im Kreis
+      if (used) this.disc(c, '#a7a3bd', '#6d6886', '#3c3752'); else this.disc(c, '#ffb3f6', '#e14fd0', '#7a1590');
+      c.save(); c.rotate(used ? 0 : spin || 0);
+      if (used) { c.strokeStyle = '#fff'; c.lineWidth = 3.6; c.beginPath(); c.moveTo(-6, .5); c.lineTo(-1.5, 5); c.lineTo(6.5, -4.5); c.stroke(); }
+      else for (const w of [0, Math.PI]) {
+        c.save(); c.rotate(w);
+        for (const [style, wide] of [['rgba(60,4,70,.6)', 5.6], ['#fff', 3.1]]) { c.strokeStyle = style; c.lineWidth = wide; c.beginPath(); c.arc(0, 0, 7.6, .35, 2.25); c.stroke(); }
+        c.translate(7.6 * Math.cos(2.45), 7.6 * Math.sin(2.45)); c.rotate(2.45 + Math.PI / 2);
+        c.beginPath(); c.moveTo(4.6, 0); c.lineTo(-2.6, -5); c.lineTo(-2.6, 5); c.closePath(); c.fillStyle = '#fff'; c.fill();
+        c.restore();
+      }
+      c.restore();
+    }
+    c.restore();
+  },
+  put(cv, k, n, used) {                                   // Symbol groß in einem Fenster zeigen
+    const c = cv.getContext('2d'), size = 58, d = view.dpr;
+    cv.width = cv.height = Math.round(size * d); c.setTransform(d * 1.6, 0, 0, d * 1.6, size * d / 2, size * d / 2);
+    this.icon(c, k, n, used, .3);
   },
 
   draw(g) {                                               // im Koordinatensystem des Glases, nach der Vorderseite
     const k = g.kind;
     if (!k) return;
-    const tint = this.tint(k), c = ctx;
+    const tint = this.tint(k), c = ctx, used = k === 'Z' && g.spun, fade = g.lock ? 1 : (g.openT || 0) / .7;
+    if (k[0] === 'L' && !(fade > 0)) return;              // offen: ein ganz normales Glas
     c.save(); c.lineCap = c.lineJoin = 'round';
-    c.strokeStyle = tint; c.lineWidth = 3.2; c.globalAlpha = g.alpha * (k === 'Z' && g.spun ? .35 : .95);
-    c.beginPath(); c.moveTo(-23.5, 6); c.lineTo(-23.5, CY); c.arc(0, CY, 23.5, Math.PI, 0, true); c.lineTo(23.5, 6); c.stroke();
-    if (k[0] === 'F') { pill(c, -26, 7, 52, 8); c.fillStyle = tint; c.fill(); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.2; c.stroke(); }
-    if (k === 'V') {                                      // zwei Klappen, die nur nach innen aufgehen
-      c.lineWidth = 3; c.beginPath(); c.moveTo(-19, 7); c.lineTo(-3, 17); c.moveTo(19, 7); c.lineTo(3, 17); c.stroke();
+    const wall = () => { c.beginPath(); c.moveTo(-23.5, 8); c.lineTo(-23.5, CY); c.arc(0, CY, 23.5, Math.PI, 0, true); c.lineTo(23.5, 8); };
+    c.globalAlpha = g.alpha * (used ? .3 : k[0] === 'L' ? fade : 1);
+    wall(); c.strokeStyle = 'rgba(12,4,40,.55)'; c.lineWidth = 5.4; c.stroke(); wall(); c.strokeStyle = tint; c.lineWidth = 3.4; c.stroke();
+    if (k[0] === 'F') {
+      pill(c, -27, 7, 54, 9); c.fillStyle = tint; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.stroke();
+      if (volume(g) < .5) { c.save(); c.translate(0, 82); c.scale(2.3, 2.3); c.globalAlpha = g.alpha * .4; c.fillStyle = tint; c.fill(SYMBOLS[Position.DIGITS.indexOf(k[1])], 'evenodd'); c.restore(); }
     }
-    const fade = g.lock ? 1 : (g.openT || 0) / .7;
-    if (k[0] === 'L' && fade > 0) {
+    if (k === 'V') for (const d of [-1, 1]) {             // zwei Klappen, die nur nach innen aufgehen
+      c.beginPath(); c.moveTo(d * 21, 5); c.lineTo(d * 21, 11); c.lineTo(d * 2.5, 21); c.lineTo(d * 2.5, 17); c.closePath();
+      c.fillStyle = '#6fe3ff'; c.fill(); c.strokeStyle = '#eafcff'; c.lineWidth = 1.3; c.stroke();
+    }
+    c.globalAlpha = g.alpha * (k[0] === 'L' ? fade : 1);
+    if (k[0] === 'L') {                                   // Kettenglieder über Kreuz, beim Öffnen fallen sie auseinander
       const off = (1 - fade) * 46;
-      c.globalAlpha = g.alpha * fade; c.strokeStyle = '#d9dcec'; c.lineWidth = 5; c.setLineDash([7, 5]);
-      c.beginPath(); c.moveTo(-23 - off, 34); c.lineTo(23 - off, 100); c.moveTo(23 + off, 34); c.lineTo(-23 + off, 100); c.stroke();
-      c.setLineDash([]); c.translate(0, 67 + off);
-      c.strokeStyle = '#eef0fb'; c.lineWidth = 4; c.beginPath(); c.arc(0, -8, 8, Math.PI, 0); c.lineTo(8, -2); c.moveTo(-8, -8); c.lineTo(-8, -2); c.stroke();
-      c.fillStyle = '#ffc53d'; c.fillRect(-14, -3, 28, 23); c.strokeStyle = '#8a5a00'; c.lineWidth = 1.6; c.strokeRect(-14, -3, 28, 23);
-      c.fillStyle = '#3a2300'; c.font = '800 19px "Segoe UI", Roboto, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(g.lock || ''), 0, 9.5);
-    } else if (k[0] !== 'L') {
-      c.translate(0, DEPTH); c.beginPath(); c.arc(0, 0, BADGE_R, 0, 7);
-      c.fillStyle = k[0] === 'F' ? tint : '#241052'; c.fill(); c.strokeStyle = k[0] === 'F' ? '#fff' : tint; c.lineWidth = 2; c.stroke();
-      if (k[0] === 'F') { const s = SYMBOLS[Position.DIGITS.indexOf(k[1])]; c.lineWidth = 2.6; c.strokeStyle = 'rgba(20,8,45,.85)'; c.stroke(s); c.fillStyle = '#fff'; c.fill(s, 'evenodd'); }
-      if (k === 'V') { c.lineWidth = 2.8; c.beginPath(); c.moveTo(0, -7); c.lineTo(0, 6); c.moveTo(-5, 1); c.lineTo(0, 6.5); c.lineTo(5, 1); c.stroke(); }
-      if (k === 'Z') {
-        if (!g.spun && !Prefs.calm) c.rotate(clock * 1.2);
-        c.lineWidth = 2.6; for (const w of [0, Math.PI]) { c.beginPath(); c.arc(0, 0, 6.6, w + .5, w + 2.7); c.stroke(); const x = 6.6 * Math.cos(w + 2.7), y = 6.6 * Math.sin(w + 2.7); c.save(); c.translate(x, y); c.rotate(w + 2.7 + Math.PI / 2); c.beginPath(); c.moveTo(-3.5, -3.6); c.lineTo(1.2, 0); c.lineTo(-3.5, 3.6); c.stroke(); c.restore(); }
+      for (const d of [-1, 1]) for (let i = 0; i < 7; i++) {
+        const t = (i + .5) / 7, x = d * lerp(-22, 22, t) + d * off, y = lerp(36, 100, t) + off * .5;
+        c.save(); c.translate(x, y); c.rotate(Math.atan2(64, d * 44)); c.beginPath(); c.ellipse(0, 0, 6.4, i % 2 ? 1.6 : 3.8, 0, 0, 7);
+        c.strokeStyle = '#4a4f68'; c.lineWidth = 4.2; c.stroke(); c.strokeStyle = '#dfe4f5'; c.lineWidth = 2; c.stroke(); c.restore();
       }
+      const z = Math.min(1.25, badgeScale()); c.translate(0, 64 + off); c.scale(z, z); this.icon(c, k, g.lock);
+    } else {
+      const z = badgeScale(); c.translate(0, DEPTH - 1); c.scale(z, z); this.icon(c, k, 0, used, Prefs.calm ? .3 : clock * 1.2);
     }
     c.restore();
   },
@@ -1862,6 +2043,54 @@ const Special = {
     ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,' + .75 * f + ')'; ctx.lineWidth = 2.6;
     for (let i = 0; i < 6; i++) { const w = g.whirl * 26 + i * 1.3; ctx.beginPath(); ctx.ellipse(0, 40 + i * 21, 17, 5.5, 0, w, w + 3.6); ctx.stroke(); }
     ctx.restore();
+  }
+};
+
+/* =====================================================================
+   MISCHLABOR  –  Auftragsleiste und Rezepttafel
+   ===================================================================== */
+const Lab = {
+  key: '', chips: [], short: { 4: 'Blau', 14: 'Hellblau' },
+  name(c) { return this.short[c] || COLOR_NAMES[c]; },
+  dot(c) { const e = document.createElement('i'); e.className = 'dot'; e.style.background = COLORS[c]; return e; },
+  sync() {                                                // zeigt, welche Farben gesucht und welche schon fertig sind
+    const T = Game.tubes, on = !!T.mix, box = $('orders'), key = on ? T.orders.join() : '';
+    if (box.hidden === on) box.hidden = !on;
+    if (key !== this.key) {
+      this.key = key;
+      for (const e of this.chips) e.remove();
+      this.chips = !on ? [] : T.orders.map(c => { const e = this.dot(c); e.style.color = inkOn(COLORS[c]); e.className = 'order'; e.setAttribute('role', 'img'); $('orderList').appendChild(e); return e; });
+    }
+    if (!on) return;
+    const have = {};
+    for (const t of T) if (Logic.done(t)) have[t[0]] = (have[t[0]] || 0) + 1;
+    T.orders.forEach((c, i) => {
+      const ok = have[c] > 0; if (ok) have[c]--;
+      this.chips[i].textContent = ok ? '✓' : ''; this.chips[i].classList.toggle('ok', ok);
+      this.chips[i].setAttribute('aria-label', this.name(c) + (ok ? ', fertig' : ', gesucht')); this.chips[i].title = this.name(c);
+    });
+  },
+  why(T, a, b) {
+    if (!T.mix || !T[a].length || !T[b].length) return '';
+    const x = T[a][T[a].length - 1], y = T[b][T[b].length - 1];
+    if (x === y || mixOf(x, y) >= 0) return '';
+    return this.name(x) + ' und ' + this.name(y) + ' lassen sich nicht mischen.';
+  },
+  recipes() {
+    const box = $('rList');
+    box.textContent = '';
+    for (const [a, b, c] of RECIPES) {
+      const row = document.createElement('div'), t = s => { const e = document.createElement('span'); e.textContent = s; return e; };
+      row.className = 'recipe' + (Game.tubes.mix && Game.tubes.orders.includes(c) ? ' need' : '');
+      for (const e of [this.dot(a), t(this.name(a) + ' +'), this.dot(b), t(this.name(b) + ' ='), this.dot(c), t(this.name(c))]) row.appendChild(e);
+      box.appendChild(row);
+    }
+    $('vRecipes').classList.add('on'); $('bRecipesOk').focus({ preventScroll: true });
+  },
+  introduce() {
+    if (Screens.seen !== 'game' || Game.free !== 'mix' || Store.data.known.includes('M')) return false;
+    Store.data.known.push('M'); Store.flush(); this.recipes();
+    return true;
   }
 };
 
@@ -1883,7 +2112,7 @@ const Paint = {
   },
   // Verteilt neue Farben an die Knöpfe; läuft bei jedem Bildschirmwechsel.
   buttons() {
-    for (const id of ['bPlay', 'bLevels', 'bSettings', 'bBack', 'bLvBack', 'bSetBack', 'bUndo', 'bRestart', 'bHint', 'bExtra', 'bSound', 'bPause', 'bNext', 'bResume', 'bStuckUndo', 'bAskYes', 'bCodeOk']) this.color($(id), this.next());
+    for (const id of ['bPlay', 'bLevels', 'bMix', 'bSettings', 'bRecipesOk', 'bBack', 'bLvBack', 'bSetBack', 'bUndo', 'bRestart', 'bHint', 'bExtra', 'bSound', 'bPause', 'bNext', 'bResume', 'bStuckUndo', 'bAskYes', 'bCodeOk']) this.color($(id), this.next());
   },
   color(e, c) {
     e.style.setProperty('--paint', COLORS[c]);
@@ -2303,7 +2532,7 @@ const Acts = {
 const Drips = {
   list: [],
   layout() {
-    this.list = ['bPlay', 'bLevels', 'bSettings'].map(id => {
+    this.list = ['bPlay', 'bLevels', 'bMix', 'bSettings'].map(id => {
       const e = $(id), old = this.list.find(d => d.e === e), cv = old ? old.cv : document.createElement('canvas'), r = e.getBoundingClientRect();
       if (!old) { cv.className = 'drip'; cv.setAttribute('aria-hidden', 'true'); e.appendChild(cv); }
       cv.width = Math.max(1, Math.round(r.width * view.dpr)); cv.height = Math.max(1, Math.round(r.height * view.dpr));
@@ -2376,10 +2605,10 @@ const Screens = {
 
   show(first) {                                           // Spielzustand sofort, das Bild wechselt hinter dem Farbvorhang
     const s = this.now;
-    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode']) $(id).classList.remove('on');
+    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes']) $(id).classList.remove('on');
     if (Ask.cancel) Ask.cancel();
     if (s !== 'game') { clearTimeout(Game.timer); confetti = []; Game.drop(); Runner.stop('left-game'); }
-    if (s === 'game') { if (Game.won) Game.load(); else Game.checkStuck(); }
+    if (s === 'game') { if (!Game.won) Game.checkStuck(); else if (Game.free === 'mix') Game.loadMix(); else Game.load(); }
     if (first || Prefs.calm || !Prefs.effects || document.hidden) { this.reveal(); return; }
     Curtain.start(this.up);
     document.body.classList.add('turning');
@@ -2396,11 +2625,12 @@ const Screens = {
     if (s === 'levels') Overview.show();
     if (s === 'settings') Settings.show();
     Curtain.open();
-    if (s === 'game') Special.introduce();
+    if (s === 'game' && !Lab.introduce()) Special.introduce();
   },
 
   play1() { if (this.now !== 'game') this.go('game'); },      // für die API: Spielfeld zeigen, ohne die Stellung zu ändern
   play() { if (Game.won || Game.free) Game.load(); this.go('game'); },
+  playMix() { if (Game.won || Game.free !== 'mix') Game.loadMix(); this.go('game'); },
   playLevel(level) {
     if (level > Store.data.max) return;
     if (level === Store.data.current.level) Game.load(); else Game.open({ level, free: 'replay' });
@@ -2417,7 +2647,7 @@ const Ask = {
     return new Promise(done => {
       const end = ok => { this.cancel = null; $('vAsk').classList.remove('on'); $('bAskYes').onclick = $('bAskNo').onclick = null; done(ok); };
       this.cancel = () => end(false);
-      $('aTitle').textContent = title; $('aText').textContent = text;
+      $('aIcon').hidden = !title.startsWith('Neu: '); $('aTitle').textContent = title; $('aText').textContent = text;
       $('bAskYes').textContent = yes; $('bAskNo').textContent = no || 'Abbrechen'; $('bAskNo').hidden = no === null;
       $('bAskYes').onclick = () => end(true); $('bAskNo').onclick = () => end(false);
       $('vAsk').classList.add('on'); $(no === null ? 'bAskYes' : 'bAskNo').focus({ preventScroll: true });
@@ -2432,6 +2662,7 @@ const Menu = {
     const d = Store.data, run = d.current.moves.length > 0;
     $('tPlay').textContent = d.current.level === 1 && !run ? 'Spielen' : 'Weiterspielen';
     $('tPlaySub').textContent = 'Level ' + d.current.level.toLocaleString('de-DE');
+    $('tMixSub').textContent = 'Level ' + d.mix.current.level.toLocaleString('de-DE');
     if (!this.glasses.length) this.glasses = [[0, 0, 7], [2, 3, 3], [1, 8, 8, 1], [5, 9], [6, 6, 2, 2], [4, 0, 4]].map(newGlass);
     this.layout();
   },
@@ -2643,8 +2874,8 @@ const Api = {
     const busy = [];
     glasses.forEach((g, i) => { if (g.role) busy.push(i); });
     return {
-      level: Game.free === 'position' ? null : Game.level, mode: Game.free === 'replay' ? 'replay' : Game.free ? 'free' : 'campaign', par: Game.par || null, capacity: CAP,
-      tubes: Game.tubes.map(t => t.slice()), specials: this.specials(), position: Position.write(Game.tubes),
+      level: Game.free === 'position' ? null : Game.level, mode: ['replay', 'mix'].includes(Game.free) ? Game.free : Game.free ? 'free' : 'campaign', par: Game.par || null, capacity: CAP,
+      tubes: Game.tubes.map(t => t.slice()), specials: this.specials(), orders: Game.tubes.mix ? Game.tubes.orders.slice() : null, position: Position.write(Game.tubes),
       moves: Game.hist.length, history: Game.hist.map(m => ({ from: m.a, to: m.b, amount: m.n })),
       busy, won: Game.won, stuck: !Game.won && !Logic.hasMoves(Game.tubes), engine: Game.engine
     };
@@ -2677,7 +2908,7 @@ const Api = {
     if (from !== to && kf === 'V') return bad('valve', Special.why(T, from));
     if (from === to) return bad('same-tube', 'Quelle und Ziel sind dasselbe Glas.');
     if (!T[from].length) return bad('empty-source', 'Glas ' + from + ' ist leer.');
-    if (Logic.done(T[from])) return bad('tube-done', 'Glas ' + from + ' ist schon fertig.');
+    if (Logic.closed(T, from)) return bad('tube-done', 'Glas ' + from + ' ist schon fertig.');
     if (T[to].length >= CAP) return bad('target-full', 'Glas ' + to + ' ist voll.');
     if (kt[0] === 'F' && Special.why(T, from, to)) return bad('filter', Special.why(T, from, to));
     return bad('color-mismatch', 'Die obersten Farben von Glas ' + from + ' und ' + to + ' sind verschieden.');
@@ -2929,7 +3160,9 @@ const Game = {
     const c = Store.data.current;
     this.open(c);
   },
+  loadMix() { this.open(Object.assign({ free: 'mix' }, Store.data.mix.current)); },
   save() {
+    if (this.free === 'mix') Store.data.mix.current = this.won ? Store.beginMix(this.level + 1) : { level: this.level, extra: this.extra, moves: this.hist.map(m => [m.a, m.b]), engine: this.engine };
     if (!this.free) {
       Store.data.current = this.won
         ? Store.begin(this.level + 1)
@@ -2940,7 +3173,7 @@ const Game = {
   },
   open(o) {
     this.level = o.level; this.free = o.free || ''; this.engine = !!o.engine;
-    const made = o.tubes ? { tubes: o.tubes, par: 0, boss: false } : Levels.get(o.level, o.formula);
+    const made = this.free === 'mix' ? mixLevel(o.level) : o.tubes ? { tubes: o.tubes, par: 0, boss: false } : Levels.get(o.level, o.formula);
     this.start = made.tubes; this.par = made.par; this.boss = made.boss; this.formula = formulaOf(o.formula);
     this.colors = new Set(this.start.flat()).size;        // bestimmt, ob Muster oder Zeichen helfen
     if (o.extra) this.start.push([]);
@@ -2948,8 +3181,8 @@ const Game = {
     this.reset();
     for (const m of o.moves || []) {                      // gespeicherten Stand nachspielen, dabei jeden Zug prüfen
       if (!Array.isArray(m) || !Number.isInteger(m[0]) || !Number.isInteger(m[1]) || !Logic.legal(this.tubes, m[0], m[1])) break;
-      const n = Logic.amount(this.tubes, m[0], m[1]);
-      Logic.move(this.tubes, m[0], m[1], n); this.hist.push({ a: m[0], b: m[1], n });
+      const n = Logic.amount(this.tubes, m[0], m[1]), mix = Logic.mixes(this.tubes, m[0], m[1]);
+      Logic.move(this.tubes, m[0], m[1], n); this.hist.push({ a: m[0], b: m[1], n, mix });
     }
     this.won = Logic.won(this.tubes);
     this.build(true);
@@ -2957,13 +3190,14 @@ const Game = {
     Bus.emit('levelStart', { level: this.free === 'position' ? null : this.level, position: Position.write(this.tubes) });
     if (this.won) this.onIdle(); else this.checkStuck();
     if (!o.tubes) Levels.supply(Store.data.current.level);
-    Special.introduce();
+    if (!Lab.introduce()) Special.introduce();
   },
   next() {
     confetti = [];
+    if (this.free === 'mix') { this.loadMix(); return; }
     if (this.free === 'replay' && this.level + 1 < Store.data.current.level) this.open({ level: this.level + 1, free: 'replay' }); else this.load();
   },
-  title() { return this.free === 'position' ? 'Eigene Stellung' : (this.free === 'level' ? 'Freies ' : '') + (this.boss ? 'Boss-Level ' : 'Level ') + this.level; },
+  title() { return this.free === 'mix' ? 'Mischlabor ' + this.level : this.free === 'position' ? 'Eigene Stellung' : (this.free === 'level' ? 'Freies ' : '') + (this.boss ? 'Boss-Level ' : 'Level ') + this.level; },
   key() { return this.session + '/' + Position.write(this.tubes); },
   calm() { return !pours.length && !this.queue.length; },
   assisted() { if (!this.engine && !this.won) { this.engine = true; this.save(); } },
@@ -2979,12 +3213,15 @@ const Game = {
     for (const p of open) p.onCancel();
     glasses = this.tubes.map(t => newGlass(t));
     Special.sync();
+    this.corks(); Lab.sync();
     layout(true);
     if (intro && !Prefs.calm) glasses.forEach((g, i) => { g.alpha = 0; g.delay = i * .025; g.by = g.y = g.oy = g.hy - 34; });
   },
+  corks() { if (this.tubes.mix) glasses.forEach((g, i) => { const on = Logic.closed(this.tubes, i); if (!g.role && !on) { g.cork = 0; g.corkY = -46; } }); },
   ui() {
+    Lab.sync();
     $('tLevel').textContent = this.title();
-    $('bNext').textContent = this.free && this.free !== 'replay' ? 'Zurück zu Level ' + Store.data.current.level : 'Nächstes Level';
+    $('bNext').textContent = ['level', 'position'].includes(this.free) ? 'Zurück zu Level ' + Store.data.current.level : 'Nächstes Level';
     $('tLevel').classList.toggle('boss', this.boss);
     document.body.dataset.boss = String(this.boss);
     $('bEngine').hidden = !Runner.cur;
@@ -3010,7 +3247,7 @@ const Game = {
     if (this.sel < 0) {
       const say = Special.why(this.tubes, i);
       if (say) { g.wig = .5; Sound.bad(); toast(say); return; }
-      if (!this.tubes[i].length || Logic.done(this.tubes[i])) { g.wig = .5; Sound.drop(); return; }
+      if (!this.tubes[i].length || Logic.closed(this.tubes, i)) { g.wig = .5; Sound.drop(); return; }
       this.sel = i; setLift(g, 18); Sound.pick(); return;
     }
     const a = this.sel, A = glasses[a];
@@ -3018,7 +3255,7 @@ const Game = {
     if (a === i) { setLift(A, 0); Sound.drop(); return; }
     const n = Logic.amount(this.tubes, a, i);
     if (!n) {
-      const say = Special.why(this.tubes, a, i);
+      const say = Special.why(this.tubes, a, i) || Lab.why(this.tubes, a, i);
       A.lift = 0; A.wig = .5; Sound.bad(); if (say) toast(say);
       return;
     }
@@ -3027,18 +3264,22 @@ const Game = {
   pour(a, b, n, by, settled) {
     const c = this.tubes[a][this.tubes[a].length - 1];
     if (this.plan) { const m = this.plan[0]; if (m && m.a === a && m.b === b) this.plan.shift(); else this.plan = null; }
+    const mix = Logic.mixes(this.tubes, a, b);
     Logic.move(this.tubes, a, b, n);
-    this.hist.push({ a, b, n });
+    this.hist.push({ a, b, n, mix });
     this.won = Logic.won(this.tubes);
-    if (this.won && (!this.free || this.free === 'replay')) Store.result(this.level, this.hist.length, this.par, this.engine);
+    if (this.won && ['', 'replay', 'mix'].includes(this.free)) Store.result(this.level, this.hist.length, this.par, this.engine, this.free === 'mix');
     this.save(); this.ui();
     const info = { from: a, to: b, amount: n, color: c, by: by || 'player' };
     startPour(a, b, c, n, p => {
       // Beide Darstellungen haben jetzt genau n Einheiten bewegt; nur Rundungsreste (< 1e-6) verschwinden hier.
       p.A.layers = layersOf(this.tubes[a]); p.B.layers = layersOf(this.tubes[b]);
-      if (Logic.done(this.tubes[b])) { this.celebrate(p.B, c); Bus.emit('tubeDone', { tube: b, color: c }); }
+      const now = this.tubes[b][0];
+      if (Logic.closed(this.tubes, b)) { this.celebrate(p.B, now); Bus.emit('tubeDone', { tube: b, color: now }); }
+      this.corks();
       Special.sync(true);
     }, () => { Bus.emit('pourEnd', info); if (settled) settled(true); });
+    pours[pours.length - 1].mix = mix;
     pours[pours.length - 1].onCancel = () => { if (settled) settled(false); };
     Bus.emit('move', info);
   },
@@ -3120,8 +3361,13 @@ const Game = {
       if (!m) return;
       this.drop(); finishTransfers(); this.plan = null; $('vStuck').classList.remove('on');
       if (m.a === m.b) { this.whirl(m.a); this.stuckAt = ''; this.save(); return; }
+      if (m.mix) {                                        // Gemischtes trennt sich wieder
+        Logic.back(this.tubes, m);
+        for (const i of [m.a, m.b]) { const g = glasses[i]; g.layers = layersOf(this.tubes[i]); g.wig = .4; g.phiV += rand(-3, 3); g.cork = 0; g.corkY = -46; }
+        Sound.drop(); this.stuckAt = ''; this.save(); return;
+      }
       const c = this.tubes[m.b][this.tubes[m.b].length - 1], from = glasses[m.b], to = glasses[m.a];
-      Logic.move(this.tubes, m.b, m.a, m.n); Special.sync();
+      Logic.back(this.tubes, m); Special.sync();
       from.cork = 0; from.corkY = -46;
       from.phiV += rand(-2.500, 2.500); to.phiV += rand(-2.500, 2.500);
       // Ziel der Animation festhalten, falls sie vorzeitig beendet wird
@@ -3168,6 +3414,7 @@ const Game = {
   },
   thinking: false,
   giveUp() {                                              // kostenlos: Level beginnt beim nächsten Mal von vorn
+    if (this.free === 'mix') { Store.data.mix.current = Store.beginMix(this.level); this.load(); Screens.home(); return; }
     if (!this.free) Store.data.current = Store.begin(this.level);
     this.load(); Screens.go('levels');
   },
@@ -3201,7 +3448,7 @@ canvas.addEventListener('pointerdown', e => {
   if (Screens.now !== 'game') return;
   Special.hide();
   const x = e.clientX / view.s, y = e.clientY / view.s;
-  const spin = glasses.findIndex((g, i) => g.kind === 'Z' && !g.role && Math.hypot(x - g.hx, y - g.hy - DEPTH) < 19 && Logic.canSpin(Game.tubes, i));
+  const spin = glasses.findIndex((g, i) => g.kind === 'Z' && !g.role && Math.hypot(x - g.hx, y - g.hy - DEPTH) < BADGE_R * badgeScale() + 5 && Logic.canSpin(Game.tubes, i));
   if (spin >= 0 && (Game.sel < 0 || Game.sel === spin)) { if (Runner.cur) Game.tap(spin); else Game.spin(spin); return; }
   const best = glassAt(e);
   if (e.pointerType !== 'mouse') Special.hold(best);
@@ -3223,6 +3470,7 @@ window.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (Ask.cancel) Ask.cancel();
   else if ($('vCode').classList.contains('on')) $('vCode').classList.remove('on');
+  else if ($('vRecipes').classList.contains('on')) $('vRecipes').classList.remove('on');
   else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
   else Screens.back();
 });
@@ -3230,6 +3478,9 @@ window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'me
 
 $('bPlay').onclick = () => Screens.play();
 $('bLevels').onclick = $('bPauseLevels').onclick = $('bWinLevels').onclick = () => Screens.go('levels');
+$('bMix').onclick = () => Screens.playMix();
+$('bRecipes').onclick = () => Lab.recipes();
+$('bRecipesOk').onclick = () => $('vRecipes').classList.remove('on');
 $('bSettings').onclick = $('bPauseSettings').onclick = () => Screens.go('settings');
 $('bBack').onclick = $('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
 $('lvList').addEventListener('scroll', () => Overview.draw(), { passive: true });

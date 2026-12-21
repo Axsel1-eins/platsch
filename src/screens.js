@@ -37,10 +37,10 @@ const Screens = {
 
   show(first) {                                           // Spielzustand sofort, das Bild wechselt hinter dem Farbvorhang
     const s = this.now;
-    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode']) $(id).classList.remove('on');
+    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes']) $(id).classList.remove('on');
     if (Ask.cancel) Ask.cancel();
     if (s !== 'game') { clearTimeout(Game.timer); confetti = []; Game.drop(); Runner.stop('left-game'); }
-    if (s === 'game') { if (Game.won) Game.load(); else Game.checkStuck(); }
+    if (s === 'game') { if (!Game.won) Game.checkStuck(); else if (Game.free === 'mix') Game.loadMix(); else Game.load(); }
     if (first || Prefs.calm || !Prefs.effects || document.hidden) { this.reveal(); return; }
     Curtain.start(this.up);
     document.body.classList.add('turning');
@@ -57,11 +57,12 @@ const Screens = {
     if (s === 'levels') Overview.show();
     if (s === 'settings') Settings.show();
     Curtain.open();
-    if (s === 'game') Special.introduce();
+    if (s === 'game' && !Lab.introduce()) Special.introduce();
   },
 
   play1() { if (this.now !== 'game') this.go('game'); },      // für die API: Spielfeld zeigen, ohne die Stellung zu ändern
   play() { if (Game.won || Game.free) Game.load(); this.go('game'); },
+  playMix() { if (Game.won || Game.free !== 'mix') Game.loadMix(); this.go('game'); },
   playLevel(level) {
     if (level > Store.data.max) return;
     if (level === Store.data.current.level) Game.load(); else Game.open({ level, free: 'replay' });
@@ -78,7 +79,7 @@ const Ask = {
     return new Promise(done => {
       const end = ok => { this.cancel = null; $('vAsk').classList.remove('on'); $('bAskYes').onclick = $('bAskNo').onclick = null; done(ok); };
       this.cancel = () => end(false);
-      $('aTitle').textContent = title; $('aText').textContent = text;
+      $('aIcon').hidden = !title.startsWith('Neu: '); $('aTitle').textContent = title; $('aText').textContent = text;
       $('bAskYes').textContent = yes; $('bAskNo').textContent = no || 'Abbrechen'; $('bAskNo').hidden = no === null;
       $('bAskYes').onclick = () => end(true); $('bAskNo').onclick = () => end(false);
       $('vAsk').classList.add('on'); $(no === null ? 'bAskYes' : 'bAskNo').focus({ preventScroll: true });
@@ -93,6 +94,7 @@ const Menu = {
     const d = Store.data, run = d.current.moves.length > 0;
     $('tPlay').textContent = d.current.level === 1 && !run ? 'Spielen' : 'Weiterspielen';
     $('tPlaySub').textContent = 'Level ' + d.current.level.toLocaleString('de-DE');
+    $('tMixSub').textContent = 'Level ' + d.mix.current.level.toLocaleString('de-DE');
     if (!this.glasses.length) this.glasses = [[0, 0, 7], [2, 3, 3], [1, 8, 8, 1], [5, 9], [6, 6, 2, 2], [4, 0, 4]].map(newGlass);
     this.layout();
   },

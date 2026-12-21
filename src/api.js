@@ -53,8 +53,8 @@ const Api = {
     const busy = [];
     glasses.forEach((g, i) => { if (g.role) busy.push(i); });
     return {
-      level: Game.free === 'position' ? null : Game.level, mode: Game.free === 'replay' ? 'replay' : Game.free ? 'free' : 'campaign', par: Game.par || null, capacity: CAP,
-      tubes: Game.tubes.map(t => t.slice()), specials: this.specials(), position: Position.write(Game.tubes),
+      level: Game.free === 'position' ? null : Game.level, mode: ['replay', 'mix'].includes(Game.free) ? Game.free : Game.free ? 'free' : 'campaign', par: Game.par || null, capacity: CAP,
+      tubes: Game.tubes.map(t => t.slice()), specials: this.specials(), orders: Game.tubes.mix ? Game.tubes.orders.slice() : null, position: Position.write(Game.tubes),
       moves: Game.hist.length, history: Game.hist.map(m => ({ from: m.a, to: m.b, amount: m.n })),
       busy, won: Game.won, stuck: !Game.won && !Logic.hasMoves(Game.tubes), engine: Game.engine
     };
@@ -87,7 +87,7 @@ const Api = {
     if (from !== to && kf === 'V') return bad('valve', Special.why(T, from));
     if (from === to) return bad('same-tube', 'Quelle und Ziel sind dasselbe Glas.');
     if (!T[from].length) return bad('empty-source', 'Glas ' + from + ' ist leer.');
-    if (Logic.done(T[from])) return bad('tube-done', 'Glas ' + from + ' ist schon fertig.');
+    if (Logic.closed(T, from)) return bad('tube-done', 'Glas ' + from + ' ist schon fertig.');
     if (T[to].length >= CAP) return bad('target-full', 'Glas ' + to + ' ist voll.');
     if (kt[0] === 'F' && Special.why(T, from, to)) return bad('filter', Special.why(T, from, to));
     return bad('color-mismatch', 'Die obersten Farben von Glas ' + from + ' und ' + to + ' sind verschieden.');

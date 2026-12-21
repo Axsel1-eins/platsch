@@ -14,7 +14,9 @@ const Game = {
     const c = Store.data.current;
     this.open(c);
   },
+  loadMix() { this.open(Object.assign({ free: 'mix' }, Store.data.mix.current)); },
   save() {
+    if (this.free === 'mix') Store.data.mix.current = this.won ? Store.beginMix(this.level + 1) : { level: this.level, extra: this.extra, moves: this.hist.map(m => [m.a, m.b]), engine: this.engine };
     if (!this.free) {
       Store.data.current = this.won
         ? Store.begin(this.level + 1)
@@ -25,7 +27,7 @@ const Game = {
   },
   open(o) {
     this.level = o.level; this.free = o.free || ''; this.engine = !!o.engine;
-    const made = o.tubes ? { tubes: o.tubes, par: 0, boss: false } : Levels.get(o.level, o.formula);
+    const made = this.free === 'mix' ? mixLevel(o.level) : o.tubes ? { tubes: o.tubes, par: 0, boss: false } : Levels.get(o.level, o.formula);
     this.start = made.tubes; this.par = made.par; this.boss = made.boss; this.formula = formulaOf(o.formula);
     this.colors = new Set(this.start.flat()).size;        // bestimmt, ob Muster oder Zeichen helfen
     if (o.extra) this.start.push([]);
@@ -33,8 +35,8 @@ const Game = {
     this.reset();
     for (const m of o.moves || []) {                      // gespeicherten Stand nachspielen, dabei jeden Zug prüfen
       if (!Array.isArray(m) || !Number.isInteger(m[0]) || !Number.isInteger(m[1]) || !Logic.legal(this.tubes, m[0], m[1])) break;
-      const n = Logic.amount(this.tubes, m[0], m[1]);
-      Logic.move(this.tubes, m[0], m[1], n); this.hist.push({ a: m[0], b: m[1], n });
+      const n = Logic.amount(this.tubes, m[0], m[1]), mix = Logic.mixes(this.tubes, m[0], m[1]);
+      Logic.move(this.tubes, m[0], m[1], n); this.hist.push({ a: m[0], b: m[1], n, mix });
     }
     this.won = Logic.won(this.tubes);
     this.build(true);
@@ -42,13 +44,14 @@ const Game = {
     Bus.emit('levelStart', { level: this.free === 'position' ? null : this.level, position: Position.write(this.tubes) });
     if (this.won) this.onIdle(); else this.checkStuck();
     if (!o.tubes) Levels.supply(Store.data.current.level);
-    Special.introduce();
+    if (!Lab.introduce()) Special.introduce();
   },
   next() {
     confetti = [];
+    if (this.free === 'mix') { this.loadMix(); return; }
     if (this.free === 'replay' && this.level + 1 < Store.data.current.level) this.open({ level: this.level + 1, free: 'replay' }); else this.load();
   },
-  title() { return this.free === 'position' ? 'Eigene Stellung' : (this.free === 'level' ? 'Freies ' : '') + (this.boss ? 'Boss-Level ' : 'Level ') + this.level; },
+  title() { return this.free === 'mix' ? 'Mischlabor ' + this.level : this.free === 'position' ? 'Eigene Stellung' : (this.free === 'level' ? 'Freies ' : '') + (this.boss ? 'Boss-Level ' : 'Level ') + this.level; },
   key() { return this.session + '/' + Position.write(this.tubes); },
   calm() { return !pours.length && !this.queue.length; },
   assisted() { if (!this.engine && !this.won) { this.engine = true; this.save(); } },
@@ -64,12 +67,15 @@ const Game = {
     for (const p of open) p.onCancel();
     glasses = this.tubes.map(t => newGlass(t));
     Special.sync();
+    this.corks(); Lab.sync();
     layout(true);
     if (intro && !Prefs.calm) glasses.forEach((g, i) => { g.alpha = 0; g.delay = i * .025; g.by = g.y = g.oy = g.hy - 34; });
   },
+  corks() { if (this.tubes.mix) glasses.forEach((g, i) => { const on = Logic.closed(this.tubes, i); if (!g.role && !on) { g.cork = 0; g.corkY = -46; } }); },
   ui() {
+    Lab.sync();
     $('tLevel').textContent = this.title();
-    $('bNext').textContent = this.free && this.free !== 'replay' ? 'Zurück zu Level ' + Store.data.current.level : 'Nächstes Level';
+    $('bNext').textContent = ['level', 'position'].includes(this.free) ? 'Zurück zu Level ' + Store.data.current.level : 'Nächstes Level';
     $('tLevel').classList.toggle('boss', this.boss);
     document.body.dataset.boss = String(this.boss);
     $('bEngine').hidden = !Runner.cur;
@@ -95,7 +101,7 @@ const Game = {
     if (this.sel < 0) {
       const say = Special.why(this.tubes, i);
       if (say) { g.wig = .5; Sound.bad(); toast(say); return; }
-      if (!this.tubes[i].length || Logic.done(this.tubes[i])) { g.wig = .5; Sound.drop(); return; }
+      if (!this.tubes[i].length || Logic.closed(this.tubes, i)) { g.wig = .5; Sound.drop(); return; }
       this.sel = i; setLift(g, 18); Sound.pick(); return;
     }
     const a = this.sel, A = glasses[a];
@@ -103,7 +109,7 @@ const Game = {
     if (a === i) { setLift(A, 0); Sound.drop(); return; }
     const n = Logic.amount(this.tubes, a, i);
     if (!n) {
-      const say = Special.why(this.tubes, a, i);
+      const say = Special.why(this.tubes, a, i) || Lab.why(this.tubes, a, i);
       A.lift = 0; A.wig = .5; Sound.bad(); if (say) toast(say);
       return;
     }
@@ -112,18 +118,22 @@ const Game = {
   pour(a, b, n, by, settled) {
     const c = this.tubes[a][this.tubes[a].length - 1];
     if (this.plan) { const m = this.plan[0]; if (m && m.a === a && m.b === b) this.plan.shift(); else this.plan = null; }
+    const mix = Logic.mixes(this.tubes, a, b);
     Logic.move(this.tubes, a, b, n);
-    this.hist.push({ a, b, n });
+    this.hist.push({ a, b, n, mix });
     this.won = Logic.won(this.tubes);
-    if (this.won && (!this.free || this.free === 'replay')) Store.result(this.level, this.hist.length, this.par, this.engine);
+    if (this.won && ['', 'replay', 'mix'].includes(this.free)) Store.result(this.level, this.hist.length, this.par, this.engine, this.free === 'mix');
     this.save(); this.ui();
     const info = { from: a, to: b, amount: n, color: c, by: by || 'player' };
     startPour(a, b, c, n, p => {
       // Beide Darstellungen haben jetzt genau n Einheiten bewegt; nur Rundungsreste (< 1e-6) verschwinden hier.
       p.A.layers = layersOf(this.tubes[a]); p.B.layers = layersOf(this.tubes[b]);
-      if (Logic.done(this.tubes[b])) { this.celebrate(p.B, c); Bus.emit('tubeDone', { tube: b, color: c }); }
+      const now = this.tubes[b][0];
+      if (Logic.closed(this.tubes, b)) { this.celebrate(p.B, now); Bus.emit('tubeDone', { tube: b, color: now }); }
+      this.corks();
       Special.sync(true);
     }, () => { Bus.emit('pourEnd', info); if (settled) settled(true); });
+    pours[pours.length - 1].mix = mix;
     pours[pours.length - 1].onCancel = () => { if (settled) settled(false); };
     Bus.emit('move', info);
   },
@@ -205,8 +215,13 @@ const Game = {
       if (!m) return;
       this.drop(); finishTransfers(); this.plan = null; $('vStuck').classList.remove('on');
       if (m.a === m.b) { this.whirl(m.a); this.stuckAt = ''; this.save(); return; }
+      if (m.mix) {                                        // Gemischtes trennt sich wieder
+        Logic.back(this.tubes, m);
+        for (const i of [m.a, m.b]) { const g = glasses[i]; g.layers = layersOf(this.tubes[i]); g.wig = .4; g.phiV += rand(-3, 3); g.cork = 0; g.corkY = -46; }
+        Sound.drop(); this.stuckAt = ''; this.save(); return;
+      }
       const c = this.tubes[m.b][this.tubes[m.b].length - 1], from = glasses[m.b], to = glasses[m.a];
-      Logic.move(this.tubes, m.b, m.a, m.n); Special.sync();
+      Logic.back(this.tubes, m); Special.sync();
       from.cork = 0; from.corkY = -46;
       from.phiV += rand(-2.500, 2.500); to.phiV += rand(-2.500, 2.500);
       // Ziel der Animation festhalten, falls sie vorzeitig beendet wird
@@ -253,6 +268,7 @@ const Game = {
   },
   thinking: false,
   giveUp() {                                              // kostenlos: Level beginnt beim nächsten Mal von vorn
+    if (this.free === 'mix') { Store.data.mix.current = Store.beginMix(this.level); this.load(); Screens.home(); return; }
     if (!this.free) Store.data.current = Store.begin(this.level);
     this.load(); Screens.go('levels');
   },
@@ -286,7 +302,7 @@ canvas.addEventListener('pointerdown', e => {
   if (Screens.now !== 'game') return;
   Special.hide();
   const x = e.clientX / view.s, y = e.clientY / view.s;
-  const spin = glasses.findIndex((g, i) => g.kind === 'Z' && !g.role && Math.hypot(x - g.hx, y - g.hy - DEPTH) < 19 && Logic.canSpin(Game.tubes, i));
+  const spin = glasses.findIndex((g, i) => g.kind === 'Z' && !g.role && Math.hypot(x - g.hx, y - g.hy - DEPTH) < BADGE_R * badgeScale() + 5 && Logic.canSpin(Game.tubes, i));
   if (spin >= 0 && (Game.sel < 0 || Game.sel === spin)) { if (Runner.cur) Game.tap(spin); else Game.spin(spin); return; }
   const best = glassAt(e);
   if (e.pointerType !== 'mouse') Special.hold(best);
@@ -308,6 +324,7 @@ window.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (Ask.cancel) Ask.cancel();
   else if ($('vCode').classList.contains('on')) $('vCode').classList.remove('on');
+  else if ($('vRecipes').classList.contains('on')) $('vRecipes').classList.remove('on');
   else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
   else Screens.back();
 });
@@ -315,6 +332,9 @@ window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'me
 
 $('bPlay').onclick = () => Screens.play();
 $('bLevels').onclick = $('bPauseLevels').onclick = $('bWinLevels').onclick = () => Screens.go('levels');
+$('bMix').onclick = () => Screens.playMix();
+$('bRecipes').onclick = () => Lab.recipes();
+$('bRecipesOk').onclick = () => $('vRecipes').classList.remove('on');
 $('bSettings').onclick = $('bPauseSettings').onclick = () => Screens.go('settings');
 $('bBack').onclick = $('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
 $('lvList').addEventListener('scroll', () => Overview.draw(), { passive: true });

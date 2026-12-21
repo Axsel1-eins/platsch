@@ -349,9 +349,14 @@ function stepPourFlow(p) {
 
 function land(p, q) {
   const B = p.B;
-  let top = B.layers[B.layers.length - 1];
-  if (!top || top.c !== p.c) { top = { c: p.c, v: 0 }; B.layers.push(top); }
-  top.v += q.dv; p.arrived += q.dv;
+  const c = p.mix ? p.mix[2] : p.c;
+  let top = B.layers[B.layers.length - 1], dv = q.dv;
+  if (!top || top.c !== c) { top = { c, v: 0 }; B.layers.push(top); }
+  if (p.mix) {                                            // die Farbe darunter wird verbraucht, das Gemisch wächst doppelt so schnell
+    const y = B.layers[B.layers.length - 2];
+    if (y && y.c === p.mix[1]) { const used = Math.min(y.v, q.dv); y.v -= used; dv += used; if (y.v < 1e-7) B.layers.splice(B.layers.length - 2, 1); }
+  }
+  top.v += dv; p.arrived += q.dv;
   const f = q.dv * UNIT / (QMAX * DT);                    // 0..1 relative Stärke
   kick(B, q.x, -rand(6, 24) * f);
   B.phiV += p.dir * rand(-.10, .16) * f;

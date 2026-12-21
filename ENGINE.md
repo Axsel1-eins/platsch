@@ -63,6 +63,8 @@ Frei geladene Level und Stellungen ändern den gespeicherten Fortschritt nicht. 
 
 Beispiel: `4:0011/L11100/V/`. Zusätzliche Fehler bei `move`: `locked`, `valve`, `filter`.
 
+**Mischlabor** (`mode` ist `mix`): `orders` nennt die gesuchten Farben, sonst ist es `null`. Trifft eine Farbe auf eine andere, mit der sie sich mischen lässt, verbraucht der Zug `amount` Einheiten von beiden und ergibt `2 × amount` der neuen Farbe: 6+2=3, 2+4=5, 6+4=7, 6+10=8, 4+10=14. Der Stellungstext beginnt mit den Aufträgen, z. B. `4M36:…`. Die Beispiel-Engines kennen das Mischen noch nicht, `solve()` und `autoplay()` schon.
+
 **Ereignisse:** `levelStart`, `move`, `pourEnd`, `tubeDone`, `win`, `stuck`
 
 **Fehlercodes** (`error.code`): `bad-index`, `same-tube`, `empty-source`, `tube-done`, `target-full`, `color-mismatch`, `busy`, `game-over`, `cancelled`, `bad-position`, `bad-argument`, `bad-event`, `bad-address`, `denied`, `no-connection`, `not-won`, `timeout`

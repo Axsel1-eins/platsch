@@ -25,6 +25,7 @@
   <button id="bSound" type="button" aria-label="Ton ausschalten"></button>
   <button id="bPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
   </div>
+  <div id="orders" hidden><span id="orderList"></span><button id="bRecipes" type="button">Rezepte</button></div>
 </header>
 
 <footer>
@@ -34,7 +35,7 @@
   <button class="tool" id="bExtra" type="button"><svg viewBox="0 0 24 24"><path d="M5 3h8M6.500 3v14a2.500 2.500 0 0 0 5 0V3"/><path d="M18 8v6M15 11h6"/></svg>Extra-Glas</button>
 </footer>
 
-<div id="info" role="tooltip"><b id="iName"></b><span id="iText"></span></div>
+<div id="info" role="tooltip"><canvas id="iIcon"></canvas><div><b id="iName"></b><span id="iText"></span></div></div>
 
 <main class="screen" id="sMenu" hidden>
   <div id="menuCol">
@@ -42,7 +43,10 @@
     <div id="menuGap"></div>
     <nav>
       <button class="big" id="bPlay" type="button"><b id="tPlay">Spielen</b><small id="tPlaySub"></small></button>
-      <button class="wideb" id="bLevels" type="button">Levelübersicht</button>
+      <div class="two">
+        <button class="wideb" id="bLevels" type="button">Levelübersicht</button>
+        <button class="wideb" id="bMix" type="button"><b>Mischlabor</b><small id="tMixSub"></small></button>
+      </div>
       <button class="wideb" id="bSettings" type="button">Einstellungen</button>
     </nav>
   </div>
@@ -113,6 +117,15 @@
   </div>
 </div>
 
+<div class="veil" id="vRecipes" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+  <div class="card">
+    <h2 id="rTitle">Farben mischen</h2>
+    <p>Gieße eine Grundfarbe auf eine andere. Gleich viele Einheiten verbinden sich. Oben siehst du, welche Farben je ein volles Glas brauchen.</p>
+    <div id="rList"></div>
+    <div class="row"><button class="main" id="bRecipesOk" type="button">Verstanden</button></div>
+  </div>
+</div>
+
 <div class="veil" id="vCode" role="dialog" aria-modal="true" aria-labelledby="cTitle">
   <div class="card">
     <h2 id="cTitle"></h2>
@@ -124,6 +137,7 @@
 
 <div class="veil" id="vAsk" role="dialog" aria-modal="true" aria-labelledby="aTitle">
   <div class="card">
+    <canvas id="aIcon" hidden></canvas>
     <h2 id="aTitle">Engine verbinden?</h2>
     <p id="aText"></p>
     <div class="row">

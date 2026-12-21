@@ -9,10 +9,21 @@ const Store = {
   fresh() {
     return {
       v: 2, sound: true, settings: { effects: true, calm: null, labels: 'auto' },
-      current: this.begin(1), max: 1, known: [], results: {}
+      current: this.begin(1), max: 1, known: [], results: {}, mix: { current: this.beginMix(1), max: 1, results: {} }
     };
   },
   begin(level) { return { level: Math.min(level, LEVEL_MAX), formula: LEVEL_FORMULA, extra: false, moves: [], engine: false }; },
+  beginMix(level) { return { level: Math.min(level, LEVEL_MAX), extra: false, moves: [], engine: false }; },
+  moves(list) { return (Array.isArray(list) ? list : []).filter(m => Array.isArray(m) && Number.isInteger(m[0]) && Number.isInteger(m[1])).map(m => [m[0], m[1]]); },
+  results(list, max) {
+    const out = {};
+    for (const k of Object.keys(list && typeof list === 'object' ? list : {})) {
+      const r = list[k];
+      if (!/^[1-9]\d{0,9}$/.test(k) || +k > max || !r || !Number.isInteger(r.moves) || r.moves < 1) continue;
+      out[k] = { moves: r.moves, stars: [1, 2, 3].includes(r.stars) ? r.stars : 1, engine: !!r.engine };
+    }
+    return out;
+  },
   level(x) { return Number.isInteger(x) && x > 0 && x <= LEVEL_MAX ? x : 1; },
   parse(text) { try { const d = JSON.parse(text); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; } catch (e) { return null; } },
   read(key) { try { return this.parse(localStorage.getItem(key)); } catch (e) { return null; } },
@@ -32,17 +43,17 @@ const Store = {
       if (begun) {                                        // Angefangenes in der Fassung zu Ende spielen, in der es begonnen wurde
         d.current.formula = cur.formula === undefined ? 1 : formulaOf(cur.formula);
         d.current.extra = !!cur.extra; d.current.engine = !!cur.engine;
-        d.current.moves = (Array.isArray(cur.moves) ? cur.moves : []).filter(m => Array.isArray(m) && Number.isInteger(m[0]) && Number.isInteger(m[1])).map(m => [m[0], m[1]]);
+        d.current.moves = this.moves(cur.moves);
       }
     }
-    d.known = Array.isArray(s.known) ? ['L', 'F', 'V', 'Z'].filter(k => s.known.includes(k)) : [];
+    d.known = Array.isArray(s.known) ? ['L', 'F', 'V', 'Z', 'M'].filter(k => s.known.includes(k)) : [];
     d.max = Math.max(this.level(s.max), d.current.level);
-    if (s.results && typeof s.results === 'object') {
-      for (const k of Object.keys(s.results)) {
-        const r = s.results[k];
-        if (!/^[1-9]\d{0,9}$/.test(k) || +k > d.max || !r || !Number.isInteger(r.moves) || r.moves < 1) continue;
-        d.results[k] = { moves: r.moves, stars: [1, 2, 3].includes(r.stars) ? r.stars : 1, engine: !!r.engine };
-      }
+    d.results = this.results(s.results, d.max);
+    const m = s.mix, mc = m && m.current;
+    if (mc && typeof mc === 'object') {
+      d.mix.current = Object.assign(this.beginMix(this.level(mc.level)), { extra: !!mc.extra, engine: !!mc.engine, moves: this.moves(mc.moves) });
+      d.mix.max = Math.max(this.level(m.max), d.mix.current.level);
+      d.mix.results = this.results(m.results, d.mix.max);
     }
     return d;
   },
@@ -63,10 +74,10 @@ const Store = {
 
   stars(moves, par) { return moves <= Math.ceil(par * 1.05) ? 3 : moves <= Math.ceil(par * 1.35) ? 2 : 1; },
   // Selbst gelöst zählt mehr als mit Engine gelöst, danach entscheidet die Zugzahl.
-  result(level, moves, par, engine) {
-    const r = this.data.results[level], n = { moves, stars: this.stars(moves, par), engine };
-    if (!r || (r.engine && !engine) || (r.engine === engine && moves < r.moves)) this.data.results[level] = n;
-    this.data.max = Math.max(this.data.max, Math.min(level + 1, LEVEL_MAX));
+  result(level, moves, par, engine, mix) {
+    const box = mix ? this.data.mix : this.data, r = box.results[level], n = { moves, stars: this.stars(moves, par), engine };
+    if (!r || (r.engine && !engine) || (r.engine === engine && moves < r.moves)) box.results[level] = n;
+    box.max = Math.max(box.max, Math.min(level + 1, LEVEL_MAX));
   }
 };
 

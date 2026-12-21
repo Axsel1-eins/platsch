@@ -288,7 +288,7 @@ Gute Idee, wenn jede Fähigkeit eindeutig, ohne Zufall und am Glas sofort erkenn
 | Gelb + Blau | Grün |
 | Rot + Blau | Violett |
 | Rot + Weiß | Pink |
-| Blau + Weiß | Taubenblau |
+| Blau + Weiß | Hellblau |
 
 - **Aufträge:** Oben stehen die gesuchten Farben. Gewonnen ist, wenn jede davon ein volles Glas hat. Gemischte Farben lassen sich nicht weiter mischen.
 - Die Einheiten gehen immer genau auf. Jedes Level wird vorher gelöst, und wer sich vermischt hat, kann rückgängig machen.
@@ -299,3 +299,10 @@ Gute Idee, wenn jede Fähigkeit eindeutig, ohne Zufall und am Glas sofort erkenn
 - Taucht eine Art zum ersten Mal auf, erklärt ein Fenster ihre Fähigkeit, einmal pro Art.
 - Danach zeigt jedes Spezialglas seine Erklärung beim Darüberfahren mit der Maus, am Handy durch langes Drücken. Die Erklärung passt zum Zustand: wie viele Gläser dem Schloss fehlen, welche Farbe der Filter nimmt, ob die Zentrifuge schon benutzt ist.
 - Langes Drücken löst keinen Zug aus.
+
+## 18. Symbole der Spezialgläser
+
+- Jede Art hat eine eigene Form, nicht nur eine eigene Farbe: Vorhängeschloss mit Ketten und Zahl, Trichter in der erlaubten Farbe, Pfeil auf eine Klappe, zwei kreisende Pfeile.
+- Plastische Plaketten mit Rand, Glanz und Schatten. Auf kleinen Gläsern werden sie im Verhältnis größer, damit sie am Handy lesbar bleiben.
+- Ein leeres Filterglas zeigt innen zusätzlich blass das Zeichen seiner Farbe. Eine benutzte Zentrifuge wird grau und bekommt einen Haken.
+- Dasselbe Symbol steht groß in der Erklärung.
