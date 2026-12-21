@@ -123,7 +123,7 @@ const Menu = {
       this.s = Math.max(.2, Math.min(view.cw / (n * 62 + 24), (r.height - 16) / 196));
       for (let i = 0; i < n; i++) spots.push([view.cw / 2 + (i - (n - 1) / 2) * Math.min(66 * this.s, view.cw / n), r.top + r.height / 2 - 86 * this.s + (i % 2 ? 7 : -7) * this.s]);
     }
-    this.col = wide ? rect($('menuCol')) : null; this.rects = Drips.layout();
+    this.col = wide ? rect($('menuCol')) : null; this.rects = Ledges.layout();
     Pool.fit(); Acts.reset(all);
     all.forEach((g, i) => {
       g.off = !spots[i]; g.no = i;
@@ -153,7 +153,6 @@ const Menu = {
     own(); for (const g of show) if (moving(g)) drawGlass(g, a, -2);
     px(); Acts.drawShards(c);
     if (Prefs.effects) Pool.draw(c, .94);
-    Drips.draw(t);
   },
   jolt(g, v) {
     g.phiV += v * (Math.random() < .5 ? -1 : 1);

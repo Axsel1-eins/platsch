@@ -258,7 +258,7 @@ Gute Idee, wenn jede Fähigkeit eindeutig, ohne Zufall und am Glas sofort erkenn
 ## 14. Farbkreislauf im Hintergrund
 
 - **Strahlen** kommen direkt vom oberen Bildrand, ohne Trichter. Jeder versiegt nach einer Weile und kommt in einer anderen Farbe wieder.
-- **Über die Knöpfe:** Im Startmenü rinnt Farbe auch über die Knöpfe: Sie trifft oben auf, breitet sich aus, schlängelt sich hinunter und fällt ins Becken weiter. Die Schrift liegt immer darüber und bleibt lesbar, die Knöpfe lassen sich normal antippen.
+- **Über eine Taste:** Das Menü ist wie von der Seite gesehen, Farbe kann weder vor noch hinter einer Taste vorbei. Sie landet oben auf der ersten Taste, läuft dort zur Seite, über die Ecke und fällt neben den Tasten ins Becken. So berührt sie immer nur eine Taste. Ein dicker Schwall teilt sich nach beiden Seiten. Scherben rutschen genauso ab.
 - **Becken** am unteren Rand fängt alles auf, hat echte Wellen und nimmt an jeder Stelle die Farbe an, die dort hineinläuft. Der Pegel steigt durch Zufluss und sinkt langsam wieder. Antippen macht Wellen und Spritzer.
 - **Kräftige Reaktion:** Je dicker der Strahl oder größer der Schwall, desto höher Wellen und Spritzer. Unter der Oberfläche breiten sich Farbwolken aus.
 - **Mischen wie beim Malen:** Treffen sich Farben im Becken, mischen sie sich mit Rot, Gelb und Blau als Grundlage. Blau und Gelb ergeben Grün, nicht Grau.
