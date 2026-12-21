@@ -326,5 +326,5 @@ Auftrag: Der Teil des Online-Modus, der ohne Konto und ohne Server geht, kommt v
 | Münzen, Boni, tägliche Belohnung, Shop, Skins | fertig |
 | Generator, Editor, eigene Level, Teilen per Link | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
-| GitHub Pages, installierbare App | vorbereitet, Veröffentlichung wartet auf das OK des Besitzers |
+| GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/water-sort-puzzle/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |
