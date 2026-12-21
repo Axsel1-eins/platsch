@@ -306,3 +306,25 @@ Gute Idee, wenn jede Fähigkeit eindeutig, ohne Zufall und am Glas sofort erkenn
 - Plastische Plaketten mit Rand, Glanz und Schatten. Auf kleinen Gläsern werden sie im Verhältnis größer, damit sie am Handy lesbar bleiben.
 - Ein leeres Filterglas zeigt innen zusätzlich blass das Zeichen seiner Farbe. Eine benutzte Zentrifuge wird grau und bekommt einen Haken.
 - Dasselbe Symbol steht groß in der Erklärung.
+
+## 19. Duelle per Link und Tagesrätsel (ohne Server)
+
+Auftrag: Der Teil des Online-Modus, der ohne Konto und ohne Server geht, kommt vor den Live-Partien.
+
+- Ein Duell ist ein Link mit Level und Läufen. Wer ihn öffnet, spielt dasselbe Level gegen die aufgezeichneten Läufe, die als kleine Spielfelder mitlaufen. Danach geht der Link mit dem eigenen Lauf weiter, für bis zu 8 Spieler.
+- Zwei Arten: Wettrennen (Zeit) und Sparsam (Züge). Bei Gleichstand entscheidet der andere Wert.
+- Fair: Engine-API gesperrt (`locked-online`), keine Tipps und Boni, für alle 3 Rückgängig. Das Level erscheint erst nach dem Countdown.
+- Es zählt nur das Zugprotokoll. Jedes wird mit der eigenen Logik nachgespielt; ungültige, unfertige oder unmöglich schnelle Läufe werden abgelehnt.
+- Tagesrätsel: ein Level je Kalendertag, für alle gleich, einmal täglich 40 Münzen. Der eigene Rekord läuft beim nächsten Versuch mit.
+- Grenze: Ob jemand vorher geübt hat, lässt sich ohne Server nicht erkennen. Das prüfen erst die Live-Partien aus Abschnitt 7.
+
+## Stand
+
+| Etappe | Stand |
+|---|---|
+| Engine-API, Menü, Levelübersicht, unendliche Level, Farben, Spezialgläser, Mischlabor | fertig |
+| Münzen, Boni, tägliche Belohnung, Shop, Skins | fertig |
+| Generator, Editor, eigene Level, Teilen per Link | fertig |
+| Duelle per Link, Tagesrätsel | fertig |
+| GitHub Pages, installierbare App | vorbereitet, Veröffentlichung wartet auf das OK des Besitzers |
+| Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

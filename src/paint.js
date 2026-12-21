@@ -16,7 +16,7 @@ const Paint = {
   },
   // Verteilt neue Farben an die Knöpfe; läuft bei jedem Bildschirmwechsel.
   buttons() {
-    for (const id of ['bPlay', 'bLevels', 'bMix', 'bShop', 'bLook', 'bBuild', 'bSettings', 'bBdBack', 'bEdBack', 'bMake', 'bEPlay', 'bRecipesOk', 'bDaily', 'bGift', 'bShBack', 'bLkBack', 'bLkBuy', 'bKSave', 'bBack', 'bLvBack', 'bSetBack', 'bUndo', 'bRestart', 'bHint', 'bExtra', 'bSound', 'bPause', 'bNext', 'bResume', 'bStuckUndo', 'bAskYes', 'bCodeOk']) this.color($(id), this.next());
+    for (const id of ['bPlay', 'bLevels', 'bMix', 'bShop', 'bLook', 'bBuild', 'bDuel', 'bSettings', 'bDuBack', 'bDuNew', 'bDuDaily', 'bDSend', 'bBdBack', 'bEdBack', 'bMake', 'bEPlay', 'bRecipesOk', 'bDaily', 'bGift', 'bShBack', 'bLkBack', 'bLkBuy', 'bKSave', 'bBack', 'bLvBack', 'bSetBack', 'bUndo', 'bRestart', 'bHint', 'bExtra', 'bSound', 'bPause', 'bNext', 'bResume', 'bStuckUndo', 'bAskYes', 'bCodeOk']) this.color($(id), this.next());
   },
   color(e, c) {
     e.style.setProperty('--paint', COLORS[c]);

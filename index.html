@@ -160,6 +160,13 @@
   .day:last-child { grid-column: span 2; background: rgba(255, 190, 40, .25); } .day.now { outline: 3px solid #ffd23e; } .day.done { opacity: .5; } .day i { position: absolute; right: 5px; top: 4px; color: #7dffb0; font: 800 14px system-ui; }
   #wCoins { margin: -8px 0 4px; font-size: 22px; font-weight: 800; color: var(--accent); } .card #wWhy { font-size: 14.5px; margin-bottom: 16px; } #wWhy:empty { display: none; }
   .card input { width: 100%; min-height: 48px; margin-bottom: 14px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(12, 6, 36, .6); color: var(--ink); font: 700 17px system-ui, sans-serif; user-select: text; -webkit-user-select: text; }
+  .corner { display: flex; gap: 9px; } #bSettings { width: 46px; height: 46px; display: grid; place-items: center; }
+  #rivals { flex: 1 0 100%; display: flex; gap: 8px; overflow-x: auto; } #rivals[hidden] { display: none; }
+  .rival { flex: none; padding: 5px 8px; border-radius: 10px; background: rgba(28, 13, 66, .78); font-size: 12.5px; line-height: 1.25; } .rival b, .rival small { display: block; white-space: nowrap; } .rival canvas { position: static; display: block; height: 30px; margin: 2px 0; } .rival small { font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  #vCount { background: #170b3c; z-index: 60; } #tCount { font: 900 130px/1 system-ui, sans-serif; color: #ffd23e; }
+  #dTable { margin: 0 0 14px; } #dTable div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 10px; font-size: 15.5px; font-variant-numeric: tabular-nums; } #dTable .me { background: rgba(255, 210, 62, .2); }
+  #uCoins { margin: -8px 0 12px; font-size: 22px; font-weight: 800; color: var(--accent); }
+  .panel .first { margin: 0 4px 8px; } .seg.pair { grid-template-columns: 1fr 1fr; padding-bottom: 12px; } .two.gap { margin: 14px 0; } .two.gap [hidden] { display: none; }
   .panel { padding: 14px 16px 6px; border-radius: 16px; background: rgba(28, 13, 66, .82); border: 1px solid var(--line); }
   .slide { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-bottom: 12px; font-size: 16px; font-weight: 700; } .slide b { font-size: 20px; font-variant-numeric: tabular-nums; }
   .slide input { grid-column: span 2; width: 100%; height: 36px; margin: 0; accent-color: #ffd23e; touch-action: pan-y; }
@@ -272,6 +279,7 @@
   <button id="bSound" type="button" aria-label="Ton ausschalten"></button>
   <button id="bPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
   </div>
+  <div id="rivals" hidden></div>
   <div id="orders" hidden><span id="orderList"></span><button id="bRecipes" type="button">Rezepte</button></div>
 </header>
 
@@ -285,7 +293,7 @@
 <div id="info" role="tooltip"><canvas id="iIcon"></canvas><div><b id="iName"></b><span id="iText"></span></div></div>
 
 <main class="screen" id="sMenu" hidden>
-  <div id="menuTop"><span class="coins"><i></i><span id="tCoins">0</span></span><button id="bGift" type="button" aria-label="Tägliche Belohnung"><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-5-7-4-6-1 .5 1 3 1 6 1zM12 7c2-5 7-4 6-1-.5 1-3 1-6 1z"/></svg></button></div>
+  <div id="menuTop"><span class="coins"><i></i><span id="tCoins">0</span></span><span class="corner"><button id="bSettings" type="button" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500a2.500 2.500 0 1 0 .01 0M8 14.500a2.500 2.500 0 1 0 .01 0"/></svg></button><button id="bGift" type="button" aria-label="Tägliche Belohnung"><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-5-7-4-6-1 .5 1 3 1 6 1zM12 7c2-5 7-4 6-1-.5 1-3 1-6 1z"/></svg></button></span></div>
   <div id="menuCol">
     <h1 aria-label="Water Sort Puzzle"><span id="hWater" aria-hidden="true">Water Sort</span> <span id="hPuzzle" aria-hidden="true">Puzzle</span></h1>
     <div id="menuGap"></div>
@@ -300,8 +308,8 @@
         <button class="wideb" id="bLook" type="button">Umkleide</button>
       </div>
       <div class="two">
+        <button class="wideb" id="bDuel" type="button">Duelle</button>
         <button class="wideb" id="bBuild" type="button">Bauen</button>
-        <button class="wideb" id="bSettings" type="button">Einstellungen</button>
       </div>
     </nav>
   </div>
@@ -390,6 +398,23 @@
   </div>
 </main>
 
+<main class="screen sheet" id="sDuel" hidden>
+  <div class="bar"><button class="back" id="bDuBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Duelle</h2></div>
+  <div class="opts">
+    <div class="panel"><h3 class="first">Tagesrätsel <span id="duDay"></span></h3><p class="note" id="duDaily"></p><button class="act" id="bDuDaily" type="button">Tagesrätsel spielen</button></div>
+    <h3>Freunde herausfordern</h3>
+    <div class="panel">
+      <p class="note">Spiel ein Level und schick deinen Lauf als Link. Zu zweit, zu dritt oder bis zu acht: Alle treten gegen die Läufe an, die schon drin sind.</p>
+      <div class="seg three" role="radiogroup" aria-label="Größe"><button id="duSize0" type="button" role="radio">Klein</button><button id="duSize1" type="button" role="radio">Mittel</button><button id="duSize2" type="button" role="radio">Groß</button></div>
+      <div class="seg pair" role="radiogroup" aria-label="Art"><button id="duMode-z" type="button" role="radio">Wettrennen</button><button id="duMode-s" type="button" role="radio">Sparsam</button></div>
+      <p class="note" id="duNote"></p>
+      <button class="act" id="bDuNew" type="button">Duell beginnen</button>
+    </div>
+    <div class="two gap"><button class="act soft" id="bDuPaste" type="button">Link oder Code einfügen</button><button class="act soft" id="bDuLast" type="button">Letztes Duell weiterschicken</button></div>
+    <p class="note">Im Duell sind Engine, Tipps und Boni gesperrt. Jeder hat 3 Rückgängig.</p>
+  </div>
+</main>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <div class="veil" id="vWin" role="dialog" aria-modal="true" aria-labelledby="wTitle">
@@ -454,6 +479,19 @@
     <p>Speichere, was du gerade trägst, oder lege den gespeicherten Look an.</p>
     <input id="kName" maxlength="18" autocomplete="off" aria-label="Name des Looks">
     <div class="row"><button class="main" id="bKSave" type="button">Speichern</button><button id="bKWear" type="button">Anlegen</button><button id="bKNo" type="button">Schließen</button></div>
+  </div>
+</div>
+
+<div class="veil" id="vCount" role="status"><div id="tCount"></div></div>
+
+<div class="veil" id="vDuel" role="dialog" aria-modal="true" aria-labelledby="uTitle">
+  <div class="card">
+    <h2 id="uTitle"></h2>
+    <p id="uText"></p>
+    <div id="uCoins" hidden></div>
+    <div id="dTable"></div>
+    <input id="dNick" maxlength="12" autocomplete="off" placeholder="Spitzname für den Link" aria-label="Spitzname, bitte kein echter Name">
+    <div class="row"><button class="main" id="bDSend" type="button">Herausfordern</button><button id="bDEnd" type="button">Fertig</button></div>
   </div>
 </div>
 
@@ -1036,7 +1074,7 @@ const Store = {
     return {
       v: 2, sound: true, settings: { effects: true, calm: null, labels: 'auto' },
       current: this.begin(1), max: 1, known: [], results: {}, mix: { current: this.beginMix(1), max: 1, results: {} },
-      wallet: Wallet.fresh(), own: [], look: Look.fresh(), looks: Look.cleanSaved(null, []), wild: false, mine: []
+      wallet: Wallet.fresh(), own: [], look: Look.fresh(), looks: Look.cleanSaved(null, []), wild: false, mine: [], duel: Duel.clean(null)
     };
   },
   begin(level) { return { level: Math.min(level, LEVEL_MAX), formula: LEVEL_FORMULA, extra: false, moves: [], engine: false }; },
@@ -1083,7 +1121,7 @@ const Store = {
       d.mix.results = this.results(m.results, d.mix.max);
     }
     d.wallet = Wallet.clean(s.wallet, d.results);
-    d.own = Look.cleanOwn(s.own); d.look = Look.clean(s.look, d.own); d.looks = Look.cleanSaved(s.looks, d.own); d.wild = s.wild === true; d.mine = Mine.clean(s.mine);
+    d.own = Look.cleanOwn(s.own); d.look = Look.clean(s.look, d.own); d.looks = Look.cleanSaved(s.looks, d.own); d.wild = s.wild === true; d.mine = Mine.clean(s.mine); d.duel = Duel.clean(s.duel);
     return d;
   },
   load() {
@@ -2075,8 +2113,8 @@ const Wallet = {
   get free() { return ['level', 'position', 'own'].includes(Game.free); },          // eigene und frei geladene Level kosten nichts
   today() { const d = new Date(), p = v => String(v).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); },
   days(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); },
-  has(k) { return this.free || this.data.bag[k] > 0; },
-  use(k) { if (!this.free && this.data.bag[k] > 0) { this.data.bag[k]--; Store.flush(); this.show(); } },
+  has(k) { if (Game.free === 'duel') return k === 'undo' && Duel.on && !Duel.waiting && Duel.undos > 0; return this.free || this.data.bag[k] > 0; },
+  use(k) { if (Game.free === 'duel') { Duel.undos--; this.show(); } else if (!this.free && this.data.bag[k] > 0) { this.data.bag[k]--; Store.flush(); this.show(); } },
   earn(n) { this.data.coins = Math.min(MAX_COINS, this.data.coins + n); Store.flush(); this.show(); },
   pay(n) {
     if (this.data.coins < n) return false;
@@ -2106,6 +2144,7 @@ const Wallet = {
   // Knopf gedrückt: hat man den Bonus nicht, wird er angeboten
   async press(k, act) {
     if (this.has(k)) { act(); return; }
+    if (Game.free === 'duel') { if (Duel.on && !Duel.waiting) toast('Im Duell hat jeder genau ' + Runs.UNDOS + ' Rückgängig und sonst keine Boni.'); return; }
     const b = BONUS[k], have = this.data.coins, title = 'Kein ' + b.name + ' mehr';
     if (have < b.price) { await Ask.open(title, 'Einmal ' + b.name + ' kostet ' + coinText(b.price) + ', du hast ' + have.toLocaleString('de-DE') + '. Münzen bekommst du für gelöste Level und jeden Tag als Geschenk.', 'Alles klar', null); return; }
     if (!await Ask.open(title, b.text + ' Du hast ' + coinText(have) + '.', 'Für ' + b.price + ' kaufen')) return;
@@ -2165,7 +2204,7 @@ const Wallet = {
     for (const id of ['tCoins', 'shCoins', 'lkCoins']) $(id).textContent = n;
     $('bGift').classList.toggle('ready', this.gift());
     for (const [k, id] of [['undo', 'nUndo'], ['restart', 'nRestart'], ['hint', 'nHint'], ['extra', 'nExtra']]) {
-      const e = $(id), v = this.data.bag[k]; e.hidden = this.free; e.textContent = v > 99 ? '99+' : v ? String(v) : '+'; e.classList.toggle('none', !v);
+      const e = $(id), duel = Game.free === 'duel', v = duel ? Duel.undos : this.data.bag[k]; e.hidden = this.free || duel && k !== 'undo'; e.textContent = v > 99 ? '99+' : v ? String(v) : '+'; e.classList.toggle('none', !v);
     }
     if (Screens.seen === 'shop') this.shop();
   },
@@ -2561,7 +2600,7 @@ const Special = {
   },
   // Beim ersten Auftauchen einer Art erklärt ein Fenster, was sie kann.
   introduce() {
-    if (Screens.seen !== 'game' || Game.free === 'level' || Game.free === 'position' || !Game.start.kinds) return;
+    if (Screens.seen !== 'game' || Game.free === 'level' || Game.free === 'position' || Game.free === 'duel' || !Game.start.kinds) return;
     const k = Game.start.kinds.map(x => x && x[0]).find(x => x && !Store.data.known.includes(x));
     if (!k) return;
     Store.data.known.push(k); Store.flush();
@@ -2974,9 +3013,14 @@ const Share = {
     t.value = link; t.readOnly = true; $('bCodeOk').textContent = 'Kopieren'; $('bCodeOk').onclick = () => Settings.copy(t);
     $('vCode').classList.add('on'); t.focus({ preventScroll: true }); t.select();
   },
+  duel(code) {
+    this.show('', ''); const l = window.location, t = $('cText');
+    $('cTitle').textContent = 'Zum Duell herausfordern'; t.value = l && /^https?:$/.test(l.protocol) ? l.origin + l.pathname + '#' + code : code;
+    $('cInfo').textContent = 'Wer den Link öffnet, spielt dasselbe Level gegen alle Läufe darin. Danach lässt er sich mit dem eigenen Lauf weiterschicken, für bis zu ' + Runs.MAX + ' Spieler.' + (t.value === code ? ' Den Code fügen andere unter „Duelle“ ein.' : ''); t.select();
+  },
   ask() {
     const t = $('cText');
-    $('cTitle').textContent = 'Level öffnen'; $('cInfo').textContent = 'Füge einen Link oder Code ein. Das Level wird zuerst auf Lösbarkeit geprüft.';
+    $('cTitle').textContent = 'Link öffnen'; $('cInfo').textContent = 'Füge einen Link oder Code ein. Level und Duelle werden zuerst geprüft.';
     t.value = ''; t.readOnly = false; $('bCodeOk').textContent = 'Prüfen';
     $('bCodeOk').onclick = () => this.open(t.value).then(ok => { if (ok) $('vCode').classList.remove('on'); });
     $('vCode').classList.add('on'); t.focus({ preventScroll: true });
@@ -2995,6 +3039,7 @@ const Share = {
   run: 0,
   async open(input) {
     const run = ++this.run;
+    if (/(?:^|[#&?\s])duell=/.test(input)) return Duel.accept(input);
     let q;
     try { q = this.read(input); } catch (e) { toast('Kein gültiges Level: ' + e.message); return false; }
     toast('Das Level wird geprüft …');
@@ -3009,9 +3054,220 @@ const Share = {
   },
   arrive() {                                              // Seite über einen geteilten Link geöffnet
     const l = window.location, h = l && l.hash || '';
-    if (!/^#level=/.test(h)) return;
+    if (!/^#(level|duell)=/.test(h) || Duel.on) return;
     Screens.record('replaceState', l.pathname + l.search);  // beim Neuladen nicht noch einmal fragen
     this.open(h);
+  }
+};
+
+/* =====================================================================
+   DUELLE PER LINK UND TAGESRÄTSEL  –  gegen aufgezeichnete Läufe, ohne Server
+   Ein Lauf ist ein Zugprotokoll mit Zeiten in Zehntelsekunden. Es zählt nie eine
+   gemeldete Zeit, sondern nur das Protokoll, nachgespielt mit derselben Logik.
+   Züge: [Quelle, Ziel, Zeit], Rückgängig: [-1, -1, Zeit]
+   ===================================================================== */
+const nickOf = s => (typeof s === 'string' ? s : '').replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12);
+const clockText = t => Math.floor(t / 600) + ':' + String(Math.floor(t / 10) % 60).padStart(2, '0') + ',' + t % 10;
+
+const Runs = {
+  UNDOS: 3, MAX: 8, LONGEST: 300, FASTEST: .8,            // höchstens so viele Läufe und Einträge; kein Mensch ist schneller als 0,08 s je Zug
+  // Spielt ein Protokoll nach: { time, count, frames } oder ein Fehler mit Begründung
+  check(text, moves) {
+    const T = Position.read(text), hist = [], frames = [{ t: 0, tubes: Logic.copy(T) }];
+    let undos = 0, t = 0;
+    if (!Array.isArray(moves) || !moves.length || moves.length > this.LONGEST) throw new Error('Das Protokoll ist leer oder zu lang.');
+    moves.forEach(([a, b, at], i) => {
+      if (!Number.isInteger(at) || at < t) throw new Error('Die Zeiten passen nicht.');
+      t = at;
+      if (Logic.won(T)) throw new Error('Nach dem Ende kommen noch Züge.');
+      if (a === -1) {
+        if (!hist.length || ++undos > this.UNDOS) throw new Error('Zu oft Rückgängig.');
+        Logic.back(T, hist.pop());
+      } else {
+        if (![a, b].every(x => Number.isInteger(x) && x >= 0 && x < T.length) || !Logic.legal(T, a, b)) throw new Error('Zug ' + (i + 1) + ' ist nicht erlaubt.');
+        const n = Logic.amount(T, a, b);
+        Logic.move(T, a, b, n); hist.push({ a, b, n, mix: null });
+      }
+      frames.push({ t, tubes: Logic.copy(T) });
+    });
+    if (!Logic.won(T)) throw new Error('Der Lauf endet nicht mit einer Lösung.');
+    if (t < moves.length * this.FASTEST) throw new Error('Der Lauf ist unmöglich schnell.');
+    return { time: t, count: hist.length, frames };
+  },
+  pack(moves) {
+    let last = 0;
+    return moves.map(([a, b, t]) => { const d = Math.min(46655, t - last); last += d; return (a < 0 ? 'zz' : a.toString(36) + b.toString(36)) + d.toString(36).padStart(3, '0'); }).join('');
+  },
+  unpack(s) {
+    if (!/^(?:[0-9a-z]{5})+$/.test(s)) throw new Error('Ein Lauf ist nicht lesbar.');
+    let t = 0;
+    return s.match(/.{5}/g).map(q => { t += parseInt(q.slice(2), 36); return q.startsWith('zz') ? [-1, -1, t] : [parseInt(q[0], 36), parseInt(q[1], 36), t]; });
+  },
+  // z: Wettrennen, s: Sparsam. Bei Gleichstand entscheidet der andere Wert.
+  order(mode) { return (p, q) => mode === 's' ? p.count - q.count || p.time - q.time : p.time - q.time || p.count - q.count; },
+  write(d) {
+    const enc = s => encodeURIComponent(s).replace(/[._~-]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+    return 'duell=' + d.mode + '.' + d.text + '.' + enc(d.name) + '.' + d.runs.map(r => enc(r.name) + '_' + this.pack(r.moves)).join('-');
+  },
+  read(input) {                                           // { mode, text, name, runs } mit nachgespielten Läufen oder ein Fehler
+    const s = String(input).trim();
+    if (s.length > 20000) throw new Error('Das ist zu lang.');
+    const m = /(?:^|[#&?])duell=([zs])\.([^.&\s]+)\.([^.&\s]*)\.([^.&\s]+)/.exec(s);
+    if (!m) throw new Error('Der Link ist unvollständig.');
+    const dec = x => { try { return decodeURIComponent(x); } catch (e) { throw new Error('Der Link ist beschädigt.'); } };
+    const start = Position.read(dec(m[2]));
+    if (start.mix || start.used || Logic.won(start)) throw new Error('Mit diesem Level geht kein Duell.');
+    const text = Position.write(start), parts = m[4].split('-');
+    if (parts.length > this.MAX) throw new Error('Zu viele Läufe.');
+    const runs = parts.map(p => {
+      const q = p.split('_');
+      if (q.length !== 2) throw new Error('Ein Lauf ist nicht lesbar.');
+      const moves = this.unpack(q[1]);
+      return Object.assign({ name: nickOf(dec(q[0])) || 'Spieler', moves }, this.check(text, moves));
+    });
+    return { mode: m[1], text, name: cleanName(dec(m[3]), 'Duell'), runs };
+  }
+};
+
+const Duel = {
+  SIZES: [{ colors: 5, glasses: 7, extras: false }, { colors: 8, glasses: 10, extras: false }, { colors: 12, glasses: 14, extras: true }],
+  size: 0, mode: 'z', on: false, waiting: false, cur: null, moves: [], undos: 0, t0: 0, timer: 0, shown: -1, boards: [], busy: false,
+  now() { return performance.now(); },
+
+  clean(s) {                                              // gespeicherte Angaben prüfen
+    const d = { nick: '', last: '', daily: { day: '', best: '', coins: '' } }, day = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
+    if (!s || typeof s !== 'object') return d;
+    d.nick = nickOf(s.nick);
+    try { Runs.read(s.last); d.last = s.last; } catch (e) { /* kein letztes Duell */ }
+    if (s.daily && typeof s.daily === 'object') { d.daily.day = day(s.daily.day); d.daily.coins = day(s.daily.coins); if (typeof s.daily.best === 'string' && /^[0-9a-z]*$/.test(s.daily.best)) d.daily.best = s.daily.best; }
+    return d;
+  },
+
+  // Erste lösbare Mischung ab einer Startzahl; gleiche Zahl ergibt überall dasselbe Level
+  async find(spec) {
+    for (let i = 0; i < 400; i++) {
+      const T = mixUp(spec, i);
+      if (T && (await Solver.solve(T, 12000)).ok) return Position.write(T);
+    }
+    return '';
+  },
+  dailySpec(day) {
+    const week = new Date(day + 'T12:00:00Z').getUTCDay(), colors = [10, 5, 6, 7, 8, 9, 10][week];                 // montags leicht, am Wochenende mit Spezialgläsern
+    return { colors, glasses: colors + 2, extras: week === 0 || week === 6, seed: +day.replace(/-/g, '') };
+  },
+  dayName(day) { return day.split('-').reverse().join('.'); },
+  async daily() {
+    if (this.busy) return;
+    this.busy = true;
+    const day = Wallet.today(), text = await this.find(this.dailySpec(day)), mine = Store.data.duel.daily;
+    this.busy = false;
+    if (!text || Screens.now !== 'duel') return;
+    let runs = [];
+    if (mine.day === day && mine.best) try { const moves = Runs.unpack(mine.best); runs = [Object.assign({ name: 'Dein Rekord', moves }, Runs.check(text, moves))]; } catch (e) { mine.best = ''; }
+    this.start({ mode: 's', text, name: 'Tagesrätsel ' + this.dayName(day), runs, day });
+  },
+  async fresh() {
+    if (this.busy) return;
+    this.busy = true; $('bDuNew').disabled = true;
+    const text = await this.find(Object.assign({ seed: 1 + Math.floor(Math.random() * 999999999) }, this.SIZES[this.size]));
+    this.busy = false; $('bDuNew').disabled = false;
+    if (text && Screens.now === 'duel') this.start({ mode: this.mode, text, name: 'Duell', runs: [] });
+  },
+
+  start(d) {
+    Runner.stop('duel'); Api.speed = 1;
+    this.stop();
+    this.cur = d; this.on = this.waiting = true; this.moves = []; this.undos = Runs.UNDOS; this.shown = -1;
+    Game.open({ level: 1, free: 'duel', tubes: Position.read(d.text), name: d.name });
+    Screens.go('game');
+    const tick = n => {
+      if (!this.waiting) return;
+      if (n) { $('tCount').textContent = String(n); Sound.pick(); this.timer = setTimeout(() => tick(n - 1), 800); return; }
+      this.waiting = false; this.t0 = this.now(); $('vCount').classList.remove('on'); Sound.cling();
+    };
+    $('vCount').classList.add('on'); $('tCount').textContent = '3';
+    this.timer = setTimeout(() => tick(3), Prefs.calm ? 0 : 500);
+  },
+  stop() { clearTimeout(this.timer); this.on = this.waiting = false; this.cur = null; $('vCount').classList.remove('on'); this.sync(); },
+  time() { return Math.max(0, Math.round((this.now() - this.t0) / 100)); },
+  log(a, b) { if (this.on) this.moves.push([a, b, this.time()]); },
+
+  sync() {                                                // Leiste mit den kleinen Spielfeldern der anderen
+    const box = $('rivals'), runs = this.on ? this.cur.runs : [];
+    box.hidden = !runs.length; box.textContent = '';
+    this.boards = runs.map(r => {
+      const e = make('div', 'rival'), n = r.frames[0].tubes.length, c = make('canvas'), t = make('small');
+      c.width = n * 14; c.height = 60; c.style.width = n * 7 + 'px';
+      e.appendChild(make('b', '', r.name)); e.appendChild(c); e.appendChild(t); box.appendChild(e);
+      return { r, c: c.getContext('2d'), w: n * 14, t, at: -1 };
+    });
+  },
+  step() {                                                // einmal je Bild
+    if (!this.on || this.waiting) return;
+    const t = this.time(), sec = Math.floor(t / 10);
+    if (sec !== this.shown && !Game.won) { this.shown = sec; $('tMoves').textContent = this.line(); }
+    for (const b of this.boards) {
+      let i = b.at < 0 ? 0 : b.at; const f = b.r.frames;
+      while (i + 1 < f.length && f[i + 1].t <= t) i++;
+      if (i === b.at) continue;
+      b.at = i; const T = f[i].tubes;
+      b.c.clearRect(0, 0, b.w, 60);
+      T.forEach((q, x) => { b.c.fillStyle = 'rgba(255,255,255,.16)'; b.c.fillRect(x * 14 + 1, 2, 12, 56); q.forEach((c, y) => { b.c.fillStyle = COLORS[c]; b.c.fillRect(x * 14 + 1, 44 - y * 14, 12, 14); }); });
+      b.t.textContent = i === f.length - 1 ? 'Fertig ' + clockText(b.r.time) : i + ' Züge';
+    }
+  },
+  line() { return 'Züge: ' + this.moves.filter(m => m[0] >= 0).length + ' · ' + clockText(this.waiting ? 0 : this.time()).slice(0, -2); },
+
+  finish() {                                              // eigener Lauf ist fertig
+    const d = this.cur, s = Store.data.duel;
+    if (!d || !this.on) return;
+    this.on = false;
+    const me = Object.assign({ name: s.nick || 'Du', moves: this.moves, me: true }, Runs.check(d.text, this.moves));
+    let coins = '';
+    if (d.day) {
+      const old = d.runs[0];
+      if (!old || Runs.order('s')(me, old) < 0) { s.daily.day = d.day; s.daily.best = Runs.pack(me.moves); }
+      if (d.day > s.daily.coins) { s.daily.coins = d.day; Wallet.earn(40); coins = '+' + coinText(40); }
+    }
+    const others = d.day ? [] : d.runs.slice().sort(Runs.order(d.mode)).slice(0, Runs.MAX - 1);
+    this.done = { mode: d.mode, text: d.text, name: d.name, runs: [...others, me] };
+    s.last = Runs.write(this.done); Store.flush();
+    const all = [...d.runs, me].sort(Runs.order(d.mode)), place = all.indexOf(me) + 1, box = $('dTable');
+    $('uTitle').textContent = all.length === 1 ? 'Geschafft!' : place === 1 ? 'Gewonnen!' : 'Platz ' + place + ' von ' + all.length;
+    $('uText').textContent = d.name + (d.mode === 's' ? ', es zählen die Züge' : ', es zählt die Zeit') + (all.length === 1 && !d.day ? '. Schick den Link weiter, dann treten andere gegen deinen Lauf an.' : '.');
+    $('uCoins').textContent = coins; $('uCoins').hidden = !coins;
+    box.textContent = '';
+    all.forEach((r, i) => { const e = make('div', r.me ? 'me' : ''); e.appendChild(make('b', '', i + 1 + '. ' + r.name)); e.appendChild(make('span', '', clockText(r.time) + ' · ' + r.count + ' Züge')); box.appendChild(e); });
+    $('dNick').value = s.nick;
+    $('vDuel').classList.add('on'); Sound.win(); if (place === 1) burstConfetti();
+  },
+  nick() {
+    const s = Store.data.duel; s.nick = nickOf($('dNick').value); $('dNick').value = s.nick;
+    this.done.runs[this.done.runs.length - 1].name = s.nick || 'Spieler';
+    s.last = Runs.write(this.done); Store.flush();
+  },
+  send() { this.nick(); Share.duel(Store.data.duel.last); },
+  leave() { $('vDuel').classList.remove('on'); Game.load(); Screens.back(); },
+  async quit() {                                          // mitten im Duell: erst nachfragen
+    if (await Ask.open('Duell verlassen?', 'Dein Lauf zählt dann nicht.', 'Verlassen', 'Weiterspielen') && this.on) { this.stop(); Game.load(); Screens.back(); }
+  },
+  async accept(input) {                                   // Einladung aus einem Link
+    let d;
+    try { d = Runs.read(input); } catch (e) { toast('Kein gültiges Duell: ' + e.message); return false; }
+    $('vCode').classList.remove('on');
+    const list = d.runs.slice().sort(Runs.order(d.mode)).slice(0, 4).map(r => r.name + ' (' + clockText(r.time) + ', ' + r.count + ' Züge)').join(', ');
+    const more = d.runs.length > 4 ? ' und ' + (d.runs.length - 4) + ' weitere' : '';
+    if (await Ask.open('Duell annehmen?', (d.mode === 's' ? 'Sparsam, es zählen die Züge. ' : 'Wettrennen, es zählt die Zeit. ') + Craft.size(Position.read(d.text)) + '. Gegen ' + list + more + '. Nach dem Annehmen zählt ein kurzer Countdown herunter.', 'Annehmen')) this.start(d);
+    return true;
+  },
+  show() {
+    const s = Store.data.duel, day = Wallet.today(), done = s.daily.day === day && s.daily.best, moves = done ? Runs.unpack(done) : [];
+    $('duDay').textContent = this.dayName(day);
+    $('duDaily').textContent = done ? 'Dein bester Lauf: ' + (moves.filter(m => m[0] >= 0).length - moves.filter(m => m[0] < 0).length) + ' Züge in ' + clockText(moves[moves.length - 1][2]) + '. Beim nächsten Versuch läuft er als Gegner mit.' : 'Jeden Tag ein neues Level, für alle dasselbe. Die erste Lösung bringt 40 Münzen.';
+    this.SIZES.forEach((_, i) => $('duSize' + i).setAttribute('aria-checked', String(i === this.size)));
+    for (const m of ['z', 's']) $('duMode-' + m).setAttribute('aria-checked', String(m === this.mode));
+    $('duNote').textContent = this.mode === 'z' ? 'Wer zuerst alle Farben sortiert hat, gewinnt.' : 'Wer am wenigsten Züge braucht, gewinnt.';
+    $('bDuLast').hidden = !s.last;
   }
 };
 
@@ -3033,7 +3289,7 @@ const Paint = {
   },
   // Verteilt neue Farben an die Knöpfe; läuft bei jedem Bildschirmwechsel.
   buttons() {
-    for (const id of ['bPlay', 'bLevels', 'bMix', 'bShop', 'bLook', 'bBuild', 'bSettings', 'bBdBack', 'bEdBack', 'bMake', 'bEPlay', 'bRecipesOk', 'bDaily', 'bGift', 'bShBack', 'bLkBack', 'bLkBuy', 'bKSave', 'bBack', 'bLvBack', 'bSetBack', 'bUndo', 'bRestart', 'bHint', 'bExtra', 'bSound', 'bPause', 'bNext', 'bResume', 'bStuckUndo', 'bAskYes', 'bCodeOk']) this.color($(id), this.next());
+    for (const id of ['bPlay', 'bLevels', 'bMix', 'bShop', 'bLook', 'bBuild', 'bDuel', 'bSettings', 'bDuBack', 'bDuNew', 'bDuDaily', 'bDSend', 'bBdBack', 'bEdBack', 'bMake', 'bEPlay', 'bRecipesOk', 'bDaily', 'bGift', 'bShBack', 'bLkBack', 'bLkBuy', 'bKSave', 'bBack', 'bLvBack', 'bSetBack', 'bUndo', 'bRestart', 'bHint', 'bExtra', 'bSound', 'bPause', 'bNext', 'bResume', 'bStuckUndo', 'bAskYes', 'bCodeOk']) this.color($(id), this.next());
   },
   color(e, c) {
     e.style.setProperty('--paint', COLORS[c]);
@@ -3455,7 +3711,7 @@ const Acts = {
 const Drips = {
   list: [],
   layout() {
-    this.list = ['bPlay', 'bLevels', 'bMix', 'bShop', 'bLook', 'bBuild', 'bSettings'].map(id => {
+    this.list = ['bPlay', 'bLevels', 'bMix', 'bShop', 'bLook', 'bBuild', 'bDuel'].map(id => {
       const e = $(id), old = this.list.find(d => d.e === e), cv = old ? old.cv : document.createElement('canvas'), r = e.getBoundingClientRect();
       if (!old) { cv.className = 'drip'; cv.setAttribute('aria-hidden', 'true'); e.appendChild(cv); }
       cv.width = Math.max(1, Math.round(r.width * view.dpr)); cv.height = Math.max(1, Math.round(r.height * view.dpr));
@@ -3495,7 +3751,7 @@ const Drips = {
    von Browser und Handy zum vorherigen Bildschirm führt.
    ===================================================================== */
 const Screens = {
-  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit'], stack: ['menu'],
+  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit', 'duel'], stack: ['menu'],
   seen: 'menu', timer: 0,                                 // seen: was gerade zu sehen ist, hinkt beim Wechsel kurz hinterher
   get now() { return this.stack[this.stack.length - 1]; },
 
@@ -3528,9 +3784,10 @@ const Screens = {
 
   show(first) {                                           // Spielzustand sofort, das Bild wechselt hinter dem Farbvorhang
     const s = this.now;
-    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook']) $(id).classList.remove('on');
+    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel']) $(id).classList.remove('on');
     if (Ask.cancel) Ask.cancel();
     if (s !== 'build' && Craft.busy) { Craft.stop(); Craft.note = ''; }
+    if (s !== 'game' && Game.free === 'duel') { Duel.stop(); Game.load(); }
     if (s !== 'game') { clearTimeout(Game.timer); confetti = []; Game.drop(); Runner.stop('left-game'); }
     if (s === 'game') { if (!Game.won) Game.checkStuck(); else if (Game.free === 'mix') Game.loadMix(); else Game.load(); }
     if (first || Prefs.calm || !Prefs.effects || document.hidden) { this.reveal(); return; }
@@ -3544,7 +3801,7 @@ const Screens = {
     clearTimeout(this.timer); this.timer = 0;
     document.body.classList.remove('turning');
     document.body.dataset.screen = s;
-    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit']]) $(id).hidden = s !== name;
+    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit'], ['sDuel', 'duel']]) $(id).hidden = s !== name;
     Paint.buttons();
     if (s === 'menu') { Paint.title(); Menu.show(); }
     if (s === 'levels') Overview.show();
@@ -3552,6 +3809,7 @@ const Screens = {
     if (s === 'look') Look.show();
     if (s === 'build') { Craft.show(); Mine.show(); }
     if (s === 'edit') Editor.show();
+    if (s === 'duel') Duel.show();
     Wallet.show();
     Curtain.open();
     if (s === 'game' && !Lab.introduce()) Special.introduce();
@@ -3565,7 +3823,7 @@ const Screens = {
     if (level === Store.data.current.level) Game.load(); else Game.open({ level, free: 'replay' });
     this.go('game');
   },
-  pause(on) { if (this.now === 'game') { Game.drop(); $('vPause').classList.toggle('on', on); if (on) { $('tPause').textContent = Game.title(); $('bResume').focus({ preventScroll: true }); } } }
+  pause(on) { if (this.now === 'game') { Game.drop(); $('vPause').classList.toggle('on', on); if (on) { $('bPauseLevels').hidden = $('bPauseSettings').hidden = Game.free === 'duel'; $('tPause').textContent = Game.title(); $('bResume').focus({ preventScroll: true }); } } }
 };
 
 /* Rückfrage mit zwei Knöpfen; eine neue ersetzt die alte. */
@@ -3770,6 +4028,7 @@ const Bus = {
   },
   off(name, fn) { const s = this.map.get(name); return !!s && s.delete(fn); },
   emit(name, data) {
+    if (Duel.on) { this.poke(); return; }                 // im Duell erfährt niemand die Züge
     for (const fn of [...(this.map.get(name) || [])]) {
       try { fn(Object.assign({}, data)); } catch (e) { console.error('WaterSort: Fehler im Empfänger von "' + name + '"', e); }
     }
@@ -3951,7 +4210,7 @@ const Runner = {
     while (on()) {
       await Bus.until(() => !on() || ready());
       if (on() && run.delay) await pause(run.delay);
-      if (!on()) return;
+      if (!on() || Duel.on) return;
       if (!ready()) continue;
       const key = Game.key();
       let ans;
@@ -4044,6 +4303,7 @@ async function connectEngine(address, options) {
     ws.onopen = () => { open = true; done(); };
     ws.onerror = ws.onclose = () => { if (!open) fail(new WaterSortError('no-connection', 'Unter ' + u.host + ' antwortet kein Programm.')); };
   }), 8000).catch(e => { ws.onopen = null; ws.close(); throw e; });
+  if (Duel.on) { ws.close(); fair(); }
   send({ type: 'hello', game: 'water-sort', protocol: PROTOCOL });
   run = Runner.attach(engine, { timeout, delay: (options || {}).delay });
   const off = Bus.on('win', e => send(Object.assign({ type: 'win' }, e)));
@@ -4052,23 +4312,26 @@ async function connectEngine(address, options) {
   return { name: run.name, address: u.host };
 }
 
+// In Duellen sind Auslesen, Lösen und Ziehen gesperrt, für alle gleich.
+const fair = () => { if (Duel.on) throw new WaterSortError('locked-online', 'In Duellen und Tagesrätseln ist die Schnittstelle gesperrt. Danach geht sie wieder.'); };
+
 window.WaterSort = Object.freeze({
   version: 1,
   help: () => Api.help(),
-  print: () => Api.print(),
-  state: () => Api.state(),
-  legalMoves: () => Api.legalMoves(),
-  move: (from, to) => Api.move(from, to),
-  solve: options => Api.solve(options),
-  load: level => Api.load(level),
-  loadPosition: text => Api.loadPosition(text),
-  exportPosition: () => Position.write(Game.tubes),
-  next: () => Api.next(),
-  autoplay: options => autoplay(options),
-  attachEngine(engine, options) { const run = Runner.attach(engine, options); return { name: run.name, finished: run.finished }; },
-  connectEngine: (address, options) => connectEngine(address, options),
+  print: () => { fair(); return Api.print(); },
+  state: () => { fair(); return Api.state(); },
+  legalMoves: () => { fair(); return Api.legalMoves(); },
+  move: async (from, to) => { fair(); return Api.move(from, to); },
+  solve: async options => { fair(); return Api.solve(options); },
+  load: level => { fair(); return Api.load(level); },
+  loadPosition: text => { fair(); return Api.loadPosition(text); },
+  exportPosition: () => { fair(); return Position.write(Game.tubes); },
+  next: () => { fair(); return Api.next(); },
+  autoplay: async options => { fair(); return autoplay(options); },
+  attachEngine(engine, options) { fair(); const run = Runner.attach(engine, options); return { name: run.name, finished: run.finished }; },
+  connectEngine: async (address, options) => { fair(); return connectEngine(address, options); },
   stop: () => Runner.stop('stopped'),
-  speed(x) { if (x !== undefined) Api.speed = numberIn(x, 1, 1, 10); return Api.speed; },
+  speed(x) { if (x !== undefined) fair(); if (x !== undefined) Api.speed = numberIn(x, 1, 1, 10); return Api.speed; },
   on: (name, fn) => Bus.on(name, fn),
   off: (name, fn) => Bus.off(name, fn)
 });
@@ -4081,9 +4344,9 @@ const ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/
 
 const Game = {
   level: 1, tubes: [], start: [], hist: [], extra: false, sel: -1, hint: null, plan: null, won: false, queue: [], timer: 0,
-  free: '',            // '' = eigener Fortschritt, 'replay' = altes Level nochmals, 'level' oder 'position' = frei geladen, 'own' = selbst gebaut oder geteilt
+  free: '',            // '' = eigener Fortschritt, 'replay' = altes Level nochmals, 'level' oder 'position' = frei geladen, 'own' = selbst gebaut oder geteilt, 'duel' = Duell oder Tagesrätsel
   name: '', own: 0,    // Name und Eintrag eines eigenen Levels
-  get loose() { return this.free === 'position' || this.free === 'own'; },
+  get loose() { return ['position', 'own', 'duel'].includes(this.free); },
   prize: null,         // Münzen für den letzten Sieg
   engine: false,       // API oder Engine war beteiligt
   par: 0, boss: false, colors: 0, formula: LEVEL_FORMULA, session: 0, stuckAt: '',
@@ -4109,7 +4372,7 @@ const Game = {
     this.start = made.tubes; this.par = made.par; this.boss = made.boss; this.formula = formulaOf(o.formula);
     this.colors = new Set(this.start.flat()).size;        // bestimmt, ob Muster oder Zeichen helfen
     if (o.extra) this.start.push([]);
-    this.extra = !!o.extra || this.start.length >= Position.MAX_GLASSES;
+    this.extra = !!o.extra || this.free === 'duel' || this.start.length >= Position.MAX_GLASSES;
     this.reset();
     for (const m of o.moves || []) {                      // gespeicherten Stand nachspielen, dabei jeden Zug prüfen
       if (!Array.isArray(m) || !Number.isInteger(m[0]) || !Number.isInteger(m[1]) || !Logic.legal(this.tubes, m[0], m[1])) break;
@@ -4130,7 +4393,7 @@ const Game = {
     if (this.free === 'mix') { this.loadMix(); return; }
     if (this.free === 'replay' && this.level + 1 < Store.data.current.level) this.open({ level: this.level + 1, free: 'replay' }); else this.load();
   },
-  title() { return this.free === 'mix' ? 'Mischlabor ' + this.level : this.free === 'own' ? this.name : this.free === 'position' ? 'Eigene Stellung' : (this.free === 'level' ? 'Freies ' : '') + (this.boss ? 'Boss-Level ' : 'Level ') + this.level; },
+  title() { return this.free === 'mix' ? 'Mischlabor ' + this.level : this.free === 'own' || this.free === 'duel' ? this.name : this.free === 'position' ? 'Eigene Stellung' : (this.free === 'level' ? 'Freies ' : '') + (this.boss ? 'Boss-Level ' : 'Level ') + this.level; },
   key() { return this.session + '/' + Position.write(this.tubes); },
   calm() { return !pours.length && !this.queue.length; },
   assisted() { if (!this.engine && !this.won) { this.engine = true; this.save(); } },
@@ -4146,7 +4409,7 @@ const Game = {
     for (const p of open) p.onCancel();
     glasses = this.tubes.map(t => newGlass(t));
     Special.sync();
-    this.corks(); Lab.sync();
+    this.corks(); Lab.sync(); if (this.free === 'duel') Duel.sync();
     layout(true);
     if (intro && !Prefs.calm) glasses.forEach((g, i) => { g.alpha = 0; g.delay = i * .025; g.by = g.y = g.oy = g.hy - 34; });
   },
@@ -4159,10 +4422,11 @@ const Game = {
     document.body.dataset.boss = String(this.boss);
     $('bEngine').hidden = !Runner.cur;
     $('tEngine').textContent = Runner.cur ? Runner.cur.name : '';
-    $('tMoves').textContent = 'Züge: ' + this.hist.length;
+    const duel = this.free === 'duel';
+    $('tMoves').textContent = duel && Duel.on ? Duel.line() : 'Züge: ' + this.hist.length;
     $('bUndo').disabled = !this.hist.length || this.won;
-    $('bRestart').disabled = this.won;
-    $('bHint').disabled = this.won;
+    $('bRestart').disabled = this.won || duel;
+    $('bHint').disabled = this.won || duel;
     $('bExtra').disabled = this.extra || this.won;
     const q = this.queue.map(e => e.name);
     for (const [id, name] of [['bUndo', 'undo'], ['bRestart', 'restart'], ['bHint', 'hint'], ['bExtra', 'extra']]) $(id).classList.toggle('waiting', q.includes(name) || (name === 'hint' && this.thinking));
@@ -4171,7 +4435,7 @@ const Game = {
   },
 
   tap(i) {
-    if (this.won || this.queue.length || !glasses[i]) return;
+    if (this.won || this.queue.length || !glasses[i] || Duel.waiting) return;
     if (Runner.cur) { toast('„' + Runner.cur.name + '“ spielt gerade. Oben kannst du stoppen.'); return; }
     this.hint = null;
     finishTransfers();
@@ -4199,7 +4463,7 @@ const Game = {
     if (this.plan) { const m = this.plan[0]; if (m && m.a === a && m.b === b) this.plan.shift(); else this.plan = null; }
     const mix = Logic.mixes(this.tubes, a, b);
     Logic.move(this.tubes, a, b, n);
-    this.hist.push({ a, b, n, mix });
+    this.hist.push({ a, b, n, mix }); Duel.log(a, b);
     this.won = Logic.won(this.tubes); this.prize = null;
     if (this.won && ['', 'replay', 'mix'].includes(this.free)) this.prize = Store.result(this.level, this.hist.length, this.par, this.engine, this.free === 'mix');
     if (this.won && this.own && !this.engine && !this.extra) Mine.solved(this.own, Position.write(this.start), this.hist.length);
@@ -4219,12 +4483,12 @@ const Game = {
   },
   spin(i, by, settled) {                                  // Zentrifuge: dreht den Inhalt eines Glases um
     this.whenIdle('spin', () => {
-      const ok = !this.won && Logic.canSpin(this.tubes, i);
+      const ok = !this.won && !Duel.waiting && Logic.canSpin(this.tubes, i);
       if (ok) {
         this.drop(); finishTransfers();
         if (this.plan) { const m = this.plan[0]; if (m && m.a === i && m.b === i) this.plan.shift(); else this.plan = null; }
         this.whirl(i);
-        this.hist.push({ a: i, b: i, n: 0 }); this.save();
+        this.hist.push({ a: i, b: i, n: 0 }); Duel.log(i, i); this.save();
         const info = { from: i, to: i, amount: 0, color: null, by: by || 'player' };
         Bus.emit('move', info); Bus.emit('pourEnd', info);
       }
@@ -4255,6 +4519,7 @@ const Game = {
       if (!this.won || pours.length) return;              // ein Empfänger hat schon weitergeschaltet
       this.timer = setTimeout(() => {
         if (Screens.now !== 'game') return;
+        if (this.free === 'duel') { $('vPause').classList.remove('on'); Duel.finish(); return; }
         const n = this.hist.length, st = this.par ? Store.stars(n, this.par) : 0;
         $('wStars').textContent = '★'.repeat(st) + '☆'.repeat(st ? 3 - st : 0); $('wStars').hidden = !st;
         $('wStars').setAttribute('aria-label', st + ' von 3 Sternen');
@@ -4275,8 +4540,8 @@ const Game = {
   },
   checkStuck() {
     if (this.won || pours.length || Logic.hasMoves(this.tubes)) return;
-    $('bStuckUndo').style.display = this.hist.length ? '' : 'none';
-    $('bStuckExtra').style.display = this.extra ? 'none' : '';
+    $('bStuckExtra').style.display = this.extra ? 'none' : ''; $('bStuckRestart').style.display = this.free === 'duel' ? 'none' : '';
+    $('bStuckUndo').style.display = this.hist.length && (this.free !== 'duel' || Duel.undos) ? '' : 'none';
     if (Screens.now === 'game') $('vStuck').classList.add('on');
     if (this.stuckAt !== this.key()) { this.stuckAt = this.key(); Bus.emit('stuck', { position: Position.write(this.tubes), moves: this.hist.length }); }
   },
@@ -4294,7 +4559,7 @@ const Game = {
   undo() {
     this.whenIdle('undo', () => {
       if (!this.hist.length || !Wallet.has('undo')) return;
-      const m = this.hist.pop(); Wallet.use('undo');
+      const m = this.hist.pop(); Wallet.use('undo'); Duel.log(-1, -1);
       this.drop(); finishTransfers(); this.plan = null; $('vStuck').classList.remove('on');
       if (m.a === m.b) { this.whirl(m.a); this.stuckAt = ''; this.save(); return; }
       if (m.mix) {                                        // Gemischtes trennt sich wieder
@@ -4351,6 +4616,7 @@ const Game = {
   },
   thinking: false,
   giveUp() {                                              // kostenlos: Level beginnt beim nächsten Mal von vorn
+    if (this.free === 'duel') { Duel.stop(); this.load(); Screens.back(); return; }
     if (this.hist.length && !Wallet.free) Wallet.data.streak = 0;
     if (this.free === 'mix') { Store.data.mix.current = Store.beginMix(this.level); this.load(); Screens.home(); return; }
     if (this.free === 'own') { this.load(); Screens.back(); return; }
@@ -4411,6 +4677,8 @@ window.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (Ask.cancel) Ask.cancel();
   else if ($('vCode').classList.contains('on')) $('vCode').classList.remove('on');
+  else if ($('vDuel').classList.contains('on')) $('bDEnd').onclick();
+  else if (Duel.waiting) Duel.quit();
   else if (['vRecipes', 'vDaily', 'vLook'].some(id => $(id).classList.contains('on'))) { for (const id of ['vRecipes', 'vDaily', 'vLook']) $(id).classList.remove('on'); }
   else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
   else Screens.back();
@@ -4449,7 +4717,17 @@ window.addEventListener('hashchange', () => Share.arrive());
 $('bRecipes').onclick = () => Lab.recipes();
 $('bRecipesOk').onclick = () => $('vRecipes').classList.remove('on');
 $('bSettings').onclick = $('bPauseSettings').onclick = () => Screens.go('settings');
-$('bBack').onclick = $('bShBack').onclick = $('bBdBack').onclick = $('bEdBack').onclick = $('bLkBack').onclick = $('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
+$('bBack').onclick = () => { if (Duel.on) Duel.quit(); else Screens.back(); };
+$('bDuel').onclick = () => Screens.go('duel');
+$('bDuDaily').onclick = () => Duel.daily();
+$('bDuNew').onclick = () => Duel.fresh();
+$('bDuLast').onclick = () => Share.duel(Store.data.duel.last);
+$('bDuPaste').onclick = () => Share.ask();
+[0, 1, 2].forEach(i => { $('duSize' + i).onclick = () => { Duel.size = i; Sound.pick(); Duel.show(); }; });
+for (const m of ['z', 's']) $('duMode-' + m).onclick = () => { Duel.mode = m; Sound.pick(); Duel.show(); };
+$('bDSend').onclick = () => Duel.send();
+$('bDEnd').onclick = () => { Duel.nick(); Duel.leave(); };
+$('bDuBack').onclick = $('bShBack').onclick = $('bBdBack').onclick = $('bEdBack').onclick = $('bLkBack').onclick = $('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
 $('lvList').addEventListener('scroll', () => Overview.draw(), { passive: true });
 $('bPause').onclick = () => Screens.pause(true);
 $('bResume').onclick = () => Screens.pause(false);
@@ -4472,7 +4750,7 @@ function advance(dt) {
   let q = 0, fill = 0;
   for (const p of pours) if (p.flow > 0) { q = Math.max(q, p.flow / QMAX); fill = volume(p.B) / CAP; }
   Sound.flow(q, fill);
-  Flows.step(dt);
+  Flows.step(dt); Duel.step();
   render(acc / DT);
   stepConfetti(dt);
 }

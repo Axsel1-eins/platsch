@@ -4,7 +4,7 @@
    von Browser und Handy zum vorherigen Bildschirm führt.
    ===================================================================== */
 const Screens = {
-  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit'], stack: ['menu'],
+  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit', 'duel'], stack: ['menu'],
   seen: 'menu', timer: 0,                                 // seen: was gerade zu sehen ist, hinkt beim Wechsel kurz hinterher
   get now() { return this.stack[this.stack.length - 1]; },
 
@@ -37,9 +37,10 @@ const Screens = {
 
   show(first) {                                           // Spielzustand sofort, das Bild wechselt hinter dem Farbvorhang
     const s = this.now;
-    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook']) $(id).classList.remove('on');
+    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel']) $(id).classList.remove('on');
     if (Ask.cancel) Ask.cancel();
     if (s !== 'build' && Craft.busy) { Craft.stop(); Craft.note = ''; }
+    if (s !== 'game' && Game.free === 'duel') { Duel.stop(); Game.load(); }
     if (s !== 'game') { clearTimeout(Game.timer); confetti = []; Game.drop(); Runner.stop('left-game'); }
     if (s === 'game') { if (!Game.won) Game.checkStuck(); else if (Game.free === 'mix') Game.loadMix(); else Game.load(); }
     if (first || Prefs.calm || !Prefs.effects || document.hidden) { this.reveal(); return; }
@@ -53,7 +54,7 @@ const Screens = {
     clearTimeout(this.timer); this.timer = 0;
     document.body.classList.remove('turning');
     document.body.dataset.screen = s;
-    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit']]) $(id).hidden = s !== name;
+    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit'], ['sDuel', 'duel']]) $(id).hidden = s !== name;
     Paint.buttons();
     if (s === 'menu') { Paint.title(); Menu.show(); }
     if (s === 'levels') Overview.show();
@@ -61,6 +62,7 @@ const Screens = {
     if (s === 'look') Look.show();
     if (s === 'build') { Craft.show(); Mine.show(); }
     if (s === 'edit') Editor.show();
+    if (s === 'duel') Duel.show();
     Wallet.show();
     Curtain.open();
     if (s === 'game' && !Lab.introduce()) Special.introduce();
@@ -74,7 +76,7 @@ const Screens = {
     if (level === Store.data.current.level) Game.load(); else Game.open({ level, free: 'replay' });
     this.go('game');
   },
-  pause(on) { if (this.now === 'game') { Game.drop(); $('vPause').classList.toggle('on', on); if (on) { $('tPause').textContent = Game.title(); $('bResume').focus({ preventScroll: true }); } } }
+  pause(on) { if (this.now === 'game') { Game.drop(); $('vPause').classList.toggle('on', on); if (on) { $('bPauseLevels').hidden = $('bPauseSettings').hidden = Game.free === 'duel'; $('tPause').textContent = Game.title(); $('bResume').focus({ preventScroll: true }); } } }
 };
 
 /* Rückfrage mit zwei Knöpfen; eine neue ersetzt die alte. */

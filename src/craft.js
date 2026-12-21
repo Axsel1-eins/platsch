@@ -264,9 +264,14 @@ const Share = {
     t.value = link; t.readOnly = true; $('bCodeOk').textContent = 'Kopieren'; $('bCodeOk').onclick = () => Settings.copy(t);
     $('vCode').classList.add('on'); t.focus({ preventScroll: true }); t.select();
   },
+  duel(code) {
+    this.show('', ''); const l = window.location, t = $('cText');
+    $('cTitle').textContent = 'Zum Duell herausfordern'; t.value = l && /^https?:$/.test(l.protocol) ? l.origin + l.pathname + '#' + code : code;
+    $('cInfo').textContent = 'Wer den Link öffnet, spielt dasselbe Level gegen alle Läufe darin. Danach lässt er sich mit dem eigenen Lauf weiterschicken, für bis zu ' + Runs.MAX + ' Spieler.' + (t.value === code ? ' Den Code fügen andere unter „Duelle“ ein.' : ''); t.select();
+  },
   ask() {
     const t = $('cText');
-    $('cTitle').textContent = 'Level öffnen'; $('cInfo').textContent = 'Füge einen Link oder Code ein. Das Level wird zuerst auf Lösbarkeit geprüft.';
+    $('cTitle').textContent = 'Link öffnen'; $('cInfo').textContent = 'Füge einen Link oder Code ein. Level und Duelle werden zuerst geprüft.';
     t.value = ''; t.readOnly = false; $('bCodeOk').textContent = 'Prüfen';
     $('bCodeOk').onclick = () => this.open(t.value).then(ok => { if (ok) $('vCode').classList.remove('on'); });
     $('vCode').classList.add('on'); t.focus({ preventScroll: true });
@@ -285,6 +290,7 @@ const Share = {
   run: 0,
   async open(input) {
     const run = ++this.run;
+    if (/(?:^|[#&?\s])duell=/.test(input)) return Duel.accept(input);
     let q;
     try { q = this.read(input); } catch (e) { toast('Kein gültiges Level: ' + e.message); return false; }
     toast('Das Level wird geprüft …');
@@ -299,7 +305,7 @@ const Share = {
   },
   arrive() {                                              // Seite über einen geteilten Link geöffnet
     const l = window.location, h = l && l.hash || '';
-    if (!/^#level=/.test(h)) return;
+    if (!/^#(level|duell)=/.test(h) || Duel.on) return;
     Screens.record('replaceState', l.pathname + l.search);  // beim Neuladen nicht noch einmal fragen
     this.open(h);
   }

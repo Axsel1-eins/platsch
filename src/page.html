@@ -28,6 +28,7 @@
   <button id="bSound" type="button" aria-label="Ton ausschalten"></button>
   <button id="bPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
   </div>
+  <div id="rivals" hidden></div>
   <div id="orders" hidden><span id="orderList"></span><button id="bRecipes" type="button">Rezepte</button></div>
 </header>
 
@@ -41,7 +42,7 @@
 <div id="info" role="tooltip"><canvas id="iIcon"></canvas><div><b id="iName"></b><span id="iText"></span></div></div>
 
 <main class="screen" id="sMenu" hidden>
-  <div id="menuTop"><span class="coins"><i></i><span id="tCoins">0</span></span><button id="bGift" type="button" aria-label="Tägliche Belohnung"><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-5-7-4-6-1 .5 1 3 1 6 1zM12 7c2-5 7-4 6-1-.5 1-3 1-6 1z"/></svg></button></div>
+  <div id="menuTop"><span class="coins"><i></i><span id="tCoins">0</span></span><span class="corner"><button id="bSettings" type="button" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500a2.500 2.500 0 1 0 .01 0M8 14.500a2.500 2.500 0 1 0 .01 0"/></svg></button><button id="bGift" type="button" aria-label="Tägliche Belohnung"><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-5-7-4-6-1 .5 1 3 1 6 1zM12 7c2-5 7-4 6-1-.5 1-3 1-6 1z"/></svg></button></span></div>
   <div id="menuCol">
     <h1 aria-label="Water Sort Puzzle"><span id="hWater" aria-hidden="true">Water Sort</span> <span id="hPuzzle" aria-hidden="true">Puzzle</span></h1>
     <div id="menuGap"></div>
@@ -56,8 +57,8 @@
         <button class="wideb" id="bLook" type="button">Umkleide</button>
       </div>
       <div class="two">
+        <button class="wideb" id="bDuel" type="button">Duelle</button>
         <button class="wideb" id="bBuild" type="button">Bauen</button>
-        <button class="wideb" id="bSettings" type="button">Einstellungen</button>
       </div>
     </nav>
   </div>
@@ -146,6 +147,23 @@
   </div>
 </main>
 
+<main class="screen sheet" id="sDuel" hidden>
+  <div class="bar"><button class="back" id="bDuBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Duelle</h2></div>
+  <div class="opts">
+    <div class="panel"><h3 class="first">Tagesrätsel <span id="duDay"></span></h3><p class="note" id="duDaily"></p><button class="act" id="bDuDaily" type="button">Tagesrätsel spielen</button></div>
+    <h3>Freunde herausfordern</h3>
+    <div class="panel">
+      <p class="note">Spiel ein Level und schick deinen Lauf als Link. Zu zweit, zu dritt oder bis zu acht: Alle treten gegen die Läufe an, die schon drin sind.</p>
+      <div class="seg three" role="radiogroup" aria-label="Größe"><button id="duSize0" type="button" role="radio">Klein</button><button id="duSize1" type="button" role="radio">Mittel</button><button id="duSize2" type="button" role="radio">Groß</button></div>
+      <div class="seg pair" role="radiogroup" aria-label="Art"><button id="duMode-z" type="button" role="radio">Wettrennen</button><button id="duMode-s" type="button" role="radio">Sparsam</button></div>
+      <p class="note" id="duNote"></p>
+      <button class="act" id="bDuNew" type="button">Duell beginnen</button>
+    </div>
+    <div class="two gap"><button class="act soft" id="bDuPaste" type="button">Link oder Code einfügen</button><button class="act soft" id="bDuLast" type="button">Letztes Duell weiterschicken</button></div>
+    <p class="note">Im Duell sind Engine, Tipps und Boni gesperrt. Jeder hat 3 Rückgängig.</p>
+  </div>
+</main>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <div class="veil" id="vWin" role="dialog" aria-modal="true" aria-labelledby="wTitle">
@@ -210,6 +228,19 @@
     <p>Speichere, was du gerade trägst, oder lege den gespeicherten Look an.</p>
     <input id="kName" maxlength="18" autocomplete="off" aria-label="Name des Looks">
     <div class="row"><button class="main" id="bKSave" type="button">Speichern</button><button id="bKWear" type="button">Anlegen</button><button id="bKNo" type="button">Schließen</button></div>
+  </div>
+</div>
+
+<div class="veil" id="vCount" role="status"><div id="tCount"></div></div>
+
+<div class="veil" id="vDuel" role="dialog" aria-modal="true" aria-labelledby="uTitle">
+  <div class="card">
+    <h2 id="uTitle"></h2>
+    <p id="uText"></p>
+    <div id="uCoins" hidden></div>
+    <div id="dTable"></div>
+    <input id="dNick" maxlength="12" autocomplete="off" placeholder="Spitzname für den Link" aria-label="Spitzname, bitte kein echter Name">
+    <div class="row"><button class="main" id="bDSend" type="button">Herausfordern</button><button id="bDEnd" type="button">Fertig</button></div>
   </div>
 </div>
 

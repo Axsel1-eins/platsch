@@ -125,3 +125,7 @@ Wird das Spiel über https geöffnet, kann der Browser die Verbindung zum eigene
 node build.js                     # src/ zu index.html zusammensetzen
 node --test "tests/*.test.js"     # alle Tests
 ```
+
+## Gesperrt in Duellen
+
+Während eines Duells oder Tagesrätsels lösen alle Aufrufe außer `help()`, `on()`, `off()` und `stop()` den Fehler `locked-online` aus, Ereignisse bleiben aus. `speed()` ohne Argument darf weiter gelesen werden. Nach dem Ende geht alles wieder.

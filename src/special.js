@@ -61,7 +61,7 @@ const Special = {
   },
   // Beim ersten Auftauchen einer Art erklärt ein Fenster, was sie kann.
   introduce() {
-    if (Screens.seen !== 'game' || Game.free === 'level' || Game.free === 'position' || !Game.start.kinds) return;
+    if (Screens.seen !== 'game' || Game.free === 'level' || Game.free === 'position' || Game.free === 'duel' || !Game.start.kinds) return;
     const k = Game.start.kinds.map(x => x && x[0]).find(x => x && !Store.data.known.includes(x));
     if (!k) return;
     Store.data.known.push(k); Store.flush();

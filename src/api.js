@@ -20,6 +20,7 @@ const Bus = {
   },
   off(name, fn) { const s = this.map.get(name); return !!s && s.delete(fn); },
   emit(name, data) {
+    if (Duel.on) { this.poke(); return; }                 // im Duell erfährt niemand die Züge
     for (const fn of [...(this.map.get(name) || [])]) {
       try { fn(Object.assign({}, data)); } catch (e) { console.error('WaterSort: Fehler im Empfänger von "' + name + '"', e); }
     }
@@ -201,7 +202,7 @@ const Runner = {
     while (on()) {
       await Bus.until(() => !on() || ready());
       if (on() && run.delay) await pause(run.delay);
-      if (!on()) return;
+      if (!on() || Duel.on) return;
       if (!ready()) continue;
       const key = Game.key();
       let ans;
@@ -294,6 +295,7 @@ async function connectEngine(address, options) {
     ws.onopen = () => { open = true; done(); };
     ws.onerror = ws.onclose = () => { if (!open) fail(new WaterSortError('no-connection', 'Unter ' + u.host + ' antwortet kein Programm.')); };
   }), 8000).catch(e => { ws.onopen = null; ws.close(); throw e; });
+  if (Duel.on) { ws.close(); fair(); }
   send({ type: 'hello', game: 'water-sort', protocol: PROTOCOL });
   run = Runner.attach(engine, { timeout, delay: (options || {}).delay });
   const off = Bus.on('win', e => send(Object.assign({ type: 'win' }, e)));
@@ -302,23 +304,26 @@ async function connectEngine(address, options) {
   return { name: run.name, address: u.host };
 }
 
+// In Duellen sind Auslesen, Lösen und Ziehen gesperrt, für alle gleich.
+const fair = () => { if (Duel.on) throw new WaterSortError('locked-online', 'In Duellen und Tagesrätseln ist die Schnittstelle gesperrt. Danach geht sie wieder.'); };
+
 window.WaterSort = Object.freeze({
   version: 1,
   help: () => Api.help(),
-  print: () => Api.print(),
-  state: () => Api.state(),
-  legalMoves: () => Api.legalMoves(),
-  move: (from, to) => Api.move(from, to),
-  solve: options => Api.solve(options),
-  load: level => Api.load(level),
-  loadPosition: text => Api.loadPosition(text),
-  exportPosition: () => Position.write(Game.tubes),
-  next: () => Api.next(),
-  autoplay: options => autoplay(options),
-  attachEngine(engine, options) { const run = Runner.attach(engine, options); return { name: run.name, finished: run.finished }; },
-  connectEngine: (address, options) => connectEngine(address, options),
+  print: () => { fair(); return Api.print(); },
+  state: () => { fair(); return Api.state(); },
+  legalMoves: () => { fair(); return Api.legalMoves(); },
+  move: async (from, to) => { fair(); return Api.move(from, to); },
+  solve: async options => { fair(); return Api.solve(options); },
+  load: level => { fair(); return Api.load(level); },
+  loadPosition: text => { fair(); return Api.loadPosition(text); },
+  exportPosition: () => { fair(); return Position.write(Game.tubes); },
+  next: () => { fair(); return Api.next(); },
+  autoplay: async options => { fair(); return autoplay(options); },
+  attachEngine(engine, options) { fair(); const run = Runner.attach(engine, options); return { name: run.name, finished: run.finished }; },
+  connectEngine: async (address, options) => { fair(); return connectEngine(address, options); },
   stop: () => Runner.stop('stopped'),
-  speed(x) { if (x !== undefined) Api.speed = numberIn(x, 1, 1, 10); return Api.speed; },
+  speed(x) { if (x !== undefined) fair(); if (x !== undefined) Api.speed = numberIn(x, 1, 1, 10); return Api.speed; },
   on: (name, fn) => Bus.on(name, fn),
   off: (name, fn) => Bus.off(name, fn)
 });
