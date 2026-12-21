@@ -52,7 +52,10 @@
         <button class="wideb" id="bShop" type="button">Shop</button>
         <button class="wideb" id="bLook" type="button">Umkleide</button>
       </div>
-      <button class="wideb" id="bSettings" type="button">Einstellungen</button>
+      <div class="two">
+        <button class="wideb" id="bBuild" type="button">Bauen</button>
+        <button class="wideb" id="bSettings" type="button">Einstellungen</button>
+      </div>
     </nav>
   </div>
 </main>
@@ -104,6 +107,39 @@
     <button class="opt" id="oWild" type="button" role="switch"><span>Bunt gemischt<small>Jedes Glas im Level sieht anders aus</small></span><i></i></button>
     <h3>Meine Looks</h3>
     <div id="lkSaved"></div>
+  </div>
+</main>
+
+<main class="screen sheet" id="sBuild" hidden>
+  <div class="bar"><button class="back" id="bBdBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Bauen</h2></div>
+  <div class="opts">
+    <div class="two"><button class="act" id="bNew" type="button">Neues Level bauen</button><button class="act soft" id="bPaste" type="button">Link oder Code einfügen</button></div>
+    <h3>Level erstellen lassen</h3>
+    <div class="panel">
+      <label class="slide"><span>Farben</span><b id="gColorsN">5</b><input id="gColors" type="range" min="2" max="24" step="1"></label>
+      <label class="slide"><span>Gläser</span><b id="gGlassesN">7</b><input id="gGlasses" type="range" min="3" max="29" step="1"></label>
+      <div class="seg three" role="radiogroup" aria-label="Schwierigkeit"><button id="gHard0" type="button" role="radio">Leicht</button><button id="gHard1" type="button" role="radio">Mittel</button><button id="gHard2" type="button" role="radio">Schwer</button></div>
+      <button class="opt" id="gExtras" type="button" role="switch"><span>Mit Spezialgläsern</span><i></i></button>
+      <div class="seed"><label for="gSeed">Startzahl<small>Gleiche Zahl, gleiches Level</small></label><input id="gSeed" type="number" min="1" max="999999999" inputmode="numeric"><button id="bSeed" type="button">Zufall</button></div>
+      <button class="act" id="bMake" type="button">Level erstellen</button>
+      <p class="note" id="gNote" role="status"></p>
+      <div class="acts" id="gDone" hidden><button id="bGPlay" type="button">Spielen</button><button id="bGSave" type="button">Speichern</button><button id="bGShare" type="button">Teilen</button></div>
+    </div>
+    <h3>Meine Level</h3>
+    <p class="note" id="myEmpty">Hier erscheinen Level, die du baust, speicherst oder geteilt bekommst.</p>
+    <div id="myList"></div>
+  </div>
+</main>
+
+<main class="screen sheet" id="sEdit" hidden>
+  <div class="bar"><button class="back" id="bEdBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><input id="eName" maxlength="24" autocomplete="off" placeholder="Name des Levels" aria-label="Name des Levels"></div>
+  <div class="opts wide">
+    <p id="eState" role="status"></p>
+    <div id="eGlasses"></div>
+    <div class="acts"><button id="bEAdd" type="button">+ Glas</button><button id="bEDrop" type="button">− Glas</button><button id="bEUndo" type="button">Rückgängig</button><button id="bEFill" type="button">Rest auffüllen</button><button id="bEClear" type="button">Leeren</button></div>
+    <div id="eColors"></div>
+    <div class="acts tools"><button id="eToolX" type="button">Entfernen</button><button id="eToolL" type="button">Schloss</button><button id="eToolF" type="button">Filter</button><button id="eToolV" type="button">Ventil</button><button id="eToolZ" type="button">Zentrifuge</button></div>
+    <div class="two"><button class="act" id="bEPlay" type="button">Probespielen</button><button class="act soft" id="bEShare" type="button">Teilen</button></div>
   </div>
 </main>
 

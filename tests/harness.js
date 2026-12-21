@@ -32,15 +32,15 @@ function element() {
   };
 }
 
-function start({ width = 375, height = 812, storage = {}, blocked = false, noHistory = false } = {}) {
+function start({ width = 375, height = 812, storage = {}, blocked = false, noHistory = false, location } = {}) {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   let src = html.match(/<script>\n([\s\S]*)<\/script>/)[1];
   const end = src.lastIndexOf('})();');
-  src = src.slice(0, end) + `window.T = { Logic, Position, solve, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, Lab, Wallet, Look, SLOTS, PARTS, BONUS, DAILY, Levels, Special, Ask, Screens, Overview, Settings, COLORS, COLOR_NAMES, SYMBOLS, PATTERNS, PALETTE, LETTERS, VIVID, inkOn, luminance, Paint, Flows, Pool, Acts, Drips, toPaint, fromPaint, paintOf, blend, channels, BRIM, Prefs, Curtain, marksFor, PLAIN, Menu, Game, Api, Bus, Runner, Solver, Store, view, volume, bottomY, advance, layout, physicsStep, burstConfetti,
+  src = src.slice(0, end) + `window.T = { Logic, Position, solve, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, Lab, Wallet, Look, Mine, Craft, Editor, Share, mixUp, SLOTS, PARTS, BONUS, DAILY, Levels, Special, Ask, Screens, Overview, Settings, COLORS, COLOR_NAMES, SYMBOLS, PATTERNS, PALETTE, LETTERS, VIVID, inkOn, luminance, Paint, Flows, Pool, Acts, Drips, toPaint, fromPaint, paintOf, blend, channels, BRIM, Prefs, Curtain, marksFor, PLAIN, Menu, Game, Api, Bus, Runner, Solver, Store, view, volume, bottomY, advance, layout, physicsStep, burstConfetti,
     get glasses() { return glasses; }, get pours() { return pours; }, get transfers() { return transfers; } };` + src.slice(end);
   const els = {}, el = id => els[id] || (els[id] = element()), frames = [];
   const no = () => { throw new Error('gesperrt'); };
-  const win = { innerWidth: width, innerHeight: height, devicePixelRatio: 2, performance, addEventListener(n, fn) { if (n === 'popstate') pop = fn; } };
+  const win = { location, innerWidth: width, innerHeight: height, devicePixelRatio: 2, performance, addEventListener(n, fn) { if (n === 'popstate') pop = fn; } };
   let pop = null, at = 0;
   const entries = [null];                                 // Browserverlauf, hier ohne Verzögerung
   const history = {

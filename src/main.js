@@ -6,7 +6,9 @@ const ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/
 
 const Game = {
   level: 1, tubes: [], start: [], hist: [], extra: false, sel: -1, hint: null, plan: null, won: false, queue: [], timer: 0,
-  free: '',            // '' = eigener Fortschritt, 'replay' = altes Level nochmals, 'level' oder 'position' = frei geladen
+  free: '',            // '' = eigener Fortschritt, 'replay' = altes Level nochmals, 'level' oder 'position' = frei geladen, 'own' = selbst gebaut oder geteilt
+  name: '', own: 0,    // Name und Eintrag eines eigenen Levels
+  get loose() { return this.free === 'position' || this.free === 'own'; },
   prize: null,         // Münzen für den letzten Sieg
   engine: false,       // API oder Engine war beteiligt
   par: 0, boss: false, colors: 0, formula: LEVEL_FORMULA, session: 0, stuckAt: '',
@@ -27,8 +29,8 @@ const Game = {
     Store.flush();
   },
   open(o) {
-    this.level = o.level; this.free = o.free || ''; this.engine = !!o.engine;
-    const made = this.free === 'mix' ? mixLevel(o.level) : o.tubes ? { tubes: o.tubes, par: 0, boss: false } : Levels.get(o.level, o.formula);
+    this.level = o.level; this.free = o.free || ''; this.name = o.name || ''; this.own = o.own || 0; this.engine = !!o.engine;
+    const made = this.free === 'mix' ? mixLevel(o.level) : o.tubes ? { tubes: Logic.copy(o.tubes), par: o.par || 0, boss: false } : Levels.get(o.level, o.formula);
     this.start = made.tubes; this.par = made.par; this.boss = made.boss; this.formula = formulaOf(o.formula);
     this.colors = new Set(this.start.flat()).size;        // bestimmt, ob Muster oder Zeichen helfen
     if (o.extra) this.start.push([]);
@@ -42,17 +44,18 @@ const Game = {
     this.won = Logic.won(this.tubes);
     this.build(true);
     this.save(); this.ui();
-    Bus.emit('levelStart', { level: this.free === 'position' ? null : this.level, position: Position.write(this.tubes) });
+    Bus.emit('levelStart', { level: this.loose ? null : this.level, position: Position.write(this.tubes) });
     if (this.won) this.onIdle(); else this.checkStuck();
     if (!o.tubes) Levels.supply(Store.data.current.level);
     if (!Lab.introduce()) Special.introduce();
   },
   next() {
     confetti = [];
+    if (this.free === 'own') { this.load(); Screens.back(); return; }
     if (this.free === 'mix') { this.loadMix(); return; }
     if (this.free === 'replay' && this.level + 1 < Store.data.current.level) this.open({ level: this.level + 1, free: 'replay' }); else this.load();
   },
-  title() { return this.free === 'mix' ? 'Mischlabor ' + this.level : this.free === 'position' ? 'Eigene Stellung' : (this.free === 'level' ? 'Freies ' : '') + (this.boss ? 'Boss-Level ' : 'Level ') + this.level; },
+  title() { return this.free === 'mix' ? 'Mischlabor ' + this.level : this.free === 'own' ? this.name : this.free === 'position' ? 'Eigene Stellung' : (this.free === 'level' ? 'Freies ' : '') + (this.boss ? 'Boss-Level ' : 'Level ') + this.level; },
   key() { return this.session + '/' + Position.write(this.tubes); },
   calm() { return !pours.length && !this.queue.length; },
   assisted() { if (!this.engine && !this.won) { this.engine = true; this.save(); } },
@@ -76,7 +79,7 @@ const Game = {
   ui() {
     Lab.sync(); Wallet.show();
     $('tLevel').textContent = this.title();
-    $('bNext').textContent = ['level', 'position'].includes(this.free) ? 'Zurück zu Level ' + Store.data.current.level : 'Nächstes Level';
+    $('bNext').textContent = this.free === 'own' ? 'Fertig' : ['level', 'position'].includes(this.free) ? 'Zurück zu Level ' + Store.data.current.level : 'Nächstes Level';
     $('tLevel').classList.toggle('boss', this.boss);
     document.body.dataset.boss = String(this.boss);
     $('bEngine').hidden = !Runner.cur;
@@ -124,6 +127,7 @@ const Game = {
     this.hist.push({ a, b, n, mix });
     this.won = Logic.won(this.tubes); this.prize = null;
     if (this.won && ['', 'replay', 'mix'].includes(this.free)) this.prize = Store.result(this.level, this.hist.length, this.par, this.engine, this.free === 'mix');
+    if (this.won && this.own && !this.engine && !this.extra) Mine.solved(this.own, Position.write(this.start), this.hist.length);
     this.save(); this.ui();
     const info = { from: a, to: b, amount: n, color: c, by: by || 'player' };
     startPour(a, b, c, n, p => {
@@ -172,7 +176,7 @@ const Game = {
   onIdle() {                                              // alle Gießvorgänge sind abgeschlossen
     if (this.won) {
       this.queue = [];
-      Bus.emit('win', { level: this.free === 'position' ? null : this.level, moves: this.hist.length, engine: this.engine });
+      Bus.emit('win', { level: this.loose ? null : this.level, moves: this.hist.length, engine: this.engine });
       if (!this.won || pours.length) return;              // ein Empfänger hat schon weitergeschaltet
       this.timer = setTimeout(() => {
         if (Screens.now !== 'game') return;
@@ -233,7 +237,7 @@ const Game = {
       Sound.drop(); this.stuckAt = ''; this.save();
     });
   },
-  restart() { this.whenIdle('restart', () => { if (!Wallet.has('restart')) return; if (this.hist.length) Wallet.use('restart'); this.reset(); this.build(true); this.save(); Sound.drop(); Bus.emit('levelStart', { level: this.free === 'position' ? null : this.level, position: Position.write(this.tubes) }); }); },
+  restart() { this.whenIdle('restart', () => { if (!Wallet.has('restart')) return; if (this.hist.length) Wallet.use('restart'); this.reset(); this.build(true); this.save(); Sound.drop(); Bus.emit('levelStart', { level: this.loose ? null : this.level, position: Position.write(this.tubes) }); }); },
   addGlass() {
     if (this.extra) return;
     this.whenIdle('extra', () => {
@@ -274,6 +278,7 @@ const Game = {
   giveUp() {                                              // kostenlos: Level beginnt beim nächsten Mal von vorn
     if (this.hist.length && !Wallet.free) Wallet.data.streak = 0;
     if (this.free === 'mix') { Store.data.mix.current = Store.beginMix(this.level); this.load(); Screens.home(); return; }
+    if (this.free === 'own') { this.load(); Screens.back(); return; }
     if (!this.free) Store.data.current = Store.begin(this.level);
     this.load(); Screens.go('levels');
   },
@@ -324,6 +329,7 @@ $('bSound').onclick = () => Game.toggleSound();
 $('bNext').onclick = () => { if (!Game.won || !$('vWin').classList.contains('on')) return; Game.next(); };
 $('bEngine').onclick = () => Runner.stop('stopped');
 window.addEventListener('keydown', e => {
+  if (Screens.now === 'edit' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && e.target !== $('eName')) { e.preventDefault(); Editor.undo(); }
   if (Screens.now === 'game' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (Game.hist.length && !Game.won && !Ask.cancel) $('bUndo').onclick(); }
 });
 window.addEventListener('keydown', e => {
@@ -346,10 +352,29 @@ $('bLkBuy').onclick = () => Look.buy();
 $('bDice').onclick = () => Look.dice();
 $('oWild').onclick = () => { Store.data.wild = !Store.data.wild; Store.flush(); Sound.pick(); Look.list(); };
 $('lkGlass').onclick = () => Look.tap();
+$('bBuild').onclick = () => Screens.go('build');
+$('gColors').oninput = () => Craft.set({ colors: $('gColors').value });
+$('gGlasses').oninput = () => Craft.set({ glasses: $('gGlasses').value });
+$('gSeed').onchange = () => Craft.set({ seed: $('gSeed').value });
+$('bSeed').onclick = () => { Craft.dice(); Sound.pick(); };
+$('gExtras').onclick = () => { Craft.set({ extras: !Craft.extras }); Sound.pick(); };
+[0, 1, 2].forEach(i => { $('gHard' + i).onclick = () => { Craft.set({ hard: i }); Sound.pick(); }; });
+$('bMake').onclick = () => Craft.press();
+$('bGPlay').onclick = () => { const q = Craft.result; if (q) Mine.play(q.text, q.par, Craft.name()); };
+$('bGSave').onclick = () => { const q = Craft.result; if (q && Mine.add(q.text, q.par, Craft.name())) { Craft.result = null; Craft.note = 'Gespeichert unter „Meine Level“.'; Craft.show(); Mine.show(); Sound.cling(); } };
+$('bGShare').onclick = () => { const q = Craft.result; if (q) Share.show(q.text, Craft.name()); };
+$('bNew').onclick = () => Editor.open(null);
+$('bPaste').onclick = () => Share.ask();
+$('eName').onchange = () => { Editor.rename($('eName').value); $('eName').value = Editor.name; };
+$('bEUndo').onclick = () => Editor.undo(); $('bEAdd').onclick = () => Editor.addGlass(); $('bEDrop').onclick = () => Editor.dropGlass();
+$('bEFill').onclick = () => Editor.fill(); $('bEClear').onclick = () => Editor.clear();
+$('bEPlay').onclick = () => Editor.play(); $('bEShare').onclick = () => { if (Editor.state === 'yes') Share.show(Editor.text, Editor.name); };
+for (const k of ['X', 'L', 'F', 'V', 'Z']) $('eTool' + k).onclick = () => Editor.pick(k);
+window.addEventListener('hashchange', () => Share.arrive());
 $('bRecipes').onclick = () => Lab.recipes();
 $('bRecipesOk').onclick = () => $('vRecipes').classList.remove('on');
 $('bSettings').onclick = $('bPauseSettings').onclick = () => Screens.go('settings');
-$('bBack').onclick = $('bShBack').onclick = $('bLkBack').onclick = $('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
+$('bBack').onclick = $('bShBack').onclick = $('bBdBack').onclick = $('bEdBack').onclick = $('bLkBack').onclick = $('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
 $('lvList').addEventListener('scroll', () => Overview.draw(), { passive: true });
 $('bPause').onclick = () => Screens.pause(true);
 $('bResume').onclick = () => Screens.pause(false);
@@ -402,4 +427,5 @@ Sound.on = Store.data.sound;
 Look.apply();
 Game.load();
 Screens.init();
+Share.arrive();
 requestAnimationFrame(t => { last = t; frame(t); });

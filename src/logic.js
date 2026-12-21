@@ -103,7 +103,8 @@ const Position = {
     const sign = i => { const k = tubes.kinds && tubes.kinds[i] || ''; return k === 'Z' && tubes.used >> i & 1 ? 'Y' : k; };
     return CAP + (tubes.mix ? 'M' + tubes.orders.map(c => Position.DIGITS[c]).join('') : '') + ':' + tubes.map((t, i) => sign(i) + t.map(c => Position.DIGITS[c]).join('')).join('/');
   },
-  read(text) {                                            // liefert Gläser oder wirft einen Fehler mit Begründung
+  // draft: Entwurf aus dem Editor, bei dem noch Einheiten fehlen dürfen
+  read(text, draft) {                                            // liefert Gläser oder wirft einen Fehler mit Begründung
     if (typeof text !== 'string' || text.length > 260) throw new Error('Die Stellung muss ein kurzer Text sein, z. B. 4:0011/1100//');
     const m = /^(\d+)(?:M([0-9a-n]{1,29}))?:([0-9a-nLFVZY/]*)$/.exec(text.trim());
     if (!m) throw new Error('Unbekanntes Format. Beispiel: 4:0011/1100//');
@@ -132,7 +133,7 @@ const Position = {
       tubes.mix = true; tubes.orders = orders;
       return tubes;
     }
-    sum.forEach((n, c) => { if (n % CAP) throw new Error('Farbe ' + c + ' hat ' + n + ' Einheiten, nötig ist ein Vielfaches von ' + CAP + '.'); });
+    if (!draft) sum.forEach((n, c) => { if (n % CAP) throw new Error('Farbe ' + c + ' hat ' + n + ' Einheiten, nötig ist ein Vielfaches von ' + CAP + '.'); });
     if (kinds.some(Boolean)) { tubes.kinds = kinds; tubes.used = used; }
     return tubes;
   }

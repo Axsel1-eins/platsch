@@ -4,7 +4,7 @@
    von Browser und Handy zum vorherigen Bildschirm führt.
    ===================================================================== */
 const Screens = {
-  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look'], stack: ['menu'],
+  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit'], stack: ['menu'],
   seen: 'menu', timer: 0,                                 // seen: was gerade zu sehen ist, hinkt beim Wechsel kurz hinterher
   get now() { return this.stack[this.stack.length - 1]; },
 
@@ -19,7 +19,7 @@ const Screens = {
     });
     this.show(true);
   },
-  record(how) { try { window.history[how]({ screens: this.stack.slice() }, ''); this.native = true; } catch (e) { this.native = false; } },
+  record(how, url) { try { window.history[how]({ screens: this.stack.slice() }, '', url); this.native = true; } catch (e) { this.native = false; } },
   go(name) {
     if (this.now === name) return;
     if (this.stack[this.stack.length - 2] === name) { this.back(); return; }
@@ -39,6 +39,7 @@ const Screens = {
     const s = this.now;
     for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook']) $(id).classList.remove('on');
     if (Ask.cancel) Ask.cancel();
+    if (s !== 'build' && Craft.busy) { Craft.stop(); Craft.note = ''; }
     if (s !== 'game') { clearTimeout(Game.timer); confetti = []; Game.drop(); Runner.stop('left-game'); }
     if (s === 'game') { if (!Game.won) Game.checkStuck(); else if (Game.free === 'mix') Game.loadMix(); else Game.load(); }
     if (first || Prefs.calm || !Prefs.effects || document.hidden) { this.reveal(); return; }
@@ -52,12 +53,14 @@ const Screens = {
     clearTimeout(this.timer); this.timer = 0;
     document.body.classList.remove('turning');
     document.body.dataset.screen = s;
-    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look']]) $(id).hidden = s !== name;
+    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit']]) $(id).hidden = s !== name;
     Paint.buttons();
     if (s === 'menu') { Paint.title(); Menu.show(); }
     if (s === 'levels') Overview.show();
     if (s === 'settings') Settings.show();
     if (s === 'look') Look.show();
+    if (s === 'build') { Craft.show(); Mine.show(); }
+    if (s === 'edit') Editor.show();
     Wallet.show();
     Curtain.open();
     if (s === 'game' && !Lab.introduce()) Special.introduce();
@@ -239,7 +242,7 @@ const Settings = {
   async copy(t) {
     let ok = false;
     try { await navigator.clipboard.writeText(t.value); ok = true; } catch (e) { t.select(); try { ok = document.execCommand('copy'); } catch (x) { ok = false; } }
-    toast(ok ? 'Code kopiert.' : 'Kopieren nicht möglich. Markiere den Code und kopiere ihn von Hand.');
+    toast(ok ? 'Kopiert.' : 'Kopieren nicht möglich. Markiere den Text und kopiere ihn von Hand.');
   },
   restore(text) {
     const d = Store.readCode(text);
@@ -249,7 +252,7 @@ const Settings = {
   },
   replace(d) { Store.data = d; Store.flush(); Sound.on = d.sound; Overview.count = 0; Look.apply(); Game.load(); Wallet.show(); this.show(); },
   async wipe() {
-    if (!await Ask.open('Fortschritt löschen?', 'Alle Level, Sterne, Münzen, Skins und Einstellungen gehen verloren. Das lässt sich nicht rückgängig machen.', 'Löschen')) return;
+    if (!await Ask.open('Fortschritt löschen?', 'Alle Level, Sterne, Münzen, Skins, eigenen Level und Einstellungen gehen verloren. Das lässt sich nicht rückgängig machen.', 'Löschen')) return;
     this.replace(Store.fresh()); toast('Der Fortschritt ist gelöscht.');
   }
 };

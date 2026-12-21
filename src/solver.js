@@ -171,6 +171,24 @@ function decorate(tubes, spec, attempt, rnd) {
   tubes.kinds = kinds; tubes.used = 0;
 }
 
+// Eine zufällige Mischung nach Wunsch, noch ohne Beweis der Lösbarkeit; null = unbrauchbar
+function mixUp(spec, attempt) {
+  const rnd = rng(Math.imul(spec.seed, 0x9E3779B1) ^ Math.imul(attempt + 1, 0x85EBCA6B) ^ Math.imul(spec.colors * 32 + spec.glasses, 0xC2B2AE35));
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
+  const palette = shuffle(Array.from({ length: Math.max(10, spec.colors) }, (_, i) => i)).slice(0, spec.colors), units = [], tubes = [];
+  for (const c of palette) for (let i = 0; i < CAP; i++) units.push(c);
+  shuffle(units);
+  for (let i = 0; i < spec.colors; i++) tubes.push(units.slice(i * CAP, i * CAP + CAP));
+  if (tubes.some(Logic.done)) return null;
+  while (tubes.length < spec.glasses) tubes.push([]);
+  if (spec.extras) {                                      // Filter und Ventil brauchen ein leeres Glas, eines bleibt immer normal
+    const types = spec.glasses - spec.colors > 2 ? 'LZFV' : 'LZ', list = [];
+    for (let n = spec.colors < 4 ? 1 : 2; n > 0; n--) list.push(types[Math.floor(rnd() * types.length)]);
+    decorate(tubes, { colors: spec.colors, specials: list }, 0, rnd);
+  }
+  return tubes;
+}
+
 function buildLevel(L, formula) {
   if (formula === 1) { const tubes = makeLevel(L); return { tubes, par: solve(tubes, 40000).path.length, boss: false, score: 0 }; }
   const spec = levelSpec(L, formula), palette = Array.from({ length: Math.max(10, spec.colors) }, (_, i) => i);

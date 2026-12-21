@@ -6,10 +6,10 @@ const read = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8').replac
 // Logik und Solver stecken in einer Funktion, damit derselbe Code auch im Web Worker läuft.
 const core = [
   'function coreModule() {', "'use strict';", read('logic.js'), read('solver.js'), read('mix.js'),
-  'return { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, LEVEL_FORMULA, LEVEL_MAX };', '}',
-  'const { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, LEVEL_FORMULA, LEVEL_MAX } = coreModule();'
+  'return { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, mixUp, difficulty, LEVEL_FORMULA, LEVEL_MAX };', '}',
+  'const { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, mixUp, difficulty, LEVEL_FORMULA, LEVEL_MAX } = coreModule();'
 ].join('\n');
-const parts = ['worker.js', 'store.js', 'physics.js', 'sound.js', 'colors.js', 'render.js', 'wallet.js', 'skins.js', 'special.js', 'lab.js', 'paint.js', 'scene.js', 'screens.js', 'api.js', 'main.js'].map(read);
+const parts = ['worker.js', 'store.js', 'physics.js', 'sound.js', 'colors.js', 'render.js', 'wallet.js', 'skins.js', 'special.js', 'lab.js', 'craft.js', 'paint.js', 'scene.js', 'screens.js', 'api.js', 'main.js'].map(read);
 const js = ["(function () {", "'use strict';", core, ...parts, '})();'].join('\n\n');
 if (/<\/script/i.test(js)) throw new Error('Der Code darf kein schließendes script-Tag enthalten.');
 const html = read('page.html').replace('{{CSS}}', () => read('style.css')).replace('{{JS}}', () => js) + '\n';

@@ -149,6 +149,23 @@
   .day:last-child { grid-column: span 2; background: rgba(255, 190, 40, .25); } .day.now { outline: 3px solid #ffd23e; } .day.done { opacity: .5; } .day i { position: absolute; right: 5px; top: 4px; color: #7dffb0; font: 800 14px system-ui; }
   #wCoins { margin: -8px 0 4px; font-size: 22px; font-weight: 800; color: var(--accent); } .card #wWhy { font-size: 14.5px; margin-bottom: 16px; } #wWhy:empty { display: none; }
   .card input { width: 100%; min-height: 48px; margin-bottom: 14px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(12, 6, 36, .6); color: var(--ink); font: 700 17px system-ui, sans-serif; user-select: text; -webkit-user-select: text; }
+  .panel { padding: 14px 16px 6px; border-radius: 16px; background: rgba(28, 13, 66, .82); border: 1px solid var(--line); }
+  .slide { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-bottom: 12px; font-size: 16px; font-weight: 700; } .slide b { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .slide input { grid-column: span 2; width: 100%; height: 36px; margin: 0; accent-color: #ffd23e; touch-action: pan-y; }
+  .seg.three { grid-template-columns: repeat(3, 1fr); padding-bottom: 12px; }
+  .seed { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; } .seed label { flex: 1; font-weight: 700; } .seed small { display: block; font-size: 13px; font-weight: 500; color: var(--ink-soft); } .seed input { width: 112px; } .seed button { min-height: 44px; padding: 0 13px; }
+  .seed input, #eName { min-height: 44px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--line); background: rgba(12, 6, 36, .6); color: var(--ink); font: 700 16px system-ui, sans-serif; user-select: text; -webkit-user-select: text; } #eName { flex: 1; min-width: 0; font-size: 18px; }
+  .panel > .act { width: 100%; margin-bottom: 12px; } .opts .two .act { padding: 6px 10px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; } .acts button { flex: 1 1 auto; min-height: 44px; padding: 0 12px; font-size: 14.5px; font-weight: 700; } .acts button[aria-pressed="true"] { background: #f3efff; color: #24134f; }
+  .mine { margin-bottom: 9px; padding: 12px 14px 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); } .mine b, .mine small { display: block; overflow-wrap: anywhere; } .mine b { font-size: 17px; } .mine small { margin-top: 2px; font-size: 14px; color: var(--ink-soft); }
+  .opts.wide { width: min(100%, 760px); }
+  #eState { min-height: 44px; margin: 0 0 12px; padding: 11px 14px; border-radius: 12px; background: rgba(28, 13, 66, .88); border-left: 5px solid #8d7fd0; font-size: 15.5px; font-weight: 650; } #eState[data-state="yes"] { border-color: #35c46b; } #eState[data-state="no"] { border-color: #ff4d6a; } #eState[data-state="unknown"], #eState[data-state="wait"] { border-color: #ffd23e; }
+  #eGlasses { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 16px 8px; justify-items: center; }
+  .eg { position: relative; overflow: visible; display: flex; flex-direction: column-reverse; width: 44px; height: 128px; padding: 3px; border-radius: 5px 5px 21px 21px; background: rgba(12, 6, 36, .5); border: 2px solid rgba(226, 232, 255, .75); }
+  .eg span { height: 28px; display: grid; place-items: center; font: 800 13px system-ui, sans-serif; } .eg span:first-child { border-radius: 0 0 16px 16px; }
+  .ek { position: absolute; inset: auto; left: 5px; bottom: -13px; width: 30px; height: 30px; pointer-events: none; }
+  #eColors { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 7px; margin: 6px 0; } .ec { position: relative; min-height: 48px; padding: 0 0 12px; font-size: 14px; font-weight: 800; border: 2px solid transparent; } .ec.on { outline: 3px solid #fff; outline-offset: 1px; }
+  .ec em { position: absolute; left: 3px; right: 3px; bottom: 3px; border-radius: 6px; background: rgba(12, 6, 36, .8); color: #fff; font: 700 11px/15px system-ui, sans-serif; } .ec .part { background: #fff; color: #a3001f; }
   * { scrollbar-color: rgba(180, 165, 255, .45) transparent; }
   .drip { z-index: -1; border-radius: inherit; pointer-events: none; }
   .wet b, .wet small, .wideb.wet { text-shadow: 0 0 3px var(--paint), 0 0 3px var(--paint), 0 0 5px var(--paint), 0 0 5px var(--paint), 0 0 7px var(--paint); }
