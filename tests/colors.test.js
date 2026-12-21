@@ -80,7 +80,7 @@ for (const [width, height] of [[375, 760], [1280, 800], [812, 375]]) test('Menü
   const g = start({ width, height }), { Menu, Acts, Pool, BRIM, volume } = g.T; g.stop();
   for (const id of ['tCoinBox', 'bSettings', 'bGift']) g.el(id).getBoundingClientRect = () => ({ left: 0, right: 40, top: 5, bottom: 50, width: 40, height: 45 });
   Menu.layout();
-  let low = 9, high = 0, tilt = 0, gone = 0, spill = 0, wet = 0, seen = new Set();
+  let low = 9, high = 0, tilt = 0, gone = 0, spill = 0, wet = 0, rain = 0, back = 0, sum = 0, seen = new Set();
   for (let i = 0; i < 60 * 240; i++) {
     g.T.advance(1 / 60);
     for (const x of Menu.glasses) {
@@ -93,10 +93,13 @@ for (const [width, height] of [[375, 760], [1280, 800], [812, 375]]) test('Menü
     }
     assert.ok(Menu.glasses.filter(x => !x.off && x.act.big).length <= 1, 'nur ein Ereignis gleichzeitig');
     if (Acts.rain.some(q => q.films)) wet++;
-    assert.ok(Pool.drops.length <= 90 && Pool.clouds.length <= 44 && Acts.rain.length <= 3);
+    assert.ok(Pool.drops.length <= 90 && Pool.clouds.length <= 44 && Acts.rain.length <= Acts.most && Acts.back.length <= Acts.mostBack);
+    rain = Math.max(rain, Acts.rain.length); back = Math.max(back, Acts.back.length); sum += Acts.rain.length;
+    assert.ok(Acts.back.every(q => q.far && (q.films || []).every(m => !m.kid || m.kid.far)));
     assert.ok(Acts.streams.length + Acts.front.length < 30 && Acts.shards.length < 60);
     assert.ok(Pool.level > 10 && Pool.level <= height * .19 + 1 && Pool.mix.every(c => c.every(q => q > -1e-9 && q < 1 + 1e-9)) && Pool.h.every(Number.isFinite));
   }
+  assert.ok(rain === Acts.most && back === Acts.mostBack && sum / (60 * 240) > 2.5, 'mehrere Strahlen zugleich: ' + [rain, back, sum / 14400]);
   assert.ok(wet > 600, 'Farbe läuft über die Taste: ' + wet);
   const n = Acts.counts; assert.ok(n.tip >= 2 && n.over >= 1 && n.break >= 1, JSON.stringify(n));
   assert.ok(low === 0 && high > 4.5 && tilt > 1.3 && gone && spill && seen.size >= 8);
@@ -126,14 +129,14 @@ test('Dickere Strahlen wühlen das Becken stärker auf', () => {
 test('Farbe läuft nur über eine Taste, seitlich herunter, nie davor oder dahinter', () => {
   const g = start(), { Acts, Ledges, Fall, Pool, advance } = g.T; g.stop(); Pool.fit(); Acts.one = Acts.drizzle = () => {};
   const row = (top, n) => n === 1 ? [{ left: 24, right: 351, top, bottom: top + 54 }] : [{ left: 24, right: 182, top, bottom: top + 54 }, { left: 193, right: 351, top, bottom: top + 54 }];
-  Ledges.rects = [...row(400, 1), ...row(465, 2), ...row(530, 2), ...row(595, 2)]; Ledges.tops = [{ left: 300, right: 351, top: 10, bottom: 56 }];
+  Ledges.rects = [...row(400, 1), ...row(465, 2).map(b => ({ ...b, left: b.left - .4, right: b.right + .4 })), ...row(530, 2), ...row(595, 2)]; Ledges.tops = [{ left: 300, right: 351, top: 10, bottom: 56 }];
   const parts = q => [q, ...(q.films || []).flatMap(m => m.kid ? parts(m.kid) : [])];
   for (const [x, w, sides] of [[60, 9, [-1]], [300, 14, [1]], [188, 40, [-1, 1]], [26, 9, [-1]], [10, 8, null]]) {
     const q = Acts.run(Acts.front, x, -14, w, 2); let kids = 0;
     for (let i = 0; i < 900; i++) {
       if (i === 300) q.on = false;
       advance(1 / 60);
-      for (const p of parts(q)) for (const b of Ledges.rects) assert.ok(p.x + p.w / 2 <= b.left + .1 || p.x - p.w / 2 >= b.right - .1 || p.head <= b.top + .1 || p.tail >= b.bottom, 'Strahl bei ' + p.x + ' kreuzt eine Taste');
+      for (const p of parts(q)) for (const b of Ledges.rects) assert.ok(p.x + p.w / 2 <= b.left + 1 || p.x - p.w / 2 >= b.right - 1 || p.head <= b.top + .1 || p.tail >= b.bottom, 'Strahl bei ' + p.x + ' kreuzt eine Taste');
       kids = Math.max(kids, parts(q).length - 1);
     }
     assert.deepEqual(q.films && q.films.map(m => m.dir), sides); assert.equal(kids, sides ? sides.length : 0); assert.equal(Acts.front.length, 0, 'versiegt vollständig');

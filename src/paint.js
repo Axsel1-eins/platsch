@@ -51,6 +51,7 @@ const Paint = {
 /* Farbstrahl: durchgehend, ohne Tropfenform. Er fällt von y0 bis y1; versiegt die Quelle, fällt sein Ende nach. */
 class Stream {
   constructor(x, y0, y1, w, c) { this.x = x; this.y0 = y0; this.y1 = y1; this.w = w; this.c = c; this.head = this.tail = y0; this.vh = this.vt = 60; this.on = true; this.f = rand(0, 6); }
+  get paint() { return this.far ? 'rgb(' + channels(COLORS[this.c]).map((v, i) => Math.round(lerp([38, 22, 84][i], v, .45))).join() + ')' : COLORS[this.c]; }   // ferne Strahlen sind dunkler
   get landed() { return this.head >= this.y1; }
   get gone() { return !this.on && this.tail >= this.y1; }
   step(dt) {
@@ -69,11 +70,11 @@ class Stream {
       if (!this.landed) h *= Math.min(1, .25 + (b - y) / 45);
       left.push([this.x + sway - h, y]); right.push([this.x + sway + h, y]);
     }
-    c.fillStyle = COLORS[this.c];
+    c.fillStyle = this.paint;
     c.beginPath(); left.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]));
     for (let i = n; i >= 0; i--) c.lineTo(right[i][0], right[i][1]);
     c.closePath(); c.fill();
-    c.save(); c.globalAlpha *= .42; c.strokeStyle = '#fff'; c.lineCap = 'round'; c.lineWidth = Math.max(1, this.w * .1);   // mitlaufender Glanz
+    c.save(); c.globalAlpha *= this.far ? .16 : .42; c.strokeStyle = '#fff'; c.lineCap = 'round'; c.lineWidth = Math.max(1, this.w * .1);   // mitlaufender Glanz
     c.setLineDash([34, 58, 14, 80]); c.lineDashOffset = -time * 300;
     c.beginPath(); left.forEach((p, i) => { const x = lerp(p[0], right[i][0], .27); if (i) c.lineTo(x, p[1]); else c.moveTo(x, p[1]); }); c.stroke();
     c.restore();

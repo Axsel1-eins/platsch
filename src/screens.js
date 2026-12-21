@@ -147,7 +147,7 @@ const Menu = {
     const px = () => c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0), own = () => { const m = view.dpr * this.s; c.setTransform(m, 0, 0, m, 0, 0); };
     const show = this.glasses.filter(g => !g.off), moving = g => g.act.mode === 'tip' || g.act.mode === 'back', t = Flows.time;
     px();
-    if (Prefs.effects) for (const list of [Acts.rain, Acts.streams]) for (const q of list) q.draw(c, t);
+    if (Prefs.effects) for (const list of [Acts.back, Acts.rain, Acts.streams]) for (const q of list) q.draw(c, t);
     own(); for (const g of show) if (!g.gone && !moving(g)) { drawGlass(g, a, -2); Acts.drawCracks(c, g); }
     px(); for (const q of Acts.front) q.draw(c, t);
     own(); for (const g of show) if (moving(g)) drawGlass(g, a, -2);
