@@ -29,15 +29,16 @@
 </header>
 
 <footer>
-  <button class="tool" id="bUndo" type="button"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Rückgängig</button>
-  <button class="tool" id="bRestart" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 3v5h5"/></svg>Neustart</button>
-  <button class="tool" id="bHint" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M8.5 15c0-2-2.5-3-2.5-6.500a6 6 0 0 1 12 0C18 12 15.500 13 15.500 15z"/></svg>Tipp</button>
-  <button class="tool" id="bExtra" type="button"><svg viewBox="0 0 24 24"><path d="M5 3h8M6.500 3v14a2.500 2.500 0 0 0 5 0V3"/><path d="M18 8v6M15 11h6"/></svg>Extra-Glas</button>
+  <button class="tool" id="bUndo" type="button"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Rückgängig<em class="num" id="nUndo"></em></button>
+  <button class="tool" id="bRestart" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 3v5h5"/></svg>Neustart<em class="num" id="nRestart"></em></button>
+  <button class="tool" id="bHint" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M8.5 15c0-2-2.5-3-2.5-6.500a6 6 0 0 1 12 0C18 12 15.500 13 15.500 15z"/></svg>Tipp<em class="num" id="nHint"></em></button>
+  <button class="tool" id="bExtra" type="button"><svg viewBox="0 0 24 24"><path d="M5 3h8M6.500 3v14a2.500 2.500 0 0 0 5 0V3"/><path d="M18 8v6M15 11h6"/></svg>Extra-Glas<em class="num" id="nExtra"></em></button>
 </footer>
 
 <div id="info" role="tooltip"><canvas id="iIcon"></canvas><div><b id="iName"></b><span id="iText"></span></div></div>
 
 <main class="screen" id="sMenu" hidden>
+  <div id="menuTop"><span class="coins"><i></i><span id="tCoins">0</span></span><button id="bGift" type="button" aria-label="Tägliche Belohnung"><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-5-7-4-6-1 .5 1 3 1 6 1zM12 7c2-5 7-4 6-1-.5 1-3 1-6 1z"/></svg></button></div>
   <div id="menuCol">
     <h1 aria-label="Water Sort Puzzle"><span id="hWater" aria-hidden="true">Water Sort</span> <span id="hPuzzle" aria-hidden="true">Puzzle</span></h1>
     <div id="menuGap"></div>
@@ -46,6 +47,10 @@
       <div class="two">
         <button class="wideb" id="bLevels" type="button">Levelübersicht</button>
         <button class="wideb" id="bMix" type="button"><b>Mischlabor</b><small id="tMixSub"></small></button>
+      </div>
+      <div class="two">
+        <button class="wideb" id="bShop" type="button">Shop</button>
+        <button class="wideb" id="bLook" type="button">Umkleide</button>
       </div>
       <button class="wideb" id="bSettings" type="button">Einstellungen</button>
     </nav>
@@ -80,6 +85,28 @@
   </div>
 </main>
 
+<main class="screen sheet" id="sShop" hidden>
+  <div class="bar"><button class="back" id="bShBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Shop</h2><span class="coins"><i></i><span id="shCoins">0</span></span></div>
+  <div class="opts">
+    <div id="shList"></div>
+    <button class="opt plain" id="bShLook" type="button"><span>Umkleide<small>Skins für Gläser, Farben, Hintergrund und mehr</small></span></button>
+    <h3>So bekommst du Münzen</h3>
+    <p class="note">Neues Level: 20, dazu 10 je Stern. Boss-Level zählen doppelt. Eine Siegesserie bringt bis zu 10 extra. Jeden Tag wartet im Startmenü ein Geschenk.</p>
+  </div>
+</main>
+
+<main class="screen sheet" id="sLook" hidden>
+  <div class="bar"><button class="back" id="bLkBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Umkleide</h2><span class="coins"><i></i><span id="lkCoins">0</span></span></div>
+  <div class="opts" id="lkBody">
+    <div id="lkStage"><canvas id="lkGlass" role="img" aria-label="Vorschau, antippen zum Anstoßen"></canvas><div><p class="note" id="lkNote"></p><button class="act" id="bLkBuy" type="button" hidden></button><button class="act soft" id="bDice" type="button">Würfeln</button></div></div>
+    <div id="lkSlots" role="tablist"></div>
+    <div id="lkParts"></div>
+    <button class="opt" id="oWild" type="button" role="switch"><span>Bunt gemischt<small>Jedes Glas im Level sieht anders aus</small></span><i></i></button>
+    <h3>Meine Looks</h3>
+    <div id="lkSaved"></div>
+  </div>
+</main>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <div class="veil" id="vWin" role="dialog" aria-modal="true" aria-labelledby="wTitle">
@@ -87,6 +114,8 @@
     <h2 id="wTitle">Geschafft!</h2>
     <div class="stars" id="wStars" role="img"></div>
     <p id="wText"></p>
+    <div id="wCoins" hidden></div>
+    <p id="wWhy"></p>
     <div class="row"><button class="main" id="bNext" type="button">Nächstes Level</button><button id="bWinLevels" type="button">Levelübersicht</button><button id="bWinHome" type="button">Startmenü</button></div>
   </div>
 </div>
@@ -99,6 +128,7 @@
       <button class="main" id="bStuckUndo" type="button">Rückgängig</button>
       <button id="bStuckRestart" type="button">Neustart</button>
       <button id="bStuckExtra" type="button">Extra-Glas nehmen</button>
+      <button id="bStuckGive" type="button">Aufgeben<small>kostenlos, Level neu beginnen</small></button>
     </div>
   </div>
 </div>
@@ -123,6 +153,24 @@
     <p>Gieße eine Grundfarbe auf eine andere. Gleich viele Einheiten verbinden sich. Oben siehst du, welche Farben je ein volles Glas brauchen.</p>
     <div id="rList"></div>
     <div class="row"><button class="main" id="bRecipesOk" type="button">Verstanden</button></div>
+  </div>
+</div>
+
+<div class="veil" id="vDaily" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="card">
+    <h2 id="dTitle">Tägliche Belohnung</h2>
+    <p id="dText"></p>
+    <div id="dList"></div>
+    <div class="row"><button class="main" id="bDaily" type="button">Abholen</button></div>
+  </div>
+</div>
+
+<div class="veil" id="vLook" role="dialog" aria-modal="true" aria-labelledby="kTitle">
+  <div class="card">
+    <h2 id="kTitle">Look</h2>
+    <p>Speichere, was du gerade trägst, oder lege den gespeicherten Look an.</p>
+    <input id="kName" maxlength="18" autocomplete="off" aria-label="Name des Looks">
+    <div class="row"><button class="main" id="bKSave" type="button">Speichern</button><button id="bKWear" type="button">Anlegen</button><button id="bKNo" type="button">Schließen</button></div>
   </div>
 </div>
 

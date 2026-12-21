@@ -7,6 +7,7 @@ const ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/
 const Game = {
   level: 1, tubes: [], start: [], hist: [], extra: false, sel: -1, hint: null, plan: null, won: false, queue: [], timer: 0,
   free: '',            // '' = eigener Fortschritt, 'replay' = altes Level nochmals, 'level' oder 'position' = frei geladen
+  prize: null,         // Münzen für den letzten Sieg
   engine: false,       // API oder Engine war beteiligt
   par: 0, boss: false, colors: 0, formula: LEVEL_FORMULA, session: 0, stuckAt: '',
 
@@ -73,7 +74,7 @@ const Game = {
   },
   corks() { if (this.tubes.mix) glasses.forEach((g, i) => { const on = Logic.closed(this.tubes, i); if (!g.role && !on) { g.cork = 0; g.corkY = -46; } }); },
   ui() {
-    Lab.sync();
+    Lab.sync(); Wallet.show();
     $('tLevel').textContent = this.title();
     $('bNext').textContent = ['level', 'position'].includes(this.free) ? 'Zurück zu Level ' + Store.data.current.level : 'Nächstes Level';
     $('tLevel').classList.toggle('boss', this.boss);
@@ -121,8 +122,8 @@ const Game = {
     const mix = Logic.mixes(this.tubes, a, b);
     Logic.move(this.tubes, a, b, n);
     this.hist.push({ a, b, n, mix });
-    this.won = Logic.won(this.tubes);
-    if (this.won && ['', 'replay', 'mix'].includes(this.free)) Store.result(this.level, this.hist.length, this.par, this.engine, this.free === 'mix');
+    this.won = Logic.won(this.tubes); this.prize = null;
+    if (this.won && ['', 'replay', 'mix'].includes(this.free)) this.prize = Store.result(this.level, this.hist.length, this.par, this.engine, this.free === 'mix');
     this.save(); this.ui();
     const info = { from: a, to: b, amount: n, color: c, by: by || 'player' };
     startPour(a, b, c, n, p => {
@@ -180,6 +181,8 @@ const Game = {
         $('wStars').setAttribute('aria-label', st + ' von 3 Sternen');
         $('vPause').classList.remove('on');
         $('wText').textContent = this.title() + ' in ' + n + (n === 1 ? ' Zug' : ' Zügen') + (this.engine ? ' mit Engine' : '') + ' gelöst.' + (st && st < 3 ? ' 3 Sterne gibt es bis ' + Math.ceil(this.par * 1.05) + ' Züge.' : '');
+        const p = this.prize; $('wCoins').hidden = !p;
+        if (p) { $('wCoins').textContent = p.coins ? '+' + coinText(p.coins) : ''; $('wWhy').textContent = p.why; } else $('wWhy').textContent = '';
         $('vWin').classList.add('on'); $('bNext').focus({ preventScroll: true });
         Sound.win(); burstConfetti();
         Flows.boost = 5;                                  // zum Sieg läuft die Farbe des Levels herunter
@@ -211,8 +214,8 @@ const Game = {
 
   undo() {
     this.whenIdle('undo', () => {
-      const m = this.hist.pop();
-      if (!m) return;
+      if (!this.hist.length || !Wallet.has('undo')) return;
+      const m = this.hist.pop(); Wallet.use('undo');
       this.drop(); finishTransfers(); this.plan = null; $('vStuck').classList.remove('on');
       if (m.a === m.b) { this.whirl(m.a); this.stuckAt = ''; this.save(); return; }
       if (m.mix) {                                        // Gemischtes trennt sich wieder
@@ -230,12 +233,12 @@ const Game = {
       Sound.drop(); this.stuckAt = ''; this.save();
     });
   },
-  restart() { this.whenIdle('restart', () => { this.reset(); this.build(true); this.save(); Sound.drop(); Bus.emit('levelStart', { level: this.free === 'position' ? null : this.level, position: Position.write(this.tubes) }); }); },
+  restart() { this.whenIdle('restart', () => { if (!Wallet.has('restart')) return; if (this.hist.length) Wallet.use('restart'); this.reset(); this.build(true); this.save(); Sound.drop(); Bus.emit('levelStart', { level: this.free === 'position' ? null : this.level, position: Position.write(this.tubes) }); }); },
   addGlass() {
     if (this.extra) return;
     this.whenIdle('extra', () => {
-      if (this.extra) return;
-      this.drop(); finishTransfers();
+      if (this.extra || !Wallet.has('extra')) return;
+      Wallet.use('extra'); this.drop(); finishTransfers();
       this.extra = true; this.plan = null; this.start.push([]); this.tubes.push([]);
       const g = newGlass([]); glasses.push(g); Special.sync();
       const s = view.s; layout(false);
@@ -245,6 +248,7 @@ const Game = {
     });
   },
   tip() {
+    if (this.hint) return;                                 // der Tipp ist noch zu sehen
     this.whenIdle('hint', () => {
       this.drop(); finishTransfers();
       if (this.plan && this.plan.length) { this.showTip(); return; }
@@ -260,14 +264,15 @@ const Game = {
     });
   },
   showTip() {
-    if (!this.plan.length) return;
-    this.drop();
+    if (!this.plan.length || !Wallet.has('hint')) return;
+    Wallet.use('hint'); this.drop();
     this.hint = { a: this.plan[0].a, b: this.plan[0].b };
     Sound.pick();
     if (this.hint.a === this.hint.b) toast('Tippe auf den Drehpfeil an diesem Glas.');
   },
   thinking: false,
   giveUp() {                                              // kostenlos: Level beginnt beim nächsten Mal von vorn
+    if (this.hist.length && !Wallet.free) Wallet.data.streak = 0;
     if (this.free === 'mix') { Store.data.mix.current = Store.beginMix(this.level); this.load(); Screens.home(); return; }
     if (!this.free) Store.data.current = Store.begin(this.level);
     this.load(); Screens.go('levels');
@@ -310,21 +315,22 @@ canvas.addEventListener('pointerdown', e => {
   else if (Game.sel >= 0) { Game.drop(); Sound.drop(); }
 });
 for (const ev of ['pointerdown', 'pointerup', 'keydown']) window.addEventListener(ev, () => Sound.unlock(), { capture: true, passive: true });
-$('bUndo').onclick = $('bStuckUndo').onclick = () => Game.undo();
-$('bRestart').onclick = $('bStuckRestart').onclick = () => Game.restart();
-$('bExtra').onclick = $('bStuckExtra').onclick = () => Game.addGlass();
-$('bHint').onclick = () => Game.tip();
+$('bUndo').onclick = $('bStuckUndo').onclick = () => { if (Game.hist.length) Wallet.press('undo', () => Game.undo()); };
+$('bRestart').onclick = $('bStuckRestart').onclick = () => { if (Game.hist.length) Wallet.press('restart', () => Game.restart()); else Game.restart(); };
+$('bExtra').onclick = $('bStuckExtra').onclick = () => { if (!Game.extra) Wallet.press('extra', () => Game.addGlass()); };
+$('bStuckGive').onclick = () => Game.giveUp();
+$('bHint').onclick = () => Wallet.press('hint', () => Game.tip());
 $('bSound').onclick = () => Game.toggleSound();
 $('bNext').onclick = () => { if (!Game.won || !$('vWin').classList.contains('on')) return; Game.next(); };
 $('bEngine').onclick = () => Runner.stop('stopped');
 window.addEventListener('keydown', e => {
-  if (Screens.now === 'game' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (Game.hist.length && !Game.won) Game.undo(); }
+  if (Screens.now === 'game' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (Game.hist.length && !Game.won && !Ask.cancel) $('bUndo').onclick(); }
 });
 window.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (Ask.cancel) Ask.cancel();
   else if ($('vCode').classList.contains('on')) $('vCode').classList.remove('on');
-  else if ($('vRecipes').classList.contains('on')) $('vRecipes').classList.remove('on');
+  else if (['vRecipes', 'vDaily', 'vLook'].some(id => $(id).classList.contains('on'))) { for (const id of ['vRecipes', 'vDaily', 'vLook']) $(id).classList.remove('on'); }
   else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
   else Screens.back();
 });
@@ -333,10 +339,17 @@ window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'me
 $('bPlay').onclick = () => Screens.play();
 $('bLevels').onclick = $('bPauseLevels').onclick = $('bWinLevels').onclick = () => Screens.go('levels');
 $('bMix').onclick = () => Screens.playMix();
+$('bShop').onclick = () => Screens.go('shop');
+$('bLook').onclick = $('bShLook').onclick = () => Screens.go('look');
+$('bGift').onclick = () => Wallet.openDaily();
+$('bLkBuy').onclick = () => Look.buy();
+$('bDice').onclick = () => Look.dice();
+$('oWild').onclick = () => { Store.data.wild = !Store.data.wild; Store.flush(); Sound.pick(); Look.list(); };
+$('lkGlass').onclick = () => Look.tap();
 $('bRecipes').onclick = () => Lab.recipes();
 $('bRecipesOk').onclick = () => $('vRecipes').classList.remove('on');
 $('bSettings').onclick = $('bPauseSettings').onclick = () => Screens.go('settings');
-$('bBack').onclick = $('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
+$('bBack').onclick = $('bShBack').onclick = $('bLkBack').onclick = $('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
 $('lvList').addEventListener('scroll', () => Overview.draw(), { passive: true });
 $('bPause').onclick = () => Screens.pause(true);
 $('bResume').onclick = () => Screens.pause(false);
@@ -386,6 +399,7 @@ setInterval(() => {
 Store.load();
 Levels.load();
 Sound.on = Store.data.sound;
+Look.apply();
 Game.load();
 Screens.init();
 requestAnimationFrame(t => { last = t; frame(t); });

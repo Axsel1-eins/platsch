@@ -4,7 +4,7 @@
    von Browser und Handy zum vorherigen Bildschirm führt.
    ===================================================================== */
 const Screens = {
-  names: ['menu', 'game', 'levels', 'settings'], stack: ['menu'],
+  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look'], stack: ['menu'],
   seen: 'menu', timer: 0,                                 // seen: was gerade zu sehen ist, hinkt beim Wechsel kurz hinterher
   get now() { return this.stack[this.stack.length - 1]; },
 
@@ -37,7 +37,7 @@ const Screens = {
 
   show(first) {                                           // Spielzustand sofort, das Bild wechselt hinter dem Farbvorhang
     const s = this.now;
-    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes']) $(id).classList.remove('on');
+    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook']) $(id).classList.remove('on');
     if (Ask.cancel) Ask.cancel();
     if (s !== 'game') { clearTimeout(Game.timer); confetti = []; Game.drop(); Runner.stop('left-game'); }
     if (s === 'game') { if (!Game.won) Game.checkStuck(); else if (Game.free === 'mix') Game.loadMix(); else Game.load(); }
@@ -47,15 +47,18 @@ const Screens = {
     if (!this.timer) this.timer = setTimeout(() => this.reveal(), Curtain.COVER * 1000);
   },
   reveal() {
+    if (this.seen === 'look' && this.now !== 'look') { this.seen = this.now; Look.leave(); }
     const s = this.seen = this.now;
     clearTimeout(this.timer); this.timer = 0;
     document.body.classList.remove('turning');
     document.body.dataset.screen = s;
-    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings']]) $(id).hidden = s !== name;
+    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look']]) $(id).hidden = s !== name;
     Paint.buttons();
     if (s === 'menu') { Paint.title(); Menu.show(); }
     if (s === 'levels') Overview.show();
     if (s === 'settings') Settings.show();
+    if (s === 'look') Look.show();
+    Wallet.show();
     Curtain.open();
     if (s === 'game' && !Lab.introduce()) Special.introduce();
   },
@@ -118,7 +121,7 @@ const Menu = {
     this.col = wide ? rect($('menuCol')) : null; this.rects = Drips.layout();
     Pool.fit(); Acts.reset(all);
     all.forEach((g, i) => {
-      g.off = !spots[i];
+      g.off = !spots[i]; g.no = i;
       if (g.off) return;
       g.hx = g.bx = g.x = g.ox = spots[i][0] / this.s; g.hy = g.by = g.y = g.oy = spots[i][1] / this.s; g.vx = g.vy = 0; g.fresh = 3;
     });
@@ -244,9 +247,9 @@ const Settings = {
     this.replace(d); $('vCode').classList.remove('on');
     toast('Spielstand geladen: Level ' + d.current.level + '.');
   },
-  replace(d) { Store.data = d; Store.flush(); Sound.on = d.sound; Overview.count = 0; Game.load(); this.show(); },
+  replace(d) { Store.data = d; Store.flush(); Sound.on = d.sound; Overview.count = 0; Look.apply(); Game.load(); Wallet.show(); this.show(); },
   async wipe() {
-    if (!await Ask.open('Fortschritt löschen?', 'Alle Level, Sterne und Einstellungen gehen verloren. Das lässt sich nicht rückgängig machen.', 'Löschen')) return;
+    if (!await Ask.open('Fortschritt löschen?', 'Alle Level, Sterne, Münzen, Skins und Einstellungen gehen verloren. Das lässt sich nicht rückgängig machen.', 'Löschen')) return;
     this.replace(Store.fresh()); toast('Der Fortschritt ist gelöscht.');
   }
 };

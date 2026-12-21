@@ -4,12 +4,31 @@ const fs = require('fs'), path = require('path');
 
 const blank = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : blank(), set: () => true, apply: () => blank(), construct: () => blank() });
 
+// Zeichenfläche: prüft wie ein Browser, dass alle Zahlen gültig und Radien nicht negativ sind
+const paper = () => {
+  const kept = {};
+  return new Proxy({}, {
+    set(t, k, v) { if (typeof v === 'number' && !Number.isFinite(v)) throw new Error('Zeichnen: ' + String(k) + ' = ' + v); if (typeof v === 'string' && /NaN|undefined|Infinity/.test(v)) throw new Error('Zeichnen: ' + String(k) + ' = ' + v); kept[k] = v; return true; },
+    get(t, k) {
+      if (k in kept) return kept[k];
+      if (k === 'globalAlpha') return 1;
+      return (...a) => {
+        if (a.some(v => typeof v === 'number' && !Number.isFinite(v) || v === undefined)) throw new Error('Zeichnen: ' + String(k) + '(' + a + ')');
+        if (k === 'arc' && a[2] < 0 || k === 'ellipse' && (a[2] < 0 || a[3] < 0) || k === 'createRadialGradient' && (a[2] < 0 || a[5] < 0)) throw new Error('Negativer Radius: ' + String(k) + '(' + a + ')');
+        if (/Gradient$/.test(String(k))) return { addColorStop(p, c) { if (!(p >= 0 && p <= 1) || /NaN|undefined/.test(c)) throw new Error('Verlauf: ' + p + ' ' + c); } };
+        return blank();
+      };
+    }
+  });
+};
+
 function element() {
+  const ctx = paper();
   const cls = new Set();
   return {
     textContent: '', innerHTML: '', style: { setProperty() {} }, hidden: false, disabled: false, offsetHeight: 70, clientWidth: 375, clientHeight: 600, scrollTop: 0, dataset: {}, value: '', width: 0, height: 0,
     classList: { add: c => cls.add(c), remove: c => cls.delete(c), contains: c => cls.has(c), toggle: (c, on) => on ? cls.add(c) : cls.delete(c) },
-    addEventListener() {}, setAttribute() {}, focus() {}, select() {}, appendChild() {}, remove() {}, getBoundingClientRect: () => ({ left: 0, right: 375, top: 100, bottom: 400, width: 375, height: 300 }), getContext: () => blank()
+    addEventListener() {}, setAttribute() {}, focus() {}, select() {}, appendChild() {}, remove() {}, getBoundingClientRect: () => ({ left: 0, right: 375, top: 100, bottom: 400, width: 375, height: 300 }), getContext: () => ctx
   };
 }
 
@@ -17,7 +36,7 @@ function start({ width = 375, height = 812, storage = {}, blocked = false, noHis
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   let src = html.match(/<script>\n([\s\S]*)<\/script>/)[1];
   const end = src.lastIndexOf('})();');
-  src = src.slice(0, end) + `window.T = { Logic, Position, solve, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, Lab, Levels, Special, Ask, Screens, Overview, Settings, COLORS, COLOR_NAMES, SYMBOLS, PATTERNS, PALETTE, LETTERS, VIVID, inkOn, luminance, Paint, Flows, Pool, Acts, Drips, toPaint, fromPaint, paintOf, blend, channels, BRIM, Prefs, Curtain, marksFor, PLAIN, Menu, Game, Api, Bus, Runner, Solver, Store, view, volume, bottomY, advance, layout, physicsStep,
+  src = src.slice(0, end) + `window.T = { Logic, Position, solve, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, Lab, Wallet, Look, SLOTS, PARTS, BONUS, DAILY, Levels, Special, Ask, Screens, Overview, Settings, COLORS, COLOR_NAMES, SYMBOLS, PATTERNS, PALETTE, LETTERS, VIVID, inkOn, luminance, Paint, Flows, Pool, Acts, Drips, toPaint, fromPaint, paintOf, blend, channels, BRIM, Prefs, Curtain, marksFor, PLAIN, Menu, Game, Api, Bus, Runner, Solver, Store, view, volume, bottomY, advance, layout, physicsStep, burstConfetti,
     get glasses() { return glasses; }, get pours() { return pours; }, get transfers() { return transfers; } };` + src.slice(end);
   const els = {}, el = id => els[id] || (els[id] = element()), frames = [];
   const no = () => { throw new Error('gesperrt'); };

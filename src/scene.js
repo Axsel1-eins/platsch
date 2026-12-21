@@ -67,8 +67,8 @@ const Pool = {
     this.clouds = this.clouds.filter(p => p.t < 1);
   },
   draw(c, alpha) {
-    const n = this.N, W = view.cw, H = view.ch, g = c.createLinearGradient(0, 0, W, 0);
-    for (let i = 0; i < n; i += 2) g.addColorStop(i / (n - 1), 'rgb(' + fromPaint(this.mix[i]).map(Math.round).join() + ')');
+    const n = this.N, W = view.cw, H = view.ch, key = Look.of('pool'), g = c.createLinearGradient(0, 0, W, 0);
+    for (let i = 0; i < n; i += 2) g.addColorStop(i / (n - 1), 'rgb(' + Look.tide(fromPaint(this.mix[i]), i / n, key).map(Math.round).join() + ')');
     const top = off => { for (let i = 0; i < n; i++) { const x = i / (n - 1) * W, y = H - this.level - this.h[i] - Math.sin(Flows.time * 1.6 + i * .33) * 1.6 + off; if (i) c.lineTo(x, y); else c.moveTo(x, y); } };
     c.save(); c.globalAlpha = alpha; c.lineJoin = 'round';
     c.beginPath(); top(0); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fillStyle = g; c.fill();
@@ -81,6 +81,8 @@ const Pool = {
       }
       c.restore(); c.beginPath(); top(0); c.lineTo(W, H); c.lineTo(0, H); c.closePath();
     }
+    Look.inPool(c, key);
+    c.beginPath(); top(0); c.lineTo(W, H); c.lineTo(0, H); c.closePath();
     const deep = c.createLinearGradient(0, H - this.level, 0, H);
     deep.addColorStop(0, 'rgba(20,6,50,0)'); deep.addColorStop(1, 'rgba(20,6,50,.55)'); c.fillStyle = deep; c.fill();
     c.beginPath(); top(1.5); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3; c.stroke();
@@ -250,7 +252,7 @@ const Acts = {
 const Drips = {
   list: [],
   layout() {
-    this.list = ['bPlay', 'bLevels', 'bMix', 'bSettings'].map(id => {
+    this.list = ['bPlay', 'bLevels', 'bMix', 'bShop', 'bLook', 'bSettings'].map(id => {
       const e = $(id), old = this.list.find(d => d.e === e), cv = old ? old.cv : document.createElement('canvas'), r = e.getBoundingClientRect();
       if (!old) { cv.className = 'drip'; cv.setAttribute('aria-hidden', 'true'); e.appendChild(cv); }
       cv.width = Math.max(1, Math.round(r.width * view.dpr)); cv.height = Math.max(1, Math.round(r.height * view.dpr));

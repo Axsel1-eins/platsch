@@ -396,6 +396,7 @@ function finishTransfers() { for (const m of transfers) { m.done(); if (m.spin) 
 function physicsStep() {
   stepNo++;
   if (Screens.seen === 'menu') Menu.step();
+  Look.step(); Look.stepFx(DT);
   for (const g of glasses) { g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe; }
   for (const g of glasses) if (g.role !== 'src') stepIdle(g);
   for (const p of pours) stepPourPose(p);

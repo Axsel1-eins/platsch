@@ -9,7 +9,8 @@ const Store = {
   fresh() {
     return {
       v: 2, sound: true, settings: { effects: true, calm: null, labels: 'auto' },
-      current: this.begin(1), max: 1, known: [], results: {}, mix: { current: this.beginMix(1), max: 1, results: {} }
+      current: this.begin(1), max: 1, known: [], results: {}, mix: { current: this.beginMix(1), max: 1, results: {} },
+      wallet: Wallet.fresh(), own: [], look: Look.fresh(), looks: Look.cleanSaved(null, []), wild: false
     };
   },
   begin(level) { return { level: Math.min(level, LEVEL_MAX), formula: LEVEL_FORMULA, extra: false, moves: [], engine: false }; },
@@ -55,6 +56,8 @@ const Store = {
       d.mix.max = Math.max(this.level(m.max), d.mix.current.level);
       d.mix.results = this.results(m.results, d.mix.max);
     }
+    d.wallet = Wallet.clean(s.wallet, d.results);
+    d.own = Look.cleanOwn(s.own); d.look = Look.clean(s.look, d.own); d.looks = Look.cleanSaved(s.looks, d.own); d.wild = s.wild === true;
     return d;
   },
   load() {
@@ -63,7 +66,8 @@ const Store = {
   },
   flush() { try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); } catch (e) { /* gesperrt oder voll */ } },
 
-  write() { return this.CODE + btoa(JSON.stringify(this.data)); },
+  // Umlaute in Look-Namen als \\u-Zeichen, damit btoa sie annimmt
+  write() { return this.CODE + btoa(JSON.stringify(this.data).replace(/[\u0080-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))); },
   readCode(text) {                                        // liefert Spielstand oder null
     const t = String(text).replace(/\s+/g, '');
     if (!t.startsWith(this.CODE)) return null;
@@ -78,6 +82,7 @@ const Store = {
     const box = mix ? this.data.mix : this.data, r = box.results[level], n = { moves, stars: this.stars(moves, par), engine };
     if (!r || (r.engine && !engine) || (r.engine === engine && moves < r.moves)) box.results[level] = n;
     box.max = Math.max(box.max, Math.min(level + 1, LEVEL_MAX));
+    return Wallet.reward(r, n, !mix && level % 10 === 0);
   }
 };
 

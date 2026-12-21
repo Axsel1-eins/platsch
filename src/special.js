@@ -25,7 +25,7 @@ const Special = {
     glasses.forEach((g, i) => {
       const k = Game.start.kinds && Game.start.kinds[i] || '', n = Logic.missing(Game.tubes, i);
       if (open && g.lock && !n) { g.openT = .7; Sound.cling(); }
-      g.kind = k; g.lock = n; g.spun = k === 'Z' && !Logic.canSpin(Game.tubes, i);
+      g.no = i; g.kind = k; g.lock = n; g.spun = k === 'Z' && !Logic.canSpin(Game.tubes, i);
     });
   },
   /* Erklärung am Glas: mit der Maus beim Darüberfahren, am Handy durch langes Drücken */

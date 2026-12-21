@@ -2,7 +2,8 @@
    ANZEIGE
    ===================================================================== */
 const $ = id => document.getElementById(id);
-const canvas = $('game'), ctx = canvas.getContext('2d', { alpha: false });
+const canvas = $('game');
+let ctx = canvas.getContext('2d', { alpha: false });
 const confCanvas = $('confetti'), cctx = confCanvas.getContext('2d');
 const view = { w: 400, h: 700, s: 1, dpr: 1, cw: 0, ch: 0, top: 0 };
 const bg = document.createElement('canvas');
@@ -97,16 +98,18 @@ function paintBackground(w, h) {
   bg.width = w; bg.height = h;
   const c = bg.getContext('2d'), rnd = rng(4711), m = Math.max(w, h);
   let g = c.createLinearGradient(0, 0, w * .25, h);
-  g.addColorStop(0, '#3a1a72'); g.addColorStop(.45, '#24134f'); g.addColorStop(1, '#0b0f30');
+  const key = Look.of('back'), sky = Look.sky[key];
+  g.addColorStop(0, sky[0]); g.addColorStop(.45, sky[1]); g.addColorStop(1, sky[2]);
   c.fillStyle = g; c.fillRect(0, 0, w, h);
   g = c.createRadialGradient(w * .5, h * .42, 0, w * .5, h * .42, m * .5);
-  g.addColorStop(0, 'rgba(112,72,205,.30)'); g.addColorStop(1, 'rgba(112,72,205,0)');
+  g.addColorStop(0, 'rgba(' + sky[3] + ',.30)'); g.addColorStop(1, 'rgba(' + sky[3] + ',0)');
   c.fillStyle = g; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 70; i++) {
     const x = rnd() * w, y = rnd() * h, r = (.5 + rnd() * 1.1) * w / view.cw;
     c.fillStyle = 'rgba(214,204,255,' + (.10 + rnd() * .28) + ')';
     c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
   }
+  Look.scenery(c, w, h, rnd, key);
   motes = [];
   for (let i = 0; i < 16; i++) motes.push({ x: rnd(), y: rnd(), r: 1 + rnd() * 2, f: rnd() * 6.28, v: .4 + rnd() * .7 });
 }
@@ -232,6 +235,7 @@ function drawGlass(g, a, idx) {
 
   ctx.save(); ctx.clip(INNER);
   drawLiquid(g, nx, ny);
+  Look.liquid(ctx, g, nx, ny);
   for (const b of g.bubbles) {
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7);
     ctx.fillStyle = 'rgba(255,255,255,.26)'; ctx.fill();
@@ -243,24 +247,11 @@ function drawGlass(g, a, idx) {
 
   if (g.cork) {
     ctx.save(); ctx.translate(0, g.corkY); ctx.globalAlpha = g.alpha * clamp(1 + g.corkY / 46, 0, 1);
-    ctx.beginPath(); ctx.moveTo(-21.5, -15); ctx.quadraticCurveTo(0, -18, 21.5, -15); ctx.lineTo(18.5, 14); ctx.quadraticCurveTo(0, 17, -18.5, 14); ctx.closePath();
-    ctx.fillStyle = CORK; ctx.fill();
-    ctx.fillStyle = 'rgba(90,50,15,.45)';
-    for (const s of [[-11, -9, 1.3], [5, -4, 1.6], [12, -11, 1], [-4, 5, 1.2], [10, 7, 1.3], [-13, 2, .9]]) { ctx.beginPath(); ctx.arc(s[0], s[1], s[2], 0, 7); ctx.fill(); }
+    Look.cap(ctx, g);
     ctx.restore();
   }
 
-  // Vorderseite: Rand, Lippe, Glanzlichter
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(226,232,255,.80)'; ctx.lineWidth = 1.7; ctx.stroke(OUTER);
-  pill(ctx, -14.5, 14, 4.6, 128); ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fill();
-  pill(ctx, -8, 20, 1.6, 74); ctx.fillStyle = 'rgba(255,255,255,.20)'; ctx.fill();
-  pill(ctx, 14, 12, 2, 138); ctx.fillStyle = 'rgba(255,255,255,.20)'; ctx.fill();
-  ctx.beginPath(); ctx.arc(0, CY, 15.5, 2.1, 2.75); ctx.strokeStyle = 'rgba(255,255,255,.34)'; ctx.lineWidth = 2.4; ctx.stroke();
-  pill(ctx, -26, -3.6, 52, 7.2);
-  ctx.fillStyle = 'rgba(200,210,255,.26)'; ctx.fill();
-  ctx.strokeStyle = 'rgba(240,243,255,.94)'; ctx.lineWidth = 1.6; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(-20, -1.2); ctx.lineTo(-4, -1.2); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.3; ctx.stroke();
+  Look.front(ctx, g);                                     // Vorderseite: Wand, Glanzlichter, Rand
   Special.draw(g);
   ctx.restore();
 }
@@ -290,6 +281,7 @@ function render(a) {
   }
   Flows.draw(ctx);
   if (Screens.seen !== 'game') {
+    Look.draw(a);
     if (Screens.seen !== 'menu') return;
     Menu.draw(ctx, a);
     return;
@@ -301,6 +293,7 @@ function render(a) {
   glasses.forEach((g, i) => { if (g.role === 'dst') drawGlass(g, a, i); });
   glasses.forEach((g, i) => { if (!g.role && Game.sel === i) drawGlass(g, a, i); });
   for (const p of pours) if (p.A.role === 'src' && p.A.pour === p) drawGlass(p.A, a, glasses.indexOf(p.A));
+  Look.drawFx(ctx);
   drawHint();
   for (const s of sparks) {
     const f = 1 - s.t / s.life, x = s.g.x + s.x, y = s.g.y + s.y, r = s.r * f;
@@ -313,7 +306,9 @@ function render(a) {
 
 function burstConfetti() {
   confetti = [];
-  const n = Prefs.calm || !Prefs.effects ? 0 : 150;
+  const quiet = Prefs.calm || !Prefs.effects, own = !quiet && Look.party();
+  if (own) { confetti = own; return; }
+  const n = quiet ? 0 : 150;
   for (let i = 0; i < n; i++) {
     const side = i % 2, sp = rand(.55, 1.25) * Math.sqrt(view.ch) * 34;
     const w = side ? rand(-2.2, -1.75) : rand(-1.4, -.95);
@@ -327,12 +322,17 @@ function stepConfetti(dt) {
   cctx.clearRect(0, 0, confCanvas.width, confCanvas.height);
   confDirty = confetti.length > 0 || Curtain.on;
   for (let i = confetti.length - 1; i >= 0; i--) {
-    const c = confetti[i], drag = Math.exp(-1.5 * dt);
+    const c = confetti[i];
+    if (c.t < 0) { c.t += dt; continue; }                 // Rakete wartet noch
+    if (c.rain) { c.y += c.vy * dt; if (c.y > view.ch + 30) { confetti.splice(i, 1); continue; } cctx.setTransform(1, 0, 0, 1, c.x, c.y); cctx.fillStyle = c.c; pill(cctx, -c.s / 2, -26, c.s, 34); cctx.fill(); continue; }
+    if (c.end && c.t > c.end) { confetti.splice(i, 1); continue; }
+    const drag = Math.exp(-1.5 * dt);
     c.t += dt; c.vx *= drag; c.vy = c.vy * drag + 620 * dt; c.x += (c.vx + Math.sin(c.t * 5 + c.f) * 32) * dt; c.y += c.vy * dt; c.a += c.va * dt;
     if (c.y > view.ch + 20 && c.vy > 0) { confetti.splice(i, 1); continue; }
     const co = Math.cos(c.a), si = Math.sin(c.a);
     cctx.setTransform(co, si, -si, co, c.x, c.y);
     cctx.fillStyle = c.c;
+    if (c.star) { cctx.globalAlpha = clamp(2.2 * (1 - c.t / c.end), 0, 1); Look.star(cctx, 0, 0, c.s * 1.6); cctx.globalAlpha = 1; continue; }
     const h = c.s * .62 * Math.cos(c.t * 7 + c.f);
     cctx.fillRect(-c.s / 2, -h / 2, c.s, h);
   }
