@@ -9,7 +9,7 @@ const Store = {
   fresh() {
     return {
       v: 2, sound: true, settings: { effects: true, calm: null, labels: 'auto' },
-      current: this.begin(1), max: 1, results: {}
+      current: this.begin(1), max: 1, known: [], results: {}
     };
   },
   begin(level) { return { level: Math.min(level, LEVEL_MAX), formula: LEVEL_FORMULA, extra: false, moves: [], engine: false }; },
@@ -35,6 +35,7 @@ const Store = {
         d.current.moves = (Array.isArray(cur.moves) ? cur.moves : []).filter(m => Array.isArray(m) && Number.isInteger(m[0]) && Number.isInteger(m[1])).map(m => [m[0], m[1]]);
       }
     }
+    d.known = Array.isArray(s.known) ? ['L', 'F', 'V', 'Z'].filter(k => s.known.includes(k)) : [];
     d.max = Math.max(this.level(s.max), d.current.level);
     if (s.results && typeof s.results === 'object') {
       for (const k of Object.keys(s.results)) {

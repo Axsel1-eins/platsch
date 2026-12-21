@@ -42,7 +42,7 @@ Frei geladene Level und Stellungen ändern den gespeicherten Fortschritt nicht. 
 {
   "level": 8, "mode": "campaign", "par": 12, "capacity": 4,
   "tubes": [[0, 1, 1, 2], [2, 2], []],
-  "position": "4:0112/22/",
+  "specials": [], "position": "4:0112/22/",
   "moves": 3, "history": [{ "from": 1, "to": 2, "amount": 1 }],
   "busy": [], "won": false, "stuck": false, "engine": true
 }
@@ -51,6 +51,17 @@ Frei geladene Level und Stellungen ändern den gespeicherten Fortschritt nicht. 
 `mode` ist `campaign` (eigener Fortschritt), `replay` (geschafftes Level nochmals) oder `free` (über die API geladen). `par` ist die Lösungslänge des Solvers, nach ihr richten sich die Sterne; bei eigenen Stellungen ist sie `null`. Level gibt es von 1 bis 2.000.000.000.
 
 **Stellungstext:** `4:0011/1100//` heißt Kapazität 4, dann je Glas die Farben von unten nach oben (`0` bis `9`, danach `a` bis `n` für die Farben 10 bis 23). In `state().tubes` stehen immer Zahlen. Leere Abschnitte sind leere Gläser, hier also zwei. Erlaubt sind 2 bis 30 Gläser und 24 Farben, jede Farbe mit einem Vielfachen von 4 Einheiten.
+
+**Spezialgläser** (ab Level 15) stehen in `specials`, solange ihre Fähigkeit wirkt:
+
+| `type` | Zusatz | Regel | Im Stellungstext |
+|---|---|---|---|
+| `lock` | `missing` | gesperrt, bis noch so viele andere Gläser fertig sind | `L1` bis `L9` vor dem Inhalt |
+| `filter` | `color` | nimmt nur diese Farbe an | `F` und Farbe |
+| `valve` | | nur hineingießen | `V` |
+| `spin` | | `move(i, i)` dreht den Inhalt einmal um, `amount` ist 0 | `Z`, benutzt `Y` |
+
+Beispiel: `4:0011/L11100/V/`. Zusätzliche Fehler bei `move`: `locked`, `valve`, `filter`.
 
 **Ereignisse:** `levelStart`, `move`, `pourEnd`, `tubeDone`, `win`, `stuck`
 

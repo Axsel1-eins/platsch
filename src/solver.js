@@ -9,13 +9,15 @@ function candidateMoves(T) {
     if (!T[a].length) continue;
     const run = Logic.run(T[a]), pure = run === T[a].length;
     let emptyTried = false;
+    if (T.kinds && Logic.canSpin(T, a)) moves.push({ a, b: a, n: 0, score: 5 });
     for (let b = 0; b < T.length; b++) {
       const n = Logic.amount(T, a, b);
       if (!n) continue;
       let score = n;
       if (!T[b].length) {
-        if (pure || emptyTried) continue;                 // leere Gläser sind gleichwertig
-        emptyTried = true;
+        const plain = !T.kinds || !Logic.kind(T, b);
+        if (pure && Logic.pointless(T, a, b) || plain && emptyTried) continue;             // leere normale Gläser sind gleichwertig
+        if (plain) emptyTried = true;
       } else {
         score += 10 + (n === run ? 6 : -6) + (pure ? 5 : 0) + (Logic.run(T[b]) === T[b].length ? 4 : 0);
       }
@@ -26,7 +28,7 @@ function candidateMoves(T) {
 }
 
 function* solveSteps(start, limit) {
-  const T = start.map(t => t.slice()), seen = new Set(), path = [], stack = [];
+  const T = Logic.copy(start), seen = new Set(), path = [], stack = [];
   let nodes = 0;
   const result = status => ({
     ok: status === 'solvable', over: status === 'unknown', status, nodes,
@@ -35,7 +37,7 @@ function* solveSteps(start, limit) {
   for (;;) {
     if (Logic.won(T)) return result('solvable');
     if (++nodes > limit) return result('unknown');
-    const k = T.map(t => String.fromCharCode(...t.map(c => 65 + c))).sort().join('|');
+    const k = T.map((t, i) => (T.kinds ? Logic.kind(T, i) + ':' : '') + String.fromCharCode(...t.map(c => 65 + c))).sort().join('|');
     if (!seen.has(k)) { seen.add(k); stack.push({ moves: candidateMoves(T), i: 0, m: null }); }
     let f;
     while ((f = stack[stack.length - 1])) {               // zurück bis zur nächsten offenen Möglichkeit
@@ -94,18 +96,36 @@ function makeLevel(level) {
 /* ---------------------------------------------------------------------
    Unendliche Level: alle Eigenschaften sind Funktionen der Levelnummer L.
    Fassung 1 (makeLevel) und 2 (höchstens 10 Farben) bleiben nur für
-   angefangene alte Level. Fassung 3 geht nach Level 40 weiter bis 24 Farben.
+   angefangene alte Level. Fassung 3 geht nach Level 40 weiter bis 24 Farben,
+   Fassung 4 bringt ab Level 15 Spezialgläser dazu.
    --------------------------------------------------------------------- */
-const LEVEL_FORMULA = 3, LEVEL_MAX = 2000000000;
+const LEVEL_FORMULA = 4, LEVEL_MAX = 2000000000;
+
+const SPECIAL_START = [[15, 'L'], [22, 'F'], [29, 'V'], [36, 'Z']];
+
+// Welche Spezialgläser ein Level bekommt: erst jede Art einzeln, später höchstens zwei Arten und drei Gläser
+function levelSpecials(L) {
+  const first = SPECIAL_START.find(x => x[0] === L);
+  if (first) return [first[1]];
+  const known = SPECIAL_START.filter(x => x[0] < L).map(x => x[1]);
+  const boss = L >= 40 && L % 10 === 0;
+  if (!known.length || L % 9 === 0 || !(boss || L % 5 === 1 || L % 5 === 3)) return [];
+  const rnd = rng(Math.imul(L, 0x5BD1E995) + 77), pick = () => known[Math.floor(rnd() * known.length)];
+  const list = [pick()];
+  if (L > 60 && rnd() < .5 || boss) list.push(pick());
+  if (boss && L > 100) list.push(list[Math.floor(rnd() * 2)]);
+  return list;
+}
 
 function levelSpec(L, formula) {
   const late = formula === 2 ? 0 : Math.max(0, L - 40);
   const tight = L >= 9 && L % 9 === 0;                    // seltene Level mit nur einem leeren Glas
   const wave = (1.2 * Math.min(1, L / 10) + 3 * Math.min(1, late / 300)) * Math.sin(2 * Math.PI * (L % 10) / 10);
   let colors = Math.min(formula === 2 ? 10 : 24, Math.max(3, Math.round(3 + 7 * (1 - Math.exp(-(L - 1) / 18)) + 14 * (1 - Math.exp(-late / 250)) + wave)));
-  if (tight) colors = Math.min(colors, 5);
+  const specials = formula === undefined || formula >= 4 ? levelSpecials(L) : [];
+  if (tight || SPECIAL_START.some(x => x[0] === L) && specials.length) colors = Math.min(colors, 5);
   return {
-    colors, empty: tight ? 1 : colors <= 13 ? 2 : colors <= 18 ? 3 : 4, boss: L % 10 === 0,
+    colors, specials, empty: tight ? 1 : colors <= 13 ? 2 : colors <= 18 ? 3 : 4, boss: L % 10 === 0,
     picks: Math.min(12, 32 - Math.clz32(L)),              // 1 + floor(log2 L)
     target: 1 - 1 / (1 + L / 40)
   };
@@ -117,7 +137,7 @@ function difficulty(tubes, length, rnd) {
   let changes = 0, lost = 0;
   for (const t of filled) for (let i = 1; i < t.length; i++) if (t[i] !== t[i - 1]) changes++;
   for (let r = 0; r < runs; r++) {
-    const T = tubes.map(t => t.slice());
+    const T = Logic.copy(tubes);
     let step = 0;
     while (!Logic.won(T)) {
       const m = step++ < most ? candidateMoves(T) : [];
@@ -127,6 +147,23 @@ function difficulty(tubes, length, rnd) {
     }
   }
   return .4 * lost / runs + .35 * Math.min(1, length / units) + .25 * changes / (units - filled.length);
+}
+
+// Macht aus normalen Gläsern Spezialgläser. Filter und Ventil ersetzen leere Gläser; klappt das lange nicht, kommt ein leeres dazu.
+function decorate(tubes, spec, attempt, rnd) {
+  const kinds = tubes.map(() => ''), full = spec.colors;
+  const free = () => kinds.reduce((n, k, i) => n + (i >= full && !k), 0);          // normale leere Gläser, eines muss bleiben
+  for (const k of spec.specials) {
+    if (k === 'L' || k === 'Z') {
+      let i; do i = Math.floor(rnd() * full); while (kinds[i]);
+      kinds[i] = k === 'Z' ? k : 'L' + (full > 6 && rnd() < .5 ? 2 : 1);
+    } else {
+      if (free() < 2 || attempt >= 16) { tubes.push([]); kinds.push(''); }
+      const color = tubes[Math.floor(rnd() * full)][0];
+      kinds[kinds.lastIndexOf('')] = k === 'V' ? k : 'F' + Position.DIGITS[color];
+    }
+  }
+  tubes.kinds = kinds; tubes.used = 0;
 }
 
 function buildLevel(L, formula) {
@@ -146,6 +183,7 @@ function buildLevel(L, formula) {
       for (let i = 0; i < spec.colors; i++) tubes.push(units.slice(i * CAP, i * CAP + CAP));
       if (tubes.some(Logic.done)) continue;
       for (let i = 0; i < empty; i++) tubes.push([]);
+      if (spec.specials.length) decorate(tubes, spec, attempt, rnd);
       const r = solve(tubes, 12000);
       if (!r.ok) continue;
       found++;
@@ -155,3 +193,6 @@ function buildLevel(L, formula) {
     if (best) { delete best.miss; return best; }
   }
 }
+
+// Level als kurzer Text, so liegt es im Vorrat
+function packLevel(L, formula) { const b = buildLevel(L, formula); return { text: Position.write(b.tubes), par: b.par }; }

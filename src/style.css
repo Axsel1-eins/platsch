@@ -143,6 +143,7 @@
   .seg { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 7px; padding-bottom: 5px; }
   .seg button { min-height: 44px; padding: 0 8px; border-radius: 11px; font-size: 14.5px; font-weight: 650; }
   .seg button[aria-checked="true"] { background: #35c46b; border-color: transparent; color: #06240f; }
+  .note { margin: 0 4px 12px; font-size: 14.5px; color: var(--ink-soft); }
   .opt.danger { color: #ff9aa6; }
 
   #bNext { flex-basis: 100%; }

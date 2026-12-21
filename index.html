@@ -151,6 +151,7 @@
   .seg { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 7px; padding-bottom: 5px; }
   .seg button { min-height: 44px; padding: 0 8px; border-radius: 11px; font-size: 14.5px; font-weight: 650; }
   .seg button[aria-checked="true"] { background: #35c46b; border-color: transparent; color: #06240f; }
+  .note { margin: 0 4px 12px; font-size: 14.5px; color: var(--ink-soft); }
   .opt.danger { color: #ff9aa6; }
 
   #bNext { flex-basis: 100%; }
@@ -244,6 +245,7 @@
       </div>
     </div>
     <h3>Spielstand</h3>
+    <p class="note" id="tStock"></p>
     <button class="opt plain" id="bExport" type="button">Sichern</button>
     <button class="opt plain" id="bImport" type="button">Laden</button>
     <button class="opt plain danger" id="bWipe" type="button">Fortschritt löschen</button>
@@ -319,10 +321,23 @@ function coreModule() {
 /* =====================================================================
    SPIELLOGIK  –  alleinige Wahrheit über den Spielstand
    Ein Glas ist ein Array von Farbnummern, Index 0 = unten.
+
+   Spezialgläser stehen in tubes.kinds, einem Text je Glas:
+     L1..L9  Schloss: öffnet, wenn so viele andere Gläser fertig sind
+     F0..Fn  Filter: nimmt nur diese Farbe an
+     V       Ventil: man kann nur hineingießen
+     Z       Zentrifuge: dreht den Inhalt einmal um
+   tubes.used merkt sich als Bitmaske die benutzten Zentrifugen.
+   Umdrehen ist der Zug von einem Glas auf sich selbst, mit Menge 0.
    ===================================================================== */
 const CAP = 4;
 
 const Logic = {
+  copy(tubes) {
+    const T = tubes.map(t => t.slice());
+    if (tubes.kinds) { T.kinds = tubes.kinds; T.used = tubes.used | 0; }
+    return T;
+  },
   run(t) {                                   // Länge des obersten Farbblocks
     let n = 0;
     for (let i = t.length - 1; i >= 0 && t[i] === t[t.length - 1]; i--) n++;
@@ -330,41 +345,85 @@ const Logic = {
   },
   done(t) { return t.length === CAP && Logic.run(t) === CAP; },
   won(tubes) { return tubes.every(t => t.length === 0 || Logic.done(t)); },
+  missing(tubes, i) {                        // so viele fertige Gläser fehlen noch, bis Schloss i aufgeht
+    const k = tubes.kinds && tubes.kinds[i];
+    if (!k || k[0] !== 'L') return 0;
+    let n = +k[1];
+    for (let j = 0; j < tubes.length && n > 0; j++) if (j !== i && Logic.done(tubes[j])) n--;
+    return n;
+  },
+  kind(tubes, i) {                           // wirksame Art: offene Schlösser und benutzte Zentrifugen sind normale Gläser
+    const k = tubes.kinds && tubes.kinds[i];
+    if (!k) return '';
+    if (k[0] === 'L') return Logic.missing(tubes, i) ? k : '';
+    if (k === 'Z') return tubes.used >> i & 1 ? '' : k;
+    return k;
+  },
   amount(tubes, a, b) {                      // 0 = Zug ungültig
     const A = tubes[a], B = tubes[b];
     if (a === b || !A || !B || !A.length || B.length >= CAP || Logic.done(A)) return 0;
     if (B.length && B[B.length - 1] !== A[A.length - 1]) return 0;
+    if (tubes.kinds) {
+      const ka = Logic.kind(tubes, a), kb = Logic.kind(tubes, b);
+      if (ka === 'V' || ka[0] === 'L' || kb[0] === 'L') return 0;
+      if (kb[0] === 'F' && kb !== 'F' + Position.DIGITS[A[A.length - 1]]) return 0;
+    }
     return Math.min(Logic.run(A), CAP - B.length);
   },
-  move(tubes, a, b, n) { for (let i = 0; i < n; i++) tubes[b].push(tubes[a].pop()); },
-  // Ein einfarbiges Glas in ein leeres umzufüllen ändert nichts und zählt nicht als Ausweg.
+  canSpin(tubes, a) { return !!tubes[a] && Logic.kind(tubes, a) === 'Z' && tubes[a].length > Logic.run(tubes[a]); },
+  legal(tubes, a, b) { return a === b ? Logic.canSpin(tubes, a) : Logic.amount(tubes, a, b) > 0; },
+  move(tubes, a, b, n) {                     // rückwärts (b, a, n) macht den Zug ungeschehen, auch beim Umdrehen
+    if (a === b) { tubes[a].reverse(); tubes.used ^= 1 << a; return; }
+    for (let i = 0; i < n; i++) tubes[b].push(tubes[a].pop());
+  },
+  // Ein einfarbiges Glas in ein leeres gleicher Art umzufüllen ändert nichts und zählt nicht als Ausweg.
+  pointless(tubes, a, b) {
+    if (tubes[b].length || Logic.run(tubes[a]) !== tubes[a].length) return false;
+    const ka = Logic.kind(tubes, a);
+    return ka[0] === 'F' || ka === Logic.kind(tubes, b);
+  },
   hasMoves(tubes) {
-    for (let a = 0; a < tubes.length; a++)
-      for (let b = 0; b < tubes.length; b++)
-        if (Logic.amount(tubes, a, b) && !(tubes[b].length === 0 && Logic.run(tubes[a]) === tubes[a].length)) return true;
+    for (let a = 0; a < tubes.length; a++) {
+      if (Logic.canSpin(tubes, a)) return true;
+      for (let b = 0; b < tubes.length; b++) if (Logic.amount(tubes, a, b) && !Logic.pointless(tubes, a, b)) return true;
+    }
     return false;
   }
 };
 
 /* Stellung als kurzer Text: "4:0011/1100//" = Kapazität, dann je Glas die
    Farben von unten nach oben; leere Gläser sind leere Abschnitte.
-   Farbe 0 bis 9 sind Ziffern, 10 bis 23 die Buchstaben a bis n. */
+   Farbe 0 bis 9 sind Ziffern, 10 bis 23 die Buchstaben a bis n.
+   Spezialgläser beginnen mit L1, F0, V oder Z, eine benutzte Zentrifuge mit Y. */
 const Position = {
   MAX_GLASSES: 30, COLORS: 24, DIGITS: '0123456789abcdefghijklmn',
-  write(tubes) { return CAP + ':' + tubes.map(t => t.map(c => Position.DIGITS[c]).join('')).join('/'); },
+  write(tubes) {
+    const sign = i => { const k = tubes.kinds && tubes.kinds[i] || ''; return k === 'Z' && tubes.used >> i & 1 ? 'Y' : k; };
+    return CAP + ':' + tubes.map((t, i) => sign(i) + t.map(c => Position.DIGITS[c]).join('')).join('/');
+  },
   read(text) {                                            // liefert Gläser oder wirft einen Fehler mit Begründung
-    if (typeof text !== 'string' || text.length > 200) throw new Error('Die Stellung muss ein kurzer Text sein, z. B. 4:0011/1100//');
-    const m = /^(\d+):([0-9a-n/]*)$/.exec(text.trim());
+    if (typeof text !== 'string' || text.length > 260) throw new Error('Die Stellung muss ein kurzer Text sein, z. B. 4:0011/1100//');
+    const m = /^(\d+):([0-9a-nLFVZY/]*)$/.exec(text.trim());
     if (!m) throw new Error('Unbekanntes Format. Beispiel: 4:0011/1100//');
     if (+m[1] !== CAP) throw new Error('Nur Gläser mit ' + CAP + ' Einheiten sind möglich.');
-    const tubes = m[2].split('/').map(p => [...p].map(c => Position.DIGITS.indexOf(c)));
-    if (tubes.length < 2 || tubes.length > Position.MAX_GLASSES) throw new Error('Erlaubt sind 2 bis ' + Position.MAX_GLASSES + ' Gläser.');
+    const kinds = [], parts = m[2].split('/');
+    let used = 0;
+    if (parts.length < 2 || parts.length > Position.MAX_GLASSES) throw new Error('Erlaubt sind 2 bis ' + Position.MAX_GLASSES + ' Gläser.');
+    const tubes = parts.map((p, i) => {
+      const q = /^(L[1-9]|F[0-9a-n]|[VZY])?([0-9a-n]*)$/.exec(p);
+      if (!q) throw new Error('Glas ' + i + ' ist nicht lesbar.');
+      if (q[1] === 'Y') used |= 1 << i;
+      kinds.push(q[1] === 'Y' ? 'Z' : q[1] || '');
+      return [...q[2]].map(c => Position.DIGITS.indexOf(c));
+    });
     const sum = new Array(Position.COLORS).fill(0);
     tubes.forEach((t, i) => {
       if (t.length > CAP) throw new Error('Glas ' + i + ' ist überfüllt.');
+      if (kinds[i][0] === 'F' && t.some(c => Position.DIGITS[c] !== kinds[i][1])) throw new Error('Im Filterglas ' + i + ' ist eine falsche Farbe.');
       for (const c of t) sum[c]++;
     });
     sum.forEach((n, c) => { if (n % CAP) throw new Error('Farbe ' + c + ' hat ' + n + ' Einheiten, nötig ist ein Vielfaches von ' + CAP + '.'); });
+    if (kinds.some(Boolean)) { tubes.kinds = kinds; tubes.used = used; }
     return tubes;
   }
 };
@@ -379,13 +438,15 @@ function candidateMoves(T) {
     if (!T[a].length) continue;
     const run = Logic.run(T[a]), pure = run === T[a].length;
     let emptyTried = false;
+    if (T.kinds && Logic.canSpin(T, a)) moves.push({ a, b: a, n: 0, score: 5 });
     for (let b = 0; b < T.length; b++) {
       const n = Logic.amount(T, a, b);
       if (!n) continue;
       let score = n;
       if (!T[b].length) {
-        if (pure || emptyTried) continue;                 // leere Gläser sind gleichwertig
-        emptyTried = true;
+        const plain = !T.kinds || !Logic.kind(T, b);
+        if (pure && Logic.pointless(T, a, b) || plain && emptyTried) continue;             // leere normale Gläser sind gleichwertig
+        if (plain) emptyTried = true;
       } else {
         score += 10 + (n === run ? 6 : -6) + (pure ? 5 : 0) + (Logic.run(T[b]) === T[b].length ? 4 : 0);
       }
@@ -396,7 +457,7 @@ function candidateMoves(T) {
 }
 
 function* solveSteps(start, limit) {
-  const T = start.map(t => t.slice()), seen = new Set(), path = [], stack = [];
+  const T = Logic.copy(start), seen = new Set(), path = [], stack = [];
   let nodes = 0;
   const result = status => ({
     ok: status === 'solvable', over: status === 'unknown', status, nodes,
@@ -405,7 +466,7 @@ function* solveSteps(start, limit) {
   for (;;) {
     if (Logic.won(T)) return result('solvable');
     if (++nodes > limit) return result('unknown');
-    const k = T.map(t => String.fromCharCode(...t.map(c => 65 + c))).sort().join('|');
+    const k = T.map((t, i) => (T.kinds ? Logic.kind(T, i) + ':' : '') + String.fromCharCode(...t.map(c => 65 + c))).sort().join('|');
     if (!seen.has(k)) { seen.add(k); stack.push({ moves: candidateMoves(T), i: 0, m: null }); }
     let f;
     while ((f = stack[stack.length - 1])) {               // zurück bis zur nächsten offenen Möglichkeit
@@ -464,18 +525,36 @@ function makeLevel(level) {
 /* ---------------------------------------------------------------------
    Unendliche Level: alle Eigenschaften sind Funktionen der Levelnummer L.
    Fassung 1 (makeLevel) und 2 (höchstens 10 Farben) bleiben nur für
-   angefangene alte Level. Fassung 3 geht nach Level 40 weiter bis 24 Farben.
+   angefangene alte Level. Fassung 3 geht nach Level 40 weiter bis 24 Farben,
+   Fassung 4 bringt ab Level 15 Spezialgläser dazu.
    --------------------------------------------------------------------- */
-const LEVEL_FORMULA = 3, LEVEL_MAX = 2000000000;
+const LEVEL_FORMULA = 4, LEVEL_MAX = 2000000000;
+
+const SPECIAL_START = [[15, 'L'], [22, 'F'], [29, 'V'], [36, 'Z']];
+
+// Welche Spezialgläser ein Level bekommt: erst jede Art einzeln, später höchstens zwei Arten und drei Gläser
+function levelSpecials(L) {
+  const first = SPECIAL_START.find(x => x[0] === L);
+  if (first) return [first[1]];
+  const known = SPECIAL_START.filter(x => x[0] < L).map(x => x[1]);
+  const boss = L >= 40 && L % 10 === 0;
+  if (!known.length || L % 9 === 0 || !(boss || L % 5 === 1 || L % 5 === 3)) return [];
+  const rnd = rng(Math.imul(L, 0x5BD1E995) + 77), pick = () => known[Math.floor(rnd() * known.length)];
+  const list = [pick()];
+  if (L > 60 && rnd() < .5 || boss) list.push(pick());
+  if (boss && L > 100) list.push(list[Math.floor(rnd() * 2)]);
+  return list;
+}
 
 function levelSpec(L, formula) {
   const late = formula === 2 ? 0 : Math.max(0, L - 40);
   const tight = L >= 9 && L % 9 === 0;                    // seltene Level mit nur einem leeren Glas
   const wave = (1.2 * Math.min(1, L / 10) + 3 * Math.min(1, late / 300)) * Math.sin(2 * Math.PI * (L % 10) / 10);
   let colors = Math.min(formula === 2 ? 10 : 24, Math.max(3, Math.round(3 + 7 * (1 - Math.exp(-(L - 1) / 18)) + 14 * (1 - Math.exp(-late / 250)) + wave)));
-  if (tight) colors = Math.min(colors, 5);
+  const specials = formula === undefined || formula >= 4 ? levelSpecials(L) : [];
+  if (tight || SPECIAL_START.some(x => x[0] === L) && specials.length) colors = Math.min(colors, 5);
   return {
-    colors, empty: tight ? 1 : colors <= 13 ? 2 : colors <= 18 ? 3 : 4, boss: L % 10 === 0,
+    colors, specials, empty: tight ? 1 : colors <= 13 ? 2 : colors <= 18 ? 3 : 4, boss: L % 10 === 0,
     picks: Math.min(12, 32 - Math.clz32(L)),              // 1 + floor(log2 L)
     target: 1 - 1 / (1 + L / 40)
   };
@@ -487,7 +566,7 @@ function difficulty(tubes, length, rnd) {
   let changes = 0, lost = 0;
   for (const t of filled) for (let i = 1; i < t.length; i++) if (t[i] !== t[i - 1]) changes++;
   for (let r = 0; r < runs; r++) {
-    const T = tubes.map(t => t.slice());
+    const T = Logic.copy(tubes);
     let step = 0;
     while (!Logic.won(T)) {
       const m = step++ < most ? candidateMoves(T) : [];
@@ -497,6 +576,23 @@ function difficulty(tubes, length, rnd) {
     }
   }
   return .4 * lost / runs + .35 * Math.min(1, length / units) + .25 * changes / (units - filled.length);
+}
+
+// Macht aus normalen Gläsern Spezialgläser. Filter und Ventil ersetzen leere Gläser; klappt das lange nicht, kommt ein leeres dazu.
+function decorate(tubes, spec, attempt, rnd) {
+  const kinds = tubes.map(() => ''), full = spec.colors;
+  const free = () => kinds.reduce((n, k, i) => n + (i >= full && !k), 0);          // normale leere Gläser, eines muss bleiben
+  for (const k of spec.specials) {
+    if (k === 'L' || k === 'Z') {
+      let i; do i = Math.floor(rnd() * full); while (kinds[i]);
+      kinds[i] = k === 'Z' ? k : 'L' + (full > 6 && rnd() < .5 ? 2 : 1);
+    } else {
+      if (free() < 2 || attempt >= 16) { tubes.push([]); kinds.push(''); }
+      const color = tubes[Math.floor(rnd() * full)][0];
+      kinds[kinds.lastIndexOf('')] = k === 'V' ? k : 'F' + Position.DIGITS[color];
+    }
+  }
+  tubes.kinds = kinds; tubes.used = 0;
 }
 
 function buildLevel(L, formula) {
@@ -516,6 +612,7 @@ function buildLevel(L, formula) {
       for (let i = 0; i < spec.colors; i++) tubes.push(units.slice(i * CAP, i * CAP + CAP));
       if (tubes.some(Logic.done)) continue;
       for (let i = 0; i < empty; i++) tubes.push([]);
+      if (spec.specials.length) decorate(tubes, spec, attempt, rnd);
       const r = solve(tubes, 12000);
       if (!r.ok) continue;
       found++;
@@ -525,9 +622,12 @@ function buildLevel(L, formula) {
     if (best) { delete best.miss; return best; }
   }
 }
-return { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, levelSpec, LEVEL_FORMULA, LEVEL_MAX };
+
+// Level als kurzer Text, so liegt es im Vorrat
+function packLevel(L, formula) { const b = buildLevel(L, formula); return { text: Position.write(b.tubes), par: b.par }; }
+return { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, LEVEL_FORMULA, LEVEL_MAX };
 }
-const { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, levelSpec, LEVEL_FORMULA, LEVEL_MAX } = coreModule();
+const { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, LEVEL_FORMULA, LEVEL_MAX } = coreModule();
 
 /* =====================================================================
    HINTERGRUND-RECHNER  –  Web Worker, damit das Bild nie stockt.
@@ -540,7 +640,7 @@ const Solver = {
     if (this.worker || this.broken) return;
     try {
       const code = coreModule.toString() + '\nconst core = coreModule();\n' +
-        'onmessage = e => { const d = e.data; postMessage({ id: d.id, result: d.level ? core.buildLevel(d.level, d.formula) : core.solve(d.tubes, d.limit) }); };';
+        'onmessage = e => { const d = e.data; postMessage({ id: d.id, result: d.level ? core.packLevel(d.level, d.formula) : core.solve(core.Position.read(d.text), d.limit) }); };';
       const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
       this.worker = new Worker(url);
       this.worker.onmessage = e => {
@@ -576,36 +676,78 @@ const Solver = {
     return new Promise(done => {
       const id = ++this.id;
       this.jobs.set(id, Object.assign({ done }, job));
-      this.worker.postMessage(Object.assign({ id }, job));
+      this.worker.postMessage({ id, text: job.text, limit: job.limit, level: job.level, formula: job.formula });
     });
   },
   solve(tubes, limit) {
-    const copy = tubes.map(t => t.slice());
+    const copy = Logic.copy(tubes);
     this.start();
-    return this.worker ? this.post({ tubes: copy, limit }) : this.slices(copy, limit);
+    return this.worker ? this.post({ text: Position.write(copy), tubes: copy, limit }) : this.slices(copy, limit);
   }
 };
 
-/* Level nach Nummer. Das nächste wird im Voraus berechnet; fehlt es doch,
-   rechnet der Hauptthread es sofort aus. Beide Wege liefern dasselbe. */
+/* Level nach Nummer. Auf Vorrat liegen immer die nächsten 100 bereit, als kurze Texte
+   auch im Speicher des Browsers. Fehlt eines, rechnet der Hauptthread es sofort aus.
+   Alle Wege liefern dasselbe. */
 const formulaOf = f => Number.isInteger(f) && f >= 1 && f < LEVEL_FORMULA ? f : LEVEL_FORMULA;
 const Levels = {
-  cache: new Map(),
+  KEY: 'reagenz-sortierer-vorrat', AHEAD: 100, stock: new Map(), last: null, from: 1, busy: false,
+
+  load() {
+    const d = Store.read(this.KEY);
+    if (!d || d.formula !== LEVEL_FORMULA || !d.levels || typeof d.levels !== 'object') return;
+    for (const k of Object.keys(d.levels)) {
+      const q = d.levels[k];
+      if (/^[1-9]\d{0,9}$/.test(k) && Array.isArray(q) && typeof q[0] === 'string' && Number.isInteger(q[1])) this.stock.set(+k, { text: q[0], par: q[1] });
+    }
+  },
+  save() {
+    const levels = {};
+    for (const [n, q] of this.stock) levels[n] = [q.text, q.par];
+    try { localStorage.setItem(this.KEY, JSON.stringify({ formula: LEVEL_FORMULA, levels })); } catch (e) { /* voll oder gesperrt: dann nur im Arbeitsspeicher */ }
+  },
+  // Gespeichertes nur verwenden, wenn es lesbar und bewiesen lösbar ist
+  open(q) {
+    try {
+      const tubes = Position.read(q.text);
+      return !Logic.won(tubes) && solve(tubes, 12000).path.length === q.par ? tubes : null;
+    } catch (e) { return null; }
+  },
   get(level, formula) {
     const f = formulaOf(formula), key = f + ':' + level;
-    let r = this.cache.get(key);
-    if (!r) { r = buildLevel(level, f); this.keep(key, r); }
-    return { tubes: r.tubes.map(t => t.slice()), par: r.par, boss: r.boss };
+    if (!this.last || this.last.key !== key) {
+      const q = f === LEVEL_FORMULA && this.stock.get(level), tubes = q && this.open(q);
+      if (tubes) this.last = { key, tubes, par: q.par, boss: level % 10 === 0 };
+      else {
+        const b = buildLevel(level, f);
+        this.last = { key, tubes: b.tubes, par: b.par, boss: b.boss };
+        if (f === LEVEL_FORMULA && this.stock.has(level)) this.stock.set(level, { text: Position.write(b.tubes), par: b.par });
+      }
+    }
+    return { tubes: Logic.copy(this.last.tubes), par: this.last.par, boss: this.last.boss };
   },
-  keep(key, r) {
-    this.cache.set(key, r);
-    if (this.cache.size > 12) this.cache.delete(this.cache.keys().next().value);
-  },
-  prefetch(level) {
-    const key = LEVEL_FORMULA + ':' + level;
-    if (level > LEVEL_MAX || this.cache.has(key)) return;
-    Solver.start();
-    if (Solver.worker) Solver.post({ level, formula: LEVEL_FORMULA }).then(r => { if (r) this.keep(key, r); });
+  ready() { let n = 0; while (n < this.AHEAD && this.stock.has(this.from + n + 1)) n++; return n; },
+  // Füllt nach dem Level `level` auf: das nächste zuerst, immer nur ein Auftrag, damit Tipps nicht warten.
+  async supply(level) {
+    this.from = level;
+    if (this.busy) return;
+    this.busy = true;
+    let made = 0;
+    for (;;) {
+      Solver.start();
+      const next = level => { for (let n = level; n <= Math.min(LEVEL_MAX, level + this.AHEAD); n++) if (!this.stock.has(n)) return n; return 0; };
+      const n = Solver.worker ? next(this.from) : 0;
+      if (!n) break;
+      const q = await Solver.post({ level: n, formula: LEVEL_FORMULA });
+      if (!q) break;
+      this.stock.set(n, q);
+      if (++made % 20 === 0) this.save();
+      if (Screens.seen === 'settings') Settings.show();
+      await new Promise(done => setTimeout(done, 15));
+    }
+    for (const n of [...this.stock.keys()]) if (n < this.from || n > this.from + this.AHEAD) { this.stock.delete(n); made++; }
+    if (made) this.save();
+    this.busy = false;
   }
 };
 
@@ -620,7 +762,7 @@ const Store = {
   fresh() {
     return {
       v: 2, sound: true, settings: { effects: true, calm: null, labels: 'auto' },
-      current: this.begin(1), max: 1, results: {}
+      current: this.begin(1), max: 1, known: [], results: {}
     };
   },
   begin(level) { return { level: Math.min(level, LEVEL_MAX), formula: LEVEL_FORMULA, extra: false, moves: [], engine: false }; },
@@ -646,6 +788,7 @@ const Store = {
         d.current.moves = (Array.isArray(cur.moves) ? cur.moves : []).filter(m => Array.isArray(m) && Number.isInteger(m[0]) && Number.isInteger(m[1])).map(m => [m[0], m[1]]);
       }
     }
+    d.known = Array.isArray(s.known) ? ['L', 'F', 'V', 'Z'].filter(k => s.known.includes(k)) : [];
     d.max = Math.max(this.level(s.max), d.current.level);
     if (s.results && typeof s.results === 'object') {
       for (const k of Object.keys(s.results)) {
@@ -901,6 +1044,7 @@ function stepLiquid(g) {
 
 function stepIdle(g) {
   if (g.delay > 0) { g.delay -= DT; return; }
+  if (g.openT > 0) g.openT = Math.max(0, g.openT - DT);
   if (g.alpha < 1) g.alpha = Math.min(1, g.alpha + DT * 5);
   const k = 260, d = 24;
   g.vx += (k * (g.hx - g.bx) - d * g.vx) * DT;
@@ -1059,7 +1203,14 @@ function land(p, q) {
 
 function stepTransfers() {
   for (let i = transfers.length - 1; i >= 0; i--) {
-    const m = transfers[i], dv = Math.min(m.left, DT * 6);
+    const m = transfers[i];
+    if (m.spin) {                                         // Zentrifuge: auf halbem Weg liegt der Inhalt andersherum
+      m.spin.whirl = m.t -= DT;
+      if (m.t < .35 && !m.turned) { m.turned = true; m.done(); m.spin.phiV += 6; }
+      if (m.t <= 0) transfers.splice(i, 1);
+      continue;
+    }
+    const dv = Math.min(m.left, DT * 6);
     m.left -= dv;
     const s = m.from.layers[m.from.layers.length - 1];
     if (s) { s.v -= dv; if (s.v < 1e-7) m.from.layers.pop(); }
@@ -1069,7 +1220,7 @@ function stepTransfers() {
     if (m.left <= 1e-9) { m.done(); transfers.splice(i, 1); }
   }
 }
-function finishTransfers() { for (const m of transfers) m.done(); transfers = []; }
+function finishTransfers() { for (const m of transfers) { m.done(); if (m.spin) m.spin.whirl = 0; } transfers = []; }
 
 function physicsStep() {
   stepNo++;
@@ -1473,6 +1624,7 @@ function drawGlass(g, a, idx) {
     ctx.fillStyle = 'rgba(255,255,255,.26)'; ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = .5; ctx.stroke();
   }
+  Special.whirl(g);
   for (const d of g.drops) { ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fillStyle = COLORS[d.c]; ctx.fill(); }
   ctx.restore();
 
@@ -1496,12 +1648,13 @@ function drawGlass(g, a, idx) {
   ctx.fillStyle = 'rgba(200,210,255,.26)'; ctx.fill();
   ctx.strokeStyle = 'rgba(240,243,255,.94)'; ctx.lineWidth = 1.6; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(-20, -1.2); ctx.lineTo(-4, -1.2); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.3; ctx.stroke();
+  Special.draw(g);
   ctx.restore();
 }
 
 function drawHint() {
   const h = Game.hint;
-  if (!h) return;
+  if (!h || h.a === h.b) return;
   const A = glasses[h.a], B = glasses[h.b], d = Math.sign(B.x - A.x) || 1;
   const x0 = A.x, y0 = A.y - 12, x1 = B.x, y1 = B.y - 14, cx = (x0 + x1) / 2, cy = Math.max(view.top + 4, Math.min(y0, y1) - 44);
   ctx.save();
@@ -1573,6 +1726,85 @@ function stepConfetti(dt) {
   cctx.setTransform(1, 0, 0, 1, 0, 0);
   Curtain.draw(cctx, dt);
 }
+
+/* =====================================================================
+   SPEZIALGLÄSER  –  Texte und Zeichnung; die Regeln stehen in logic.js
+   ===================================================================== */
+const SPECIALS = {
+  L: { name: 'Schloss', tint: '#ffc53d', text: 'Dieses Glas ist zugesperrt. Es öffnet sich, sobald so viele andere Gläser fertig sind, wie die Zahl anzeigt.' },
+  F: { name: 'Filter', tint: '', text: 'Dieses Glas nimmt nur eine einzige Farbe an. Welche, zeigt das Zeichen unten am Glas.' },
+  V: { name: 'Ventil', tint: '#6fe3ff', text: 'In dieses Glas kannst du nur hineingießen. Heraus kommt nichts mehr, also überlege gut.' },
+  Z: { name: 'Zentrifuge', tint: '#ff8df0', text: 'Dieses Glas kann seinen Inhalt einmal pro Level auf den Kopf drehen. Tippe dafür auf den Drehpfeil unten am Glas.' }
+};
+const BADGE_R = 13;                                       // Plakette unten am Glas
+
+const Special = {
+  tint(k) { return k[0] === 'F' ? COLORS[Position.DIGITS.indexOf(k[1])] : SPECIALS[k[0]].tint; },
+  // Sagt, warum ein Glas gerade nicht mitspielt; '' = kein besonderer Grund
+  why(tubes, a, b) {
+    const left = i => Logic.missing(tubes, i), lock = i => 'Dieses Schloss braucht noch ' + (left(i) === 1 ? 'ein fertiges Glas.' : left(i) + ' fertige Gläser.');
+    if (left(a)) return lock(a);
+    if (b === undefined) return Logic.kind(tubes, a) === 'V' ? 'Aus einem Ventilglas kommt nichts mehr heraus.' : '';
+    if (left(b)) return lock(b);
+    const k = Logic.kind(tubes, b), A = tubes[a];
+    return k[0] === 'F' && A.length && k[1] !== Position.DIGITS[A[A.length - 1]] ? 'Dieser Filter nimmt nur ' + COLOR_NAMES[Position.DIGITS.indexOf(k[1])] + ' an.' : '';
+  },
+  sync(open) {                                            // sichtbare Schlösser an die Logik angleichen
+    glasses.forEach((g, i) => {
+      const k = Game.start.kinds && Game.start.kinds[i] || '', n = Logic.missing(Game.tubes, i);
+      if (open && g.lock && !n) { g.openT = .7; Sound.cling(); }
+      g.kind = k; g.lock = n; g.spun = k === 'Z' && !Logic.canSpin(Game.tubes, i);
+    });
+  },
+  // Beim ersten Auftauchen einer Art erklärt ein Fenster, was sie kann.
+  introduce() {
+    if (Screens.seen !== 'game' || Game.free === 'level' || Game.free === 'position' || !Game.start.kinds) return;
+    const k = Game.start.kinds.map(x => x && x[0]).find(x => x && !Store.data.known.includes(x));
+    if (!k) return;
+    Store.data.known.push(k); Store.flush();
+    Ask.open('Neu: ' + SPECIALS[k].name, SPECIALS[k].text, 'Verstanden', null).then(() => this.introduce());
+  },
+
+  draw(g) {                                               // im Koordinatensystem des Glases, nach der Vorderseite
+    const k = g.kind;
+    if (!k) return;
+    const tint = this.tint(k), c = ctx;
+    c.save(); c.lineCap = c.lineJoin = 'round';
+    c.strokeStyle = tint; c.lineWidth = 3.2; c.globalAlpha = g.alpha * (k === 'Z' && g.spun ? .35 : .95);
+    c.beginPath(); c.moveTo(-23.5, 6); c.lineTo(-23.5, CY); c.arc(0, CY, 23.5, Math.PI, 0, true); c.lineTo(23.5, 6); c.stroke();
+    if (k[0] === 'F') { pill(c, -26, 7, 52, 8); c.fillStyle = tint; c.fill(); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.2; c.stroke(); }
+    if (k === 'V') {                                      // zwei Klappen, die nur nach innen aufgehen
+      c.lineWidth = 3; c.beginPath(); c.moveTo(-19, 7); c.lineTo(-3, 17); c.moveTo(19, 7); c.lineTo(3, 17); c.stroke();
+    }
+    const fade = g.lock ? 1 : (g.openT || 0) / .7;
+    if (k[0] === 'L' && fade > 0) {
+      const off = (1 - fade) * 46;
+      c.globalAlpha = g.alpha * fade; c.strokeStyle = '#d9dcec'; c.lineWidth = 5; c.setLineDash([7, 5]);
+      c.beginPath(); c.moveTo(-23 - off, 34); c.lineTo(23 - off, 100); c.moveTo(23 + off, 34); c.lineTo(-23 + off, 100); c.stroke();
+      c.setLineDash([]); c.translate(0, 67 + off);
+      c.strokeStyle = '#eef0fb'; c.lineWidth = 4; c.beginPath(); c.arc(0, -8, 8, Math.PI, 0); c.lineTo(8, -2); c.moveTo(-8, -8); c.lineTo(-8, -2); c.stroke();
+      c.fillStyle = '#ffc53d'; c.fillRect(-14, -3, 28, 23); c.strokeStyle = '#8a5a00'; c.lineWidth = 1.6; c.strokeRect(-14, -3, 28, 23);
+      c.fillStyle = '#3a2300'; c.font = '800 19px "Segoe UI", Roboto, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(g.lock || ''), 0, 9.5);
+    } else if (k[0] !== 'L') {
+      c.translate(0, DEPTH); c.beginPath(); c.arc(0, 0, BADGE_R, 0, 7);
+      c.fillStyle = k[0] === 'F' ? tint : '#241052'; c.fill(); c.strokeStyle = k[0] === 'F' ? '#fff' : tint; c.lineWidth = 2; c.stroke();
+      if (k[0] === 'F') { const s = SYMBOLS[Position.DIGITS.indexOf(k[1])]; c.lineWidth = 2.6; c.strokeStyle = 'rgba(20,8,45,.85)'; c.stroke(s); c.fillStyle = '#fff'; c.fill(s, 'evenodd'); }
+      if (k === 'V') { c.lineWidth = 2.8; c.beginPath(); c.moveTo(0, -7); c.lineTo(0, 6); c.moveTo(-5, 1); c.lineTo(0, 6.5); c.lineTo(5, 1); c.stroke(); }
+      if (k === 'Z') {
+        if (!g.spun && !Prefs.calm) c.rotate(clock * 1.2);
+        c.lineWidth = 2.6; for (const w of [0, Math.PI]) { c.beginPath(); c.arc(0, 0, 6.6, w + .5, w + 2.7); c.stroke(); const x = 6.6 * Math.cos(w + 2.7), y = 6.6 * Math.sin(w + 2.7); c.save(); c.translate(x, y); c.rotate(w + 2.7 + Math.PI / 2); c.beginPath(); c.moveTo(-3.5, -3.6); c.lineTo(1.2, 0); c.lineTo(-3.5, 3.6); c.stroke(); c.restore(); }
+      }
+    }
+    c.restore();
+  },
+  whirl(g) {                                              // Strudel im Glas, während die Zentrifuge dreht
+    if (!(g.whirl > 0)) return;
+    const f = Math.sin(Math.PI * clamp(1 - g.whirl / .7, 0, 1));
+    ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,' + .75 * f + ')'; ctx.lineWidth = 2.6;
+    for (let i = 0; i < 6; i++) { const w = g.whirl * 26 + i * 1.3; ctx.beginPath(); ctx.ellipse(0, 40 + i * 21, 17, 5.5, 0, w, w + 3.6); ctx.stroke(); }
+    ctx.restore();
+  }
+};
 
 /* =====================================================================
    FARBSPIEL  –  strömende Farbe im Hintergrund, Farbvorhang beim
@@ -2051,6 +2283,7 @@ const Screens = {
     if (s === 'levels') Overview.show();
     if (s === 'settings') Settings.show();
     Curtain.open();
+    if (s === 'game') Special.introduce();
   },
 
   play1() { if (this.now !== 'game') this.go('game'); },      // für die API: Spielfeld zeigen, ohne die Stellung zu ändern
@@ -2072,9 +2305,9 @@ const Ask = {
       const end = ok => { this.cancel = null; $('vAsk').classList.remove('on'); $('bAskYes').onclick = $('bAskNo').onclick = null; done(ok); };
       this.cancel = () => end(false);
       $('aTitle').textContent = title; $('aText').textContent = text;
-      $('bAskYes').textContent = yes; $('bAskNo').textContent = no || 'Abbrechen';
+      $('bAskYes').textContent = yes; $('bAskNo').textContent = no || 'Abbrechen'; $('bAskNo').hidden = no === null;
       $('bAskYes').onclick = () => end(true); $('bAskNo').onclick = () => end(false);
-      $('vAsk').classList.add('on'); $('bAskNo').focus({ preventScroll: true });
+      $('vAsk').classList.add('on'); $(no === null ? 'bAskYes' : 'bAskNo').focus({ preventScroll: true });
     });
   }
 };
@@ -2204,6 +2437,8 @@ const Settings = {
   show() {
     const on = { sound: Sound.on, effects: Prefs.effects, calm: Prefs.calm };
     for (const id of Object.keys(this.rows)) $(id).setAttribute('aria-checked', String(on[this.rows[id]]));
+    const n = Levels.ready();
+    $('tStock').textContent = n ? 'Level-Vorrat: ' + n + ' von ' + Levels.AHEAD + ', spielbar bis Level ' + (Levels.from + n).toLocaleString('de-DE') : 'Level-Vorrat: wird bei Bedarf berechnet';
     for (const l of Store.LABELS) $('oLabel-' + l).setAttribute('aria-checked', String(Store.data.settings.labels === l));
   },
   toggle(name) {
@@ -2295,17 +2530,25 @@ const Api = {
     glasses.forEach((g, i) => { if (g.role) busy.push(i); });
     return {
       level: Game.free === 'position' ? null : Game.level, mode: Game.free === 'replay' ? 'replay' : Game.free ? 'free' : 'campaign', par: Game.par || null, capacity: CAP,
-      tubes: Game.tubes.map(t => t.slice()), position: Position.write(Game.tubes),
+      tubes: Game.tubes.map(t => t.slice()), specials: this.specials(), position: Position.write(Game.tubes),
       moves: Game.hist.length, history: Game.hist.map(m => ({ from: m.a, to: m.b, amount: m.n })),
       busy, won: Game.won, stuck: !Game.won && !Logic.hasMoves(Game.tubes), engine: Game.engine
     };
+  },
+  specials() {                                            // nur Gläser, deren Fähigkeit gerade wirkt oder noch wirken kann
+    const out = [], names = { L: 'lock', F: 'filter', V: 'valve', Z: 'spin' };
+    Game.tubes.forEach((t, i) => {
+      const k = Logic.kind(Game.tubes, i);
+      if (k) out.push(Object.assign({ tube: i, type: names[k[0]] }, k[0] === 'L' ? { missing: Logic.missing(Game.tubes, i) } : k[0] === 'F' ? { color: Position.DIGITS.indexOf(k[1]) } : {}));
+    });
+    return out;
   },
   legalMoves() {
     const out = [];
     if (Game.won || Game.queue.length) return out;
     for (let a = 0; a < Game.tubes.length; a++) for (let b = 0; b < Game.tubes.length; b++) {
       const n = glasses[a].role || glasses[b].role ? 0 : Logic.amount(Game.tubes, a, b);
-      if (n) out.push({ from: a, to: b, amount: n });
+      if (n || a === b && !glasses[a].role && Logic.canSpin(Game.tubes, a)) out.push({ from: a, to: b, amount: n });
     }
     return out;
   },
@@ -2314,11 +2557,15 @@ const Api = {
     if (!ok(from) || !ok(to)) return bad('bad-index', 'Gläser haben die Nummern 0 bis ' + (T.length - 1) + '.');
     if (Game.won) return bad('game-over', 'Das Level ist schon gelöst.');
     if (Game.queue.length || glasses[from].role || glasses[to].role) return bad('busy', 'Ein beteiligtes Glas wird gerade umgegossen.');
-    if (Logic.amount(T, from, to)) return null;
+    if (Logic.legal(T, from, to)) return null;
+    const kf = Logic.kind(T, from), kt = Logic.kind(T, to);
+    if (from !== to && (kf[0] === 'L' || kt[0] === 'L')) return bad('locked', Special.why(T, from, to));
+    if (from !== to && kf === 'V') return bad('valve', Special.why(T, from));
     if (from === to) return bad('same-tube', 'Quelle und Ziel sind dasselbe Glas.');
     if (!T[from].length) return bad('empty-source', 'Glas ' + from + ' ist leer.');
     if (Logic.done(T[from])) return bad('tube-done', 'Glas ' + from + ' ist schon fertig.');
     if (T[to].length >= CAP) return bad('target-full', 'Glas ' + to + ' ist voll.');
+    if (kt[0] === 'F' && Special.why(T, from, to)) return bad('filter', Special.why(T, from, to));
     return bad('color-mismatch', 'Die obersten Farben von Glas ' + from + ' und ' + to + ' sind verschieden.');
   },
   move(from, to) {
@@ -2328,7 +2575,8 @@ const Api = {
     Game.assisted(); Game.drop(); finishTransfers();
     const amount = Logic.amount(Game.tubes, from, to);
     return new Promise((done, fail) => {
-      Game.pour(from, to, amount, 'api', ok => ok
+      const start = from === to ? then => Game.spin(from, 'api', then) : then => Game.pour(from, to, amount, 'api', then);
+      start(ok => ok
         ? done({ from, to, amount, position: Position.write(Game.tubes), won: Game.won })
         : fail(new WaterSortError('cancelled', 'Das Level wurde während des Gießens gewechselt.')));
     });
@@ -2367,6 +2615,7 @@ const Api = {
       rows.push(row);
     }
     rows.push(T.map((t, i) => ' ' + String(i).padStart(2) + ' ').join(''));
+    if (T.kinds) rows.push(T.map((t, i) => ' ' + Logic.kind(T, i).padStart(2) + ' ').join(''));
     const used = [...new Set(T.flat())].sort((a, b) => a - b).map(c => Position.DIGITS[c] + ' = ' + COLOR_NAMES[c]).join(', ');
     console.log(Game.title() + ', Züge: ' + Game.hist.length + '\n' + rows.join('\n') + '\n' + used + '\n' + Position.write(T), ...css);
   },
@@ -2465,7 +2714,7 @@ async function autoplay(options) {
         if (r.status !== 'solvable') { status = r.status; Runner.stop('done', r.status === 'unsolvable' ? 'Von hier aus nicht mehr lösbar.' : 'Keine Lösung gefunden.'); return null; }
         plan = r.moves;
       }
-      const m = plan.shift(), T = state.tubes.map(t => t.slice());
+      const m = plan.shift(), T = Logic.copy(Game.tubes);
       Logic.move(T, m.from, m.to, m.amount); expect = Position.write(T);
       return m;
     }
@@ -2584,8 +2833,8 @@ const Game = {
     this.extra = !!o.extra || this.start.length >= Position.MAX_GLASSES;
     this.reset();
     for (const m of o.moves || []) {                      // gespeicherten Stand nachspielen, dabei jeden Zug prüfen
-      const ok = Array.isArray(m) && Number.isInteger(m[0]) && Number.isInteger(m[1]), n = ok ? Logic.amount(this.tubes, m[0], m[1]) : 0;
-      if (!n) break;
+      if (!Array.isArray(m) || !Number.isInteger(m[0]) || !Number.isInteger(m[1]) || !Logic.legal(this.tubes, m[0], m[1])) break;
+      const n = Logic.amount(this.tubes, m[0], m[1]);
       Logic.move(this.tubes, m[0], m[1], n); this.hist.push({ a: m[0], b: m[1], n });
     }
     this.won = Logic.won(this.tubes);
@@ -2593,7 +2842,8 @@ const Game = {
     this.save(); this.ui();
     Bus.emit('levelStart', { level: this.free === 'position' ? null : this.level, position: Position.write(this.tubes) });
     if (this.won) this.onIdle(); else this.checkStuck();
-    if (!o.tubes) Levels.prefetch(o.level + 1);
+    if (!o.tubes) Levels.supply(Store.data.current.level);
+    Special.introduce();
   },
   next() {
     confetti = [];
@@ -2604,7 +2854,7 @@ const Game = {
   calm() { return !pours.length && !this.queue.length; },
   assisted() { if (!this.engine && !this.won) { this.engine = true; this.save(); } },
   reset() {
-    this.tubes = this.start.map(t => t.slice()); this.hist = []; this.sel = -1; this.hint = null; this.plan = null; this.won = false; this.queue = [];
+    this.tubes = Logic.copy(this.start); this.hist = []; this.sel = -1; this.hint = null; this.plan = null; this.won = false; this.queue = [];
     this.session++; this.stuckAt = '';
     clearTimeout(this.timer);
     $('vWin').classList.remove('on'); $('vStuck').classList.remove('on');
@@ -2613,7 +2863,8 @@ const Game = {
     const open = pours;
     pours = []; transfers = []; sparks = [];
     for (const p of open) p.onCancel();
-    glasses = this.tubes.map(newGlass);
+    glasses = this.tubes.map(t => newGlass(t));
+    Special.sync();
     layout(true);
     if (intro && !Prefs.calm) glasses.forEach((g, i) => { g.alpha = 0; g.delay = i * .025; g.by = g.y = g.oy = g.hy - 34; });
   },
@@ -2643,6 +2894,8 @@ const Game = {
     const g = glasses[i];
     if (g.role) return;                                   // beteiligte Gläser sind gesperrt
     if (this.sel < 0) {
+      const say = Special.why(this.tubes, i);
+      if (say) { g.wig = .5; Sound.bad(); toast(say); return; }
       if (!this.tubes[i].length || Logic.done(this.tubes[i])) { g.wig = .5; Sound.drop(); return; }
       this.sel = i; setLift(g, 18); Sound.pick(); return;
     }
@@ -2650,7 +2903,11 @@ const Game = {
     this.sel = -1;
     if (a === i) { setLift(A, 0); Sound.drop(); return; }
     const n = Logic.amount(this.tubes, a, i);
-    if (!n) { A.lift = 0; A.wig = .5; Sound.bad(); return; }
+    if (!n) {
+      const say = Special.why(this.tubes, a, i);
+      A.lift = 0; A.wig = .5; Sound.bad(); if (say) toast(say);
+      return;
+    }
     this.pour(a, i, n);
   },
   pour(a, b, n, by, settled) {
@@ -2666,9 +2923,32 @@ const Game = {
       // Beide Darstellungen haben jetzt genau n Einheiten bewegt; nur Rundungsreste (< 1e-6) verschwinden hier.
       p.A.layers = layersOf(this.tubes[a]); p.B.layers = layersOf(this.tubes[b]);
       if (Logic.done(this.tubes[b])) { this.celebrate(p.B, c); Bus.emit('tubeDone', { tube: b, color: c }); }
+      Special.sync(true);
     }, () => { Bus.emit('pourEnd', info); if (settled) settled(true); });
     pours[pours.length - 1].onCancel = () => { if (settled) settled(false); };
     Bus.emit('move', info);
+  },
+  spin(i, by, settled) {                                  // Zentrifuge: dreht den Inhalt eines Glases um
+    this.whenIdle('spin', () => {
+      const ok = !this.won && Logic.canSpin(this.tubes, i);
+      if (ok) {
+        this.drop(); finishTransfers();
+        if (this.plan) { const m = this.plan[0]; if (m && m.a === i && m.b === i) this.plan.shift(); else this.plan = null; }
+        this.whirl(i);
+        this.hist.push({ a: i, b: i, n: 0 }); this.save();
+        const info = { from: i, to: i, amount: 0, color: null, by: by || 'player' };
+        Bus.emit('move', info); Bus.emit('pourEnd', info);
+      }
+      if (settled) settled(ok);
+      this.checkStuck();
+    });
+  },
+  whirl(i) {
+    const g = glasses[i];
+    Logic.move(this.tubes, i, i, 0);
+    const layers = layersOf(this.tubes[i]);
+    transfers.push({ spin: g, t: .7, done() { g.layers = layers; } });
+    g.wig = .5; Special.sync(); Sound.tone(300, 900, .5, .12);
   },
   celebrate(g, c) {
     Flows.pour(g.hx * view.s, c);
@@ -2725,8 +3005,9 @@ const Game = {
       const m = this.hist.pop();
       if (!m) return;
       this.drop(); finishTransfers(); this.plan = null; $('vStuck').classList.remove('on');
+      if (m.a === m.b) { this.whirl(m.a); this.stuckAt = ''; this.save(); return; }
       const c = this.tubes[m.b][this.tubes[m.b].length - 1], from = glasses[m.b], to = glasses[m.a];
-      Logic.move(this.tubes, m.b, m.a, m.n);
+      Logic.move(this.tubes, m.b, m.a, m.n); Special.sync();
       from.cork = 0; from.corkY = -46;
       from.phiV += rand(-2.500, 2.500); to.phiV += rand(-2.500, 2.500);
       // Ziel der Animation festhalten, falls sie vorzeitig beendet wird
@@ -2742,7 +3023,7 @@ const Game = {
       if (this.extra) return;
       this.drop(); finishTransfers();
       this.extra = true; this.plan = null; this.start.push([]); this.tubes.push([]);
-      const g = newGlass([]); glasses.push(g);
+      const g = newGlass([]); glasses.push(g); Special.sync();
       const s = view.s; layout(false);
       if (Math.abs(s - view.s) > 1e-6) for (const q of glasses) { q.bx *= s / view.s; q.by *= s / view.s; q.fresh = 3; }
       g.bx = g.x = g.ox = g.hx; g.by = g.y = g.oy = g.hy - 34; g.alpha = 0;
@@ -2769,6 +3050,7 @@ const Game = {
     this.drop();
     this.hint = { a: this.plan[0].a, b: this.plan[0].b };
     Sound.pick();
+    if (this.hint.a === this.hint.b) toast('Tippe auf den Drehpfeil an diesem Glas.');
   },
   thinking: false,
   giveUp() {                                              // kostenlos: Level beginnt beim nächsten Mal von vorn
@@ -2792,6 +3074,8 @@ canvas.addEventListener('pointerdown', e => {
   if (Screens.now === 'menu') { Menu.tap(e.clientX, e.clientY); return; }
   if (Screens.now !== 'game') return;
   const x = e.clientX / view.s, y = e.clientY / view.s;
+  const spin = glasses.findIndex((g, i) => g.kind === 'Z' && !g.role && Math.hypot(x - g.hx, y - g.hy - DEPTH) < 19 && Logic.canSpin(Game.tubes, i));
+  if (spin >= 0 && (Game.sel < 0 || Game.sel === spin)) { if (Runner.cur) Game.tap(spin); else Game.spin(spin); return; }
   let best = -1, dist = 1e9;
   glasses.forEach((g, i) => {
     const dx = Math.abs(x - g.hx);
@@ -2871,6 +3155,7 @@ setInterval(() => {
 }, 250);
 
 Store.load();
+Levels.load();
 Sound.on = Store.data.sound;
 Game.load();
 Screens.init();

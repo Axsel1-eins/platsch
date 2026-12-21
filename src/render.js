@@ -237,6 +237,7 @@ function drawGlass(g, a, idx) {
     ctx.fillStyle = 'rgba(255,255,255,.26)'; ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = .5; ctx.stroke();
   }
+  Special.whirl(g);
   for (const d of g.drops) { ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fillStyle = COLORS[d.c]; ctx.fill(); }
   ctx.restore();
 
@@ -260,12 +261,13 @@ function drawGlass(g, a, idx) {
   ctx.fillStyle = 'rgba(200,210,255,.26)'; ctx.fill();
   ctx.strokeStyle = 'rgba(240,243,255,.94)'; ctx.lineWidth = 1.6; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(-20, -1.2); ctx.lineTo(-4, -1.2); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.3; ctx.stroke();
+  Special.draw(g);
   ctx.restore();
 }
 
 function drawHint() {
   const h = Game.hint;
-  if (!h) return;
+  if (!h || h.a === h.b) return;
   const A = glasses[h.a], B = glasses[h.b], d = Math.sign(B.x - A.x) || 1;
   const x0 = A.x, y0 = A.y - 12, x1 = B.x, y1 = B.y - 14, cx = (x0 + x1) / 2, cy = Math.max(view.top + 4, Math.min(y0, y1) - 44);
   ctx.save();

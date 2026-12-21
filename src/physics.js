@@ -210,6 +210,7 @@ function stepLiquid(g) {
 
 function stepIdle(g) {
   if (g.delay > 0) { g.delay -= DT; return; }
+  if (g.openT > 0) g.openT = Math.max(0, g.openT - DT);
   if (g.alpha < 1) g.alpha = Math.min(1, g.alpha + DT * 5);
   const k = 260, d = 24;
   g.vx += (k * (g.hx - g.bx) - d * g.vx) * DT;
@@ -368,7 +369,14 @@ function land(p, q) {
 
 function stepTransfers() {
   for (let i = transfers.length - 1; i >= 0; i--) {
-    const m = transfers[i], dv = Math.min(m.left, DT * 6);
+    const m = transfers[i];
+    if (m.spin) {                                         // Zentrifuge: auf halbem Weg liegt der Inhalt andersherum
+      m.spin.whirl = m.t -= DT;
+      if (m.t < .35 && !m.turned) { m.turned = true; m.done(); m.spin.phiV += 6; }
+      if (m.t <= 0) transfers.splice(i, 1);
+      continue;
+    }
+    const dv = Math.min(m.left, DT * 6);
     m.left -= dv;
     const s = m.from.layers[m.from.layers.length - 1];
     if (s) { s.v -= dv; if (s.v < 1e-7) m.from.layers.pop(); }
@@ -378,7 +386,7 @@ function stepTransfers() {
     if (m.left <= 1e-9) { m.done(); transfers.splice(i, 1); }
   }
 }
-function finishTransfers() { for (const m of transfers) m.done(); transfers = []; }
+function finishTransfers() { for (const m of transfers) { m.done(); if (m.spin) m.spin.whirl = 0; } transfers = []; }
 
 function physicsStep() {
   stepNo++;

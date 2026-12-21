@@ -26,58 +26,88 @@ def run_length(tube):
 
 
 def pour(state, a, b, capacity):
-    n = min(run_length(state[a]), capacity - len(state[b]))
     new = list(state)
+    if a == b:                                        # Zentrifuge: Inhalt umdrehen
+        new[a] = state[a][::-1]
+        return tuple(new)
+    n = min(run_length(state[a]), capacity - len(state[b]))
     new[b] = state[b] + state[a][-n:]
     new[a] = state[a][:-n]
     return tuple(new)
 
 
-def find_path(start, capacity, limit=100_000):
-    """Tiefensuche ohne Rekursion. Liefert eine Liste aus (from, to) oder None."""
+def find_path(start, capacity, rules=None, limit=100_000):
+    """Tiefensuche ohne Rekursion. Liefert eine Liste aus (from, to) oder None.
+
+    rules: Spezialgläser aus state["specials"], nach Glasnummer.
+    """
+    rules = rules or {}
+
     def finished(t):
         return len(t) == capacity and run_length(t) == capacity
 
     def solved(state):
         return all(not t or finished(t) for t in state)
 
-    def moves(state):
+    already = sum(map(finished, start))
+
+    def kind(state, spun, i):
+        """Fähigkeit, die gerade wirkt: '', 'lock', 'filter', 'valve' oder 'spin'."""
+        rule = rules.get(i)
+        if not rule:
+            return ""
+        if rule["type"] == "lock":
+            return "lock" if sum(map(finished, state)) - already < rule["missing"] else ""
+        if rule["type"] == "spin":
+            return "" if i in spun else "spin"
+        return rule["type"]
+
+    def moves(state, spun):
+        kinds = [kind(state, spun, i) for i in range(len(state))] if rules else [""] * len(state)
         out = []
         for a, src in enumerate(state):
-            if not src or finished(src):
+            if not src or finished(src) or kinds[a] in ("lock", "valve"):
                 continue
             run, empty_seen = run_length(src), False
+            if kinds[a] == "spin" and run < len(src):
+                out.append((False, 0, a, a))
             for b, dst in enumerate(state):
-                if a == b or len(dst) >= capacity or (dst and dst[-1] != src[-1]):
+                if a == b or len(dst) >= capacity or (dst and dst[-1] != src[-1]) or kinds[b] == "lock":
                     continue
-                if not dst:
-                    if run == len(src) or empty_seen:
+                if kinds[b] == "filter" and rules[b]["color"] != src[-1]:
+                    continue
+                if not dst and not kinds[b]:
+                    if (run == len(src) and not kinds[a]) or empty_seen:
                         continue
                     empty_seen = True
                 out.append((bool(dst), min(run, capacity - len(dst)), a, b))
         out.sort(key=lambda m: (m[0], m[1]))          # das Beste zuletzt, pop() nimmt es zuerst
         return out
 
+    def key_of(state, spun):
+        return tuple(sorted((i if kind(state, spun, i) else -1, t) for i, t in enumerate(state)))
+
     if solved(start):
         return []
-    seen, path, stack = {tuple(sorted(start))}, [], [(start, moves(start))]
+    none = frozenset()
+    seen, path, stack = {key_of(start, none)}, [], [(start, none, moves(start, none))]
     while stack and len(seen) < limit:
-        state, options = stack[-1]
+        state, spun, options = stack[-1]
         if not options:
             stack.pop()
             if path:
                 path.pop()
             continue
         _, _, a, b = options.pop()
-        new = pour(state, a, b, capacity)
-        key = tuple(sorted(new))
+        new, now = pour(state, a, b, capacity), spun | {a} if a == b else spun
+        key = key_of(new, now)
         if key in seen:
             continue
         seen.add(key)
         path.append((a, b))
         if solved(new):
             return path
-        stack.append((new, moves(new)))
+        stack.append((new, now, moves(new, now)))
     return None
 
 
@@ -89,7 +119,8 @@ class Engine:
         """Bekommt den Zustand als dict, liefert (from, to) oder None."""
         tubes, capacity = tuple(tuple(t) for t in state["tubes"]), state["capacity"]
         if not self.plan or tubes != self.expected:
-            self.plan = find_path(tubes, capacity) or []
+            rules = {x["tube"]: x for x in state.get("specials", [])}
+            self.plan = find_path(tubes, capacity, rules) or []
         if not self.plan:
             return None
         a, b = self.plan.pop(0)

@@ -106,7 +106,7 @@ test('Hängende, fehlerhafte und schummelnde Engines schaden nicht', async t => 
   await wait(10); WS.load(3); const p = WS.exportPosition(); await wait(100); assert.equal(WS.exportPosition(), p);
 });
 
-test('Python-Engine: Rückfrage, Verbindung, 5 Level, Abbruch', async t => {
+test('Python-Engine: Rückfrage, Verbindung, 7 Level, Abbruch', async t => {
   const g = start(), { WS } = g, port = 18000 + process.pid % 2000, url = 'ws://127.0.0.1:' + port;
   t.after(() => g.stop());
   const no = assert.rejects(WS.connectEngine(url), { code: 'denied' });
@@ -117,7 +117,7 @@ test('Python-Engine: Rückfrage, Verbindung, 5 Level, Abbruch', async t => {
   WS.speed(10);
   const c = WS.connectEngine(url, { delay: 0 });
   assert.ok(g.el('vAsk').classList.contains('on')); g.el('bAskYes').onclick(); await c;
-  for (const l of [1, 5, 9, 20, 40]) { const won = nextWin(WS); WS.load(l); assert.equal((await won).level, l); }
+  for (const l of [1, 9, 15, 22, 29, 36, 50]) { const won = nextWin(WS); WS.load(l); assert.equal((await won).level, l); }
   assert.equal(g.el('tEngine').textContent, 'Python-Engine');
   py.kill(); await wait(400);
   assert.equal(g.T.Runner.cur, null);

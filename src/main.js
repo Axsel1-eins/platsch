@@ -32,8 +32,8 @@ const Game = {
     this.extra = !!o.extra || this.start.length >= Position.MAX_GLASSES;
     this.reset();
     for (const m of o.moves || []) {                      // gespeicherten Stand nachspielen, dabei jeden Zug prüfen
-      const ok = Array.isArray(m) && Number.isInteger(m[0]) && Number.isInteger(m[1]), n = ok ? Logic.amount(this.tubes, m[0], m[1]) : 0;
-      if (!n) break;
+      if (!Array.isArray(m) || !Number.isInteger(m[0]) || !Number.isInteger(m[1]) || !Logic.legal(this.tubes, m[0], m[1])) break;
+      const n = Logic.amount(this.tubes, m[0], m[1]);
       Logic.move(this.tubes, m[0], m[1], n); this.hist.push({ a: m[0], b: m[1], n });
     }
     this.won = Logic.won(this.tubes);
@@ -41,7 +41,8 @@ const Game = {
     this.save(); this.ui();
     Bus.emit('levelStart', { level: this.free === 'position' ? null : this.level, position: Position.write(this.tubes) });
     if (this.won) this.onIdle(); else this.checkStuck();
-    if (!o.tubes) Levels.prefetch(o.level + 1);
+    if (!o.tubes) Levels.supply(Store.data.current.level);
+    Special.introduce();
   },
   next() {
     confetti = [];
@@ -52,7 +53,7 @@ const Game = {
   calm() { return !pours.length && !this.queue.length; },
   assisted() { if (!this.engine && !this.won) { this.engine = true; this.save(); } },
   reset() {
-    this.tubes = this.start.map(t => t.slice()); this.hist = []; this.sel = -1; this.hint = null; this.plan = null; this.won = false; this.queue = [];
+    this.tubes = Logic.copy(this.start); this.hist = []; this.sel = -1; this.hint = null; this.plan = null; this.won = false; this.queue = [];
     this.session++; this.stuckAt = '';
     clearTimeout(this.timer);
     $('vWin').classList.remove('on'); $('vStuck').classList.remove('on');
@@ -61,7 +62,8 @@ const Game = {
     const open = pours;
     pours = []; transfers = []; sparks = [];
     for (const p of open) p.onCancel();
-    glasses = this.tubes.map(newGlass);
+    glasses = this.tubes.map(t => newGlass(t));
+    Special.sync();
     layout(true);
     if (intro && !Prefs.calm) glasses.forEach((g, i) => { g.alpha = 0; g.delay = i * .025; g.by = g.y = g.oy = g.hy - 34; });
   },
@@ -91,6 +93,8 @@ const Game = {
     const g = glasses[i];
     if (g.role) return;                                   // beteiligte Gläser sind gesperrt
     if (this.sel < 0) {
+      const say = Special.why(this.tubes, i);
+      if (say) { g.wig = .5; Sound.bad(); toast(say); return; }
       if (!this.tubes[i].length || Logic.done(this.tubes[i])) { g.wig = .5; Sound.drop(); return; }
       this.sel = i; setLift(g, 18); Sound.pick(); return;
     }
@@ -98,7 +102,11 @@ const Game = {
     this.sel = -1;
     if (a === i) { setLift(A, 0); Sound.drop(); return; }
     const n = Logic.amount(this.tubes, a, i);
-    if (!n) { A.lift = 0; A.wig = .5; Sound.bad(); return; }
+    if (!n) {
+      const say = Special.why(this.tubes, a, i);
+      A.lift = 0; A.wig = .5; Sound.bad(); if (say) toast(say);
+      return;
+    }
     this.pour(a, i, n);
   },
   pour(a, b, n, by, settled) {
@@ -114,9 +122,32 @@ const Game = {
       // Beide Darstellungen haben jetzt genau n Einheiten bewegt; nur Rundungsreste (< 1e-6) verschwinden hier.
       p.A.layers = layersOf(this.tubes[a]); p.B.layers = layersOf(this.tubes[b]);
       if (Logic.done(this.tubes[b])) { this.celebrate(p.B, c); Bus.emit('tubeDone', { tube: b, color: c }); }
+      Special.sync(true);
     }, () => { Bus.emit('pourEnd', info); if (settled) settled(true); });
     pours[pours.length - 1].onCancel = () => { if (settled) settled(false); };
     Bus.emit('move', info);
+  },
+  spin(i, by, settled) {                                  // Zentrifuge: dreht den Inhalt eines Glases um
+    this.whenIdle('spin', () => {
+      const ok = !this.won && Logic.canSpin(this.tubes, i);
+      if (ok) {
+        this.drop(); finishTransfers();
+        if (this.plan) { const m = this.plan[0]; if (m && m.a === i && m.b === i) this.plan.shift(); else this.plan = null; }
+        this.whirl(i);
+        this.hist.push({ a: i, b: i, n: 0 }); this.save();
+        const info = { from: i, to: i, amount: 0, color: null, by: by || 'player' };
+        Bus.emit('move', info); Bus.emit('pourEnd', info);
+      }
+      if (settled) settled(ok);
+      this.checkStuck();
+    });
+  },
+  whirl(i) {
+    const g = glasses[i];
+    Logic.move(this.tubes, i, i, 0);
+    const layers = layersOf(this.tubes[i]);
+    transfers.push({ spin: g, t: .7, done() { g.layers = layers; } });
+    g.wig = .5; Special.sync(); Sound.tone(300, 900, .5, .12);
   },
   celebrate(g, c) {
     Flows.pour(g.hx * view.s, c);
@@ -173,8 +204,9 @@ const Game = {
       const m = this.hist.pop();
       if (!m) return;
       this.drop(); finishTransfers(); this.plan = null; $('vStuck').classList.remove('on');
+      if (m.a === m.b) { this.whirl(m.a); this.stuckAt = ''; this.save(); return; }
       const c = this.tubes[m.b][this.tubes[m.b].length - 1], from = glasses[m.b], to = glasses[m.a];
-      Logic.move(this.tubes, m.b, m.a, m.n);
+      Logic.move(this.tubes, m.b, m.a, m.n); Special.sync();
       from.cork = 0; from.corkY = -46;
       from.phiV += rand(-2.500, 2.500); to.phiV += rand(-2.500, 2.500);
       // Ziel der Animation festhalten, falls sie vorzeitig beendet wird
@@ -190,7 +222,7 @@ const Game = {
       if (this.extra) return;
       this.drop(); finishTransfers();
       this.extra = true; this.plan = null; this.start.push([]); this.tubes.push([]);
-      const g = newGlass([]); glasses.push(g);
+      const g = newGlass([]); glasses.push(g); Special.sync();
       const s = view.s; layout(false);
       if (Math.abs(s - view.s) > 1e-6) for (const q of glasses) { q.bx *= s / view.s; q.by *= s / view.s; q.fresh = 3; }
       g.bx = g.x = g.ox = g.hx; g.by = g.y = g.oy = g.hy - 34; g.alpha = 0;
@@ -217,6 +249,7 @@ const Game = {
     this.drop();
     this.hint = { a: this.plan[0].a, b: this.plan[0].b };
     Sound.pick();
+    if (this.hint.a === this.hint.b) toast('Tippe auf den Drehpfeil an diesem Glas.');
   },
   thinking: false,
   giveUp() {                                              // kostenlos: Level beginnt beim nächsten Mal von vorn
@@ -240,6 +273,8 @@ canvas.addEventListener('pointerdown', e => {
   if (Screens.now === 'menu') { Menu.tap(e.clientX, e.clientY); return; }
   if (Screens.now !== 'game') return;
   const x = e.clientX / view.s, y = e.clientY / view.s;
+  const spin = glasses.findIndex((g, i) => g.kind === 'Z' && !g.role && Math.hypot(x - g.hx, y - g.hy - DEPTH) < 19 && Logic.canSpin(Game.tubes, i));
+  if (spin >= 0 && (Game.sel < 0 || Game.sel === spin)) { if (Runner.cur) Game.tap(spin); else Game.spin(spin); return; }
   let best = -1, dist = 1e9;
   glasses.forEach((g, i) => {
     const dx = Math.abs(x - g.hx);
@@ -319,6 +354,7 @@ setInterval(() => {
 }, 250);
 
 Store.load();
+Levels.load();
 Sound.on = Store.data.sound;
 Game.load();
 Screens.init();

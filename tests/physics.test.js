@@ -25,6 +25,7 @@ for (const [width, height] of [[375, 812], [812, 375], [1500, 900], [320, 568]])
       Game.open({ level });
       for (const m of T.solve(Game.tubes, 40000).path.slice(0, level > 40 ? 45 : 999)) {
         if (!Game.tubes[m.b].length) empty++;
+        if (m.a === m.b) { Game.spin(m.a); while (T.transfers.length) { T.physicsStep(); check(); } continue; }
         Game.tap(m.a); for (let i = 0; i < 20; i++) T.advance(1 / 60);
         Game.tap(m.b);
         if (T.pours[0].dir > 0) right++; else left++;
@@ -58,7 +59,7 @@ test('Zufällige Bedienung beschädigt den Spielstand nie', () => {
 test('Wer sofort nach dem Laden gießt, sieht das Glas trotzdem', () => {
   const g = start(), { T } = g;
   g.stop();
-  T.Game.open({ level: 40 });
+  T.Game.open({ level: 37 });
   const m = T.solve(T.Game.tubes, 40000).path[0];
   T.Game.tap(m.a); T.Game.tap(m.b);
   for (let i = 0; i < 30; i++) T.advance(1 / 60);

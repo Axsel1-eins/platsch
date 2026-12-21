@@ -54,17 +54,25 @@ const Api = {
     glasses.forEach((g, i) => { if (g.role) busy.push(i); });
     return {
       level: Game.free === 'position' ? null : Game.level, mode: Game.free === 'replay' ? 'replay' : Game.free ? 'free' : 'campaign', par: Game.par || null, capacity: CAP,
-      tubes: Game.tubes.map(t => t.slice()), position: Position.write(Game.tubes),
+      tubes: Game.tubes.map(t => t.slice()), specials: this.specials(), position: Position.write(Game.tubes),
       moves: Game.hist.length, history: Game.hist.map(m => ({ from: m.a, to: m.b, amount: m.n })),
       busy, won: Game.won, stuck: !Game.won && !Logic.hasMoves(Game.tubes), engine: Game.engine
     };
+  },
+  specials() {                                            // nur Gläser, deren Fähigkeit gerade wirkt oder noch wirken kann
+    const out = [], names = { L: 'lock', F: 'filter', V: 'valve', Z: 'spin' };
+    Game.tubes.forEach((t, i) => {
+      const k = Logic.kind(Game.tubes, i);
+      if (k) out.push(Object.assign({ tube: i, type: names[k[0]] }, k[0] === 'L' ? { missing: Logic.missing(Game.tubes, i) } : k[0] === 'F' ? { color: Position.DIGITS.indexOf(k[1]) } : {}));
+    });
+    return out;
   },
   legalMoves() {
     const out = [];
     if (Game.won || Game.queue.length) return out;
     for (let a = 0; a < Game.tubes.length; a++) for (let b = 0; b < Game.tubes.length; b++) {
       const n = glasses[a].role || glasses[b].role ? 0 : Logic.amount(Game.tubes, a, b);
-      if (n) out.push({ from: a, to: b, amount: n });
+      if (n || a === b && !glasses[a].role && Logic.canSpin(Game.tubes, a)) out.push({ from: a, to: b, amount: n });
     }
     return out;
   },
@@ -73,11 +81,15 @@ const Api = {
     if (!ok(from) || !ok(to)) return bad('bad-index', 'Gläser haben die Nummern 0 bis ' + (T.length - 1) + '.');
     if (Game.won) return bad('game-over', 'Das Level ist schon gelöst.');
     if (Game.queue.length || glasses[from].role || glasses[to].role) return bad('busy', 'Ein beteiligtes Glas wird gerade umgegossen.');
-    if (Logic.amount(T, from, to)) return null;
+    if (Logic.legal(T, from, to)) return null;
+    const kf = Logic.kind(T, from), kt = Logic.kind(T, to);
+    if (from !== to && (kf[0] === 'L' || kt[0] === 'L')) return bad('locked', Special.why(T, from, to));
+    if (from !== to && kf === 'V') return bad('valve', Special.why(T, from));
     if (from === to) return bad('same-tube', 'Quelle und Ziel sind dasselbe Glas.');
     if (!T[from].length) return bad('empty-source', 'Glas ' + from + ' ist leer.');
     if (Logic.done(T[from])) return bad('tube-done', 'Glas ' + from + ' ist schon fertig.');
     if (T[to].length >= CAP) return bad('target-full', 'Glas ' + to + ' ist voll.');
+    if (kt[0] === 'F' && Special.why(T, from, to)) return bad('filter', Special.why(T, from, to));
     return bad('color-mismatch', 'Die obersten Farben von Glas ' + from + ' und ' + to + ' sind verschieden.');
   },
   move(from, to) {
@@ -87,7 +99,8 @@ const Api = {
     Game.assisted(); Game.drop(); finishTransfers();
     const amount = Logic.amount(Game.tubes, from, to);
     return new Promise((done, fail) => {
-      Game.pour(from, to, amount, 'api', ok => ok
+      const start = from === to ? then => Game.spin(from, 'api', then) : then => Game.pour(from, to, amount, 'api', then);
+      start(ok => ok
         ? done({ from, to, amount, position: Position.write(Game.tubes), won: Game.won })
         : fail(new WaterSortError('cancelled', 'Das Level wurde während des Gießens gewechselt.')));
     });
@@ -126,6 +139,7 @@ const Api = {
       rows.push(row);
     }
     rows.push(T.map((t, i) => ' ' + String(i).padStart(2) + ' ').join(''));
+    if (T.kinds) rows.push(T.map((t, i) => ' ' + Logic.kind(T, i).padStart(2) + ' ').join(''));
     const used = [...new Set(T.flat())].sort((a, b) => a - b).map(c => Position.DIGITS[c] + ' = ' + COLOR_NAMES[c]).join(', ');
     console.log(Game.title() + ', Züge: ' + Game.hist.length + '\n' + rows.join('\n') + '\n' + used + '\n' + Position.write(T), ...css);
   },
@@ -224,7 +238,7 @@ async function autoplay(options) {
         if (r.status !== 'solvable') { status = r.status; Runner.stop('done', r.status === 'unsolvable' ? 'Von hier aus nicht mehr lösbar.' : 'Keine Lösung gefunden.'); return null; }
         plan = r.moves;
       }
-      const m = plan.shift(), T = state.tubes.map(t => t.slice());
+      const m = plan.shift(), T = Logic.copy(Game.tubes);
       Logic.move(T, m.from, m.to, m.amount); expect = Position.write(T);
       return m;
     }

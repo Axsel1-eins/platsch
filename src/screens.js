@@ -57,6 +57,7 @@ const Screens = {
     if (s === 'levels') Overview.show();
     if (s === 'settings') Settings.show();
     Curtain.open();
+    if (s === 'game') Special.introduce();
   },
 
   play1() { if (this.now !== 'game') this.go('game'); },      // für die API: Spielfeld zeigen, ohne die Stellung zu ändern
@@ -78,9 +79,9 @@ const Ask = {
       const end = ok => { this.cancel = null; $('vAsk').classList.remove('on'); $('bAskYes').onclick = $('bAskNo').onclick = null; done(ok); };
       this.cancel = () => end(false);
       $('aTitle').textContent = title; $('aText').textContent = text;
-      $('bAskYes').textContent = yes; $('bAskNo').textContent = no || 'Abbrechen';
+      $('bAskYes').textContent = yes; $('bAskNo').textContent = no || 'Abbrechen'; $('bAskNo').hidden = no === null;
       $('bAskYes').onclick = () => end(true); $('bAskNo').onclick = () => end(false);
-      $('vAsk').classList.add('on'); $('bAskNo').focus({ preventScroll: true });
+      $('vAsk').classList.add('on'); $(no === null ? 'bAskYes' : 'bAskNo').focus({ preventScroll: true });
     });
   }
 };
@@ -210,6 +211,8 @@ const Settings = {
   show() {
     const on = { sound: Sound.on, effects: Prefs.effects, calm: Prefs.calm };
     for (const id of Object.keys(this.rows)) $(id).setAttribute('aria-checked', String(on[this.rows[id]]));
+    const n = Levels.ready();
+    $('tStock').textContent = n ? 'Level-Vorrat: ' + n + ' von ' + Levels.AHEAD + ', spielbar bis Level ' + (Levels.from + n).toLocaleString('de-DE') : 'Level-Vorrat: wird bei Bedarf berechnet';
     for (const l of Store.LABELS) $('oLabel-' + l).setAttribute('aria-checked', String(Store.data.settings.labels === l));
   },
   toggle(name) {
