@@ -1,0 +1,277 @@
+/* =====================================================================
+   SPIELABLAUF  –  verbindet Eingaben, Logik und Darstellung
+   ===================================================================== */
+const ICON_ON = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path d="M16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg>';
+const ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path d="m17 9.500 5 5M22 9.500l-5 5"/></svg>';
+
+const Game = {
+  level: 1, tubes: [], start: [], hist: [], extra: false, sel: -1, hint: null, plan: null, won: false, queue: [], timer: 0,
+  free: '',            // '' = eigener Fortschritt, 'level' oder 'position' = frei geladen, wird nicht gespeichert
+  engine: false,       // API oder Engine war beteiligt
+  session: 0, stuckAt: '',
+
+  load() {                                                // zurück zum gespeicherten Fortschritt
+    const c = Store.data.current;
+    this.open({ level: c.level, extra: c.extra, moves: c.moves, engine: c.engine });
+  },
+  save() {
+    if (!this.free) {
+      Store.data.current = this.won
+        ? { level: this.level + 1, extra: false, moves: [], engine: false }
+        : { level: this.level, extra: this.extra, moves: this.hist.map(m => [m.a, m.b]), engine: this.engine };
+    }
+    Store.data.sound = Sound.on;
+    Store.flush();
+  },
+  open(o) {
+    this.level = o.level; this.free = o.free || ''; this.engine = !!o.engine;
+    this.start = o.tubes || makeLevel(o.level);
+    if (o.extra) this.start.push([]);
+    this.extra = !!o.extra || this.start.length >= Position.MAX_GLASSES;
+    this.reset();
+    for (const m of o.moves || []) {                      // gespeicherten Stand nachspielen, dabei jeden Zug prüfen
+      const ok = Array.isArray(m) && Number.isInteger(m[0]) && Number.isInteger(m[1]), n = ok ? Logic.amount(this.tubes, m[0], m[1]) : 0;
+      if (!n) break;
+      Logic.move(this.tubes, m[0], m[1], n); this.hist.push({ a: m[0], b: m[1], n });
+    }
+    this.won = Logic.won(this.tubes);
+    this.build(true);
+    this.save(); this.ui();
+    Bus.emit('levelStart', { level: this.free === 'position' ? null : this.level, position: Position.write(this.tubes) });
+    if (this.won) this.onIdle(); else this.checkStuck();
+  },
+  next() { confetti = []; if (this.free) this.load(); else this.open({ level: this.level + 1 }); },
+  title() { return this.free === 'position' ? 'Eigene Stellung' : this.free ? 'Freies Level ' + this.level : 'Level ' + this.level; },
+  key() { return this.session + '/' + Position.write(this.tubes); },
+  calm() { return !pours.length && !this.queue.length; },
+  assisted() { if (!this.engine && !this.won) { this.engine = true; this.save(); } },
+  reset() {
+    this.tubes = this.start.map(t => t.slice()); this.hist = []; this.sel = -1; this.hint = null; this.plan = null; this.won = false; this.queue = [];
+    this.session++; this.stuckAt = '';
+    clearTimeout(this.timer);
+    $('vWin').classList.remove('on'); $('vStuck').classList.remove('on');
+  },
+  build(intro) {                                          // Darstellung komplett aus der Logik aufbauen
+    const open = pours;
+    pours = []; transfers = []; sparks = [];
+    for (const p of open) p.onCancel();
+    glasses = this.tubes.map(newGlass);
+    layout(true);
+    if (intro) glasses.forEach((g, i) => { g.alpha = 0; g.delay = i * .025; g.by = g.y = g.oy = g.hy - 34; });
+  },
+  ui() {
+    $('tLevel').textContent = this.title();
+    $('bNext').textContent = this.free ? 'Zurück zu Level ' + Store.data.current.level : 'Nächstes Level';
+    $('bEngine').hidden = !Runner.cur;
+    $('tEngine').textContent = Runner.cur ? Runner.cur.name : '';
+    $('tMoves').textContent = 'Züge: ' + this.hist.length;
+    $('bUndo').disabled = !this.hist.length || this.won;
+    $('bRestart').disabled = this.won;
+    $('bHint').disabled = this.won;
+    $('bExtra').disabled = this.extra || this.won;
+    const q = this.queue.map(e => e.name);
+    for (const [id, name] of [['bUndo', 'undo'], ['bRestart', 'restart'], ['bHint', 'hint'], ['bExtra', 'extra']]) $(id).classList.toggle('waiting', q.includes(name) || (name === 'hint' && this.thinking));
+    $('bSound').innerHTML = Sound.on ? ICON_ON : ICON_OFF;
+    $('bSound').setAttribute('aria-label', Sound.on ? 'Ton ausschalten' : 'Ton einschalten');
+  },
+
+  tap(i) {
+    if (this.won || this.queue.length || !glasses[i]) return;
+    if (Runner.cur) { toast('„' + Runner.cur.name + '“ spielt gerade. Oben kannst du stoppen.'); return; }
+    this.hint = null;
+    finishTransfers();
+    const g = glasses[i];
+    if (g.role) return;                                   // beteiligte Gläser sind gesperrt
+    if (this.sel < 0) {
+      if (!this.tubes[i].length || Logic.done(this.tubes[i])) { g.wig = .5; Sound.drop(); return; }
+      this.sel = i; setLift(g, 18); Sound.pick(); return;
+    }
+    const a = this.sel, A = glasses[a];
+    this.sel = -1;
+    if (a === i) { setLift(A, 0); Sound.drop(); return; }
+    const n = Logic.amount(this.tubes, a, i);
+    if (!n) { A.lift = 0; A.wig = .5; Sound.bad(); return; }
+    this.pour(a, i, n);
+  },
+  pour(a, b, n, by, settled) {
+    const c = this.tubes[a][this.tubes[a].length - 1];
+    if (this.plan) { const m = this.plan[0]; if (m && m.a === a && m.b === b) this.plan.shift(); else this.plan = null; }
+    Logic.move(this.tubes, a, b, n);
+    this.hist.push({ a, b, n });
+    this.won = Logic.won(this.tubes);
+    if (this.won && !this.free) Store.result(this.level, this.hist.length, this.engine);
+    this.save(); this.ui();
+    const info = { from: a, to: b, amount: n, color: c, by: by || 'player' };
+    startPour(a, b, c, n, p => {
+      // Beide Darstellungen haben jetzt genau n Einheiten bewegt; nur Rundungsreste (< 1e-6) verschwinden hier.
+      p.A.layers = layersOf(this.tubes[a]); p.B.layers = layersOf(this.tubes[b]);
+      if (Logic.done(this.tubes[b])) { this.celebrate(p.B, c); Bus.emit('tubeDone', { tube: b, color: c }); }
+    }, () => { Bus.emit('pourEnd', info); if (settled) settled(true); });
+    pours[pours.length - 1].onCancel = () => { if (settled) settled(false); };
+    Bus.emit('move', info);
+  },
+  celebrate(g, c) {
+    g.cork = 1; g.corkY = -46; g.corkV = 0;
+    Sound.cling();
+    for (let i = 0; i < 26; i++) {
+      const w = rand(-2.7, -.45), v = rand(70, 240);
+      sparks.push({ g, x: rand(-14, 14), y: rand(-8, 4), vx: Math.cos(w) * v, vy: Math.sin(w) * v, r: rand(1.4, 3.4), t: 0, life: rand(.5, 1.05), col: i % 3 ? LIGHT[c] : '#fff3c4' });
+    }
+  },
+  onIdle() {                                              // alle Gießvorgänge sind abgeschlossen
+    if (this.won) {
+      this.queue = [];
+      Bus.emit('win', { level: this.free === 'position' ? null : this.level, moves: this.hist.length, engine: this.engine });
+      if (!this.won || pours.length) return;              // ein Empfänger hat schon weitergeschaltet
+      this.timer = setTimeout(() => {
+        const n = this.hist.length;
+        $('wText').textContent = this.title() + ' in ' + n + (n === 1 ? ' Zug' : ' Zügen') + (this.engine ? ' mit Engine' : '') + ' gelöst.';
+        $('vWin').classList.add('on'); $('bNext').focus({ preventScroll: true });
+        Sound.win(); burstConfetti();
+      }, 650);
+      return;
+    }
+    const q = this.queue; this.queue = [];
+    for (const e of q) e.fn();
+    this.ui(); this.checkStuck(); Bus.poke();
+  },
+  checkStuck() {
+    if (this.won || pours.length || Logic.hasMoves(this.tubes)) return;
+    $('bStuckUndo').style.display = this.hist.length ? '' : 'none';
+    $('bStuckExtra').style.display = this.extra ? 'none' : '';
+    $('vStuck').classList.add('on');
+    if (this.stuckAt !== this.key()) { this.stuckAt = this.key(); Bus.emit('stuck', { position: Position.write(this.tubes), moves: this.hist.length }); }
+  },
+  whenIdle(name, fn) {
+    if (!pours.length) { fn(); this.ui(); Bus.poke(); return; }
+    if (this.won) return;
+    if (name === 'restart') this.queue = [];
+    else if (name !== 'undo' && this.queue.some(e => e.name === name)) return;
+    else if (this.queue.length >= this.hist.length + 2) return;
+    this.drop();
+    this.queue.push({ name, fn }); this.ui();
+  },
+  drop() { if (this.sel >= 0) { setLift(glasses[this.sel], 0); this.sel = -1; } this.hint = null; },
+
+  undo() {
+    this.whenIdle('undo', () => {
+      const m = this.hist.pop();
+      if (!m) return;
+      this.drop(); finishTransfers(); this.plan = null; $('vStuck').classList.remove('on');
+      const c = this.tubes[m.b][this.tubes[m.b].length - 1], from = glasses[m.b], to = glasses[m.a];
+      Logic.move(this.tubes, m.b, m.a, m.n);
+      from.cork = 0; from.corkY = -46;
+      from.phiV += rand(-2.500, 2.500); to.phiV += rand(-2.500, 2.500);
+      // Ziel der Animation festhalten, falls sie vorzeitig beendet wird
+      const lf = layersOf(this.tubes[m.b]), lt = layersOf(this.tubes[m.a]);
+      transfers.push({ from, to, c, left: m.n, done() { from.layers = lf; to.layers = lt; } });
+      Sound.drop(); this.stuckAt = ''; this.save();
+    });
+  },
+  restart() { this.whenIdle('restart', () => { this.reset(); this.build(true); this.save(); Sound.drop(); Bus.emit('levelStart', { level: this.free === 'position' ? null : this.level, position: Position.write(this.tubes) }); }); },
+  addGlass() {
+    if (this.extra) return;
+    this.whenIdle('extra', () => {
+      if (this.extra) return;
+      this.drop(); finishTransfers();
+      this.extra = true; this.plan = null; this.start.push([]); this.tubes.push([]);
+      const g = newGlass([]); glasses.push(g);
+      const s = view.s; layout(false);
+      if (Math.abs(s - view.s) > 1e-6) for (const q of glasses) { q.bx *= s / view.s; q.by *= s / view.s; q.fresh = 3; }
+      g.bx = g.x = g.ox = g.hx; g.by = g.y = g.oy = g.hy - 34; g.alpha = 0;
+      $('vStuck').classList.remove('on'); Sound.pick(); this.save();
+    });
+  },
+  tip() {
+    this.whenIdle('hint', () => {
+      this.drop(); finishTransfers();
+      if (this.plan && this.plan.length) { this.showTip(); return; }
+      if (this.thinking) return;
+      const key = this.key();
+      this.thinking = true;
+      Solver.solve(this.tubes, 60000).then(r => {
+        this.thinking = false; this.ui();
+        if (this.key() !== key || !this.calm()) return;   // inzwischen weitergespielt
+        if (!r.ok) { toast(r.over ? 'Kein Tipp gefunden. Nimm am besten ein paar Züge zurück.' : 'Von hier aus ist das Level nicht mehr lösbar. Nimm Züge zurück.'); return; }
+        this.plan = r.path; this.showTip();
+      });
+    });
+  },
+  showTip() {
+    if (!this.plan.length) return;
+    this.drop();
+    this.hint = { a: this.plan[0].a, b: this.plan[0].b };
+    Sound.pick();
+  },
+  thinking: false,
+  toggleSound() { Sound.on = !Sound.on; if (Sound.on) Sound.unlock(); this.save(); this.ui(); }
+};
+
+let toastTimer = 0;
+function toast(text) {
+  $('toast').textContent = text; $('toast').classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 3200);
+}
+
+/* Eingaben */
+canvas.addEventListener('pointerdown', e => {
+  if (e.button) return;
+  e.preventDefault();
+  const x = e.clientX / view.s, y = e.clientY / view.s;
+  let best = -1, dist = 1e9;
+  glasses.forEach((g, i) => {
+    const dx = Math.abs(x - g.hx);
+    if (dx < 34 && y > g.hy - 30 && y < g.hy + DEPTH + 12 && dx < dist) { dist = dx; best = i; }
+  });
+  if (best >= 0) Game.tap(best);
+  else if (Game.sel >= 0) { Game.drop(); Sound.drop(); }
+});
+for (const ev of ['pointerdown', 'pointerup', 'keydown']) window.addEventListener(ev, () => Sound.unlock(), { capture: true, passive: true });
+$('bUndo').onclick = $('bStuckUndo').onclick = () => Game.undo();
+$('bRestart').onclick = $('bStuckRestart').onclick = () => Game.restart();
+$('bExtra').onclick = $('bStuckExtra').onclick = () => Game.addGlass();
+$('bHint').onclick = () => Game.tip();
+$('bSound').onclick = () => Game.toggleSound();
+$('bNext').onclick = () => { if (!Game.won || !$('vWin').classList.contains('on')) return; Game.next(); };
+$('bEngine').onclick = () => Runner.stop('stopped');
+window.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (Game.hist.length && !Game.won) Game.undo(); }
+});
+window.addEventListener('resize', () => layout(true));
+
+/* Hauptschleife: fester Zeitschritt mit Akkumulator */
+let last = 0, acc = 0, lastFrame = 0, lastBack = 0;
+function advance(dt) {
+  dt = clamp(dt, 0, .1);                                  // nach Tabwechsel wird nichts nachgeholt
+  clock += dt; acc += dt * Api.speed;
+  while (acc >= DT) { physicsStep(); acc -= DT; }
+  let q = 0, fill = 0;
+  for (const p of pours) if (p.flow > 0) { q = Math.max(q, p.flow / QMAX); fill = volume(p.B) / CAP; }
+  Sound.flow(q, fill);
+  render(acc / DT);
+  stepConfetti(dt);
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  lastFrame = performance.now();
+  const dt = (now - last) / 1000; last = now;
+  advance(dt);
+}
+document.addEventListener('visibilitychange', () => {
+  last = performance.now(); acc = 0;
+  if (document.hidden) Sound.flow(0, 0);
+});
+
+// Ist das Fenster verdeckt, ruht die Bildschleife. Begonnene Güsse laufen dann ohne Bild weiter,
+// damit eine angeschlossene Engine nicht stehen bleibt.
+setInterval(() => {
+  const now = performance.now(), dt = Math.min(1.2, (now - lastBack) / 1000);
+  lastBack = now;
+  if (now - lastFrame < 500 || !(pours.length || transfers.length)) return;
+  for (let i = Math.round(dt * Api.speed / DT); i > 0 && (pours.length || transfers.length); i--) physicsStep();
+}, 250);
+
+Store.load();
+Sound.on = Store.data.sound;
+Game.load();
+requestAnimationFrame(t => { last = t; frame(t); });

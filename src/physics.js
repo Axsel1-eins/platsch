@@ -1,0 +1,401 @@
+/* =====================================================================
+   GEOMETRIE  –  Glasinneres als Polygon, Volumen = Fläche
+   Lokale Koordinaten: Ursprung Mitte der Öffnung, y nach unten.
+   ===================================================================== */
+const R = 20, CY = 150, DEPTH = CY + R, FULL_Y = 30;
+const PX = [], PY = [];
+PX.push(-R); PY.push(0);
+for (let i = 0; i <= 18; i++) { const w = Math.PI - Math.PI * i / 18; PX.push(R * Math.cos(w)); PY.push(CY + R * Math.sin(w)); }
+PX.push(R); PY.push(0);
+const PN = PX.length;
+
+// Fläche des Polygons auf der Seite p·n >= c (n zeigt in die Flüssigkeit)
+function areaBelow(nx, ny, c) {
+  let sum = 0, first = true, fx = 0, fy = 0, lx = 0, ly = 0;
+  let ax = PX[PN - 1], ay = PY[PN - 1], da = ax * nx + ay * ny - c;
+  for (let i = 0; i < PN; i++) {
+    const bx = PX[i], by = PY[i], db = bx * nx + by * ny - c;
+    if ((da >= 0) !== (db >= 0)) {
+      const k = da / (da - db), x = ax + (bx - ax) * k, y = ay + (by - ay) * k;
+      if (first) { first = false; fx = x; fy = y; } else sum += lx * y - x * ly;
+      lx = x; ly = y;
+    }
+    if (db >= 0) {
+      if (first) { first = false; fx = bx; fy = by; } else sum += lx * by - bx * ly;
+      lx = bx; ly = by;
+    }
+    ax = bx; ay = by; da = db;
+  }
+  if (first) return 0;
+  return Math.abs(sum + lx * fy - fx * ly) / 2;
+}
+const UNIT = areaBelow(0, 1, FULL_Y) / CAP;              // Fläche einer Einheit
+
+// Bisektion: Lage der Schnittlinie, unter der genau `area` liegt
+function levelFor(nx, ny, area) {
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < PN; i++) { const d = PX[i] * nx + PY[i] * ny; if (d < lo) lo = d; if (d > hi) hi = d; }
+  if (area <= 0) return hi;
+  for (let i = 0; i < 26; i++) { const m = (lo + hi) / 2; if (areaBelow(nx, ny, m) > area) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+
+// Endpunkte der Schnittlinie entlang u = (ny, -nx)
+const chord = { a: 0, b: 0 };
+function chordAt(nx, ny, c) {
+  let a = Infinity, b = -Infinity;
+  for (let i = 0, j = PN - 1; i < PN; j = i++) {
+    const di = PX[i] * nx + PY[i] * ny - c, dj = PX[j] * nx + PY[j] * ny - c;
+    if ((di >= 0) === (dj >= 0)) continue;
+    const k = dj / (dj - di), x = PX[j] + (PX[i] - PX[j]) * k, y = PY[j] + (PY[i] - PY[j]) * k, t = x * ny - y * nx;
+    if (t < a) a = t;
+    if (t > b) b = t;
+  }
+  if (a > b) a = b = 0;
+  chord.a = a; chord.b = b;
+}
+
+const MAX_TILT = 102 * Math.PI / 180;
+// Kippwinkel, bei dem der ruhende Pegel gerade die Ausgusskante erreicht
+function spillAngle(area) {
+  let lo = 0, hi = MAX_TILT;
+  for (let i = 0; i < 24; i++) {
+    const m = (lo + hi) / 2;
+    if (areaBelow(Math.sin(m), Math.cos(m), R * Math.sin(m)) > area) lo = m; else hi = m;
+  }
+  return (lo + hi) / 2;
+}
+const bottomY = x => CY + Math.sqrt(Math.max(0, R * R - x * x));
+
+/* =====================================================================
+   PHYSIK  –  stellt den Spielstand dar, entscheidet nichts
+   ===================================================================== */
+const DT = 1 / 120, GRAV = 1600;
+const COLS = 24, WAVE_K = Math.pow(130 / (2 * R / COLS), 2);
+const SLOSH_W = 14, SLOSH_Z = 0.12;
+const QMAX = 2900, WEIR = 150, Q_MIN = 130;              // Durchfluss in Fläche/s
+const HOVER_X = 11, HOVER_Y = 24, REACH = 188, HEAD = 100;
+
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => { t = clamp(t, 0, 1); return t * t * t * (t * (6 * t - 15) + 10); };
+const rand = (a, b) => a + Math.random() * (b - a);
+
+let glasses = [];        // Darstellung je Glas
+let pours = [];          // laufende Gießvorgänge
+let transfers = [];      // sanftes Zurückfließen bei Rückgängig
+let sparks = [];         // Funkeln beim fertigen Glas (relativ zum Glas)
+let stepNo = 0;
+
+function layersOf(t) {   // gleiche Nachbarn verschmelzen zu einer Schicht
+  const out = [];
+  for (const c of t) {
+    const l = out[out.length - 1];
+    if (l && l.c === c) l.v++; else out.push({ c, v: 1 });
+  }
+  return out;
+}
+
+function newGlass(tube) {
+  return {
+    layers: layersOf(tube), hx: 0, hy: 0, x: 0, y: 0, th: 0, vx: 0, vy: 0, bx: 0, by: 0,
+    ox: 0, oy: 0, oth: 0, ophe: 0,
+    phi: 0, phiV: 0, phe: 0, qx: 0, qy: 0, qvx: 0, qvy: 0, ax: 0, ay: 0, fresh: 3,
+    w: new Float64Array(COLS), wv: new Float64Array(COLS),
+    nx: 0, ny: 1, c: DEPTH, t0: 0, t1: 0,
+    lift: 0, wig: 0, pour: null, role: '', cork: Logic.done(tube) ? 1 : 0, corkY: Logic.done(tube) ? 0 : -46, corkV: 0,
+    alpha: 1, delay: 0, bubbles: [], drops: []
+  };
+}
+const volume = g => { let v = 0; for (const l of g.layers) v += l.v; return v; };
+
+function waveAt(g, x, y) {
+  const span = g.t1 - g.t0;
+  if (span < 1) return 0;
+  const s = clamp(((x * g.ny - y * g.nx) - g.t0) / span, 0, 1) * (COLS - 1), i = Math.min(COLS - 2, Math.floor(s));
+  return lerp(g.w[i], g.w[i + 1], s - i);
+}
+// > 0: Punkt liegt unter der Oberfläche (oder am Glasboden)
+function submerged(g, x, y) {
+  return Math.max(x * g.nx + y * g.ny - g.c + waveAt(g, x, y), y - bottomY(x) + 1.5);
+}
+function surfaceY(g, x) { return Math.min((g.c - x * g.nx) / Math.max(.3, g.ny), bottomY(x) - 1.5); }
+
+function kick(g, x, amount) {                            // Impuls auf die Oberfläche an lokaler Stelle x
+  const span = g.t1 - g.t0;
+  if (span < 1) return;
+  const j = clamp(Math.round((x * g.ny - (surfaceY(g, x)) * g.nx - g.t0) / span * (COLS - 1)), 0, COLS - 1);
+  g.wv[j] += amount;
+  if (j > 0) g.wv[j - 1] += amount * .6;
+  if (j < COLS - 1) g.wv[j + 1] += amount * .6;
+}
+
+function stepLiquid(g) {
+  // Beschleunigung der Flüssigkeitsmitte; Drehung ist dadurch mit enthalten
+  const qx = g.x - 105 * Math.sin(g.th), qy = g.y + 105 * Math.cos(g.th);
+  const vx = (qx - g.qx) / DT, vy = (qy - g.qy) / DT;
+  if (g.fresh > 0) { g.fresh--; g.ax = g.ay = 0; }
+  else {
+    g.ax += (clamp((vx - g.qvx) / DT, -9000, 9000) - g.ax) * .35;
+    g.ay += (clamp((vy - g.qvy) / DT, -9000, 9000) - g.ay) * .35;
+  }
+  g.qx = qx; g.qy = qy; g.qvx = vx; g.qvy = vy;
+
+  // Schwappen: gedämpfter Federschwinger um die scheinbare Schwerkraftrichtung
+  const target = .42 * Math.tanh(Math.atan2(g.ax, Math.max(500, GRAV - g.ay)) / .42);
+  const z = g.role === 'src' && g.pour && g.pour.phase === 'pour' ? .4 : SLOSH_Z;
+  g.phiV += (-SLOSH_W * SLOSH_W * (g.phi - target) - 2 * z * SLOSH_W * g.phiV) * DT;
+  g.phi += g.phiV * DT;
+  if (Math.abs(g.phi) > .46) { g.phi = .46 * Math.sign(g.phi); g.phiV *= -.2; }
+  g.phe = g.phi * (.12 + .88 * Math.abs(Math.cos(g.th)));
+
+  // Wellen: gekoppelte Säulen, reflektierende Wände
+  const w = g.w, v = g.wv, shove = g.ay * DT * .16;
+  let mw = 0, mv = 0;
+  for (let i = 0; i < COLS; i++) {
+    const l = i ? i - 1 : 0, r = i < COLS - 1 ? i + 1 : i;
+    v[i] += (WAVE_K * (w[l] + w[r] - 2 * w[i]) - 30 * w[i]) * DT + shove * Math.cos(2 * Math.PI * i / (COLS - 1));
+  }
+  let pv = v[0];
+  for (let i = 0; i < COLS; i++) {
+    const cur = v[i], nx = i < COLS - 1 ? v[i + 1] : cur;
+    v[i] = (cur + (pv + nx - 2 * cur) * .05) * .974;
+    pv = cur;
+    w[i] = clamp(w[i] + v[i] * DT, -7, 7);
+    mw += w[i]; mv += v[i];
+  }
+  mw /= COLS; mv /= COLS;
+  for (let i = 0; i < COLS; i++) { w[i] -= mw; v[i] -= mv; }
+
+  // Aktuelle Oberfläche in Glaskoordinaten
+  const be = g.th - g.phe;
+  g.nx = Math.sin(be); g.ny = Math.cos(be);
+  g.c = levelFor(g.nx, g.ny, volume(g) * UNIT);
+  chordAt(g.nx, g.ny, g.c);
+  g.t0 = chord.a; g.t1 = chord.b;
+
+  // Spritzer
+  for (let i = g.drops.length - 1; i >= 0; i--) {
+    const d = g.drops[i];
+    d.vy += GRAV * DT; d.x += d.vx * DT; d.y += d.vy * DT;
+    const lim = R - d.r;
+    if (d.x > lim) { d.x = lim; d.vx = -Math.abs(d.vx) * .5; }
+    if (d.x < -lim) { d.x = -lim; d.vx = Math.abs(d.vx) * .5; }
+    if (d.y < 6) { d.y = 6; d.vy = Math.abs(d.vy) * .3; }
+    if (d.vy > 0 && submerged(g, d.x, d.y) > 0) { kick(g, d.x, -d.r * 9); g.drops.splice(i, 1); }
+  }
+  // Luftblasen: erst mitgerissen, dann Auftrieb
+  for (let i = g.bubbles.length - 1; i >= 0; i--) {
+    const b = g.bubbles[i];
+    b.t += DT;
+    b.v += (-b.up - b.v) * 5 * DT;
+    const side = Math.sin(b.t * 13 + b.f) * 9;
+    b.x += (g.nx * b.v + g.ny * side) * DT; b.y += (g.ny * b.v - g.nx * side) * DT;
+    if (b.y > CY) {
+      const m = Math.hypot(b.x, b.y - CY), lim = R - b.r - 1;
+      if (m > lim) { b.x *= lim / m; b.y = CY + (b.y - CY) * lim / m; }
+    }
+    b.x = clamp(b.x, -R + b.r + 1, R - b.r - 1);
+    if (b.t > 2.5 || b.x * g.nx + b.y * g.ny - g.c + waveAt(g, b.x, b.y) < b.r) {
+      if (b.t < 2.5) kick(g, b.x, b.r * 7);
+      g.bubbles.splice(i, 1);
+    }
+  }
+  // Korken fällt in die Öffnung und federt kurz nach
+  if (g.cork) {
+    g.corkV += 1500 * DT; g.corkY += g.corkV * DT;
+    if (g.corkY > 0) { g.corkY = 0; g.corkV = Math.abs(g.corkV) > 60 ? -g.corkV * .28 : 0; }
+  }
+}
+
+function stepIdle(g) {
+  if (g.delay > 0) { g.delay -= DT; return; }
+  if (g.alpha < 1) g.alpha = Math.min(1, g.alpha + DT * 5);
+  const k = 260, d = 24;
+  g.vx += (k * (g.hx - g.bx) - d * g.vx) * DT;
+  g.vy += (k * (g.hy - g.lift - g.by) - d * g.vy) * DT;
+  g.bx += g.vx * DT; g.by += g.vy * DT;
+  let ox = 0, th = 0;
+  if (g.wig > 0) {
+    g.wig = Math.max(0, g.wig - DT);
+    const e = g.wig / .5, s = Math.sin((.5 - g.wig) * 40) * e;
+    ox = 4.5 * s; th = .06 * s;
+  }
+  g.x = g.bx + ox; g.y = g.by; g.th = th;
+}
+
+// Anheben und Absetzen von Hand geschieht nie ganz gerade: kleiner seitlicher Ruck
+function setLift(g, h) {
+  if (g.lift === h) return;
+  g.lift = h; g.phiV += (Math.random() < .5 ? -1 : 1) * rand(2.2, 3.2);
+}
+
+function pickDir(src, dst) {                             // +1: steht links vom Ziel und gießt nach rechts
+  const left = dst.hx - REACH >= 0, right = dst.hx + REACH <= view.w;
+  let dir = src.hx < dst.hx - 1 ? 1 : src.hx > dst.hx + 1 ? -1 : (dst.hx > view.w / 2 ? 1 : -1);
+  if (dir === 1 && !left && dst.hx < view.w / 2) dir = -1;
+  else if (dir === -1 && !right && dst.hx > view.w / 2) dir = 1;
+  return dir;
+}
+
+function startPour(ai, bi, c, n, onDone, onEnd) {
+  const A = glasses[ai], B = glasses[bi], dir = pickDir(A, B);
+  A.lift = 0; A.wig = 0; B.wig = 0; B.lift = 0;
+  A.alpha = B.alpha = 1; A.delay = B.delay = 0;           // Einblenden abbrechen, sonst bliebe das Glas unsichtbar
+  const p = {
+    A, B, c, n, dir, onDone, onEnd, phase: 'move', t: 0,
+    T: .34 + Math.hypot(A.hx - B.hx, A.hy - B.hy) / 1700,
+    sx: A.x + dir * R - A.hx, sy: A.y - A.hy,             // Startpunkt der Ausgusskante relativ zum Heimplatz
+    ang: 0, om: 0, left: n, arrived: 0, vx: 36, flow: 0, h: 0,
+    parcels: [], ended: false, tEnd: 0, filled: false, back0: 0, glug: 0
+  };
+  p.pre = Math.max(0, spillAngle(volume(A) * UNIT) - .1);
+  A.pour = p; A.role = 'src'; B.pour = p; B.role = 'dst';
+  pours.push(p);
+}
+
+// Glas so legen, dass seine Ausgusskante bei (px, py) sitzt
+function placeByLip(g, dir, ang, px, py, bound) {
+  g.th = dir * ang;
+  g.x = px - dir * R * Math.cos(ang);
+  g.y = py - R * Math.sin(ang);
+  if (bound) {                                           // im Bild halten
+    const s = Math.sin(g.th), c = Math.cos(g.th), bx = g.x - CY * s, by = g.y + CY * c, e = 27 * Math.abs(c) + 4 * Math.abs(s);
+    const x0 = Math.min(bx - 24, g.x - e), x1 = Math.max(bx + 24, g.x + e);
+    if (x0 < 1) g.x += 1 - x0; else if (x1 > view.w - 1) g.x -= x1 - view.w + 1;
+    const y0 = Math.min(by - 24, g.y - 27 * Math.abs(s) - 4);
+    if (y0 < view.top + 1) g.y += view.top + 1 - y0;
+  }
+}
+
+function stepPourPose(p) {
+  const A = p.A, B = p.B, tx = B.x - p.dir * HOVER_X, ty = B.y - HOVER_Y;
+  p.t += DT;
+  if (p.phase === 'move') {
+    const e = ease(p.t / p.T), x0 = A.hx + p.sx, y0 = A.hy + p.sy, cy = Math.min(y0, ty) - 26, cx = (x0 + tx) / 2, i = 1 - e;
+    p.ang = p.pre * ease((p.t / p.T - .2) / .8);
+    placeByLip(A, p.dir, p.ang, i * i * x0 + 2 * i * e * cx + e * e * tx, i * i * y0 + 2 * i * e * cy + e * e * ty, true);
+    if (p.t >= p.T) { p.phase = 'pour'; p.t = 0; }
+  } else if (p.phase === 'pour') {
+    // Der Winkel wächst laufend; geregelt wird nur, wie schnell.
+    const goal = 1.2 + 5.6 * clamp(p.left / .28, 0, 1);
+    const want = p.h > 0 ? clamp((goal - p.h) * .28, .03, 1.5) : 2;
+    p.om += (want - p.om) * .2;
+    p.ang = Math.min(MAX_TILT, p.ang + p.om * DT);
+    placeByLip(A, p.dir, p.ang, tx, ty, false);
+  } else if (p.phase === 'back') {
+    const T = .40 + Math.hypot(A.hx - B.hx, A.hy - B.hy) / 2000;
+    const e = ease(p.t / T), x1 = A.hx + p.dir * R, y1 = A.hy, cy = Math.min(y1, ty) - 22, cx = (x1 + tx) / 2, i = 1 - e;
+    p.ang = p.back0 * (1 - ease(p.t / T / .85));
+    placeByLip(A, p.dir, p.ang, i * i * tx + 2 * i * e * cx + e * e * x1, i * i * ty + 2 * i * e * cy + e * e * y1, true);
+    if (p.t >= T) {
+      A.x = A.bx = A.hx; A.y = A.by = A.hy; A.th = 0; A.vx = A.vy = 0;
+      A.pour = null; A.role = ''; p.phase = 'end';
+    }
+  }
+}
+
+function stepPourFlow(p) {
+  const A = p.A, B = p.B, dir = p.dir;
+  p.flow = 0;
+  if (p.phase === 'pour') {
+    p.h = dir * R * A.nx - A.c;                           // Überlaufhöhe über der Ausgusskante
+    let q = p.h > 0 ? Math.min(QMAX, WEIR * Math.pow(p.h, 1.5) + Q_MIN) : 0;
+    if (p.t > 7) q = QMAX;                                // Notausgang, falls der Pegel die Kante nie erreichen sollte
+    if (q > 0) {
+      let dv = q * DT / UNIT;
+      if (dv >= p.left - 1e-9) dv = p.left;
+      const top = A.layers[A.layers.length - 1];
+      top.v -= dv; p.left -= dv;
+      if (top.v < 1e-7) A.layers.pop();
+      const vy = 20, drop = Math.max(8, surfaceY(B, 0) + HOVER_Y), fall = (Math.sqrt(vy * vy + 2 * GRAV * drop) - vy) / GRAV;
+      p.vx += (30 + 16 * q / QMAX - p.vx) * .03;             // träge, damit der Strahl nicht knickt
+      p.parcels.push({
+        x: -dir * HOVER_X, y: -HOVER_Y, vx: dir * Math.min((HOVER_X + 7) / fall, p.vx), vy,
+        w: 3.4 + 8.6 * Math.sqrt(q / QMAX), dv, s: stepNo, land: false, k: -1
+      });
+      p.flow = q;
+      if (p.left <= 0) {
+        p.left = 0; p.ended = true; p.tEnd = 0;
+        const N = p.parcels.length;                       // das Strahlende zerfällt in Tropfen
+        for (let k = 0; k < 20 && k < N; k++) p.parcels[N - 1 - k].k = k;
+        p.phase = 'back'; p.t = 0; p.back0 = p.ang; p.h = 0;
+      }
+    }
+  }
+  if (p.ended) p.tEnd += DT;
+
+  let inAir = false;
+  for (let i = 0; i < p.parcels.length; i++) {
+    const q = p.parcels[i];
+    if (q.s !== stepNo) { q.x += q.vx * DT; q.y += q.vy * DT + GRAV * DT * DT / 2; q.vy += GRAV * DT; }
+    if (!q.land) {
+      if (submerged(B, q.x, q.y) >= 0) { q.land = true; land(p, q); }
+      else inAir = true;
+    } else {
+      q.y = Math.min(q.y, bottomY(q.x) - 2);
+      q.old = (q.old || 0) + 1;
+    }
+  }
+  while (p.parcels.length && p.parcels[0].old > 2) p.parcels.shift();
+
+  if (p.ended && !inAir && !p.filled) {
+    p.filled = true;
+    B.pour = null; B.role = '';
+    p.onDone(p);
+  }
+}
+
+function land(p, q) {
+  const B = p.B;
+  let top = B.layers[B.layers.length - 1];
+  if (!top || top.c !== p.c) { top = { c: p.c, v: 0 }; B.layers.push(top); }
+  top.v += q.dv; p.arrived += q.dv;
+  const f = q.dv * UNIT / (QMAX * DT);                    // 0..1 relative Stärke
+  kick(B, q.x, -rand(6, 24) * f);
+  B.phiV += p.dir * rand(-.10, .16) * f;
+  const y = surfaceY(B, q.x);
+  if (Math.random() < .34 * f + .04 && B.drops.length < 26) {
+    const vmax = Math.sqrt(2 * GRAV * Math.max(1, y - 14));
+    B.drops.push({ x: clamp(q.x + rand(-2, 2), -R + 3, R - 3), y: y - 2.5, vx: rand(-95, 95), vy: -Math.min(vmax, rand(70, 300)), r: rand(.8, 2), c: p.c });
+  }
+  if (Math.random() < .2 * f && B.bubbles.length < 16 && volume(B) > .15)
+    B.bubbles.push({ x: q.x + rand(-4, 4), y: y + 5, v: rand(70, 210), up: rand(38, 75), r: rand(.8, 2.3), t: 0, f: rand(0, 6) });
+  p.glug += q.dv;
+  if (p.glug > .085) { p.glug = rand(-.02, .02); Sound.glug(volume(B) / CAP); }
+}
+
+function stepTransfers() {
+  for (let i = transfers.length - 1; i >= 0; i--) {
+    const m = transfers[i], dv = Math.min(m.left, DT * 6);
+    m.left -= dv;
+    const s = m.from.layers[m.from.layers.length - 1];
+    if (s) { s.v -= dv; if (s.v < 1e-7) m.from.layers.pop(); }
+    let d = m.to.layers[m.to.layers.length - 1];
+    if (!d || d.c !== m.c) { d = { c: m.c, v: 0 }; m.to.layers.push(d); }
+    d.v += dv;
+    if (m.left <= 1e-9) { m.done(); transfers.splice(i, 1); }
+  }
+}
+function finishTransfers() { for (const m of transfers) m.done(); transfers = []; }
+
+function physicsStep() {
+  stepNo++;
+  for (const g of glasses) { g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe; }
+  for (const g of glasses) if (g.role !== 'src') stepIdle(g);
+  for (const p of pours) stepPourPose(p);
+  stepTransfers();
+  for (const g of glasses) stepLiquid(g);
+  for (const p of pours) stepPourFlow(p);
+  const ended = pours.filter(p => p.phase === 'end' && p.filled);
+  if (ended.length) {
+    pours = pours.filter(p => !ended.includes(p));
+    for (const p of ended) p.onEnd();
+    if (!pours.length) Game.onIdle();
+  }
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i];
+    s.t += DT; s.vy += 420 * DT; s.x += s.vx * DT; s.y += s.vy * DT;
+    if (s.t > s.life) sparks.splice(i, 1);
+  }
+}

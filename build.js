@@ -1,0 +1,17 @@
+// Setzt aus src/ eine einzige index.html zusammen: node build.js
+'use strict';
+const fs = require('fs'), path = require('path');
+const read = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8').replace(/\r/g, '').trimEnd();
+
+// Logik und Solver stecken in einer Funktion, damit derselbe Code auch im Web Worker läuft.
+const core = [
+  'function coreModule() {', "'use strict';", read('logic.js'), read('solver.js'),
+  'return { CAP, Logic, Position, solve, solveSteps, rng, makeLevel };', '}',
+  'const { CAP, Logic, Position, solve, solveSteps, rng, makeLevel } = coreModule();'
+].join('\n');
+const parts = ['worker.js', 'store.js', 'physics.js', 'sound.js', 'render.js', 'api.js', 'main.js'].map(read);
+const js = ["(function () {", "'use strict';", core, ...parts, '})();'].join('\n\n');
+if (/<\/script/i.test(js)) throw new Error('Der Code darf kein schließendes script-Tag enthalten.');
+const html = read('page.html').replace('{{CSS}}', () => read('style.css')).replace('{{JS}}', () => js) + '\n';
+fs.writeFileSync(path.join(__dirname, 'index.html'), html);
+console.log('index.html: ' + (Buffer.byteLength(html) / 1024).toFixed(0) + ' KB');

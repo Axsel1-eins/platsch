@@ -88,6 +88,27 @@ Preise: Rückgängig 15, Neustart 20, Tipp 40, Extra-Glas 80, Skins 200 bis 1500
 - Lösbarkeit mit drei klaren Ergebnissen: **lösbar** (mit Zugzahl), **unlösbar**, **nicht entschieden** (Suchlimit erreicht). Nur bewiesen lösbare Level dürfen gespeichert als „fertig“, geteilt oder veröffentlicht werden. Entwürfe lassen sich immer speichern.
 - Teilen als Link, der das ganze Level enthält. Eingelesene Links streng prüfen und erneut lösen.
 
+**Unendlich viele Level aus Formeln**
+
+Jede Levelnummer `L` ab 1 ergibt immer dasselbe Level, ohne gespeicherte Liste und ohne feste Tabelle. Alle Eigenschaften kommen aus Funktionen von `L`:
+
+| Eigenschaft | Formel | Wirkung |
+|---|---|---|
+| Farben `F` | `begrenze(runde(3 + 7·(1 − e^(−(L−1)/18)) + 1,2·min(1, L/10)·sin(2πL/10)), 3, 10)` | steigt schnell, dann langsam, mit leichteren und schwereren Phasen |
+| Leere Gläser `E` | 2; ab Level 9 nur 1, wenn `L mod 9 = 0`, dann höchstens 5 Farben | seltene knappe Level |
+| Gläser `G` | `F + E` | ergibt sich immer passend |
+| Auswahl `K` | `min(12, 1 + ⌊log2(L)⌋)` | so viele lösbare Mischungen werden verglichen |
+| Zielschwierigkeit `Z` | `1 − 1/(1 + L/40)` | wächst immer weiter und nähert sich 1 |
+| Farbauswahl und Mischung | Zufallszahlen mit Seed aus `L` und Versuch | jedes Level sieht anders aus |
+
+- Schwierigkeit einer Mischung aus Lösungslänge, Anteil der Sackgassen und Zahl der Farbwechsel berechnen und auf 0 bis 1 bringen. Von `K` lösbaren Mischungen gewinnt die, die `Z` am nächsten liegt.
+- Jede zehnte Nummer ist ein Boss-Level mit eigenem Rahmen und der schwersten der `K` Mischungen.
+- 10 Farben und 14 Gläser bleiben die Obergrenze, damit alles unterscheidbar und am Handy lesbar ist. Danach steigt die Schwierigkeit über die Mischung statt über die Menge.
+- Der Solver beweist die Lösbarkeit jedes Levels. Findet sich in 60 Versuchen nichts, kommt ein leeres Glas dazu.
+- Rechnen im Web Worker, das nächste Level im Voraus. Nur Such- und Versuchslimits verwenden, keine Zeitlimits, damit jedes Gerät dasselbe Level erhält.
+- Formeln als `LEVEL_FORMEL = 2` kennzeichnen und die Version mitspeichern. Ein angefangenes Level aus der alten Fassung wird noch in der alten Fassung zu Ende gespielt.
+- Prüfen: Level 1 bis 1000 sowie Stichproben um 10.000, 1 Million und 1 Milliarde sind lösbar, bei jedem Aufruf gleich und in unter 1 Sekunde fertig. Die mittlere Schwierigkeit steigt über je 100 Level.
+
 ## 7. Online
 
 GitHub Pages liefert nur Dateien aus, daher braucht der Online-Modus einen Dienst. Nutze **Firebase** im kostenlosen Tarif (anonyme Anmeldung, Realtime Database, Firestore). `online.js` lädt das SDK in fester Version erst, wenn jemand „Online“ öffnet. Ohne Konfiguration bleibt der Bereich sichtbar mit dem Hinweis „noch nicht eingerichtet“.
@@ -124,7 +145,7 @@ GitHub Pages liefert nur Dateien aus, daher braucht der Online-Modus einen Diens
 Jede Etappe endet spielbar, getestet und mit eigenem Commit.
 
 1. Code aufteilen, Build, Tests, Engine-API mit Beispiel-Engines
-2. Startmenü, Levelübersicht, Pausenmenü, Einstellungen
+2. Unendliche Level aus Formeln, Startmenü, Levelübersicht, Pausenmenü, Einstellungen
 3. Münzen, Boni, tägliche Belohnung, Shop, Skins
 4. Generator, Editor, Teilen per Link
 5. GitHub Pages und installierbare App

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d0f45">
+<title>Water Sort Puzzle</title>
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Spielfeld mit Reagenzgläsern"></canvas>
+
+<header>
+  <div class="hud">
+    <div class="level" id="tLevel">Level 1</div>
+    <div class="moves" id="tMoves">Züge: 0</div>
+  </div>
+  <button id="bEngine" type="button" hidden aria-label="Engine stoppen"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span id="tEngine"></span></button>
+  <button id="bSound" type="button" aria-label="Ton ausschalten"></button>
+</header>
+
+<footer>
+  <button class="tool" id="bUndo" type="button"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Rückgängig</button>
+  <button class="tool" id="bRestart" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 3v5h5"/></svg>Neustart</button>
+  <button class="tool" id="bHint" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M8.5 15c0-2-2.5-3-2.5-6.500a6 6 0 0 1 12 0C18 12 15.500 13 15.500 15z"/></svg>Tipp</button>
+  <button class="tool" id="bExtra" type="button"><svg viewBox="0 0 24 24"><path d="M5 3h8M6.500 3v14a2.500 2.500 0 0 0 5 0V3"/><path d="M18 8v6M15 11h6"/></svg>Extra-Glas</button>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="veil" id="vWin" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+  <div class="card">
+    <h2 id="wTitle">Geschafft!</h2>
+    <p id="wText"></p>
+    <div class="row"><button class="main" id="bNext" type="button">Nächstes Level</button></div>
+  </div>
+</div>
+
+<div class="veil" id="vStuck" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="card">
+    <h2 id="sTitle">Kein Zug mehr möglich</h2>
+    <p>Nimm Züge zurück oder beginne das Level von vorn.</p>
+    <div class="row">
+      <button class="main" id="bStuckUndo" type="button">Rückgängig</button>
+      <button id="bStuckRestart" type="button">Neustart</button>
+      <button id="bStuckExtra" type="button">Extra-Glas nehmen</button>
+    </div>
+  </div>
+</div>
+
+<div class="veil" id="vAsk" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+  <div class="card">
+    <h2 id="aTitle">Engine verbinden?</h2>
+    <p id="aText"></p>
+    <div class="row">
+      <button class="main" id="bAskYes" type="button">Verbinden</button>
+      <button id="bAskNo" type="button">Ablehnen</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+{{JS}}
+</script>
+</body>
+</html>
