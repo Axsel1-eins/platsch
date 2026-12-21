@@ -1,0 +1,218 @@
+/* =====================================================================
+   BILDSCHIRME  –  Startmenü, Levelübersicht, Einstellungen, Pause
+   Jeder Wechsel ist ein Schritt im Browserverlauf, damit die Zurück-Taste
+   von Browser und Handy zum vorherigen Bildschirm führt.
+   ===================================================================== */
+const Screens = {
+  names: ['menu', 'game', 'levels', 'settings'], stack: ['menu'],
+  get now() { return this.stack[this.stack.length - 1]; },
+
+  init() {
+    this.record('replaceState');
+    window.addEventListener('popstate', e => {
+      const s = e.state && e.state.screens;
+      this.stack = Array.isArray(s) && s.length && s.every(n => this.names.includes(n)) ? s.slice() : ['menu'];
+      this.show();
+    });
+    this.show();
+  },
+  record(how) { try { window.history[how]({ screens: this.stack.slice() }, ''); this.native = true; } catch (e) { this.native = false; } },
+  go(name) {
+    if (this.now === name) return;
+    if (this.stack[this.stack.length - 2] === name) { this.back(); return; }
+    this.stack.push(name);
+    this.record('pushState');
+    this.show();
+  },
+  back(steps) {
+    const n = Math.min(steps || 1, this.stack.length - 1);
+    if (n < 1) return;
+    if (this.native) { window.history.go(-n); return; }   // popstate zeigt dann den Bildschirm
+    this.stack.length -= n; this.show();
+  },
+  home() { this.back(this.stack.length - 1); },
+
+  show() {
+    const s = this.now;
+    document.body.dataset.screen = s;
+    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings']]) $(id).hidden = s !== name;
+    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode']) $(id).classList.remove('on');
+    if (Ask.cancel) Ask.cancel();
+    if (s !== 'game') { clearTimeout(Game.timer); confetti = []; Game.drop(); Runner.stop('left-game'); }
+    if (s === 'menu') Menu.show();
+    if (s === 'levels') Overview.show();
+    if (s === 'settings') Settings.show();
+    if (s === 'game') { if (Game.won) Game.load(); else Game.checkStuck(); }
+  },
+
+  play1() { if (this.now !== 'game') this.go('game'); },      // für die API: Spielfeld zeigen, ohne die Stellung zu ändern
+  play() { if (Game.won || Game.free) Game.load(); this.go('game'); },
+  playLevel(level) {
+    if (level > Store.data.max) return;
+    if (level === Store.data.current.level) Game.load(); else Game.open({ level, free: 'replay' });
+    this.go('game');
+  },
+  pause(on) { if (this.now === 'game') { Game.drop(); $('vPause').classList.toggle('on', on); if (on) { $('tPause').textContent = Game.title(); $('bResume').focus({ preventScroll: true }); } } }
+};
+
+/* Rückfrage mit zwei Knöpfen; eine neue ersetzt die alte. */
+const Ask = {
+  cancel: null,
+  open(title, text, yes, no) {
+    if (this.cancel) this.cancel();
+    return new Promise(done => {
+      const end = ok => { this.cancel = null; $('vAsk').classList.remove('on'); $('bAskYes').onclick = $('bAskNo').onclick = null; done(ok); };
+      this.cancel = () => end(false);
+      $('aTitle').textContent = title; $('aText').textContent = text;
+      $('bAskYes').textContent = yes; $('bAskNo').textContent = no || 'Abbrechen';
+      $('bAskYes').onclick = () => end(true); $('bAskNo').onclick = () => end(false);
+      $('vAsk').classList.add('on'); $('bAskNo').focus({ preventScroll: true });
+    });
+  }
+};
+
+/* Startmenü: echte Gläser aus derselben Physik, ein Tipp bringt sie zum Schwappen. */
+const Menu = {
+  glasses: [], s: 1, wait: 1,
+  show() {
+    const d = Store.data, run = d.current.moves.length > 0;
+    $('tPlay').textContent = d.current.level === 1 && !run ? 'Spielen' : 'Weiterspielen';
+    $('tPlaySub').textContent = 'Level ' + d.current.level.toLocaleString('de-DE');
+    if (!this.glasses.length) this.glasses = [[0, 0, 7], [2, 3, 3], [1, 8, 8, 1], [5, 9], [6, 6, 2, 2], [4, 0, 4]].map(newGlass);
+    this.layout();
+  },
+  layout() {
+    const rect = e => e.getBoundingClientRect(), all = this.glasses, wide = view.cw >= 700;
+    if (!all.length) return;
+    $('sMenu').classList.toggle('wide', wide);
+    const spots = [];
+    if (wide) {                                           // links und rechts neben den Knöpfen
+      const c = rect($('menuCol')), room = Math.max(60, c.left), each = room > 330 ? 3 : 2;
+      this.s = Math.min(room / (each * 62 + 30), view.ch / 260, 2.4);
+      for (let i = 0; i < each * 2; i++) {
+        const left = i < each, k = i % each, mid = left ? c.left / 2 : (c.right + view.cw) / 2;
+        spots.push([mid + (k - (each - 1) / 2) * 66 * this.s, view.ch / 2 - 88 * this.s + (k % 2 ? 14 : -14) * this.s]);
+      }
+    } else {                                              // eine Reihe zwischen Titel und Knöpfen
+      const r = rect($('menuGap')), n = 5;
+      this.s = Math.max(.2, Math.min(view.cw / (n * 62 + 24), (r.height - 16) / 196));
+      for (let i = 0; i < n; i++) spots.push([view.cw / 2 + (i - (n - 1) / 2) * Math.min(66 * this.s, view.cw / n), r.top + r.height / 2 - 86 * this.s + (i % 2 ? 7 : -7) * this.s]);
+    }
+    all.forEach((g, i) => {
+      g.off = !spots[i];
+      if (g.off) return;
+      g.hx = g.bx = g.x = g.ox = spots[i][0] / this.s; g.hy = g.by = g.y = g.oy = spots[i][1] / this.s; g.vx = g.vy = 0; g.fresh = 3;
+    });
+  },
+  step() {
+    for (const g of this.glasses) { g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe; stepIdle(g); stepLiquid(g); }
+    if (Prefs.calm) return;
+    this.wait -= DT;
+    if (this.wait <= 0) { this.wait = rand(.7, 1.8); this.jolt(this.glasses[Math.floor(Math.random() * this.glasses.length)], rand(1.5, 4)); }
+  },
+  jolt(g, v) {
+    g.phiV += v * (Math.random() < .5 ? -1 : 1);
+    if (Prefs.effects && g.bubbles.length < 8) for (let i = 0; i < 3; i++) g.bubbles.push({ x: rand(-9, 9), y: rand(130, 160), v: 0, up: rand(38, 75), r: rand(.9, 2.3), t: 0, f: rand(0, 6) });
+  },
+  tap(px, py) {
+    for (const g of this.glasses) {
+      if (g.off || Math.abs(px / this.s - g.hx) > 32 || Math.abs(py / this.s - g.hy - 80) > 110) continue;
+      g.wig = .5; this.jolt(g, 5); Sound.drop(); return;
+    }
+  }
+};
+
+/* Levelübersicht: nur sichtbare Reihen stehen im Dokument, so bleibt sie auch bei Tausenden Leveln schnell. */
+const Overview = {
+  CELL: 84, cols: 4, count: 0, cells: new Map(), from: -1, to: -1,
+  show() {
+    const list = $('lvList'), d = Store.data;
+    let stars = 0;
+    for (const k of Object.keys(d.results)) if (!d.results[k].engine) stars += d.results[k].stars;
+    $('lvStars').textContent = stars.toLocaleString('de-DE');
+    for (const c of this.cells.values()) c.remove();
+    this.cells.clear(); this.from = this.to = -1;
+    this.cols = Math.max(3, Math.min(10, Math.floor((list.clientWidth - 24) / this.CELL)));
+    this.count = Math.min(LEVEL_MAX, Math.max(this.count, Math.min(d.max, 300000) + 60));
+    this.size();
+    list.scrollTop = Math.max(0, (Math.floor((d.current.level - 1) / this.cols) + .5) * this.CELL - list.clientHeight / 2);
+    this.draw();
+  },
+  size() { $('lvGrid').style.height = Math.ceil(this.count / this.cols) * this.CELL + 'px'; $('lvGrid').style.width = this.cols * this.CELL + 'px'; },
+  draw() {
+    if (Screens.now !== 'levels') return;
+    const list = $('lvList'), end = Math.ceil(this.count / this.cols);
+    if (list.scrollTop + list.clientHeight * 2 > end * this.CELL && this.count < 400000) { this.count += 60; this.size(); }
+    const from = Math.max(0, Math.floor(list.scrollTop / this.CELL) - 2), to = Math.min(Math.ceil(this.count / this.cols), from + Math.ceil(list.clientHeight / this.CELL) + 5);
+    if (from === this.from && to === this.to) return;
+    this.from = from; this.to = to;
+    for (const [n, c] of this.cells) { const row = Math.floor((n - 1) / this.cols); if (row < from || row >= to) { c.remove(); this.cells.delete(n); } }
+    for (let n = from * this.cols + 1; n <= Math.min(this.count, to * this.cols); n++) if (!this.cells.has(n)) this.cells.set(n, this.cell(n));
+  },
+  cell(n) {
+    const d = Store.data, r = d.results[n], open = n <= d.max, boss = n % 10 === 0, b = document.createElement('button');
+    b.type = 'button'; b.disabled = !open;
+    b.className = 'lv' + (boss ? ' boss' : '') + (r ? ' done' : '') + (n === d.current.level ? ' now' : '');
+    b.style.left = (n - 1) % this.cols * this.CELL + 'px'; b.style.top = Math.floor((n - 1) / this.cols) * this.CELL + 'px';
+    const add = (cls, text) => { const s = document.createElement('span'); s.className = cls; s.textContent = text; b.appendChild(s); };
+    add('n', String(n));
+    if (r) { add(r.engine ? 'st eng' : 'st', '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars)); add('mv', r.engine ? 'Engine' : r.moves + ' Züge'); }
+    else add('mv', open ? 'offen' : boss ? 'Boss' : '');
+    b.setAttribute('aria-label', (boss ? 'Boss-Level ' : 'Level ') + n + (r ? ', geschafft in ' + r.moves + ' Zügen, ' + r.stars + ' von 3 Sternen' + (r.engine ? ', mit Engine' : '') : open ? ', offen' : ', gesperrt'));
+    b.onclick = () => Screens.playLevel(n);
+    $('lvGrid').appendChild(b);
+    return b;
+  }
+};
+
+const Settings = {
+  rows: { oSound: 'sound', oEffects: 'effects', oCalm: 'calm', oSymbols: 'symbols' },
+  show() {
+    const on = { sound: Sound.on, effects: Prefs.effects, calm: Prefs.calm, symbols: Prefs.symbols };
+    for (const id of Object.keys(this.rows)) $(id).setAttribute('aria-checked', String(on[this.rows[id]]));
+  },
+  toggle(name) {
+    if (name === 'sound') Game.toggleSound();
+    else { Store.data.settings[name] = !Prefs[name]; Store.flush(); }
+    Sound.pick(); this.show();
+  },
+  code(mode) {
+    const out = mode === 'export', t = $('cText');
+    $('cTitle').textContent = out ? 'Spielstand sichern' : 'Spielstand laden';
+    $('cInfo').textContent = out ? 'Kopiere diesen Code und bewahre ihn auf. Er enthält deinen ganzen Fortschritt.' : 'Füge einen gesicherten Code ein. Dein jetziger Fortschritt wird dabei ersetzt.';
+    t.value = out ? Store.write() : ''; t.readOnly = out;
+    $('bCodeOk').textContent = out ? 'Kopieren' : 'Laden';
+    $('bCodeOk').onclick = () => out ? this.copy(t) : this.restore(t.value);
+    $('vCode').classList.add('on'); t.focus({ preventScroll: true }); if (out) t.select();
+  },
+  async copy(t) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(t.value); ok = true; } catch (e) { t.select(); try { ok = document.execCommand('copy'); } catch (x) { ok = false; } }
+    toast(ok ? 'Code kopiert.' : 'Kopieren nicht möglich. Markiere den Code und kopiere ihn von Hand.');
+  },
+  restore(text) {
+    const d = Store.readCode(text);
+    if (!d) { toast('Das ist kein gültiger Spielstand-Code.'); return; }
+    this.replace(d); $('vCode').classList.remove('on');
+    toast('Spielstand geladen: Level ' + d.current.level + '.');
+  },
+  replace(d) { Store.data = d; Store.flush(); Sound.on = d.sound; Overview.count = 0; Game.load(); this.show(); },
+  async wipe() {
+    if (!await Ask.open('Fortschritt löschen?', 'Alle Level, Sterne und Einstellungen gehen verloren. Das lässt sich nicht rückgängig machen.', 'Löschen')) return;
+    this.replace(Store.fresh()); toast('Der Fortschritt ist gelöscht.');
+  }
+};
+
+/* Symbole auf den Schichten, damit Farben auch ohne Farbsehen unterscheidbar sind */
+const SYMBOLS = [
+  'M5 0A5 5 0 1 1-5 0A5 5 0 1 1 5 0Z',
+  'M0-6L6 5H-6Z',
+  'M-5-5H5V5H-5Z',
+  'M0-7L6 0L0 7L-6 0Z',
+  'M0-7L1.8-2.300L6.700-2.200L2.800.9L4.100 5.700L0 2.900L-4.100 5.700L-2.800.9L-6.700-2.200L-1.800-2.300Z',
+  'M-2-6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z',
+  'M0 6C-10-1-5-7 0-2.500C5-7 10-1 0 6Z',
+  'M-7-2.200H7V2.200H-7Z',
+  'M-6-3.500L-3.500-6L0-2.500L3.500-6L6-3.500L2.500 0L6 3.500L3.500 6L0 2.500L-3.500 6L-6 3.500L-2.500 0Z',
+  'M2-6A6.200 6.200 0 1 0 2 6A7.500 7.500 0 0 1 2-6Z'
+].map(d => new Path2D(d));

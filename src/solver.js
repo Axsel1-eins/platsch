@@ -90,3 +90,66 @@ function makeLevel(level) {
     if (solve(tubes, 12000).ok) return tubes;
   }
 }
+
+/* ---------------------------------------------------------------------
+   Unendliche Level: alle Eigenschaften sind Funktionen der Levelnummer L.
+   makeLevel oben ist Fassung 1 und bleibt nur für angefangene alte Level.
+   --------------------------------------------------------------------- */
+const LEVEL_FORMULA = 2, LEVEL_MAX = 2000000000;
+
+function levelSpec(L) {
+  const tight = L >= 9 && L % 9 === 0;                    // seltene Level mit nur einem leeren Glas
+  const wave = 1.2 * Math.min(1, L / 10) * Math.sin(2 * Math.PI * (L % 10) / 10);
+  let colors = Math.min(10, Math.max(3, Math.round(3 + 7 * (1 - Math.exp(-(L - 1) / 18)) + wave)));
+  if (tight) colors = Math.min(colors, 5);
+  return {
+    colors, empty: tight ? 1 : 2, boss: L % 10 === 0,
+    picks: Math.min(12, 32 - Math.clz32(L)),              // 1 + floor(log2 L)
+    target: 1 - 1 / (1 + L / 40)
+  };
+}
+
+// Schwierigkeit 0..1 aus Sackgassen (zufälliges Spielen), Lösungslänge und Farbwechseln
+function difficulty(tubes, length, rnd) {
+  const filled = tubes.filter(t => t.length), units = filled.length * CAP, runs = 24;
+  let changes = 0, lost = 0;
+  for (const t of filled) for (let i = 1; i < t.length; i++) if (t[i] !== t[i - 1]) changes++;
+  for (let r = 0; r < runs; r++) {
+    const T = tubes.map(t => t.slice());
+    let step = 0;
+    while (!Logic.won(T)) {
+      const m = step++ < 80 ? candidateMoves(T) : [];
+      if (!m.length) { lost++; break; }
+      const x = m[Math.floor(rnd() * m.length)];
+      Logic.move(T, x.a, x.b, x.n);
+    }
+  }
+  return .4 * lost / runs + .35 * Math.min(1, length / units) + .25 * changes / (units - filled.length);
+}
+
+function buildLevel(L, formula) {
+  if (formula === 1) { const tubes = makeLevel(L); return { tubes, par: solve(tubes, 40000).path.length, boss: false, score: 0 }; }
+  const spec = levelSpec(L);
+  for (let empty = spec.empty; ; empty++) {
+    let best = null, found = 0;
+    for (let attempt = 0; attempt < 60 && found < spec.picks; attempt++) {
+      const rnd = rng(Math.imul(L, 0x9E3779B1) ^ Math.imul(attempt + 1 + 100 * empty, 0x85EBCA6B));
+      const shuffle = a => {
+        for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; }
+        return a;
+      };
+      const units = [], tubes = [];
+      for (const c of shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, spec.colors)) for (let i = 0; i < CAP; i++) units.push(c);
+      shuffle(units);
+      for (let i = 0; i < spec.colors; i++) tubes.push(units.slice(i * CAP, i * CAP + CAP));
+      if (tubes.some(Logic.done)) continue;
+      for (let i = 0; i < empty; i++) tubes.push([]);
+      const r = solve(tubes, 12000);
+      if (!r.ok) continue;
+      found++;
+      const score = difficulty(tubes, r.path.length, rnd), miss = spec.boss ? -score : Math.abs(score - spec.target);
+      if (!best || miss < best.miss) best = { tubes, par: r.path.length, boss: spec.boss, score, miss };
+    }
+    if (best) { delete best.miss; return best; }
+  }
+}

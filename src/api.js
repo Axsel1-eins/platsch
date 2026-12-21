@@ -54,7 +54,7 @@ const Api = {
     const busy = [];
     glasses.forEach((g, i) => { if (g.role) busy.push(i); });
     return {
-      level: Game.free === 'position' ? null : Game.level, mode: Game.free ? 'free' : 'campaign', capacity: CAP,
+      level: Game.free === 'position' ? null : Game.level, mode: Game.free === 'replay' ? 'replay' : Game.free ? 'free' : 'campaign', par: Game.par || null, capacity: CAP,
       tubes: Game.tubes.map(t => t.slice()), position: Position.write(Game.tubes),
       moves: Game.hist.length, history: Game.hist.map(m => ({ from: m.a, to: m.b, amount: m.n })),
       busy, won: Game.won, stuck: !Game.won && !Logic.hasMoves(Game.tubes), engine: Game.engine
@@ -84,6 +84,7 @@ const Api = {
   move(from, to) {
     const err = this.why(from, to);
     if (err) return Promise.reject(err);
+    Screens.play1();
     Game.assisted(); Game.drop(); finishTransfers();
     const amount = Logic.amount(Game.tubes, from, to);
     return new Promise((done, fail) => {
@@ -99,9 +100,10 @@ const Api = {
     return { status: r.status, moves: r.path.map(m => ({ from: m.a, to: m.b, amount: m.n })), nodes: r.nodes, ms: Math.round(performance.now() - t) };
   },
   load(level) {
-    if (level === undefined) { Game.load(); return this.state(); }
-    if (!Number.isInteger(level) || level < 1 || level >= 1e6) throw new WaterSortError('bad-argument', 'Das Level muss eine ganze Zahl ab 1 sein.');
+    if (level === undefined) { Game.load(); Screens.play1(); return this.state(); }
+    if (!Number.isInteger(level) || level < 1 || level > LEVEL_MAX) throw new WaterSortError('bad-argument', 'Das Level muss eine ganze Zahl von 1 bis ' + LEVEL_MAX + ' sein.');
     Game.open({ level, free: 'level' });
+    Screens.play1();
     return this.state();
   },
   loadPosition(text) {
@@ -109,6 +111,7 @@ const Api = {
     try { tubes = Position.read(text); } catch (e) { throw new WaterSortError('bad-position', e.message); }
     if (Logic.won(tubes)) throw new WaterSortError('bad-position', 'Diese Stellung ist schon gelöst.');
     Game.open({ level: 1, free: 'position', tubes });
+    Screens.play1();
     return this.state();
   },
   next() {
@@ -162,6 +165,7 @@ const Runner = {
       timeout: numberIn(o.timeout, 10000, 50, 120000), delay: numberIn(o.delay, 120, 0, 10000)
     };
     this.stop('replaced');
+    Screens.play1();
     run.finished = new Promise(done => { run.finish = done; });
     this.cur = run;
     Game.drop(); Game.ui();
@@ -234,23 +238,13 @@ async function autoplay(options) {
 }
 
 /* Externe Engine per WebSocket, nur auf dem eigenen Rechner. */
-function askPermission(url) {
-  return new Promise(done => {
-    if (askPermission.cancel) askPermission.cancel();
-    const end = ok => { askPermission.cancel = null; $('vAsk').classList.remove('on'); $('bAskYes').onclick = $('bAskNo').onclick = null; done(ok); };
-    askPermission.cancel = () => end(false);
-    $('aText').textContent = 'Das Programm unter ' + url + ' darf dann den Spielstand lesen und Züge machen.';
-    $('bAskYes').onclick = () => end(true); $('bAskNo').onclick = () => end(false);
-    $('vAsk').classList.add('on'); $('bAskNo').focus({ preventScroll: true });
-  });
-}
 async function connectEngine(address, options) {
   let u;
   try { u = new URL(address); } catch (e) { throw new WaterSortError('bad-address', 'Beispiel für eine Adresse: ws://127.0.0.1:8765'); }
   if (u.protocol !== 'ws:' || !['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname) || u.username || u.password)
     throw new WaterSortError('bad-address', 'Erlaubt sind nur Programme auf diesem Rechner, z. B. ws://127.0.0.1:8765');
   const timeout = numberIn((options || {}).timeout, 10000, 50, 120000);
-  if (!await askPermission(u.host)) throw new WaterSortError('denied', 'Die Verbindung wurde abgelehnt.');
+  if (!await Ask.open('Engine verbinden?', 'Das Programm unter ' + u.host + ' darf dann den Spielstand lesen und Züge machen.', 'Verbinden', 'Ablehnen')) throw new WaterSortError('denied', 'Die Verbindung wurde abgelehnt.');
 
   const ws = new WebSocket(u.href);
   let pending = null, id = 0, run = null, open = false;

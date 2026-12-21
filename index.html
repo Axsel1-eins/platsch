@@ -43,7 +43,7 @@
   button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   button:disabled { opacity: .38; cursor: default; transform: none; }
   button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
-  #bSound { width: 46px; height: 46px; display: grid; place-items: center; }
+  #bSound, #bPause { width: 46px; height: 46px; display: grid; place-items: center; }
   [hidden] { display: none !important; }
   #bEngine { display: flex; align-items: center; gap: 8px; max-width: 46vw; min-height: 38px; padding: 0 14px 0 10px; font-size: 14px; font-weight: 650; border-color: var(--accent); color: var(--accent); }
   #bEngine svg { flex: none; width: 18px; height: 18px; fill: currentColor; }
@@ -76,11 +76,91 @@
   .card button { flex: 1 1 130px; min-height: 50px; padding: 0 14px; font-size: 16px; font-weight: 700; }
   .card button.main { background: var(--accent); color: #2b1a02; border-color: transparent; }
   .card button.main:hover { background: #ffdf70; }
+  .right { display: flex; gap: 8px; }
+  .level.boss { color: var(--accent); }
+  body[data-boss="true"][data-screen="game"]::after {
+    content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    box-shadow: inset 0 0 0 2px rgba(255, 210, 62, .55), inset 0 0 60px rgba(255, 190, 40, .16);
+  }
+  body:not([data-screen="game"]) > header, body:not([data-screen="game"]) > footer { visibility: hidden; }
+
+  .screen { position: absolute; inset: 0; z-index: 8; }
+  #sMenu { pointer-events: none; display: flex; justify-content: center; }
+  #sMenu button { pointer-events: auto; }
+  #menuCol {
+    width: min(100%, 380px); height: 100%; display: flex; flex-direction: column;
+    padding: max(34px, env(safe-area-inset-top)) 24px max(26px, env(safe-area-inset-bottom));
+  }
+  #menuGap { flex: 1; min-height: 40px; }
+  #sMenu.wide #menuCol { justify-content: center; gap: 30px; }
+  #sMenu.wide #menuGap { display: none; }
+  #sMenu h1 { margin: 0; text-align: center; font-size: clamp(40px, 13vw, 54px); line-height: 1; font-weight: 850; letter-spacing: -.02em; }
+  #sMenu h1 span { display: block; margin-top: 6px; font-size: .5em; font-weight: 700; letter-spacing: 0; color: #cbbcff; }
+  #sMenu nav { display: flex; flex-direction: column; gap: 11px; }
+  .big, .wideb { min-height: 54px; font-size: 17px; font-weight: 700; }
+  .big { min-height: 72px; background: var(--accent); border-color: transparent; color: #2b1a02; }
+  .big:hover { background: #ffdf70; }
+  .big b { display: block; font-size: 22px; font-weight: 800; }
+  .big small { font-size: 14px; font-weight: 650; }
+
+  .sheet { display: flex; flex-direction: column; background: rgba(18, 9, 50, .58); }
+  .bar {
+    flex: none; display: flex; align-items: center; gap: 12px;
+    padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 12px max(14px, env(safe-area-inset-left));
+  }
+  .bar h2 { flex: 1; margin: 0; font-size: 22px; font-weight: 800; }
+  .back { width: 46px; height: 46px; display: grid; place-items: center; }
+  .sum { font-size: 18px; font-weight: 750; color: var(--accent); font-variant-numeric: tabular-nums; }
+  #lvList { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 12px 20px; }
+  #lvGrid { position: relative; margin: 0 auto; }
+  .lv {
+    position: absolute; width: 76px; height: 76px; margin: 4px; padding: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 1px; font-variant-numeric: tabular-nums;
+  }
+  .lv .n { font-size: 20px; font-weight: 800; line-height: 1.15; }
+  .lv .st { font-size: 13px; line-height: 1.1; color: var(--accent); }
+  .lv .st.eng { color: var(--ink-soft); }
+  .lv .mv { min-height: 13px; font-size: 11px; line-height: 13px; font-weight: 600; color: var(--ink-soft); }
+  .lv.done { background: rgba(84, 58, 168, .78); }
+  .lv.boss { border: 2px solid rgba(255, 210, 62, .65); }
+  .lv.now { background: var(--accent); color: #2b1a02; border-color: transparent; }
+  .lv.now span { color: #2b1a02; }
+
+  .opts { flex: 1; min-height: 0; overflow-y: auto; width: min(100%, 520px); margin: 0 auto; padding: 4px 16px 28px; }
+  .opts h3 { margin: 26px 4px 10px; font-size: 16px; font-weight: 750; color: #cbbcff; }
+  .opt { width: 100%; min-height: 58px; margin-bottom: 9px; padding: 9px 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; text-align: left; font-size: 16px; font-weight: 700; }
+  .opt small { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 500; color: var(--ink-soft); }
+  .opt i { flex: none; position: relative; width: 48px; height: 28px; border-radius: 14px; background: rgba(255, 255, 255, .16); transition: background .15s; }
+  .opt i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .opt[aria-checked="true"] i { background: #35c46b; }
+  .opt[aria-checked="true"] i::after { transform: translateX(20px); }
+  .opt.danger { color: #ff9aa6; }
+
+  #bNext { flex-basis: 100%; }
+  .stars { margin: 2px 0 8px; font-size: 38px; line-height: 1; letter-spacing: 4px; color: var(--accent); }
+  .card .row.col { flex-direction: column; }
+  .card .row.col button { flex: none; min-height: 50px; }
+  .card small { display: block; font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+  .card textarea {
+    width: 100%; margin: 0 0 14px; padding: 10px; resize: none; border-radius: 12px; border: 1px solid var(--line);
+    background: rgba(12, 6, 36, .6); color: var(--ink); font: 13px/1.4 ui-monospace, Consolas, monospace; word-break: break-all; user-select: text; -webkit-user-select: text;
+  }
+  .card { max-height: 100%; overflow-y: auto; }
+
   @media (max-height: 480px) {
+    #sMenu.wide #menuCol { gap: 12px; padding-top: 10px; padding-bottom: 10px; }
+    #sMenu h1 { font-size: 32px; }
+    #sMenu h1 span { display: inline; font-size: 1em; }
+    .big { min-height: 58px; } .wideb { min-height: 46px; }
+    .veil { padding: 8px; }
+    .card { padding: 14px 20px; }
+    #vPause .card { width: min(100%, 520px); }
+    #vPause .row.col { display: grid; grid-template-columns: 1fr 1fr; }
+    .card h2 { font-size: 23px; } .card p { margin-bottom: 12px; }
     header { padding-top: max(5px, env(safe-area-inset-top)); }
     .hud { display: flex; align-items: baseline; gap: 14px; }
     .level { font-size: 19px; }
-    #bSound { width: 38px; height: 38px; border-radius: 11px; }
+    #bSound, #bPause { width: 38px; height: 38px; border-radius: 11px; }
     footer { padding-bottom: max(5px, env(safe-area-inset-bottom)); }
     .tool { flex: 0 1 136px; flex-direction: row; min-height: 40px; gap: 7px; padding: 4px 8px; }
     .tool svg { width: 18px; height: 18px; }
@@ -98,7 +178,10 @@
     <div class="moves" id="tMoves">Züge: 0</div>
   </div>
   <button id="bEngine" type="button" hidden aria-label="Engine stoppen"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span id="tEngine"></span></button>
+  <div class="right">
   <button id="bSound" type="button" aria-label="Ton ausschalten"></button>
+  <button id="bPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
+  </div>
 </header>
 
 <footer>
@@ -108,13 +191,45 @@
   <button class="tool" id="bExtra" type="button"><svg viewBox="0 0 24 24"><path d="M5 3h8M6.500 3v14a2.500 2.500 0 0 0 5 0V3"/><path d="M18 8v6M15 11h6"/></svg>Extra-Glas</button>
 </footer>
 
+<main class="screen" id="sMenu" hidden>
+  <div id="menuCol">
+    <h1>Water Sort <span>Puzzle</span></h1>
+    <div id="menuGap"></div>
+    <nav>
+      <button class="big" id="bPlay" type="button"><b id="tPlay">Spielen</b><small id="tPlaySub"></small></button>
+      <button class="wideb" id="bLevels" type="button">Levelübersicht</button>
+      <button class="wideb" id="bSettings" type="button">Einstellungen</button>
+    </nav>
+  </div>
+</main>
+
+<main class="screen sheet" id="sLevels" hidden>
+  <div class="bar"><button class="back" id="bLvBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Levelübersicht</h2><div class="sum" aria-label="Sterne gesamt">★ <span id="lvStars">0</span></div></div>
+  <div id="lvList"><div id="lvGrid"></div></div>
+</main>
+
+<main class="screen sheet" id="sSettings" hidden>
+  <div class="bar"><button class="back" id="bSetBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Einstellungen</h2></div>
+  <div class="opts">
+    <button class="opt" id="oSound" type="button" role="switch"><span>Ton</span><i></i></button>
+    <button class="opt" id="oEffects" type="button" role="switch"><span>Effekte<small>Spritzer, Blasen, Funken und Konfetti</small></span><i></i></button>
+    <button class="opt" id="oCalm" type="button" role="switch"><span>Weniger Bewegung<small>Ruhiger Hintergrund, kein Konfetti</small></span><i></i></button>
+    <button class="opt" id="oSymbols" type="button" role="switch"><span>Farbsymbole<small>Jede Farbe bekommt ein eigenes Zeichen</small></span><i></i></button>
+    <h3>Spielstand</h3>
+    <button class="opt plain" id="bExport" type="button">Sichern</button>
+    <button class="opt plain" id="bImport" type="button">Laden</button>
+    <button class="opt plain danger" id="bWipe" type="button">Fortschritt löschen</button>
+  </div>
+</main>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <div class="veil" id="vWin" role="dialog" aria-modal="true" aria-labelledby="wTitle">
   <div class="card">
     <h2 id="wTitle">Geschafft!</h2>
+    <div class="stars" id="wStars" role="img"></div>
     <p id="wText"></p>
-    <div class="row"><button class="main" id="bNext" type="button">Nächstes Level</button></div>
+    <div class="row"><button class="main" id="bNext" type="button">Nächstes Level</button><button id="bWinHome" type="button">Startmenü</button></div>
   </div>
 </div>
 
@@ -127,6 +242,28 @@
       <button id="bStuckRestart" type="button">Neustart</button>
       <button id="bStuckExtra" type="button">Extra-Glas nehmen</button>
     </div>
+  </div>
+</div>
+
+<div class="veil" id="vPause" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="card">
+    <h2 id="pTitle">Pause</h2>
+    <p id="tPause"></p>
+    <div class="row col">
+      <button class="main" id="bResume" type="button">Fortsetzen</button>
+      <button id="bPauseSettings" type="button">Einstellungen</button>
+      <button id="bGiveUp" type="button">Aufgeben<small>Level später von vorn beginnen</small></button>
+      <button id="bHome" type="button">Startmenü</button>
+    </div>
+  </div>
+</div>
+
+<div class="veil" id="vCode" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="card">
+    <h2 id="cTitle"></h2>
+    <p id="cInfo"></p>
+    <textarea id="cText" rows="5" spellcheck="false" autocomplete="off" aria-label="Spielstand-Code"></textarea>
+    <div class="row"><button class="main" id="bCodeOk" type="button"></button><button id="bCodeNo" type="button">Schließen</button></div>
   </div>
 </div>
 
@@ -293,12 +430,75 @@ function makeLevel(level) {
     if (solve(tubes, 12000).ok) return tubes;
   }
 }
-return { CAP, Logic, Position, solve, solveSteps, rng, makeLevel };
+
+/* ---------------------------------------------------------------------
+   Unendliche Level: alle Eigenschaften sind Funktionen der Levelnummer L.
+   makeLevel oben ist Fassung 1 und bleibt nur für angefangene alte Level.
+   --------------------------------------------------------------------- */
+const LEVEL_FORMULA = 2, LEVEL_MAX = 2000000000;
+
+function levelSpec(L) {
+  const tight = L >= 9 && L % 9 === 0;                    // seltene Level mit nur einem leeren Glas
+  const wave = 1.2 * Math.min(1, L / 10) * Math.sin(2 * Math.PI * (L % 10) / 10);
+  let colors = Math.min(10, Math.max(3, Math.round(3 + 7 * (1 - Math.exp(-(L - 1) / 18)) + wave)));
+  if (tight) colors = Math.min(colors, 5);
+  return {
+    colors, empty: tight ? 1 : 2, boss: L % 10 === 0,
+    picks: Math.min(12, 32 - Math.clz32(L)),              // 1 + floor(log2 L)
+    target: 1 - 1 / (1 + L / 40)
+  };
 }
-const { CAP, Logic, Position, solve, solveSteps, rng, makeLevel } = coreModule();
+
+// Schwierigkeit 0..1 aus Sackgassen (zufälliges Spielen), Lösungslänge und Farbwechseln
+function difficulty(tubes, length, rnd) {
+  const filled = tubes.filter(t => t.length), units = filled.length * CAP, runs = 24;
+  let changes = 0, lost = 0;
+  for (const t of filled) for (let i = 1; i < t.length; i++) if (t[i] !== t[i - 1]) changes++;
+  for (let r = 0; r < runs; r++) {
+    const T = tubes.map(t => t.slice());
+    let step = 0;
+    while (!Logic.won(T)) {
+      const m = step++ < 80 ? candidateMoves(T) : [];
+      if (!m.length) { lost++; break; }
+      const x = m[Math.floor(rnd() * m.length)];
+      Logic.move(T, x.a, x.b, x.n);
+    }
+  }
+  return .4 * lost / runs + .35 * Math.min(1, length / units) + .25 * changes / (units - filled.length);
+}
+
+function buildLevel(L, formula) {
+  if (formula === 1) { const tubes = makeLevel(L); return { tubes, par: solve(tubes, 40000).path.length, boss: false, score: 0 }; }
+  const spec = levelSpec(L);
+  for (let empty = spec.empty; ; empty++) {
+    let best = null, found = 0;
+    for (let attempt = 0; attempt < 60 && found < spec.picks; attempt++) {
+      const rnd = rng(Math.imul(L, 0x9E3779B1) ^ Math.imul(attempt + 1 + 100 * empty, 0x85EBCA6B));
+      const shuffle = a => {
+        for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; }
+        return a;
+      };
+      const units = [], tubes = [];
+      for (const c of shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, spec.colors)) for (let i = 0; i < CAP; i++) units.push(c);
+      shuffle(units);
+      for (let i = 0; i < spec.colors; i++) tubes.push(units.slice(i * CAP, i * CAP + CAP));
+      if (tubes.some(Logic.done)) continue;
+      for (let i = 0; i < empty; i++) tubes.push([]);
+      const r = solve(tubes, 12000);
+      if (!r.ok) continue;
+      found++;
+      const score = difficulty(tubes, r.path.length, rnd), miss = spec.boss ? -score : Math.abs(score - spec.target);
+      if (!best || miss < best.miss) best = { tubes, par: r.path.length, boss: spec.boss, score, miss };
+    }
+    if (best) { delete best.miss; return best; }
+  }
+}
+return { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, levelSpec, LEVEL_FORMULA, LEVEL_MAX };
+}
+const { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, levelSpec, LEVEL_FORMULA, LEVEL_MAX } = coreModule();
 
 /* =====================================================================
-   HINTERGRUND-SOLVER  –  Web Worker, damit das Bild nie stockt.
+   HINTERGRUND-RECHNER  –  Web Worker, damit das Bild nie stockt.
    Ohne Worker rechnet der Hauptthread in Portionen von wenigen ms.
    ===================================================================== */
 const Solver = {
@@ -308,7 +508,7 @@ const Solver = {
     if (this.worker || this.broken) return;
     try {
       const code = coreModule.toString() + '\nconst core = coreModule();\n' +
-        'onmessage = e => postMessage({ id: e.data.id, result: core.solve(e.data.tubes, e.data.limit) });';
+        'onmessage = e => { const d = e.data; postMessage({ id: d.id, result: d.level ? core.buildLevel(d.level, d.formula) : core.solve(d.tubes, d.limit) }); };';
       const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
       this.worker = new Worker(url);
       this.worker.onmessage = e => {
@@ -324,7 +524,7 @@ const Solver = {
     this.worker = null;
     const open = [...this.jobs.values()];
     this.jobs.clear();
-    for (const j of open) this.slices(j.tubes, j.limit).then(j.done);
+    for (const j of open) if (j.level) j.done(null); else this.slices(j.tubes, j.limit).then(j.done);
   },
   slices(tubes, limit) {
     return new Promise(done => {
@@ -340,15 +540,39 @@ const Solver = {
       work();
     });
   },
+  post(job) {
+    return new Promise(done => {
+      const id = ++this.id;
+      this.jobs.set(id, Object.assign({ done }, job));
+      this.worker.postMessage(Object.assign({ id }, job));
+    });
+  },
   solve(tubes, limit) {
     const copy = tubes.map(t => t.slice());
     this.start();
-    if (!this.worker) return this.slices(copy, limit);
-    return new Promise(done => {
-      const id = ++this.id;
-      this.jobs.set(id, { tubes: copy, limit, done });
-      this.worker.postMessage({ id, tubes: copy, limit });
-    });
+    return this.worker ? this.post({ tubes: copy, limit }) : this.slices(copy, limit);
+  }
+};
+
+/* Level nach Nummer. Das nächste wird im Voraus berechnet; fehlt es doch,
+   rechnet der Hauptthread es sofort aus. Beide Wege liefern dasselbe. */
+const Levels = {
+  cache: new Map(),
+  get(level, formula) {
+    const f = formula === 1 ? 1 : LEVEL_FORMULA, key = f + ':' + level;
+    let r = this.cache.get(key);
+    if (!r) { r = buildLevel(level, f); this.keep(key, r); }
+    return { tubes: r.tubes.map(t => t.slice()), par: r.par, boss: r.boss };
+  },
+  keep(key, r) {
+    this.cache.set(key, r);
+    if (this.cache.size > 12) this.cache.delete(this.cache.keys().next().value);
+  },
+  prefetch(level) {
+    const key = LEVEL_FORMULA + ':' + level;
+    if (level > LEVEL_MAX || this.cache.has(key)) return;
+    Solver.start();
+    if (Solver.worker) Solver.post({ level, formula: LEVEL_FORMULA }).then(r => { if (r) this.keep(key, r); });
   }
 };
 
@@ -357,33 +581,77 @@ const Solver = {
    Bei blockiertem Speicher läuft das Spiel ohne Sichern weiter.
    ===================================================================== */
 const Store = {
-  KEY: 'reagenz-sortierer-v2', OLD: 'reagenz-sortierer-v1', data: null,
+  KEY: 'reagenz-sortierer-v2', OLD: 'reagenz-sortierer-v1', CODE: 'WSP2:', data: null,
 
-  fresh() { return { v: 2, sound: true, current: { level: 1, extra: false, moves: [], engine: false }, results: {} }; },
-  level(x) { return Number.isInteger(x) && x > 0 && x < 1e6 ? x : 1; },
-  parse(key) {
-    try { const d = JSON.parse(localStorage.getItem(key)); return d && typeof d === 'object' ? d : null; } catch (e) { return null; }
+  fresh() {
+    return {
+      v: 2, sound: true, settings: { effects: true, calm: null, symbols: false },
+      current: this.begin(1), max: 1, results: {}
+    };
   },
-  load() {
-    const d = this.fresh(), s = this.parse(this.KEY), old = s ? null : this.parse(this.OLD);
-    const cur = s ? s.current : old;
-    if (s || old) d.sound = (s || old).sound !== false;
-    if (cur && typeof cur === 'object') {
-      d.current = { level: this.level(cur.level), extra: !!cur.extra, moves: Array.isArray(cur.moves) ? cur.moves : [], engine: !!cur.engine };
+  begin(level) { return { level: Math.min(level, LEVEL_MAX), formula: LEVEL_FORMULA, extra: false, moves: [], engine: false }; },
+  level(x) { return Number.isInteger(x) && x > 0 && x <= LEVEL_MAX ? x : 1; },
+  parse(text) { try { const d = JSON.parse(text); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; } catch (e) { return null; } },
+  read(key) { try { return this.parse(localStorage.getItem(key)); } catch (e) { return null; } },
+
+  // Baut aus beliebigen Daten einen gültigen Spielstand; Unbekanntes und Kaputtes fällt weg.
+  clean(s) {
+    const d = this.fresh(), cur = s.current, set = s.settings;
+    d.sound = s.sound !== false;
+    if (set && typeof set === 'object') {
+      d.settings.effects = set.effects !== false;
+      d.settings.calm = typeof set.calm === 'boolean' ? set.calm : null;
+      d.settings.symbols = set.symbols === true;
     }
-    if (s && s.results && typeof s.results === 'object') {
-      for (const k of Object.keys(s.results)) {
-        const r = s.results[k];
-        if (/^[1-9]\d{0,5}$/.test(k) && r && Number.isInteger(r.moves) && r.moves > 0) d.results[k] = { moves: r.moves, engine: !!r.engine };
+    if (cur && typeof cur === 'object') {
+      const level = this.level(cur.level), begun = !!cur.extra || (Array.isArray(cur.moves) && cur.moves.length > 0);
+      d.current = this.begin(level);
+      if (begun) {                                        // Angefangenes in der Fassung zu Ende spielen, in der es begonnen wurde
+        d.current.formula = cur.formula === LEVEL_FORMULA ? LEVEL_FORMULA : 1;
+        d.current.extra = !!cur.extra; d.current.engine = !!cur.engine;
+        d.current.moves = (Array.isArray(cur.moves) ? cur.moves : []).filter(m => Array.isArray(m) && Number.isInteger(m[0]) && Number.isInteger(m[1])).map(m => [m[0], m[1]]);
       }
     }
-    this.data = d;
+    d.max = Math.max(this.level(s.max), d.current.level);
+    if (s.results && typeof s.results === 'object') {
+      for (const k of Object.keys(s.results)) {
+        const r = s.results[k];
+        if (!/^[1-9]\d{0,9}$/.test(k) || +k > d.max || !r || !Number.isInteger(r.moves) || r.moves < 1) continue;
+        d.results[k] = { moves: r.moves, stars: [1, 2, 3].includes(r.stars) ? r.stars : 1, engine: !!r.engine };
+      }
+    }
+    return d;
+  },
+  load() {
+    const s = this.read(this.KEY), old = s ? null : this.read(this.OLD);
+    this.data = this.clean(s || (old ? { sound: old.sound, current: old } : {}));
   },
   flush() { try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); } catch (e) { /* gesperrt oder voll */ } },
+
+  write() { return this.CODE + btoa(JSON.stringify(this.data)); },
+  readCode(text) {                                        // liefert Spielstand oder null
+    const t = String(text).replace(/\s+/g, '');
+    if (!t.startsWith(this.CODE)) return null;
+    let s;
+    try { s = this.parse(atob(t.slice(this.CODE.length))); } catch (e) { return null; }
+    return s && s.v === 2 && s.current ? this.clean(s) : null;
+  },
+
+  stars(moves, par) { return moves <= Math.ceil(par * 1.05) ? 3 : moves <= Math.ceil(par * 1.35) ? 2 : 1; },
   // Selbst gelöst zählt mehr als mit Engine gelöst, danach entscheidet die Zugzahl.
-  result(level, moves, engine) {
-    const r = this.data.results[level];
-    if (!r || (r.engine && !engine) || (r.engine === engine && moves < r.moves)) this.data.results[level] = { moves, engine };
+  result(level, moves, par, engine) {
+    const r = this.data.results[level], n = { moves, stars: this.stars(moves, par), engine };
+    if (!r || (r.engine && !engine) || (r.engine === engine && moves < r.moves)) this.data.results[level] = n;
+    this.data.max = Math.max(this.data.max, Math.min(level + 1, LEVEL_MAX));
+  }
+};
+
+const Prefs = {
+  get effects() { return Store.data.settings.effects; },
+  get symbols() { return Store.data.settings.symbols; },
+  get calm() {                                            // ohne eigene Wahl gilt die Einstellung des Geräts
+    const c = Store.data.settings.calm;
+    return c === null ? !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) : c;
   }
 };
 
@@ -693,7 +961,7 @@ function stepPourFlow(p) {
     if (p.t > 7) q = QMAX;                                // Notausgang, falls der Pegel die Kante nie erreichen sollte
     if (q > 0) {
       let dv = q * DT / UNIT;
-      if (dv >= p.left - 1e-9) dv = p.left;
+      if (dv >= p.left - 1e-6) dv = p.left;                 // größer als die Grenze, ab der eine leere Schicht verschwindet
       const top = A.layers[A.layers.length - 1];
       top.v -= dv; p.left -= dv;
       if (top.v < 1e-7) A.layers.pop();
@@ -744,11 +1012,12 @@ function land(p, q) {
   kick(B, q.x, -rand(6, 24) * f);
   B.phiV += p.dir * rand(-.10, .16) * f;
   const y = surfaceY(B, q.x);
-  if (Math.random() < .34 * f + .04 && B.drops.length < 26) {
+  const fx = Prefs.effects;
+  if (fx && Math.random() < .34 * f + .04 && B.drops.length < 26) {
     const vmax = Math.sqrt(2 * GRAV * Math.max(1, y - 14));
     B.drops.push({ x: clamp(q.x + rand(-2, 2), -R + 3, R - 3), y: y - 2.5, vx: rand(-95, 95), vy: -Math.min(vmax, rand(70, 300)), r: rand(.8, 2), c: p.c });
   }
-  if (Math.random() < .2 * f && B.bubbles.length < 16 && volume(B) > .15)
+  if (fx && Math.random() < .2 * f && B.bubbles.length < 16 && volume(B) > .15)
     B.bubbles.push({ x: q.x + rand(-4, 4), y: y + 5, v: rand(70, 210), up: rand(38, 75), r: rand(.8, 2.3), t: 0, f: rand(0, 6) });
   p.glug += q.dv;
   if (p.glug > .085) { p.glug = rand(-.02, .02); Sound.glug(volume(B) / CAP); }
@@ -770,6 +1039,7 @@ function finishTransfers() { for (const m of transfers) m.done(); transfers = []
 
 function physicsStep() {
   stepNo++;
+  if (Screens.now === 'menu') Menu.step();
   for (const g of glasses) { g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe; }
   for (const g of glasses) if (g.role !== 'src') stepIdle(g);
   for (const p of pours) stepPourPose(p);
@@ -962,6 +1232,7 @@ function paintBackground(w, h) {
 }
 
 const lvls = [];
+const NX = (nx, ny) => { let m = -Infinity; for (let i = 0; i < PN; i++) m = Math.max(m, PX[i] * nx + PY[i] * ny); return m; };   // tiefster Punkt
 function drawLiquid(g, nx, ny) {
   const n = g.layers.length;
   if (!n) return;
@@ -988,6 +1259,20 @@ function drawLiquid(g, nx, ny) {
   // helle Oberfläche
   ctx.lineJoin = 'round';
   const thick = Math.min(3.2, sum * 20);
+  if (Prefs.symbols) {
+    for (let i = 0; i < n; i++) {
+      const lo = i ? lvls[i - 1] : NX(nx, ny), hi = lvls[i], v = g.layers[i].v, k = Math.max(1, Math.round(v)), size = Math.min(1, v * 1.3);
+      if (size < .3) continue;
+      for (let j = 0; j < k; j++) {
+        const d = lerp(hi, lo, (j + .5) / k);
+        chordAt(nx, ny, d);
+        const t = (chord.a + chord.b) / 2;
+        ctx.save(); ctx.translate(ux * t + nx * d, uy * t + ny * d); ctx.rotate(Math.atan2(uy, ux)); ctx.scale(size, size);
+        ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(20,8,45,.75)'; ctx.stroke(SYMBOLS[g.layers[i].c]);
+        ctx.fillStyle = '#fff'; ctx.fill(SYMBOLS[g.layers[i].c]); ctx.restore();
+      }
+    }
+  }
   ctx.beginPath(); crest(thick / 2); ctx.strokeStyle = LIGHT[g.layers[n - 1].c]; ctx.lineWidth = thick; ctx.stroke();
 }
 
@@ -1107,9 +1392,16 @@ function render(a) {
   ctx.drawImage(bg, 0, 0);
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   for (const m of motes) {
-    const y = ((m.y - clock * .006 * m.v) % 1 + 1) % 1;
+    const clock = Prefs.calm ? 0 : window.performance.now() / 1000, y = ((m.y - clock * .006 * m.v) % 1 + 1) % 1;
     ctx.fillStyle = 'rgba(205,190,255,' + (.10 + .09 * Math.sin(clock * m.v + m.f)) + ')';
     ctx.beginPath(); ctx.arc((m.x + .01 * Math.sin(clock * .3 * m.v + m.f)) * view.cw, y * view.ch, m.r * 1.6, 0, 7); ctx.fill();
+  }
+  if (Screens.now !== 'game') {
+    if (Screens.now !== 'menu') return;
+    const m = view.dpr * Menu.s;
+    ctx.setTransform(m, 0, 0, m, 0, 0);
+    for (const g of Menu.glasses) if (!g.off) drawGlass(g, a, -2);
+    return;
   }
   const k = view.dpr * view.s;
   ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -1130,7 +1422,7 @@ function render(a) {
 
 function burstConfetti() {
   confetti = [];
-  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, n = calm ? 0 : 150;
+  const n = Prefs.calm || !Prefs.effects ? 0 : 150;
   for (let i = 0; i < n; i++) {
     const side = i % 2, sp = rand(.55, 1.25) * Math.sqrt(view.ch) * 34;
     const w = side ? rand(-2.2, -1.75) : rand(-1.4, -.95);
@@ -1154,6 +1446,225 @@ function stepConfetti(dt) {
     cctx.fillRect(-c.s / 2, -h / 2, c.s, h);
   }
 }
+
+/* =====================================================================
+   BILDSCHIRME  –  Startmenü, Levelübersicht, Einstellungen, Pause
+   Jeder Wechsel ist ein Schritt im Browserverlauf, damit die Zurück-Taste
+   von Browser und Handy zum vorherigen Bildschirm führt.
+   ===================================================================== */
+const Screens = {
+  names: ['menu', 'game', 'levels', 'settings'], stack: ['menu'],
+  get now() { return this.stack[this.stack.length - 1]; },
+
+  init() {
+    this.record('replaceState');
+    window.addEventListener('popstate', e => {
+      const s = e.state && e.state.screens;
+      this.stack = Array.isArray(s) && s.length && s.every(n => this.names.includes(n)) ? s.slice() : ['menu'];
+      this.show();
+    });
+    this.show();
+  },
+  record(how) { try { window.history[how]({ screens: this.stack.slice() }, ''); this.native = true; } catch (e) { this.native = false; } },
+  go(name) {
+    if (this.now === name) return;
+    if (this.stack[this.stack.length - 2] === name) { this.back(); return; }
+    this.stack.push(name);
+    this.record('pushState');
+    this.show();
+  },
+  back(steps) {
+    const n = Math.min(steps || 1, this.stack.length - 1);
+    if (n < 1) return;
+    if (this.native) { window.history.go(-n); return; }   // popstate zeigt dann den Bildschirm
+    this.stack.length -= n; this.show();
+  },
+  home() { this.back(this.stack.length - 1); },
+
+  show() {
+    const s = this.now;
+    document.body.dataset.screen = s;
+    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings']]) $(id).hidden = s !== name;
+    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode']) $(id).classList.remove('on');
+    if (Ask.cancel) Ask.cancel();
+    if (s !== 'game') { clearTimeout(Game.timer); confetti = []; Game.drop(); Runner.stop('left-game'); }
+    if (s === 'menu') Menu.show();
+    if (s === 'levels') Overview.show();
+    if (s === 'settings') Settings.show();
+    if (s === 'game') { if (Game.won) Game.load(); else Game.checkStuck(); }
+  },
+
+  play1() { if (this.now !== 'game') this.go('game'); },      // für die API: Spielfeld zeigen, ohne die Stellung zu ändern
+  play() { if (Game.won || Game.free) Game.load(); this.go('game'); },
+  playLevel(level) {
+    if (level > Store.data.max) return;
+    if (level === Store.data.current.level) Game.load(); else Game.open({ level, free: 'replay' });
+    this.go('game');
+  },
+  pause(on) { if (this.now === 'game') { Game.drop(); $('vPause').classList.toggle('on', on); if (on) { $('tPause').textContent = Game.title(); $('bResume').focus({ preventScroll: true }); } } }
+};
+
+/* Rückfrage mit zwei Knöpfen; eine neue ersetzt die alte. */
+const Ask = {
+  cancel: null,
+  open(title, text, yes, no) {
+    if (this.cancel) this.cancel();
+    return new Promise(done => {
+      const end = ok => { this.cancel = null; $('vAsk').classList.remove('on'); $('bAskYes').onclick = $('bAskNo').onclick = null; done(ok); };
+      this.cancel = () => end(false);
+      $('aTitle').textContent = title; $('aText').textContent = text;
+      $('bAskYes').textContent = yes; $('bAskNo').textContent = no || 'Abbrechen';
+      $('bAskYes').onclick = () => end(true); $('bAskNo').onclick = () => end(false);
+      $('vAsk').classList.add('on'); $('bAskNo').focus({ preventScroll: true });
+    });
+  }
+};
+
+/* Startmenü: echte Gläser aus derselben Physik, ein Tipp bringt sie zum Schwappen. */
+const Menu = {
+  glasses: [], s: 1, wait: 1,
+  show() {
+    const d = Store.data, run = d.current.moves.length > 0;
+    $('tPlay').textContent = d.current.level === 1 && !run ? 'Spielen' : 'Weiterspielen';
+    $('tPlaySub').textContent = 'Level ' + d.current.level.toLocaleString('de-DE');
+    if (!this.glasses.length) this.glasses = [[0, 0, 7], [2, 3, 3], [1, 8, 8, 1], [5, 9], [6, 6, 2, 2], [4, 0, 4]].map(newGlass);
+    this.layout();
+  },
+  layout() {
+    const rect = e => e.getBoundingClientRect(), all = this.glasses, wide = view.cw >= 700;
+    if (!all.length) return;
+    $('sMenu').classList.toggle('wide', wide);
+    const spots = [];
+    if (wide) {                                           // links und rechts neben den Knöpfen
+      const c = rect($('menuCol')), room = Math.max(60, c.left), each = room > 330 ? 3 : 2;
+      this.s = Math.min(room / (each * 62 + 30), view.ch / 260, 2.4);
+      for (let i = 0; i < each * 2; i++) {
+        const left = i < each, k = i % each, mid = left ? c.left / 2 : (c.right + view.cw) / 2;
+        spots.push([mid + (k - (each - 1) / 2) * 66 * this.s, view.ch / 2 - 88 * this.s + (k % 2 ? 14 : -14) * this.s]);
+      }
+    } else {                                              // eine Reihe zwischen Titel und Knöpfen
+      const r = rect($('menuGap')), n = 5;
+      this.s = Math.max(.2, Math.min(view.cw / (n * 62 + 24), (r.height - 16) / 196));
+      for (let i = 0; i < n; i++) spots.push([view.cw / 2 + (i - (n - 1) / 2) * Math.min(66 * this.s, view.cw / n), r.top + r.height / 2 - 86 * this.s + (i % 2 ? 7 : -7) * this.s]);
+    }
+    all.forEach((g, i) => {
+      g.off = !spots[i];
+      if (g.off) return;
+      g.hx = g.bx = g.x = g.ox = spots[i][0] / this.s; g.hy = g.by = g.y = g.oy = spots[i][1] / this.s; g.vx = g.vy = 0; g.fresh = 3;
+    });
+  },
+  step() {
+    for (const g of this.glasses) { g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe; stepIdle(g); stepLiquid(g); }
+    if (Prefs.calm) return;
+    this.wait -= DT;
+    if (this.wait <= 0) { this.wait = rand(.7, 1.8); this.jolt(this.glasses[Math.floor(Math.random() * this.glasses.length)], rand(1.5, 4)); }
+  },
+  jolt(g, v) {
+    g.phiV += v * (Math.random() < .5 ? -1 : 1);
+    if (Prefs.effects && g.bubbles.length < 8) for (let i = 0; i < 3; i++) g.bubbles.push({ x: rand(-9, 9), y: rand(130, 160), v: 0, up: rand(38, 75), r: rand(.9, 2.3), t: 0, f: rand(0, 6) });
+  },
+  tap(px, py) {
+    for (const g of this.glasses) {
+      if (g.off || Math.abs(px / this.s - g.hx) > 32 || Math.abs(py / this.s - g.hy - 80) > 110) continue;
+      g.wig = .5; this.jolt(g, 5); Sound.drop(); return;
+    }
+  }
+};
+
+/* Levelübersicht: nur sichtbare Reihen stehen im Dokument, so bleibt sie auch bei Tausenden Leveln schnell. */
+const Overview = {
+  CELL: 84, cols: 4, count: 0, cells: new Map(), from: -1, to: -1,
+  show() {
+    const list = $('lvList'), d = Store.data;
+    let stars = 0;
+    for (const k of Object.keys(d.results)) if (!d.results[k].engine) stars += d.results[k].stars;
+    $('lvStars').textContent = stars.toLocaleString('de-DE');
+    for (const c of this.cells.values()) c.remove();
+    this.cells.clear(); this.from = this.to = -1;
+    this.cols = Math.max(3, Math.min(10, Math.floor((list.clientWidth - 24) / this.CELL)));
+    this.count = Math.min(LEVEL_MAX, Math.max(this.count, Math.min(d.max, 300000) + 60));
+    this.size();
+    list.scrollTop = Math.max(0, (Math.floor((d.current.level - 1) / this.cols) + .5) * this.CELL - list.clientHeight / 2);
+    this.draw();
+  },
+  size() { $('lvGrid').style.height = Math.ceil(this.count / this.cols) * this.CELL + 'px'; $('lvGrid').style.width = this.cols * this.CELL + 'px'; },
+  draw() {
+    if (Screens.now !== 'levels') return;
+    const list = $('lvList'), end = Math.ceil(this.count / this.cols);
+    if (list.scrollTop + list.clientHeight * 2 > end * this.CELL && this.count < 400000) { this.count += 60; this.size(); }
+    const from = Math.max(0, Math.floor(list.scrollTop / this.CELL) - 2), to = Math.min(Math.ceil(this.count / this.cols), from + Math.ceil(list.clientHeight / this.CELL) + 5);
+    if (from === this.from && to === this.to) return;
+    this.from = from; this.to = to;
+    for (const [n, c] of this.cells) { const row = Math.floor((n - 1) / this.cols); if (row < from || row >= to) { c.remove(); this.cells.delete(n); } }
+    for (let n = from * this.cols + 1; n <= Math.min(this.count, to * this.cols); n++) if (!this.cells.has(n)) this.cells.set(n, this.cell(n));
+  },
+  cell(n) {
+    const d = Store.data, r = d.results[n], open = n <= d.max, boss = n % 10 === 0, b = document.createElement('button');
+    b.type = 'button'; b.disabled = !open;
+    b.className = 'lv' + (boss ? ' boss' : '') + (r ? ' done' : '') + (n === d.current.level ? ' now' : '');
+    b.style.left = (n - 1) % this.cols * this.CELL + 'px'; b.style.top = Math.floor((n - 1) / this.cols) * this.CELL + 'px';
+    const add = (cls, text) => { const s = document.createElement('span'); s.className = cls; s.textContent = text; b.appendChild(s); };
+    add('n', String(n));
+    if (r) { add(r.engine ? 'st eng' : 'st', '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars)); add('mv', r.engine ? 'Engine' : r.moves + ' Züge'); }
+    else add('mv', open ? 'offen' : boss ? 'Boss' : '');
+    b.setAttribute('aria-label', (boss ? 'Boss-Level ' : 'Level ') + n + (r ? ', geschafft in ' + r.moves + ' Zügen, ' + r.stars + ' von 3 Sternen' + (r.engine ? ', mit Engine' : '') : open ? ', offen' : ', gesperrt'));
+    b.onclick = () => Screens.playLevel(n);
+    $('lvGrid').appendChild(b);
+    return b;
+  }
+};
+
+const Settings = {
+  rows: { oSound: 'sound', oEffects: 'effects', oCalm: 'calm', oSymbols: 'symbols' },
+  show() {
+    const on = { sound: Sound.on, effects: Prefs.effects, calm: Prefs.calm, symbols: Prefs.symbols };
+    for (const id of Object.keys(this.rows)) $(id).setAttribute('aria-checked', String(on[this.rows[id]]));
+  },
+  toggle(name) {
+    if (name === 'sound') Game.toggleSound();
+    else { Store.data.settings[name] = !Prefs[name]; Store.flush(); }
+    Sound.pick(); this.show();
+  },
+  code(mode) {
+    const out = mode === 'export', t = $('cText');
+    $('cTitle').textContent = out ? 'Spielstand sichern' : 'Spielstand laden';
+    $('cInfo').textContent = out ? 'Kopiere diesen Code und bewahre ihn auf. Er enthält deinen ganzen Fortschritt.' : 'Füge einen gesicherten Code ein. Dein jetziger Fortschritt wird dabei ersetzt.';
+    t.value = out ? Store.write() : ''; t.readOnly = out;
+    $('bCodeOk').textContent = out ? 'Kopieren' : 'Laden';
+    $('bCodeOk').onclick = () => out ? this.copy(t) : this.restore(t.value);
+    $('vCode').classList.add('on'); t.focus({ preventScroll: true }); if (out) t.select();
+  },
+  async copy(t) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(t.value); ok = true; } catch (e) { t.select(); try { ok = document.execCommand('copy'); } catch (x) { ok = false; } }
+    toast(ok ? 'Code kopiert.' : 'Kopieren nicht möglich. Markiere den Code und kopiere ihn von Hand.');
+  },
+  restore(text) {
+    const d = Store.readCode(text);
+    if (!d) { toast('Das ist kein gültiger Spielstand-Code.'); return; }
+    this.replace(d); $('vCode').classList.remove('on');
+    toast('Spielstand geladen: Level ' + d.current.level + '.');
+  },
+  replace(d) { Store.data = d; Store.flush(); Sound.on = d.sound; Overview.count = 0; Game.load(); this.show(); },
+  async wipe() {
+    if (!await Ask.open('Fortschritt löschen?', 'Alle Level, Sterne und Einstellungen gehen verloren. Das lässt sich nicht rückgängig machen.', 'Löschen')) return;
+    this.replace(Store.fresh()); toast('Der Fortschritt ist gelöscht.');
+  }
+};
+
+/* Symbole auf den Schichten, damit Farben auch ohne Farbsehen unterscheidbar sind */
+const SYMBOLS = [
+  'M5 0A5 5 0 1 1-5 0A5 5 0 1 1 5 0Z',
+  'M0-6L6 5H-6Z',
+  'M-5-5H5V5H-5Z',
+  'M0-7L6 0L0 7L-6 0Z',
+  'M0-7L1.8-2.300L6.700-2.200L2.800.9L4.100 5.700L0 2.900L-4.100 5.700L-2.800.9L-6.700-2.200L-1.800-2.300Z',
+  'M-2-6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z',
+  'M0 6C-10-1-5-7 0-2.500C5-7 10-1 0 6Z',
+  'M-7-2.200H7V2.200H-7Z',
+  'M-6-3.500L-3.500-6L0-2.500L3.500-6L6-3.500L2.500 0L6 3.500L3.500 6L0 2.500L-3.500 6L-6 3.500L-2.500 0Z',
+  'M2-6A6.200 6.200 0 1 0 2 6A7.500 7.500 0 0 1 2-6Z'
+].map(d => new Path2D(d));
 
 /* =====================================================================
    ENGINE-API  –  window.WaterSort
@@ -1211,7 +1722,7 @@ const Api = {
     const busy = [];
     glasses.forEach((g, i) => { if (g.role) busy.push(i); });
     return {
-      level: Game.free === 'position' ? null : Game.level, mode: Game.free ? 'free' : 'campaign', capacity: CAP,
+      level: Game.free === 'position' ? null : Game.level, mode: Game.free === 'replay' ? 'replay' : Game.free ? 'free' : 'campaign', par: Game.par || null, capacity: CAP,
       tubes: Game.tubes.map(t => t.slice()), position: Position.write(Game.tubes),
       moves: Game.hist.length, history: Game.hist.map(m => ({ from: m.a, to: m.b, amount: m.n })),
       busy, won: Game.won, stuck: !Game.won && !Logic.hasMoves(Game.tubes), engine: Game.engine
@@ -1241,6 +1752,7 @@ const Api = {
   move(from, to) {
     const err = this.why(from, to);
     if (err) return Promise.reject(err);
+    Screens.play1();
     Game.assisted(); Game.drop(); finishTransfers();
     const amount = Logic.amount(Game.tubes, from, to);
     return new Promise((done, fail) => {
@@ -1256,9 +1768,10 @@ const Api = {
     return { status: r.status, moves: r.path.map(m => ({ from: m.a, to: m.b, amount: m.n })), nodes: r.nodes, ms: Math.round(performance.now() - t) };
   },
   load(level) {
-    if (level === undefined) { Game.load(); return this.state(); }
-    if (!Number.isInteger(level) || level < 1 || level >= 1e6) throw new WaterSortError('bad-argument', 'Das Level muss eine ganze Zahl ab 1 sein.');
+    if (level === undefined) { Game.load(); Screens.play1(); return this.state(); }
+    if (!Number.isInteger(level) || level < 1 || level > LEVEL_MAX) throw new WaterSortError('bad-argument', 'Das Level muss eine ganze Zahl von 1 bis ' + LEVEL_MAX + ' sein.');
     Game.open({ level, free: 'level' });
+    Screens.play1();
     return this.state();
   },
   loadPosition(text) {
@@ -1266,6 +1779,7 @@ const Api = {
     try { tubes = Position.read(text); } catch (e) { throw new WaterSortError('bad-position', e.message); }
     if (Logic.won(tubes)) throw new WaterSortError('bad-position', 'Diese Stellung ist schon gelöst.');
     Game.open({ level: 1, free: 'position', tubes });
+    Screens.play1();
     return this.state();
   },
   next() {
@@ -1319,6 +1833,7 @@ const Runner = {
       timeout: numberIn(o.timeout, 10000, 50, 120000), delay: numberIn(o.delay, 120, 0, 10000)
     };
     this.stop('replaced');
+    Screens.play1();
     run.finished = new Promise(done => { run.finish = done; });
     this.cur = run;
     Game.drop(); Game.ui();
@@ -1391,23 +1906,13 @@ async function autoplay(options) {
 }
 
 /* Externe Engine per WebSocket, nur auf dem eigenen Rechner. */
-function askPermission(url) {
-  return new Promise(done => {
-    if (askPermission.cancel) askPermission.cancel();
-    const end = ok => { askPermission.cancel = null; $('vAsk').classList.remove('on'); $('bAskYes').onclick = $('bAskNo').onclick = null; done(ok); };
-    askPermission.cancel = () => end(false);
-    $('aText').textContent = 'Das Programm unter ' + url + ' darf dann den Spielstand lesen und Züge machen.';
-    $('bAskYes').onclick = () => end(true); $('bAskNo').onclick = () => end(false);
-    $('vAsk').classList.add('on'); $('bAskNo').focus({ preventScroll: true });
-  });
-}
 async function connectEngine(address, options) {
   let u;
   try { u = new URL(address); } catch (e) { throw new WaterSortError('bad-address', 'Beispiel für eine Adresse: ws://127.0.0.1:8765'); }
   if (u.protocol !== 'ws:' || !['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname) || u.username || u.password)
     throw new WaterSortError('bad-address', 'Erlaubt sind nur Programme auf diesem Rechner, z. B. ws://127.0.0.1:8765');
   const timeout = numberIn((options || {}).timeout, 10000, 50, 120000);
-  if (!await askPermission(u.host)) throw new WaterSortError('denied', 'Die Verbindung wurde abgelehnt.');
+  if (!await Ask.open('Engine verbinden?', 'Das Programm unter ' + u.host + ' darf dann den Spielstand lesen und Züge machen.', 'Verbinden', 'Ablehnen')) throw new WaterSortError('denied', 'Die Verbindung wurde abgelehnt.');
 
   const ws = new WebSocket(u.href);
   let pending = null, id = 0, run = null, open = false;
@@ -1481,26 +1986,27 @@ const ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/
 
 const Game = {
   level: 1, tubes: [], start: [], hist: [], extra: false, sel: -1, hint: null, plan: null, won: false, queue: [], timer: 0,
-  free: '',            // '' = eigener Fortschritt, 'level' oder 'position' = frei geladen, wird nicht gespeichert
+  free: '',            // '' = eigener Fortschritt, 'replay' = altes Level nochmals, 'level' oder 'position' = frei geladen
   engine: false,       // API oder Engine war beteiligt
-  session: 0, stuckAt: '',
+  par: 0, boss: false, formula: LEVEL_FORMULA, session: 0, stuckAt: '',
 
   load() {                                                // zurück zum gespeicherten Fortschritt
     const c = Store.data.current;
-    this.open({ level: c.level, extra: c.extra, moves: c.moves, engine: c.engine });
+    this.open(c);
   },
   save() {
     if (!this.free) {
       Store.data.current = this.won
-        ? { level: this.level + 1, extra: false, moves: [], engine: false }
-        : { level: this.level, extra: this.extra, moves: this.hist.map(m => [m.a, m.b]), engine: this.engine };
+        ? Store.begin(this.level + 1)
+        : { level: this.level, formula: this.formula, extra: this.extra, moves: this.hist.map(m => [m.a, m.b]), engine: this.engine };
     }
     Store.data.sound = Sound.on;
     Store.flush();
   },
   open(o) {
     this.level = o.level; this.free = o.free || ''; this.engine = !!o.engine;
-    this.start = o.tubes || makeLevel(o.level);
+    const made = o.tubes ? { tubes: o.tubes, par: 0, boss: false } : Levels.get(o.level, o.formula);
+    this.start = made.tubes; this.par = made.par; this.boss = made.boss; this.formula = o.formula === 1 ? 1 : LEVEL_FORMULA;
     if (o.extra) this.start.push([]);
     this.extra = !!o.extra || this.start.length >= Position.MAX_GLASSES;
     this.reset();
@@ -1514,9 +2020,13 @@ const Game = {
     this.save(); this.ui();
     Bus.emit('levelStart', { level: this.free === 'position' ? null : this.level, position: Position.write(this.tubes) });
     if (this.won) this.onIdle(); else this.checkStuck();
+    if (!o.tubes) Levels.prefetch(o.level + 1);
   },
-  next() { confetti = []; if (this.free) this.load(); else this.open({ level: this.level + 1 }); },
-  title() { return this.free === 'position' ? 'Eigene Stellung' : this.free ? 'Freies Level ' + this.level : 'Level ' + this.level; },
+  next() {
+    confetti = [];
+    if (this.free === 'replay' && this.level + 1 < Store.data.current.level) this.open({ level: this.level + 1, free: 'replay' }); else this.load();
+  },
+  title() { return this.free === 'position' ? 'Eigene Stellung' : (this.free === 'level' ? 'Freies ' : '') + (this.boss ? 'Boss-Level ' : 'Level ') + this.level; },
   key() { return this.session + '/' + Position.write(this.tubes); },
   calm() { return !pours.length && !this.queue.length; },
   assisted() { if (!this.engine && !this.won) { this.engine = true; this.save(); } },
@@ -1532,11 +2042,13 @@ const Game = {
     for (const p of open) p.onCancel();
     glasses = this.tubes.map(newGlass);
     layout(true);
-    if (intro) glasses.forEach((g, i) => { g.alpha = 0; g.delay = i * .025; g.by = g.y = g.oy = g.hy - 34; });
+    if (intro && !Prefs.calm) glasses.forEach((g, i) => { g.alpha = 0; g.delay = i * .025; g.by = g.y = g.oy = g.hy - 34; });
   },
   ui() {
     $('tLevel').textContent = this.title();
-    $('bNext').textContent = this.free ? 'Zurück zu Level ' + Store.data.current.level : 'Nächstes Level';
+    $('bNext').textContent = this.free && this.free !== 'replay' ? 'Zurück zu Level ' + Store.data.current.level : 'Nächstes Level';
+    $('tLevel').classList.toggle('boss', this.boss);
+    document.body.dataset.boss = String(this.boss);
     $('bEngine').hidden = !Runner.cur;
     $('tEngine').textContent = Runner.cur ? Runner.cur.name : '';
     $('tMoves').textContent = 'Züge: ' + this.hist.length;
@@ -1574,7 +2086,7 @@ const Game = {
     Logic.move(this.tubes, a, b, n);
     this.hist.push({ a, b, n });
     this.won = Logic.won(this.tubes);
-    if (this.won && !this.free) Store.result(this.level, this.hist.length, this.engine);
+    if (this.won && (!this.free || this.free === 'replay')) Store.result(this.level, this.hist.length, this.par, this.engine);
     this.save(); this.ui();
     const info = { from: a, to: b, amount: n, color: c, by: by || 'player' };
     startPour(a, b, c, n, p => {
@@ -1588,7 +2100,7 @@ const Game = {
   celebrate(g, c) {
     g.cork = 1; g.corkY = -46; g.corkV = 0;
     Sound.cling();
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 26 && Prefs.effects; i++) {
       const w = rand(-2.7, -.45), v = rand(70, 240);
       sparks.push({ g, x: rand(-14, 14), y: rand(-8, 4), vx: Math.cos(w) * v, vy: Math.sin(w) * v, r: rand(1.4, 3.4), t: 0, life: rand(.5, 1.05), col: i % 3 ? LIGHT[c] : '#fff3c4' });
     }
@@ -1599,8 +2111,12 @@ const Game = {
       Bus.emit('win', { level: this.free === 'position' ? null : this.level, moves: this.hist.length, engine: this.engine });
       if (!this.won || pours.length) return;              // ein Empfänger hat schon weitergeschaltet
       this.timer = setTimeout(() => {
-        const n = this.hist.length;
-        $('wText').textContent = this.title() + ' in ' + n + (n === 1 ? ' Zug' : ' Zügen') + (this.engine ? ' mit Engine' : '') + ' gelöst.';
+        if (Screens.now !== 'game') return;
+        const n = this.hist.length, st = this.par ? Store.stars(n, this.par) : 0;
+        $('wStars').textContent = '★'.repeat(st) + '☆'.repeat(st ? 3 - st : 0); $('wStars').hidden = !st;
+        $('wStars').setAttribute('aria-label', st + ' von 3 Sternen');
+        $('vPause').classList.remove('on');
+        $('wText').textContent = this.title() + ' in ' + n + (n === 1 ? ' Zug' : ' Zügen') + (this.engine ? ' mit Engine' : '') + ' gelöst.' + (st && st < 3 ? ' 3 Sterne gibt es bis ' + Math.ceil(this.par * 1.05) + ' Züge.' : '');
         $('vWin').classList.add('on'); $('bNext').focus({ preventScroll: true });
         Sound.win(); burstConfetti();
       }, 650);
@@ -1614,7 +2130,7 @@ const Game = {
     if (this.won || pours.length || Logic.hasMoves(this.tubes)) return;
     $('bStuckUndo').style.display = this.hist.length ? '' : 'none';
     $('bStuckExtra').style.display = this.extra ? 'none' : '';
-    $('vStuck').classList.add('on');
+    if (Screens.now === 'game') $('vStuck').classList.add('on');
     if (this.stuckAt !== this.key()) { this.stuckAt = this.key(); Bus.emit('stuck', { position: Position.write(this.tubes), moves: this.hist.length }); }
   },
   whenIdle(name, fn) {
@@ -1679,6 +2195,10 @@ const Game = {
     Sound.pick();
   },
   thinking: false,
+  giveUp() {                                              // kostenlos: Level beginnt beim nächsten Mal von vorn
+    if (!this.free) Store.data.current = Store.begin(this.level);
+    this.load(); Screens.go('levels');
+  },
   toggleSound() { Sound.on = !Sound.on; if (Sound.on) Sound.unlock(); this.save(); this.ui(); }
 };
 
@@ -1692,6 +2212,8 @@ function toast(text) {
 canvas.addEventListener('pointerdown', e => {
   if (e.button) return;
   e.preventDefault();
+  if (Screens.now === 'menu') { Menu.tap(e.clientX, e.clientY); return; }
+  if (Screens.now !== 'game') return;
   const x = e.clientX / view.s, y = e.clientY / view.s;
   let best = -1, dist = 1e9;
   glasses.forEach((g, i) => {
@@ -1710,9 +2232,31 @@ $('bSound').onclick = () => Game.toggleSound();
 $('bNext').onclick = () => { if (!Game.won || !$('vWin').classList.contains('on')) return; Game.next(); };
 $('bEngine').onclick = () => Runner.stop('stopped');
 window.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (Game.hist.length && !Game.won) Game.undo(); }
+  if (Screens.now === 'game' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (Game.hist.length && !Game.won) Game.undo(); }
 });
-window.addEventListener('resize', () => layout(true));
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (Ask.cancel) Ask.cancel();
+  else if ($('vCode').classList.contains('on')) $('vCode').classList.remove('on');
+  else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
+  else Screens.back();
+});
+window.addEventListener('resize', () => { layout(true); if (Screens.now === 'menu') Menu.layout(); if (Screens.now === 'levels') Overview.show(); });
+
+$('bPlay').onclick = () => Screens.play();
+$('bLevels').onclick = () => Screens.go('levels');
+$('bSettings').onclick = $('bPauseSettings').onclick = () => Screens.go('settings');
+$('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
+$('lvList').addEventListener('scroll', () => Overview.draw(), { passive: true });
+$('bPause').onclick = () => Screens.pause(true);
+$('bResume').onclick = () => Screens.pause(false);
+$('bGiveUp').onclick = () => Game.giveUp();
+$('bHome').onclick = $('bWinHome').onclick = () => Screens.home();
+for (const id of Object.keys(Settings.rows)) $(id).onclick = () => Settings.toggle(Settings.rows[id]);
+$('bExport').onclick = () => Settings.code('export');
+$('bImport').onclick = () => Settings.code('import');
+$('bWipe').onclick = () => Settings.wipe();
+$('bCodeNo').onclick = () => $('vCode').classList.remove('on');
 
 /* Hauptschleife: fester Zeitschritt mit Akkumulator */
 let last = 0, acc = 0, lastFrame = 0, lastBack = 0;
@@ -1749,6 +2293,7 @@ setInterval(() => {
 Store.load();
 Sound.on = Store.data.sound;
 Game.load();
+Screens.init();
 requestAnimationFrame(t => { last = t; frame(t); });
 
 })();

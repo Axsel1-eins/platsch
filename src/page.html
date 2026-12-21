@@ -18,7 +18,10 @@
     <div class="moves" id="tMoves">Züge: 0</div>
   </div>
   <button id="bEngine" type="button" hidden aria-label="Engine stoppen"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span id="tEngine"></span></button>
+  <div class="right">
   <button id="bSound" type="button" aria-label="Ton ausschalten"></button>
+  <button id="bPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
+  </div>
 </header>
 
 <footer>
@@ -28,13 +31,45 @@
   <button class="tool" id="bExtra" type="button"><svg viewBox="0 0 24 24"><path d="M5 3h8M6.500 3v14a2.500 2.500 0 0 0 5 0V3"/><path d="M18 8v6M15 11h6"/></svg>Extra-Glas</button>
 </footer>
 
+<main class="screen" id="sMenu" hidden>
+  <div id="menuCol">
+    <h1>Water Sort <span>Puzzle</span></h1>
+    <div id="menuGap"></div>
+    <nav>
+      <button class="big" id="bPlay" type="button"><b id="tPlay">Spielen</b><small id="tPlaySub"></small></button>
+      <button class="wideb" id="bLevels" type="button">Levelübersicht</button>
+      <button class="wideb" id="bSettings" type="button">Einstellungen</button>
+    </nav>
+  </div>
+</main>
+
+<main class="screen sheet" id="sLevels" hidden>
+  <div class="bar"><button class="back" id="bLvBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Levelübersicht</h2><div class="sum" aria-label="Sterne gesamt">★ <span id="lvStars">0</span></div></div>
+  <div id="lvList"><div id="lvGrid"></div></div>
+</main>
+
+<main class="screen sheet" id="sSettings" hidden>
+  <div class="bar"><button class="back" id="bSetBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Einstellungen</h2></div>
+  <div class="opts">
+    <button class="opt" id="oSound" type="button" role="switch"><span>Ton</span><i></i></button>
+    <button class="opt" id="oEffects" type="button" role="switch"><span>Effekte<small>Spritzer, Blasen, Funken und Konfetti</small></span><i></i></button>
+    <button class="opt" id="oCalm" type="button" role="switch"><span>Weniger Bewegung<small>Ruhiger Hintergrund, kein Konfetti</small></span><i></i></button>
+    <button class="opt" id="oSymbols" type="button" role="switch"><span>Farbsymbole<small>Jede Farbe bekommt ein eigenes Zeichen</small></span><i></i></button>
+    <h3>Spielstand</h3>
+    <button class="opt plain" id="bExport" type="button">Sichern</button>
+    <button class="opt plain" id="bImport" type="button">Laden</button>
+    <button class="opt plain danger" id="bWipe" type="button">Fortschritt löschen</button>
+  </div>
+</main>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <div class="veil" id="vWin" role="dialog" aria-modal="true" aria-labelledby="wTitle">
   <div class="card">
     <h2 id="wTitle">Geschafft!</h2>
+    <div class="stars" id="wStars" role="img"></div>
     <p id="wText"></p>
-    <div class="row"><button class="main" id="bNext" type="button">Nächstes Level</button></div>
+    <div class="row"><button class="main" id="bNext" type="button">Nächstes Level</button><button id="bWinHome" type="button">Startmenü</button></div>
   </div>
 </div>
 
@@ -47,6 +82,28 @@
       <button id="bStuckRestart" type="button">Neustart</button>
       <button id="bStuckExtra" type="button">Extra-Glas nehmen</button>
     </div>
+  </div>
+</div>
+
+<div class="veil" id="vPause" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="card">
+    <h2 id="pTitle">Pause</h2>
+    <p id="tPause"></p>
+    <div class="row col">
+      <button class="main" id="bResume" type="button">Fortsetzen</button>
+      <button id="bPauseSettings" type="button">Einstellungen</button>
+      <button id="bGiveUp" type="button">Aufgeben<small>Level später von vorn beginnen</small></button>
+      <button id="bHome" type="button">Startmenü</button>
+    </div>
+  </div>
+</div>
+
+<div class="veil" id="vCode" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="card">
+    <h2 id="cTitle"></h2>
+    <p id="cInfo"></p>
+    <textarea id="cText" rows="5" spellcheck="false" autocomplete="off" aria-label="Spielstand-Code"></textarea>
+    <div class="row"><button class="main" id="bCodeOk" type="button"></button><button id="bCodeNo" type="button">Schließen</button></div>
   </div>
 </div>
 

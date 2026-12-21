@@ -304,7 +304,7 @@ function stepPourFlow(p) {
     if (p.t > 7) q = QMAX;                                // Notausgang, falls der Pegel die Kante nie erreichen sollte
     if (q > 0) {
       let dv = q * DT / UNIT;
-      if (dv >= p.left - 1e-9) dv = p.left;
+      if (dv >= p.left - 1e-6) dv = p.left;                 // größer als die Grenze, ab der eine leere Schicht verschwindet
       const top = A.layers[A.layers.length - 1];
       top.v -= dv; p.left -= dv;
       if (top.v < 1e-7) A.layers.pop();
@@ -355,11 +355,12 @@ function land(p, q) {
   kick(B, q.x, -rand(6, 24) * f);
   B.phiV += p.dir * rand(-.10, .16) * f;
   const y = surfaceY(B, q.x);
-  if (Math.random() < .34 * f + .04 && B.drops.length < 26) {
+  const fx = Prefs.effects;
+  if (fx && Math.random() < .34 * f + .04 && B.drops.length < 26) {
     const vmax = Math.sqrt(2 * GRAV * Math.max(1, y - 14));
     B.drops.push({ x: clamp(q.x + rand(-2, 2), -R + 3, R - 3), y: y - 2.5, vx: rand(-95, 95), vy: -Math.min(vmax, rand(70, 300)), r: rand(.8, 2), c: p.c });
   }
-  if (Math.random() < .2 * f && B.bubbles.length < 16 && volume(B) > .15)
+  if (fx && Math.random() < .2 * f && B.bubbles.length < 16 && volume(B) > .15)
     B.bubbles.push({ x: q.x + rand(-4, 4), y: y + 5, v: rand(70, 210), up: rand(38, 75), r: rand(.8, 2.3), t: 0, f: rand(0, 6) });
   p.glug += q.dv;
   if (p.glug > .085) { p.glug = rand(-.02, .02); Sound.glug(volume(B) / CAP); }
@@ -381,6 +382,7 @@ function finishTransfers() { for (const m of transfers) m.done(); transfers = []
 
 function physicsStep() {
   stepNo++;
+  if (Screens.now === 'menu') Menu.step();
   for (const g of glasses) { g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe; }
   for (const g of glasses) if (g.role !== 'src') stepIdle(g);
   for (const p of pours) stepPourPose(p);

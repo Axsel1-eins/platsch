@@ -64,7 +64,7 @@ test('Autoplay löst, schaltet weiter und merkt sich die Hilfe', async t => {
   const r = await WS.autoplay({ delay: 0 });
   assert.equal(r.status, 'won'); assert.equal(count('win'), 1); assert.equal(count('tubeDone'), 3);
   assert.equal(count('move'), r.moves); assert.equal(count('pourEnd'), r.moves);
-  assert.deepEqual(g.T.Store.data.results[1], { moves: r.moves, engine: true });
+  assert.equal(g.T.Store.data.results[1].moves, r.moves); assert.equal(g.T.Store.data.results[1].engine, true);
   WS.next(); assert.equal(WS.state().level, 2);
   WS.loadPosition('4:0101/1010');
   assert.equal((await WS.solve()).status, 'unsolvable'); assert.ok(WS.state().stuck);

@@ -6,26 +6,27 @@ const ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/
 
 const Game = {
   level: 1, tubes: [], start: [], hist: [], extra: false, sel: -1, hint: null, plan: null, won: false, queue: [], timer: 0,
-  free: '',            // '' = eigener Fortschritt, 'level' oder 'position' = frei geladen, wird nicht gespeichert
+  free: '',            // '' = eigener Fortschritt, 'replay' = altes Level nochmals, 'level' oder 'position' = frei geladen
   engine: false,       // API oder Engine war beteiligt
-  session: 0, stuckAt: '',
+  par: 0, boss: false, formula: LEVEL_FORMULA, session: 0, stuckAt: '',
 
   load() {                                                // zurück zum gespeicherten Fortschritt
     const c = Store.data.current;
-    this.open({ level: c.level, extra: c.extra, moves: c.moves, engine: c.engine });
+    this.open(c);
   },
   save() {
     if (!this.free) {
       Store.data.current = this.won
-        ? { level: this.level + 1, extra: false, moves: [], engine: false }
-        : { level: this.level, extra: this.extra, moves: this.hist.map(m => [m.a, m.b]), engine: this.engine };
+        ? Store.begin(this.level + 1)
+        : { level: this.level, formula: this.formula, extra: this.extra, moves: this.hist.map(m => [m.a, m.b]), engine: this.engine };
     }
     Store.data.sound = Sound.on;
     Store.flush();
   },
   open(o) {
     this.level = o.level; this.free = o.free || ''; this.engine = !!o.engine;
-    this.start = o.tubes || makeLevel(o.level);
+    const made = o.tubes ? { tubes: o.tubes, par: 0, boss: false } : Levels.get(o.level, o.formula);
+    this.start = made.tubes; this.par = made.par; this.boss = made.boss; this.formula = o.formula === 1 ? 1 : LEVEL_FORMULA;
     if (o.extra) this.start.push([]);
     this.extra = !!o.extra || this.start.length >= Position.MAX_GLASSES;
     this.reset();
@@ -39,9 +40,13 @@ const Game = {
     this.save(); this.ui();
     Bus.emit('levelStart', { level: this.free === 'position' ? null : this.level, position: Position.write(this.tubes) });
     if (this.won) this.onIdle(); else this.checkStuck();
+    if (!o.tubes) Levels.prefetch(o.level + 1);
   },
-  next() { confetti = []; if (this.free) this.load(); else this.open({ level: this.level + 1 }); },
-  title() { return this.free === 'position' ? 'Eigene Stellung' : this.free ? 'Freies Level ' + this.level : 'Level ' + this.level; },
+  next() {
+    confetti = [];
+    if (this.free === 'replay' && this.level + 1 < Store.data.current.level) this.open({ level: this.level + 1, free: 'replay' }); else this.load();
+  },
+  title() { return this.free === 'position' ? 'Eigene Stellung' : (this.free === 'level' ? 'Freies ' : '') + (this.boss ? 'Boss-Level ' : 'Level ') + this.level; },
   key() { return this.session + '/' + Position.write(this.tubes); },
   calm() { return !pours.length && !this.queue.length; },
   assisted() { if (!this.engine && !this.won) { this.engine = true; this.save(); } },
@@ -57,11 +62,13 @@ const Game = {
     for (const p of open) p.onCancel();
     glasses = this.tubes.map(newGlass);
     layout(true);
-    if (intro) glasses.forEach((g, i) => { g.alpha = 0; g.delay = i * .025; g.by = g.y = g.oy = g.hy - 34; });
+    if (intro && !Prefs.calm) glasses.forEach((g, i) => { g.alpha = 0; g.delay = i * .025; g.by = g.y = g.oy = g.hy - 34; });
   },
   ui() {
     $('tLevel').textContent = this.title();
-    $('bNext').textContent = this.free ? 'Zurück zu Level ' + Store.data.current.level : 'Nächstes Level';
+    $('bNext').textContent = this.free && this.free !== 'replay' ? 'Zurück zu Level ' + Store.data.current.level : 'Nächstes Level';
+    $('tLevel').classList.toggle('boss', this.boss);
+    document.body.dataset.boss = String(this.boss);
     $('bEngine').hidden = !Runner.cur;
     $('tEngine').textContent = Runner.cur ? Runner.cur.name : '';
     $('tMoves').textContent = 'Züge: ' + this.hist.length;
@@ -99,7 +106,7 @@ const Game = {
     Logic.move(this.tubes, a, b, n);
     this.hist.push({ a, b, n });
     this.won = Logic.won(this.tubes);
-    if (this.won && !this.free) Store.result(this.level, this.hist.length, this.engine);
+    if (this.won && (!this.free || this.free === 'replay')) Store.result(this.level, this.hist.length, this.par, this.engine);
     this.save(); this.ui();
     const info = { from: a, to: b, amount: n, color: c, by: by || 'player' };
     startPour(a, b, c, n, p => {
@@ -113,7 +120,7 @@ const Game = {
   celebrate(g, c) {
     g.cork = 1; g.corkY = -46; g.corkV = 0;
     Sound.cling();
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 26 && Prefs.effects; i++) {
       const w = rand(-2.7, -.45), v = rand(70, 240);
       sparks.push({ g, x: rand(-14, 14), y: rand(-8, 4), vx: Math.cos(w) * v, vy: Math.sin(w) * v, r: rand(1.4, 3.4), t: 0, life: rand(.5, 1.05), col: i % 3 ? LIGHT[c] : '#fff3c4' });
     }
@@ -124,8 +131,12 @@ const Game = {
       Bus.emit('win', { level: this.free === 'position' ? null : this.level, moves: this.hist.length, engine: this.engine });
       if (!this.won || pours.length) return;              // ein Empfänger hat schon weitergeschaltet
       this.timer = setTimeout(() => {
-        const n = this.hist.length;
-        $('wText').textContent = this.title() + ' in ' + n + (n === 1 ? ' Zug' : ' Zügen') + (this.engine ? ' mit Engine' : '') + ' gelöst.';
+        if (Screens.now !== 'game') return;
+        const n = this.hist.length, st = this.par ? Store.stars(n, this.par) : 0;
+        $('wStars').textContent = '★'.repeat(st) + '☆'.repeat(st ? 3 - st : 0); $('wStars').hidden = !st;
+        $('wStars').setAttribute('aria-label', st + ' von 3 Sternen');
+        $('vPause').classList.remove('on');
+        $('wText').textContent = this.title() + ' in ' + n + (n === 1 ? ' Zug' : ' Zügen') + (this.engine ? ' mit Engine' : '') + ' gelöst.' + (st && st < 3 ? ' 3 Sterne gibt es bis ' + Math.ceil(this.par * 1.05) + ' Züge.' : '');
         $('vWin').classList.add('on'); $('bNext').focus({ preventScroll: true });
         Sound.win(); burstConfetti();
       }, 650);
@@ -139,7 +150,7 @@ const Game = {
     if (this.won || pours.length || Logic.hasMoves(this.tubes)) return;
     $('bStuckUndo').style.display = this.hist.length ? '' : 'none';
     $('bStuckExtra').style.display = this.extra ? 'none' : '';
-    $('vStuck').classList.add('on');
+    if (Screens.now === 'game') $('vStuck').classList.add('on');
     if (this.stuckAt !== this.key()) { this.stuckAt = this.key(); Bus.emit('stuck', { position: Position.write(this.tubes), moves: this.hist.length }); }
   },
   whenIdle(name, fn) {
@@ -204,6 +215,10 @@ const Game = {
     Sound.pick();
   },
   thinking: false,
+  giveUp() {                                              // kostenlos: Level beginnt beim nächsten Mal von vorn
+    if (!this.free) Store.data.current = Store.begin(this.level);
+    this.load(); Screens.go('levels');
+  },
   toggleSound() { Sound.on = !Sound.on; if (Sound.on) Sound.unlock(); this.save(); this.ui(); }
 };
 
@@ -217,6 +232,8 @@ function toast(text) {
 canvas.addEventListener('pointerdown', e => {
   if (e.button) return;
   e.preventDefault();
+  if (Screens.now === 'menu') { Menu.tap(e.clientX, e.clientY); return; }
+  if (Screens.now !== 'game') return;
   const x = e.clientX / view.s, y = e.clientY / view.s;
   let best = -1, dist = 1e9;
   glasses.forEach((g, i) => {
@@ -235,9 +252,31 @@ $('bSound').onclick = () => Game.toggleSound();
 $('bNext').onclick = () => { if (!Game.won || !$('vWin').classList.contains('on')) return; Game.next(); };
 $('bEngine').onclick = () => Runner.stop('stopped');
 window.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (Game.hist.length && !Game.won) Game.undo(); }
+  if (Screens.now === 'game' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (Game.hist.length && !Game.won) Game.undo(); }
 });
-window.addEventListener('resize', () => layout(true));
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (Ask.cancel) Ask.cancel();
+  else if ($('vCode').classList.contains('on')) $('vCode').classList.remove('on');
+  else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
+  else Screens.back();
+});
+window.addEventListener('resize', () => { layout(true); if (Screens.now === 'menu') Menu.layout(); if (Screens.now === 'levels') Overview.show(); });
+
+$('bPlay').onclick = () => Screens.play();
+$('bLevels').onclick = () => Screens.go('levels');
+$('bSettings').onclick = $('bPauseSettings').onclick = () => Screens.go('settings');
+$('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
+$('lvList').addEventListener('scroll', () => Overview.draw(), { passive: true });
+$('bPause').onclick = () => Screens.pause(true);
+$('bResume').onclick = () => Screens.pause(false);
+$('bGiveUp').onclick = () => Game.giveUp();
+$('bHome').onclick = $('bWinHome').onclick = () => Screens.home();
+for (const id of Object.keys(Settings.rows)) $(id).onclick = () => Settings.toggle(Settings.rows[id]);
+$('bExport').onclick = () => Settings.code('export');
+$('bImport').onclick = () => Settings.code('import');
+$('bWipe').onclick = () => Settings.wipe();
+$('bCodeNo').onclick = () => $('vCode').classList.remove('on');
 
 /* Hauptschleife: fester Zeitschritt mit Akkumulator */
 let last = 0, acc = 0, lastFrame = 0, lastBack = 0;
@@ -274,4 +313,5 @@ setInterval(() => {
 Store.load();
 Sound.on = Store.data.sound;
 Game.load();
+Screens.init();
 requestAnimationFrame(t => { last = t; frame(t); });

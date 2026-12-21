@@ -40,13 +40,15 @@ Frei geladene Level und Stellungen ändern den gespeicherten Fortschritt nicht. 
 
 ```json
 {
-  "level": 8, "mode": "campaign", "capacity": 4,
+  "level": 8, "mode": "campaign", "par": 12, "capacity": 4,
   "tubes": [[0, 1, 1, 2], [2, 2], []],
   "position": "4:0112/22/",
   "moves": 3, "history": [{ "from": 1, "to": 2, "amount": 1 }],
   "busy": [], "won": false, "stuck": false, "engine": true
 }
 ```
+
+`mode` ist `campaign` (eigener Fortschritt), `replay` (geschafftes Level nochmals) oder `free` (über die API geladen). `par` ist die Lösungslänge des Solvers, nach ihr richten sich die Sterne; bei eigenen Stellungen ist sie `null`. Level gibt es von 1 bis 2.000.000.000.
 
 **Stellungstext:** `4:0011/1100//` heißt Kapazität 4, dann je Glas die Farbnummern von unten nach oben. Leere Abschnitte sind leere Gläser, hier also zwei. Erlaubt sind 2 bis 14 Gläser und die Farben 0 bis 9, jede Farbe mit einem Vielfachen von 4 Einheiten.
 

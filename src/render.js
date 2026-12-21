@@ -124,6 +124,7 @@ function paintBackground(w, h) {
 }
 
 const lvls = [];
+const NX = (nx, ny) => { let m = -Infinity; for (let i = 0; i < PN; i++) m = Math.max(m, PX[i] * nx + PY[i] * ny); return m; };   // tiefster Punkt
 function drawLiquid(g, nx, ny) {
   const n = g.layers.length;
   if (!n) return;
@@ -150,6 +151,20 @@ function drawLiquid(g, nx, ny) {
   // helle Oberfläche
   ctx.lineJoin = 'round';
   const thick = Math.min(3.2, sum * 20);
+  if (Prefs.symbols) {
+    for (let i = 0; i < n; i++) {
+      const lo = i ? lvls[i - 1] : NX(nx, ny), hi = lvls[i], v = g.layers[i].v, k = Math.max(1, Math.round(v)), size = Math.min(1, v * 1.3);
+      if (size < .3) continue;
+      for (let j = 0; j < k; j++) {
+        const d = lerp(hi, lo, (j + .5) / k);
+        chordAt(nx, ny, d);
+        const t = (chord.a + chord.b) / 2;
+        ctx.save(); ctx.translate(ux * t + nx * d, uy * t + ny * d); ctx.rotate(Math.atan2(uy, ux)); ctx.scale(size, size);
+        ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(20,8,45,.75)'; ctx.stroke(SYMBOLS[g.layers[i].c]);
+        ctx.fillStyle = '#fff'; ctx.fill(SYMBOLS[g.layers[i].c]); ctx.restore();
+      }
+    }
+  }
   ctx.beginPath(); crest(thick / 2); ctx.strokeStyle = LIGHT[g.layers[n - 1].c]; ctx.lineWidth = thick; ctx.stroke();
 }
 
@@ -269,9 +284,16 @@ function render(a) {
   ctx.drawImage(bg, 0, 0);
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   for (const m of motes) {
-    const y = ((m.y - clock * .006 * m.v) % 1 + 1) % 1;
+    const clock = Prefs.calm ? 0 : window.performance.now() / 1000, y = ((m.y - clock * .006 * m.v) % 1 + 1) % 1;
     ctx.fillStyle = 'rgba(205,190,255,' + (.10 + .09 * Math.sin(clock * m.v + m.f)) + ')';
     ctx.beginPath(); ctx.arc((m.x + .01 * Math.sin(clock * .3 * m.v + m.f)) * view.cw, y * view.ch, m.r * 1.6, 0, 7); ctx.fill();
+  }
+  if (Screens.now !== 'game') {
+    if (Screens.now !== 'menu') return;
+    const m = view.dpr * Menu.s;
+    ctx.setTransform(m, 0, 0, m, 0, 0);
+    for (const g of Menu.glasses) if (!g.off) drawGlass(g, a, -2);
+    return;
   }
   const k = view.dpr * view.s;
   ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -292,7 +314,7 @@ function render(a) {
 
 function burstConfetti() {
   confetti = [];
-  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, n = calm ? 0 : 150;
+  const n = Prefs.calm || !Prefs.effects ? 0 : 150;
   for (let i = 0; i < n; i++) {
     const side = i % 2, sp = rand(.55, 1.25) * Math.sqrt(view.ch) * 34;
     const w = side ? rand(-2.2, -1.75) : rand(-1.4, -.95);
