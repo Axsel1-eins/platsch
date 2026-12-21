@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d0f45">
+<title>Water Sort Puzzle</title>
+<style>
+  :root {
+    --ink: #f3efff;
+    --ink-soft: #b9aee6;
+    --panel: rgba(44, 28, 96, .72);
+    --line: rgba(190, 172, 255, .24);
+    --accent: #ffd23e;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #150c38; }
+  body {
+    position: fixed; inset: 0; color: var(--ink);
+    font-family: ui-rounded, "SF Pro Rounded", "Segoe UI Variable Display", "Segoe UI", Roboto, system-ui, sans-serif;
+    user-select: none; -webkit-user-select: none; overscroll-behavior: none;
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #game { touch-action: none; }
+  #confetti { pointer-events: none; z-index: 30; }
+  header, footer {
+    position: absolute; left: 0; right: 0; z-index: 5; display: flex; align-items: center;
+    pointer-events: none;
+    padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right));
+  }
+  header { top: 0; justify-content: space-between; padding-top: max(10px, env(safe-area-inset-top)); }
+  footer { bottom: 0; justify-content: center; gap: 8px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  header > *, footer > * { pointer-events: auto; }
+  .level { font-size: 24px; font-weight: 800; line-height: 1.1; }
+  .moves { font-size: 15px; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  button {
+    font: inherit; color: var(--ink); border: 1px solid var(--line); background: var(--panel);
+    border-radius: 14px; cursor: pointer; touch-action: manipulation;
+    transition: background .15s, transform .1s, opacity .2s;
+  }
+  button:hover { background: rgba(70, 47, 145, .85); }
+  button:active { transform: scale(.95); }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: .38; cursor: default; transform: none; }
+  button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+  #bSound { width: 46px; height: 46px; display: grid; place-items: center; }
+  .tool {
+    flex: 0 1 104px; min-width: 0; min-height: 56px; padding: 7px 4px 6px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 3px; font-size: clamp(11px, 3.4vw, 13px); font-weight: 650; white-space: nowrap;
+  }
+  .tool.waiting { border-color: var(--accent); color: var(--accent); }
+  #toast {
+    position: absolute; left: 50%; bottom: 96px; transform: translate(-50%, 12px); z-index: 12; max-width: min(92vw, 420px);
+    padding: 11px 18px; border-radius: 14px; background: rgba(28, 16, 68, .95); border: 1px solid var(--line);
+    font-size: 15px; font-weight: 600; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .veil {
+    position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px;
+    background: rgba(12, 6, 36, .5); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s;
+  }
+  .veil.on { opacity: 1; visibility: visible; }
+  .card {
+    width: min(100%, 350px); padding: 26px 24px 24px; text-align: center; border-radius: 24px;
+    background: linear-gradient(#3a2482, #271660); border: 1px solid rgba(200, 184, 255, .34);
+    box-shadow: 0 22px 60px rgba(5, 1, 25, .6); transform: translateY(14px) scale(.97); transition: transform .3s cubic-bezier(.2, 1.4, .5, 1);
+  }
+  .veil.on .card { transform: none; }
+  .card h2 { margin: 0 0 6px; font-size: 29px; font-weight: 800; text-wrap: balance; }
+  .card p { margin: 0 0 20px; font-size: 16px; line-height: 1.45; color: #d3c9f7; text-wrap: balance; }
+  .card .row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .card button { flex: 1 1 130px; min-height: 50px; padding: 0 14px; font-size: 16px; font-weight: 700; }
+  .card button.main { background: var(--accent); color: #2b1a02; border-color: transparent; }
+  .card button.main:hover { background: #ffdf70; }
+  @media (max-height: 480px) {
+    header { padding-top: max(5px, env(safe-area-inset-top)); }
+    .hud { display: flex; align-items: baseline; gap: 14px; }
+    .level { font-size: 19px; }
+    #bSound { width: 38px; height: 38px; border-radius: 11px; }
+    footer { padding-bottom: max(5px, env(safe-area-inset-bottom)); }
+    .tool { flex: 0 1 136px; flex-direction: row; min-height: 40px; gap: 7px; padding: 4px 8px; }
+    .tool svg { width: 18px; height: 18px; }
+    #toast { bottom: 56px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .card, #toast, .veil { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Spielfeld mit Reagenzgläsern"></canvas>
+
+<header>
+  <div class="hud">
+    <div class="level" id="tLevel">Level 1</div>
+    <div class="moves" id="tMoves">Züge: 0</div>
+  </div>
+  <button id="bSound" type="button" aria-label="Ton ausschalten"></button>
+</header>
+
+<footer>
+  <button class="tool" id="bUndo" type="button"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Rückgängig</button>
+  <button class="tool" id="bRestart" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 3v5h5"/></svg>Neustart</button>
+  <button class="tool" id="bHint" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M8.5 15c0-2-2.5-3-2.5-6.500a6 6 0 0 1 12 0C18 12 15.500 13 15.500 15z"/></svg>Tipp</button>
+  <button class="tool" id="bExtra" type="button"><svg viewBox="0 0 24 24"><path d="M5 3h8M6.500 3v14a2.500 2.500 0 0 0 5 0V3"/><path d="M18 8v6M15 11h6"/></svg>Extra-Glas</button>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="veil" id="vWin" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+  <div class="card">
+    <h2 id="wTitle">Geschafft!</h2>
+    <p id="wText"></p>
+    <div class="row"><button class="main" id="bNext" type="button">Nächstes Level</button></div>
+  </div>
+</div>
+
+<div class="veil" id="vStuck" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="card">
+    <h2 id="sTitle">Kein Zug mehr möglich</h2>
+    <p>Nimm Züge zurück oder beginne das Level von vorn.</p>
+    <div class="row">
+      <button class="main" id="bStuckUndo" type="button">Rückgängig</button>
+      <button id="bStuckRestart" type="button">Neustart</button>
+      <button id="bStuckExtra" type="button">Extra-Glas nehmen</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+(function () {
+'use strict';
+
+/* =====================================================================
+   1. SPIELLOGIK  –  alleinige Wahrheit über den Spielstand
+   Ein Glas ist ein Array von Farbnummern, Index 0 = unten.
+   ===================================================================== */
+const CAP = 4;
+
+const Logic = {
+  run(t) {                                   // Länge des obersten Farbblocks
+    let n = 0;
+    for (let i = t.length - 1; i >= 0 && t[i] === t[t.length - 1]; i--) n++;
+    return n;
+  },
+  done(t) { return t.length === CAP && Logic.run(t) === CAP; },
+  won(tubes) { return tubes.every(t => t.length === 0 || Logic.done(t)); },
+  amount(tubes, a, b) {                      // 0 = Zug ungültig
+    const A = tubes[a], B = tubes[b];
+    if (a === b || !A || !B || !A.length || B.length >= CAP || Logic.done(A)) return 0;
+    if (B.length && B[B.length - 1] !== A[A.length - 1]) return 0;
+    return Math.min(Logic.run(A), CAP - B.length);
+  },
+  move(tubes, a, b, n) { for (let i = 0; i < n; i++) tubes[b].push(tubes[a].pop()); },
+  // Ein einfarbiges Glas in ein leeres umzufüllen ändert nichts und zählt nicht als Ausweg.
+  hasMoves(tubes) {
+    for (let a = 0; a < tubes.length; a++)
+      for (let b = 0; b < tubes.length; b++)
+        if (Logic.amount(tubes, a, b) && !(tubes[b].length === 0 && Logic.run(tubes[a]) === tubes[a].length)) return true;
+    return false;
+  }
+};
+
+/* Tiefensuche; besuchte Zustände unabhängig von der Gläserreihenfolge. */
+function solve(start, limit) {
+  const T = start.map(t => t.slice()), seen = new Set(), path = [];
+  let nodes = 0, over = false;
+  const key = () => T.map(t => t.join('')).sort().join('|');
+  function dfs() {
+    if (Logic.won(T)) return true;
+    if (++nodes > limit) { over = true; return false; }
+    const k = key();
+    if (seen.has(k)) return false;
+    seen.add(k);
+    const moves = [];
+    for (let a = 0; a < T.length; a++) {
+      if (!T[a].length) continue;
+      const run = Logic.run(T[a]), pure = run === T[a].length;
+      let emptyTried = false;
+      for (let b = 0; b < T.length; b++) {
+        const n = Logic.amount(T, a, b);
+        if (!n) continue;
+        let score = n;
+        if (!T[b].length) {
+          if (pure || emptyTried) continue;
+          emptyTried = true;
+        } else {
+          score += 10 + (n === run ? 6 : -6) + (pure ? 5 : 0) + (Logic.run(T[b]) === T[b].length ? 4 : 0);
+        }
+        moves.push({ a, b, n, score });
+      }
+    }
+    moves.sort((p, q) => q.score - p.score || p.a - q.a || p.b - q.b);
+    for (const m of moves) {
+      Logic.move(T, m.a, m.b, m.n); path.push(m);
+      if (dfs()) return true;
+      path.pop(); Logic.move(T, m.b, m.a, m.n);
+      if (over) return false;
+    }
+    return false;
+  }
+  const ok = dfs();
+  return { ok, over: over && !ok, path: ok ? path.map(m => ({ a: m.a, b: m.b })) : [] };
+}
+
+function rng(seed) {                         // mulberry32
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function makeLevel(level) {
+  const steps = [1, 2, 4, 7, 11, 16, 23, 32];          // ab diesen Leveln 3, 4, … 10 Farben
+  let colors = 2;
+  for (const s of steps) if (level >= s) colors++;
+  const knapp = level > 8 && level % 9 === 0;          // ab und zu nur ein leeres Glas, dafür weniger Farben
+  for (let attempt = 0; ; attempt++) {
+    const tight = knapp && attempt < 80;
+    const count = tight ? Math.min(colors, 5) : colors;
+    const rnd = rng(Math.imul(level, 7919) + Math.imul(attempt, 104729) + 17);
+    const shuffle = a => {
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; }
+      return a;
+    };
+    const palette = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, count);
+    const units = [];
+    for (const c of palette) for (let i = 0; i < CAP; i++) units.push(c);
+    shuffle(units);
+    const tubes = [];
+    for (let i = 0; i < count; i++) tubes.push(units.slice(i * CAP, i * CAP + CAP));
+    if (tubes.some(Logic.done)) continue;
+    tubes.push([]);
+    if (!tight) tubes.push([]);
+    if (solve(tubes, 12000).ok) return tubes;
+  }
+}
+
+/* =====================================================================
+   2. GEOMETRIE  –  Glasinneres als Polygon, Volumen = Fläche
+   Lokale Koordinaten: Ursprung Mitte der Öffnung, y nach unten.
+   ===================================================================== */
+const R = 20, CY = 150, DEPTH = CY + R, FULL_Y = 30;
+const PX = [], PY = [];
+PX.push(-R); PY.push(0);
+for (let i = 0; i <= 18; i++) { const w = Math.PI - Math.PI * i / 18; PX.push(R * Math.cos(w)); PY.push(CY + R * Math.sin(w)); }
+PX.push(R); PY.push(0);
+const PN = PX.length;
+
+// Fläche des Polygons auf der Seite p·n >= c (n zeigt in die Flüssigkeit)
+function areaBelow(nx, ny, c) {
+  let sum = 0, first = true, fx = 0, fy = 0, lx = 0, ly = 0;
+  let ax = PX[PN - 1], ay = PY[PN - 1], da = ax * nx + ay * ny - c;
+  for (let i = 0; i < PN; i++) {
+    const bx = PX[i], by = PY[i], db = bx * nx + by * ny - c;
+    if ((da >= 0) !== (db >= 0)) {
+      const k = da / (da - db), x = ax + (bx - ax) * k, y = ay + (by - ay) * k;
+      if (first) { first = false; fx = x; fy = y; } else sum += lx * y - x * ly;
+      lx = x; ly = y;
+    }
+    if (db >= 0) {
+      if (first) { first = false; fx = bx; fy = by; } else sum += lx * by - bx * ly;
+      lx = bx; ly = by;
+    }
+    ax = bx; ay = by; da = db;
+  }
+  if (first) return 0;
+  return Math.abs(sum + lx * fy - fx * ly) / 2;
+}
+const UNIT = areaBelow(0, 1, FULL_Y) / CAP;              // Fläche einer Einheit
+
+// Bisektion: Lage der Schnittlinie, unter der genau `area` liegt
+function levelFor(nx, ny, area) {
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < PN; i++) { const d = PX[i] * nx + PY[i] * ny; if (d < lo) lo = d; if (d > hi) hi = d; }
+  if (area <= 0) return hi;
+  for (let i = 0; i < 26; i++) { const m = (lo + hi) / 2; if (areaBelow(nx, ny, m) > area) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+
+// Endpunkte der Schnittlinie entlang u = (ny, -nx)
+const chord = { a: 0, b: 0 };
+function chordAt(nx, ny, c) {
+  let a = Infinity, b = -Infinity;
+  for (let i = 0, j = PN - 1; i < PN; j = i++) {
+    const di = PX[i] * nx + PY[i] * ny - c, dj = PX[j] * nx + PY[j] * ny - c;
+    if ((di >= 0) === (dj >= 0)) continue;
+    const k = dj / (dj - di), x = PX[j] + (PX[i] - PX[j]) * k, y = PY[j] + (PY[i] - PY[j]) * k, t = x * ny - y * nx;
+    if (t < a) a = t;
+    if (t > b) b = t;
+  }
+  if (a > b) a = b = 0;
+  chord.a = a; chord.b = b;
+}
+
+const MAX_TILT = 102 * Math.PI / 180;
+// Kippwinkel, bei dem der ruhende Pegel gerade die Ausgusskante erreicht
+function spillAngle(area) {
+  let lo = 0, hi = MAX_TILT;
+  for (let i = 0; i < 24; i++) {
+    const m = (lo + hi) / 2;
+    if (areaBelow(Math.sin(m), Math.cos(m), R * Math.sin(m)) > area) lo = m; else hi = m;
+  }
+  return (lo + hi) / 2;
+}
+const bottomY = x => CY + Math.sqrt(Math.max(0, R * R - x * x));
+
+/* =====================================================================
+   3. PHYSIK  –  stellt den Spielstand dar, entscheidet nichts
+   ===================================================================== */
+const DT = 1 / 120, GRAV = 1600;
+const COLS = 24, WAVE_K = Math.pow(130 / (2 * R / COLS), 2);
+const SLOSH_W = 14, SLOSH_Z = 0.12;
+const QMAX = 2900, WEIR = 150, Q_MIN = 130;              // Durchfluss in Fläche/s
+const HOVER_X = 11, HOVER_Y = 24, REACH = 188, HEAD = 100;
+
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => { t = clamp(t, 0, 1); return t * t * t * (t * (6 * t - 15) + 10); };
+const rand = (a, b) => a + Math.random() * (b - a);
+
+let glasses = [];        // Darstellung je Glas
+let pours = [];          // laufende Gießvorgänge
+let transfers = [];      // sanftes Zurückfließen bei Rückgängig
+let sparks = [];         // Funkeln beim fertigen Glas (relativ zum Glas)
+let stepNo = 0;
+
+function layersOf(t) {   // gleiche Nachbarn verschmelzen zu einer Schicht
+  const out = [];
+  for (const c of t) {
+    const l = out[out.length - 1];
+    if (l && l.c === c) l.v++; else out.push({ c, v: 1 });
+  }
+  return out;
+}
+
+function newGlass(tube) {
+  return {
+    layers: layersOf(tube), hx: 0, hy: 0, x: 0, y: 0, th: 0, vx: 0, vy: 0, bx: 0, by: 0,
+    ox: 0, oy: 0, oth: 0, ophe: 0,
+    phi: 0, phiV: 0, phe: 0, qx: 0, qy: 0, qvx: 0, qvy: 0, ax: 0, ay: 0, fresh: 3,
+    w: new Float64Array(COLS), wv: new Float64Array(COLS),
+    nx: 0, ny: 1, c: DEPTH, t0: 0, t1: 0,
+    lift: 0, wig: 0, pour: null, role: '', cork: Logic.done(tube) ? 1 : 0, corkY: Logic.done(tube) ? 0 : -46, corkV: 0,
+    alpha: 1, delay: 0, bubbles: [], drops: []
+  };
+}
+const volume = g => { let v = 0; for (const l of g.layers) v += l.v; return v; };
+
+function waveAt(g, x, y) {
+  const span = g.t1 - g.t0;
+  if (span < 1) return 0;
+  const s = clamp(((x * g.ny - y * g.nx) - g.t0) / span, 0, 1) * (COLS - 1), i = Math.min(COLS - 2, Math.floor(s));
+  return lerp(g.w[i], g.w[i + 1], s - i);
+}
+// > 0: Punkt liegt unter der Oberfläche (oder am Glasboden)
+function submerged(g, x, y) {
+  return Math.max(x * g.nx + y * g.ny - g.c + waveAt(g, x, y), y - bottomY(x) + 1.5);
+}
+function surfaceY(g, x) { return Math.min((g.c - x * g.nx) / Math.max(.3, g.ny), bottomY(x) - 1.5); }
+
+function kick(g, x, amount) {                            // Impuls auf die Oberfläche an lokaler Stelle x
+  const span = g.t1 - g.t0;
+  if (span < 1) return;
+  const j = clamp(Math.round((x * g.ny - (surfaceY(g, x)) * g.nx - g.t0) / span * (COLS - 1)), 0, COLS - 1);
+  g.wv[j] += amount;
+  if (j > 0) g.wv[j - 1] += amount * .6;
+  if (j < COLS - 1) g.wv[j + 1] += amount * .6;
+}
+
+function stepLiquid(g) {
+  // Beschleunigung der Flüssigkeitsmitte; Drehung ist dadurch mit enthalten
+  const qx = g.x - 105 * Math.sin(g.th), qy = g.y + 105 * Math.cos(g.th);
+  const vx = (qx - g.qx) / DT, vy = (qy - g.qy) / DT;
+  if (g.fresh > 0) { g.fresh--; g.ax = g.ay = 0; }
+  else {
+    g.ax += (clamp((vx - g.qvx) / DT, -9000, 9000) - g.ax) * .35;
+    g.ay += (clamp((vy - g.qvy) / DT, -9000, 9000) - g.ay) * .35;
+  }
+  g.qx = qx; g.qy = qy; g.qvx = vx; g.qvy = vy;
+
+  // Schwappen: gedämpfter Federschwinger um die scheinbare Schwerkraftrichtung
+  const target = .42 * Math.tanh(Math.atan2(g.ax, Math.max(500, GRAV - g.ay)) / .42);
+  const z = g.role === 'src' && g.pour && g.pour.phase === 'pour' ? .4 : SLOSH_Z;
+  g.phiV += (-SLOSH_W * SLOSH_W * (g.phi - target) - 2 * z * SLOSH_W * g.phiV) * DT;
+  g.phi += g.phiV * DT;
+  if (Math.abs(g.phi) > .46) { g.phi = .46 * Math.sign(g.phi); g.phiV *= -.2; }
+  g.phe = g.phi * (.12 + .88 * Math.abs(Math.cos(g.th)));
+
+  // Wellen: gekoppelte Säulen, reflektierende Wände
+  const w = g.w, v = g.wv, shove = g.ay * DT * .16;
+  let mw = 0, mv = 0;
+  for (let i = 0; i < COLS; i++) {
+    const l = i ? i - 1 : 0, r = i < COLS - 1 ? i + 1 : i;
+    v[i] += (WAVE_K * (w[l] + w[r] - 2 * w[i]) - 30 * w[i]) * DT + shove * Math.cos(2 * Math.PI * i / (COLS - 1));
+  }
+  let pv = v[0];
+  for (let i = 0; i < COLS; i++) {
+    const cur = v[i], nx = i < COLS - 1 ? v[i + 1] : cur;
+    v[i] = (cur + (pv + nx - 2 * cur) * .05) * .974;
+    pv = cur;
+    w[i] = clamp(w[i] + v[i] * DT, -7, 7);
+    mw += w[i]; mv += v[i];
+  }
+  mw /= COLS; mv /= COLS;
+  for (let i = 0; i < COLS; i++) { w[i] -= mw; v[i] -= mv; }
+
+  // Aktuelle Oberfläche in Glaskoordinaten
+  const be = g.th - g.phe;
+  g.nx = Math.sin(be); g.ny = Math.cos(be);
+  g.c = levelFor(g.nx, g.ny, volume(g) * UNIT);
+  chordAt(g.nx, g.ny, g.c);
+  g.t0 = chord.a; g.t1 = chord.b;
+
+  // Spritzer
+  for (let i = g.drops.length - 1; i >= 0; i--) {
+    const d = g.drops[i];
+    d.vy += GRAV * DT; d.x += d.vx * DT; d.y += d.vy * DT;
+    const lim = R - d.r;
+    if (d.x > lim) { d.x = lim; d.vx = -Math.abs(d.vx) * .5; }
+    if (d.x < -lim) { d.x = -lim; d.vx = Math.abs(d.vx) * .5; }
+    if (d.y < 6) { d.y = 6; d.vy = Math.abs(d.vy) * .3; }
+    if (d.vy > 0 && submerged(g, d.x, d.y) > 0) { kick(g, d.x, -d.r * 9); g.drops.splice(i, 1); }
+  }
+  // Luftblasen: erst mitgerissen, dann Auftrieb
+  for (let i = g.bubbles.length - 1; i >= 0; i--) {
+    const b = g.bubbles[i];
+    b.t += DT;
+    b.v += (-b.up - b.v) * 5 * DT;
+    const side = Math.sin(b.t * 13 + b.f) * 9;
+    b.x += (g.nx * b.v + g.ny * side) * DT; b.y += (g.ny * b.v - g.nx * side) * DT;
+    if (b.y > CY) {
+      const m = Math.hypot(b.x, b.y - CY), lim = R - b.r - 1;
+      if (m > lim) { b.x *= lim / m; b.y = CY + (b.y - CY) * lim / m; }
+    }
+    b.x = clamp(b.x, -R + b.r + 1, R - b.r - 1);
+    if (b.t > 2.5 || b.x * g.nx + b.y * g.ny - g.c + waveAt(g, b.x, b.y) < b.r) {
+      if (b.t < 2.5) kick(g, b.x, b.r * 7);
+      g.bubbles.splice(i, 1);
+    }
+  }
+  // Korken fällt in die Öffnung und federt kurz nach
+  if (g.cork) {
+    g.corkV += 1500 * DT; g.corkY += g.corkV * DT;
+    if (g.corkY > 0) { g.corkY = 0; g.corkV = Math.abs(g.corkV) > 60 ? -g.corkV * .28 : 0; }
+  }
+}
+
+function stepIdle(g) {
+  if (g.delay > 0) { g.delay -= DT; return; }
+  if (g.alpha < 1) g.alpha = Math.min(1, g.alpha + DT * 5);
+  const k = 260, d = 24;
+  g.vx += (k * (g.hx - g.bx) - d * g.vx) * DT;
+  g.vy += (k * (g.hy - g.lift - g.by) - d * g.vy) * DT;
+  g.bx += g.vx * DT; g.by += g.vy * DT;
+  let ox = 0, th = 0;
+  if (g.wig > 0) {
+    g.wig = Math.max(0, g.wig - DT);
+    const e = g.wig / .5, s = Math.sin((.5 - g.wig) * 40) * e;
+    ox = 4.5 * s; th = .06 * s;
+  }
+  g.x = g.bx + ox; g.y = g.by; g.th = th;
+}
+
+// Anheben und Absetzen von Hand geschieht nie ganz gerade: kleiner seitlicher Ruck
+function setLift(g, h) {
+  if (g.lift === h) return;
+  g.lift = h; g.phiV += (Math.random() < .5 ? -1 : 1) * rand(2.2, 3.2);
+}
+
+function pickDir(src, dst) {                             // +1: steht links vom Ziel und gießt nach rechts
+  const left = dst.hx - REACH >= 0, right = dst.hx + REACH <= view.w;
+  let dir = src.hx < dst.hx - 1 ? 1 : src.hx > dst.hx + 1 ? -1 : (dst.hx > view.w / 2 ? 1 : -1);
+  if (dir === 1 && !left && dst.hx < view.w / 2) dir = -1;
+  else if (dir === -1 && !right && dst.hx > view.w / 2) dir = 1;
+  return dir;
+}
+
+function startPour(ai, bi, c, n, onDone) {
+  const A = glasses[ai], B = glasses[bi], dir = pickDir(A, B);
+  A.lift = 0; A.wig = 0; B.wig = 0; B.lift = 0;
+  const p = {
+    A, B, c, n, dir, onDone, phase: 'move', t: 0,
+    T: .34 + Math.hypot(A.hx - B.hx, A.hy - B.hy) / 1700,
+    sx: A.x + dir * R - A.hx, sy: A.y - A.hy,             // Startpunkt der Ausgusskante relativ zum Heimplatz
+    ang: 0, om: 0, left: n, arrived: 0, vx: 36, flow: 0, h: 0,
+    parcels: [], ended: false, tEnd: 0, filled: false, back0: 0, glug: 0
+  };
+  p.pre = Math.max(0, spillAngle(volume(A) * UNIT) - .1);
+  A.pour = p; A.role = 'src'; B.pour = p; B.role = 'dst';
+  pours.push(p);
+}
+
+// Glas so legen, dass seine Ausgusskante bei (px, py) sitzt
+function placeByLip(g, dir, ang, px, py, bound) {
+  g.th = dir * ang;
+  g.x = px - dir * R * Math.cos(ang);
+  g.y = py - R * Math.sin(ang);
+  if (bound) {                                           // im Bild halten
+    const s = Math.sin(g.th), c = Math.cos(g.th), bx = g.x - CY * s, by = g.y + CY * c, e = 27 * Math.abs(c) + 4 * Math.abs(s);
+    const x0 = Math.min(bx - 24, g.x - e), x1 = Math.max(bx + 24, g.x + e);
+    if (x0 < 1) g.x += 1 - x0; else if (x1 > view.w - 1) g.x -= x1 - view.w + 1;
+    const y0 = Math.min(by - 24, g.y - 27 * Math.abs(s) - 4);
+    if (y0 < view.top + 1) g.y += view.top + 1 - y0;
+  }
+}
+
+function stepPourPose(p) {
+  const A = p.A, B = p.B, tx = B.x - p.dir * HOVER_X, ty = B.y - HOVER_Y;
+  p.t += DT;
+  if (p.phase === 'move') {
+    const e = ease(p.t / p.T), x0 = A.hx + p.sx, y0 = A.hy + p.sy, cy = Math.min(y0, ty) - 26, cx = (x0 + tx) / 2, i = 1 - e;
+    p.ang = p.pre * ease((p.t / p.T - .2) / .8);
+    placeByLip(A, p.dir, p.ang, i * i * x0 + 2 * i * e * cx + e * e * tx, i * i * y0 + 2 * i * e * cy + e * e * ty, true);
+    if (p.t >= p.T) { p.phase = 'pour'; p.t = 0; }
+  } else if (p.phase === 'pour') {
+    // Der Winkel wächst laufend; geregelt wird nur, wie schnell.
+    const goal = 1.2 + 5.6 * clamp(p.left / .28, 0, 1);
+    const want = p.h > 0 ? clamp((goal - p.h) * .28, .03, 1.5) : 2;
+    p.om += (want - p.om) * .2;
+    p.ang = Math.min(MAX_TILT, p.ang + p.om * DT);
+    placeByLip(A, p.dir, p.ang, tx, ty, false);
+  } else if (p.phase === 'back') {
+    const T = .40 + Math.hypot(A.hx - B.hx, A.hy - B.hy) / 2000;
+    const e = ease(p.t / T), x1 = A.hx + p.dir * R, y1 = A.hy, cy = Math.min(y1, ty) - 22, cx = (x1 + tx) / 2, i = 1 - e;
+    p.ang = p.back0 * (1 - ease(p.t / T / .85));
+    placeByLip(A, p.dir, p.ang, i * i * tx + 2 * i * e * cx + e * e * x1, i * i * ty + 2 * i * e * cy + e * e * y1, true);
+    if (p.t >= T) {
+      A.x = A.bx = A.hx; A.y = A.by = A.hy; A.th = 0; A.vx = A.vy = 0;
+      A.pour = null; A.role = ''; p.phase = 'end';
+    }
+  }
+}
+
+function stepPourFlow(p) {
+  const A = p.A, B = p.B, dir = p.dir;
+  p.flow = 0;
+  if (p.phase === 'pour') {
+    p.h = dir * R * A.nx - A.c;                           // Überlaufhöhe über der Ausgusskante
+    let q = p.h > 0 ? Math.min(QMAX, WEIR * Math.pow(p.h, 1.5) + Q_MIN) : 0;
+    if (p.t > 7) q = QMAX;                                // Notausgang, falls der Pegel die Kante nie erreichen sollte
+    if (q > 0) {
+      let dv = q * DT / UNIT;
+      if (dv >= p.left - 1e-9) dv = p.left;
+      const top = A.layers[A.layers.length - 1];
+      top.v -= dv; p.left -= dv;
+      if (top.v < 1e-7) A.layers.pop();
+      const vy = 20, drop = Math.max(8, surfaceY(B, 0) + HOVER_Y), fall = (Math.sqrt(vy * vy + 2 * GRAV * drop) - vy) / GRAV;
+      p.vx += (30 + 16 * q / QMAX - p.vx) * .03;             // träge, damit der Strahl nicht knickt
+      p.parcels.push({
+        x: -dir * HOVER_X, y: -HOVER_Y, vx: dir * Math.min((HOVER_X + 7) / fall, p.vx), vy,
+        w: 3.4 + 8.6 * Math.sqrt(q / QMAX), dv, s: stepNo, land: false, k: -1
+      });
+      p.flow = q;
+      if (p.left <= 0) {
+        p.left = 0; p.ended = true; p.tEnd = 0;
+        const N = p.parcels.length;                       // das Strahlende zerfällt in Tropfen
+        for (let k = 0; k < 20 && k < N; k++) p.parcels[N - 1 - k].k = k;
+        p.phase = 'back'; p.t = 0; p.back0 = p.ang; p.h = 0;
+      }
+    }
+  }
+  if (p.ended) p.tEnd += DT;
+
+  let inAir = false;
+  for (let i = 0; i < p.parcels.length; i++) {
+    const q = p.parcels[i];
+    if (q.s !== stepNo) { q.x += q.vx * DT; q.y += q.vy * DT + GRAV * DT * DT / 2; q.vy += GRAV * DT; }
+    if (!q.land) {
+      if (submerged(B, q.x, q.y) >= 0) { q.land = true; land(p, q); }
+      else inAir = true;
+    } else {
+      q.y = Math.min(q.y, bottomY(q.x) - 2);
+      q.old = (q.old || 0) + 1;
+    }
+  }
+  while (p.parcels.length && p.parcels[0].old > 2) p.parcels.shift();
+
+  if (p.ended && !inAir && !p.filled) {
+    p.filled = true;
+    B.pour = null; B.role = '';
+    p.onDone(p);
+  }
+}
+
+function land(p, q) {
+  const B = p.B;
+  let top = B.layers[B.layers.length - 1];
+  if (!top || top.c !== p.c) { top = { c: p.c, v: 0 }; B.layers.push(top); }
+  top.v += q.dv; p.arrived += q.dv;
+  const f = q.dv * UNIT / (QMAX * DT);                    // 0..1 relative Stärke
+  kick(B, q.x, -rand(6, 24) * f);
+  B.phiV += p.dir * rand(-.10, .16) * f;
+  const y = surfaceY(B, q.x);
+  if (Math.random() < .34 * f + .04 && B.drops.length < 26) {
+    const vmax = Math.sqrt(2 * GRAV * Math.max(1, y - 14));
+    B.drops.push({ x: clamp(q.x + rand(-2, 2), -R + 3, R - 3), y: y - 2.5, vx: rand(-95, 95), vy: -Math.min(vmax, rand(70, 300)), r: rand(.8, 2), c: p.c });
+  }
+  if (Math.random() < .2 * f && B.bubbles.length < 16 && volume(B) > .15)
+    B.bubbles.push({ x: q.x + rand(-4, 4), y: y + 5, v: rand(70, 210), up: rand(38, 75), r: rand(.8, 2.3), t: 0, f: rand(0, 6) });
+  p.glug += q.dv;
+  if (p.glug > .085) { p.glug = rand(-.02, .02); Sound.glug(volume(B) / CAP); }
+}
+
+function stepTransfers() {
+  for (let i = transfers.length - 1; i >= 0; i--) {
+    const m = transfers[i], dv = Math.min(m.left, DT * 6);
+    m.left -= dv;
+    const s = m.from.layers[m.from.layers.length - 1];
+    if (s) { s.v -= dv; if (s.v < 1e-7) m.from.layers.pop(); }
+    let d = m.to.layers[m.to.layers.length - 1];
+    if (!d || d.c !== m.c) { d = { c: m.c, v: 0 }; m.to.layers.push(d); }
+    d.v += dv;
+    if (m.left <= 1e-9) { m.done(); transfers.splice(i, 1); }
+  }
+}
+function finishTransfers() { for (const m of transfers) m.done(); transfers = []; }
+
+function physicsStep() {
+  stepNo++;
+  for (const g of glasses) { g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe; }
+  for (const g of glasses) if (g.role !== 'src') stepIdle(g);
+  for (const p of pours) stepPourPose(p);
+  stepTransfers();
+  for (const g of glasses) stepLiquid(g);
+  for (const p of pours) stepPourFlow(p);
+  if (pours.some(p => p.phase === 'end' && p.filled)) {
+    pours = pours.filter(p => !(p.phase === 'end' && p.filled));
+    if (!pours.length) Game.onIdle();
+  }
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i];
+    s.t += DT; s.vy += 420 * DT; s.x += s.vx * DT; s.y += s.vy * DT;
+    if (s.t > s.life) sparks.splice(i, 1);
+  }
+}
+
+/* =====================================================================
+   4. TON  –  alles per Web Audio erzeugt
+   ===================================================================== */
+const Sound = {
+  on: true, ctx: null, master: null, hiss: null, hissF: null,
+  unlock() {
+    if (!this.on) return;
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const c = this.ctx = new AC();
+        this.master = c.createGain(); this.master.gain.value = .5; this.master.connect(c.destination);
+        const buf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+        this.hissF = c.createBiquadFilter(); this.hissF.type = 'bandpass'; this.hissF.Q.value = 1.6; this.hissF.frequency.value = 600;
+        this.hiss = c.createGain(); this.hiss.gain.value = 0;
+        src.connect(this.hissF); this.hissF.connect(this.hiss); this.hiss.connect(this.master); src.start();
+      }
+      if (this.ctx.state === 'suspended') { const r = this.ctx.resume(); if (r && r.catch) r.catch(() => {}); }
+    } catch (e) { this.ctx = null; }
+  },
+  ready() { return this.on && this.ctx && this.ctx.state === 'running'; },
+  tone(f0, f1, len, vol, type, delay) {
+    if (!this.ready()) return;
+    const c = this.ctx, t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(.012, len / 4));
+    g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + len + .02);
+  },
+  flow(amount, fill) {                                    // Rauschen des Strahls, einmal pro Bild
+    if (!this.ctx || !this.hiss) return;
+    const t = this.ctx.currentTime;
+    this.hiss.gain.setTargetAtTime(this.on ? amount * .075 : 0, t, .04);
+    this.hissF.frequency.setTargetAtTime(420 + 1100 * fill, t, .06);
+  },
+  glug(fill) { const f = (230 + 620 * fill) * rand(.9, 1.14); this.tone(f, f * 1.55, rand(.06, .1), .2); },
+  pick() { this.tone(520, 700, .07, .12); },
+  drop() { this.tone(480, 330, .08, .1); },
+  bad() { this.tone(170, 110, .16, .24, 'triangle'); this.tone(150, 95, .16, .2, 'triangle', .1); },
+  cling() { [1568, 2349, 3136, 4186].forEach((f, i) => this.tone(f, f * .999, .9 - i * .15, .17 / (i + 1), 'sine', i * .035)); },
+  win() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => { this.tone(f, f, .34, .2, 'triangle', i * .12); this.tone(f * 2, f * 2, .22, .05, 'sine', i * .12); }); }
+};
+
+/* =====================================================================
+   5. ANZEIGE
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const canvas = $('game'), ctx = canvas.getContext('2d', { alpha: false });
+const confCanvas = $('confetti'), cctx = confCanvas.getContext('2d');
+const view = { w: 400, h: 700, s: 1, dpr: 1, cw: 0, ch: 0, top: 0 };
+const bg = document.createElement('canvas');
+let motes = [], confetti = [], clock = 0;
+
+const COLORS = [
+  '#19d3fa', // Cyan
+  '#d91bb8', // Magenta
+  '#ffe01b', // Gelb
+  '#ff8412', // Orange
+  '#2350f5', // Königsblau
+  '#4fd12c', // Grün
+  '#e8152d', // Rot
+  '#7f2ee6', // Violett
+  '#ffa6d2', // Pink
+  '#078f84'  // Türkis
+];
+function mix(hex, to, k) {
+  const a = parseInt(hex.slice(1), 16), b = parseInt(to.slice(1), 16);
+  const ch = s => Math.round(lerp((a >> s) & 255, (b >> s) & 255, k));
+  return 'rgb(' + ch(16) + ',' + ch(8) + ',' + ch(0) + ')';
+}
+const LIGHT = COLORS.map(c => mix(c, '#ffffff', .5));
+const FILL = COLORS.map(c => {
+  const g = ctx.createLinearGradient(-R, 0, R, 0);
+  g.addColorStop(0, mix(c, '#12062e', .2)); g.addColorStop(.24, mix(c, '#ffffff', .13));
+  g.addColorStop(.6, c); g.addColorStop(1, mix(c, '#12062e', .24));
+  return g;
+});
+const GLASS_BACK = (() => {
+  const g = ctx.createLinearGradient(-R, 0, R, 0);
+  g.addColorStop(0, 'rgba(205,215,255,.20)'); g.addColorStop(.3, 'rgba(190,200,255,.07)');
+  g.addColorStop(.75, 'rgba(190,200,255,.05)'); g.addColorStop(1, 'rgba(205,215,255,.16)');
+  return g;
+})();
+const CORK = (() => {
+  const g = ctx.createLinearGradient(-R, 0, R, 0);
+  g.addColorStop(0, '#94602f'); g.addColorStop(.35, '#dda768'); g.addColorStop(1, '#8c5829');
+  return g;
+})();
+const tubePath = off => {
+  const p = new Path2D(), r = R + off;
+  p.moveTo(-r, 0); p.lineTo(-r, CY); p.arc(0, CY, r, Math.PI, 0, true); p.lineTo(r, 0);
+  return p;
+};
+const INNER = tubePath(1.6), OUTER = tubePath(2.2);
+INNER.closePath();
+const pill = (c, x, y, w, h) => {
+  const r = Math.min(w, h) / 2;
+  c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.arc(x + w - r, y + r, r, -Math.PI / 2, Math.PI / 2);
+  if (h > w) { c.beginPath(); c.arc(x + r, y + r, r, Math.PI, 0); c.lineTo(x + w, y + h - r); c.arc(x + r, y + h - r, r, 0, Math.PI); c.closePath(); return; }
+  c.lineTo(x + r, y + h); c.arc(x + r, y + r, r, Math.PI / 2, Math.PI * 1.5); c.closePath();
+};
+
+/* Anordnung in 1 bis 3 Reihen. Es wird immer Platz für das Extra-Glas
+   mitgerechnet, damit sich die Größe beim Hinzufügen nicht ändert. */
+function layout(snap) {
+  view.cw = Math.max(1, window.innerWidth); view.ch = Math.max(1, window.innerHeight);
+  view.dpr = clamp(window.devicePixelRatio || 1, 1, 3);
+  const pw = Math.round(view.cw * view.dpr), ph = Math.round(view.ch * view.dpr);
+  if (canvas.width !== pw || canvas.height !== ph) {
+    canvas.width = pw; canvas.height = ph;
+    confCanvas.width = Math.round(view.cw); confCanvas.height = Math.round(view.ch);
+    paintBackground(pw, ph);
+  }
+  const topPx = document.querySelector('header').offsetHeight, botPx = document.querySelector('footer').offsetHeight;
+  const n = glasses.length, plan = n + (Game.extra ? 0 : 1), aw = view.cw, ah = Math.max(80, view.ch - topPx - botPx);
+  let best = null;
+  for (let r = 1; r <= 3; r++) {
+    const cols = Math.ceil(plan / r), s = Math.min(aw / Math.max(2 * REACH + 4, cols * 64 + 14), ah / (HEAD + r * 174 + (r - 1) * 40 + 16), 2);
+    if (!best || s > best.s * 1.04) best = { s, r, cols };
+  }
+  view.s = best.s; view.w = aw / view.s; view.h = view.ch / view.s; view.top = topPx / view.s;
+  const rows = Math.min(best.r, Math.max(1, n)), Hu = ah / view.s, gapX = Math.min((view.w - 14) / best.cols, 84);
+  const gapY = rows > 1 ? clamp((Hu - HEAD - rows * 174 - 16) / (rows - 1), 24, 70) : 0;
+  const total = rows * 174 + (rows - 1) * gapY, y0 = view.top + Math.max(HEAD, (Hu - total) / 2);
+  let i = 0;
+  for (let r = 0; r < rows; r++) {
+    const cnt = Math.floor(n / rows) + (r < n % rows ? 1 : 0);
+    for (let k = 0; k < cnt; k++, i++) {
+      const g = glasses[i];
+      g.hx = view.w / 2 + (k - (cnt - 1) / 2) * gapX;
+      g.hy = y0 + r * (174 + gapY);
+      if (snap) {
+        g.fresh = 3;
+        if (g.role !== 'src') { g.bx = g.x = g.ox = g.hx; g.by = g.y = g.oy = g.hy - g.lift; g.vx = g.vy = 0; }
+      }
+    }
+  }
+  if (snap) for (const p of pours) {                      // laufende Güsse an die neue Anordnung anpassen
+    if (p.phase === 'end') continue;
+    const dir = pickDir(p.A, p.B);
+    if (dir !== p.dir) {
+      p.dir = dir; p.sx = -p.sx;
+      for (const q of p.parcels) { q.x = -q.x; q.vx = -q.vx; }
+      p.A.phi = -p.A.phi; p.A.phiV = -p.A.phiV; p.A.phe = -p.A.phe;
+    }
+    p.t -= DT; stepPourPose(p);
+    p.A.ox = p.A.x; p.A.oy = p.A.y; p.A.oth = p.A.th; p.A.ophe = p.A.phe;
+  }
+}
+
+function paintBackground(w, h) {
+  bg.width = w; bg.height = h;
+  const c = bg.getContext('2d'), rnd = rng(4711), m = Math.max(w, h);
+  let g = c.createLinearGradient(0, 0, w * .25, h);
+  g.addColorStop(0, '#3a1a72'); g.addColorStop(.45, '#24134f'); g.addColorStop(1, '#0b0f30');
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  g = c.createRadialGradient(w * .5, h * .42, 0, w * .5, h * .42, m * .5);
+  g.addColorStop(0, 'rgba(112,72,205,.30)'); g.addColorStop(1, 'rgba(112,72,205,0)');
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 70; i++) {
+    const x = rnd() * w, y = rnd() * h, r = (.5 + rnd() * 1.1) * w / view.cw;
+    c.fillStyle = 'rgba(214,204,255,' + (.10 + rnd() * .28) + ')';
+    c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  }
+  motes = [];
+  for (let i = 0; i < 16; i++) motes.push({ x: rnd(), y: rnd(), r: 1 + rnd() * 2, f: rnd() * 6.28, v: .4 + rnd() * .7 });
+}
+
+const lvls = [];
+function drawLiquid(g, nx, ny) {
+  const n = g.layers.length;
+  if (!n) return;
+  const ux = ny, uy = -nx;
+  let sum = 0;
+  for (let i = 0; i < n; i++) { sum += g.layers[i].v; lvls[i] = levelFor(nx, ny, sum * UNIT); }
+  const top = lvls[n - 1];
+  chordAt(nx, ny, top);
+  const t0 = chord.a, t1 = chord.b, amp = Math.min(1, sum / .3);
+  const pt = (t, d, move) => { const x = ux * t + nx * d, y = uy * t + ny * d; if (move) ctx.moveTo(x, y); else ctx.lineTo(x, y); };
+  const crest = off => {
+    pt(-260, top - g.w[0] * amp + off, true);
+    for (let i = 0; i < COLS; i++) pt(lerp(t0, t1, i / (COLS - 1)), top - g.w[i] * amp + off);
+    pt(260, top - g.w[COLS - 1] * amp + off);
+  };
+  // von oben nach unten, jede Schicht greift etwas unter die nächste: keine Fugen
+  for (let i = n - 1; i >= 0; i--) {
+    ctx.beginPath();
+    if (i === n - 1) crest(0); else { pt(-260, lvls[i], true); pt(260, lvls[i]); }
+    const low = i ? lvls[i - 1] + 1.5 : 400;
+    pt(260, low); pt(-260, low); ctx.closePath();
+    ctx.fillStyle = FILL[g.layers[i].c]; ctx.fill();
+  }
+  // helle Oberfläche
+  ctx.lineJoin = 'round';
+  const thick = Math.min(3.2, sum * 20);
+  ctx.beginPath(); crest(thick / 2); ctx.strokeStyle = LIGHT[g.layers[n - 1].c]; ctx.lineWidth = thick; ctx.stroke();
+}
+
+function drawStream(p, a, B) {
+  const P = p.parcels, back = (1 - a) * DT;
+  if (!P.length) return;
+  const pinch = p.ended ? clamp(p.tEnd / .15, 0, 1) : 0, BEAD = [0, .95, 1.3, .95, 0];
+  const mid = [];
+  if (pinch) for (const q of P) if (q.k >= 0) {
+    const m = mid[q.k / 5 | 0] || (mid[q.k / 5 | 0] = { x: 0, y: 0, n: 0, w: 0 });
+    m.x += q.x; m.y += q.y; m.n++; m.w = Math.max(m.w, q.w);
+  }
+  let run = [];
+  const flush = () => {
+    const n = run.length;
+    if (n > 1) {
+      const L = [], Q = [];
+      for (let i = 0; i < n; i++) {
+        const u = run[Math.max(0, i - 1)], v = run[Math.min(n - 1, i + 1)];
+        let dx = v.x - u.x, dy = v.y - u.y; const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m;
+        L.push([run[i].x - dy * run[i].w / 2, run[i].y + dx * run[i].w / 2]); Q.push([run[i].x + dy * run[i].w / 2, run[i].y - dx * run[i].w / 2]);
+      }
+      ctx.beginPath(); L.forEach((s, i) => i ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]));
+      for (let i = n - 1; i >= 0; i--) ctx.lineTo(Q[i][0], Q[i][1]);
+      ctx.closePath(); ctx.fillStyle = COLORS[p.c]; ctx.fill();
+      const e = run[n - 1], f = run[0];                   // runde Enden
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.w / 2, 0, 7); ctx.arc(f.x, f.y, f.w / 2, 0, 7); ctx.fill();
+      ctx.beginPath(); run.forEach((s, i) => i ? ctx.lineTo(s.x - s.w * .16, s.y) : ctx.moveTo(s.x - s.w * .16, s.y));
+      ctx.strokeStyle = LIGHT[p.c]; ctx.globalAlpha = .55; ctx.lineWidth = 1.1; ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    run = [];
+  };
+  let last = null;
+  if (p.flow > 0) run.push({ x: -p.dir * (HOVER_X + 2), y: -HOVER_Y - Math.min(3, p.h * .4), w: Math.min(P[P.length - 1].w, 3 + p.h) });
+  for (let i = P.length - 1; i >= 0; i--) {
+    const q = P[i];
+    if (last && last.s - q.s > 1) flush();
+    last = q;
+    let x = q.x - q.vx * back, y = q.y - q.vy * back;
+    let w = q.w * Math.pow(60 / Math.max(60, q.vy), .34);
+    if (pinch && q.k >= 0) {
+      const m = mid[q.k / 5 | 0];
+      x = lerp(x, m.x / m.n, .6 * pinch); y = lerp(y, m.y / m.n, .6 * pinch);
+      w *= lerp(1, BEAD[q.k % 5], pinch);
+    } else if (run.length && Math.abs(y - run[run.length - 1].y) < 1.2 && i) continue;
+    run.push({ x, y, w });
+    if (pinch === 1 && q.k >= 0 && q.k % 5 === 4) flush();
+  }
+  flush();
+  if (pinch > .5) for (const m of mid) if (m) {
+    ctx.fillStyle = COLORS[p.c]; ctx.beginPath(); ctx.arc(m.x / m.n, m.y / m.n, Math.max(1.5, m.w * .36) * pinch, 0, 7); ctx.fill();
+  }
+}
+
+function drawGlass(g, a, idx) {
+  const x = lerp(g.ox, g.x, a), y = lerp(g.oy, g.y, a), th = lerp(g.oth, g.th, a), be = th - lerp(g.ophe, g.phe, a);
+  const nx = Math.sin(be), ny = Math.cos(be), sel = Game.sel === idx, hint = Game.hint && (Game.hint.a === idx || Game.hint.b === idx);
+  ctx.save();
+  ctx.globalAlpha = g.alpha;
+  ctx.translate(x, y); ctx.rotate(th);
+  if (sel || hint) {                                      // Hervorhebung
+    ctx.strokeStyle = hint ? 'rgba(255,214,70,' + (.35 + .25 * Math.sin(clock * 6)) + ')' : 'rgba(190,170,255,.32)';
+    ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.stroke(OUTER);
+  }
+  ctx.fillStyle = GLASS_BACK; ctx.fill(OUTER);
+  if (g.role === 'dst' && g.pour) drawStream(g.pour, a, g);
+
+  ctx.save(); ctx.clip(INNER);
+  drawLiquid(g, nx, ny);
+  for (const b of g.bubbles) {
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7);
+    ctx.fillStyle = 'rgba(255,255,255,.26)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = .5; ctx.stroke();
+  }
+  for (const d of g.drops) { ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fillStyle = COLORS[d.c]; ctx.fill(); }
+  ctx.restore();
+
+  if (g.cork) {
+    ctx.save(); ctx.translate(0, g.corkY); ctx.globalAlpha = g.alpha * clamp(1 + g.corkY / 46, 0, 1);
+    ctx.beginPath(); ctx.moveTo(-21.5, -15); ctx.quadraticCurveTo(0, -18, 21.5, -15); ctx.lineTo(18.5, 14); ctx.quadraticCurveTo(0, 17, -18.5, 14); ctx.closePath();
+    ctx.fillStyle = CORK; ctx.fill();
+    ctx.fillStyle = 'rgba(90,50,15,.45)';
+    for (const s of [[-11, -9, 1.3], [5, -4, 1.6], [12, -11, 1], [-4, 5, 1.2], [10, 7, 1.3], [-13, 2, .9]]) { ctx.beginPath(); ctx.arc(s[0], s[1], s[2], 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+
+  // Vorderseite: Rand, Lippe, Glanzlichter
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(226,232,255,.80)'; ctx.lineWidth = 1.7; ctx.stroke(OUTER);
+  pill(ctx, -14.5, 14, 4.6, 128); ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fill();
+  pill(ctx, -8, 20, 1.6, 74); ctx.fillStyle = 'rgba(255,255,255,.20)'; ctx.fill();
+  pill(ctx, 14, 12, 2, 138); ctx.fillStyle = 'rgba(255,255,255,.20)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(0, CY, 15.5, 2.1, 2.75); ctx.strokeStyle = 'rgba(255,255,255,.34)'; ctx.lineWidth = 2.4; ctx.stroke();
+  pill(ctx, -26, -3.6, 52, 7.2);
+  ctx.fillStyle = 'rgba(200,210,255,.26)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(240,243,255,.94)'; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-20, -1.2); ctx.lineTo(-4, -1.2); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.3; ctx.stroke();
+  ctx.restore();
+}
+
+function drawHint() {
+  const h = Game.hint;
+  if (!h) return;
+  const A = glasses[h.a], B = glasses[h.b], d = Math.sign(B.x - A.x) || 1;
+  const x0 = A.x, y0 = A.y - 12, x1 = B.x, y1 = B.y - 14, cx = (x0 + x1) / 2, cy = Math.max(view.top + 4, Math.min(y0, y1) - 44);
+  ctx.save();
+  ctx.strokeStyle = ctx.fillStyle = '#ffd646'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.setLineDash([1, 7]); ctx.lineDashOffset = -clock * 26;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, x1, y1 - 4); ctx.stroke(); ctx.setLineDash([]);
+  ctx.translate(x1, y1 + 2); ctx.rotate(Math.atan2(y1 - cy, (x1 - cx) || d * .01));
+  ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(-7, -6); ctx.lineTo(-7, 6); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function render(a) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  ctx.drawImage(bg, 0, 0);
+  ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  for (const m of motes) {
+    const y = ((m.y - clock * .006 * m.v) % 1 + 1) % 1;
+    ctx.fillStyle = 'rgba(205,190,255,' + (.10 + .09 * Math.sin(clock * m.v + m.f)) + ')';
+    ctx.beginPath(); ctx.arc((m.x + .01 * Math.sin(clock * .3 * m.v + m.f)) * view.cw, y * view.ch, m.r * 1.6, 0, 7); ctx.fill();
+  }
+  const k = view.dpr * view.s;
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  // ruhende Gläser, dann Ziele mit Strahl, dann das ausgewählte, zuletzt die kippenden
+  glasses.forEach((g, i) => { if (!g.role && Game.sel !== i) drawGlass(g, a, i); });
+  glasses.forEach((g, i) => { if (g.role === 'dst') drawGlass(g, a, i); });
+  glasses.forEach((g, i) => { if (!g.role && Game.sel === i) drawGlass(g, a, i); });
+  for (const p of pours) if (p.A.role === 'src' && p.A.pour === p) drawGlass(p.A, a, glasses.indexOf(p.A));
+  drawHint();
+  for (const s of sparks) {
+    const f = 1 - s.t / s.life, x = s.g.x + s.x, y = s.g.y + s.y, r = s.r * f;
+    ctx.fillStyle = s.col; ctx.globalAlpha = Math.min(1, f * 1.6);
+    ctx.beginPath(); ctx.moveTo(x, y - r * 2); ctx.quadraticCurveTo(x, y, x + r * 2, y); ctx.quadraticCurveTo(x, y, x, y + r * 2);
+    ctx.quadraticCurveTo(x, y, x - r * 2, y); ctx.quadraticCurveTo(x, y, x, y - r * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function burstConfetti() {
+  confetti = [];
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, n = calm ? 0 : 150;
+  for (let i = 0; i < n; i++) {
+    const side = i % 2, sp = rand(.55, 1.25) * Math.sqrt(view.ch) * 34;
+    const w = side ? rand(-2.2, -1.75) : rand(-1.4, -.95);
+    confetti.push({ x: side ? view.cw + 8 : -8, y: view.ch * .82, vx: Math.cos(w) * sp * .9, vy: Math.sin(w) * sp, a: rand(0, 6), va: rand(-9, 9), f: rand(0, 6), s: rand(5, 10), c: COLORS[i % COLORS.length], t: 0 });
+  }
+}
+let confDirty = false;
+function stepConfetti(dt) {
+  if (!confetti.length && !confDirty) return;
+  cctx.setTransform(1, 0, 0, 1, 0, 0);
+  cctx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+  confDirty = confetti.length > 0;
+  for (let i = confetti.length - 1; i >= 0; i--) {
+    const c = confetti[i], drag = Math.exp(-1.5 * dt);
+    c.t += dt; c.vx *= drag; c.vy = c.vy * drag + 620 * dt; c.x += (c.vx + Math.sin(c.t * 5 + c.f) * 32) * dt; c.y += c.vy * dt; c.a += c.va * dt;
+    if (c.y > view.ch + 20 && c.vy > 0) { confetti.splice(i, 1); continue; }
+    const co = Math.cos(c.a), si = Math.sin(c.a);
+    cctx.setTransform(co, si, -si, co, c.x, c.y);
+    cctx.fillStyle = c.c;
+    const h = c.s * .62 * Math.cos(c.t * 7 + c.f);
+    cctx.fillRect(-c.s / 2, -h / 2, c.s, h);
+  }
+}
+
+/* =====================================================================
+   6. SPIELABLAUF  –  verbindet Eingaben, Logik und Darstellung
+   ===================================================================== */
+const STORE = 'reagenz-sortierer-v1';
+const ICON_ON = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path d="M16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg>';
+const ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path d="m17 9.500 5 5M22 9.500l-5 5"/></svg>';
+
+const Game = {
+  level: 1, tubes: [], start: [], hist: [], extra: false, sel: -1, hint: null, plan: null, won: false, queue: [], timer: 0,
+
+  load() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(STORE)); } catch (e) { s = null; }
+    if (!s || typeof s !== 'object') s = {};
+    Sound.on = s.sound !== false;
+    const lv = Number.isInteger(s.level) && s.level > 0 && s.level < 1e6 ? s.level : 1;
+    this.open(lv, !!s.extra, Array.isArray(s.moves) ? s.moves : []);
+  },
+  save() {
+    const next = this.won;
+    try {
+      localStorage.setItem(STORE, JSON.stringify({
+        level: next ? this.level + 1 : this.level, sound: Sound.on, extra: next ? false : this.extra,
+        moves: next ? [] : this.hist.map(m => [m.a, m.b])
+      }));
+    } catch (e) { /* Speicher gesperrt: Spiel läuft ohne Sichern weiter */ }
+  },
+  open(level, extra, moves) {
+    clearTimeout(this.timer);
+    this.level = level; this.start = makeLevel(level);
+    if (extra) this.start.push([]);
+    this.extra = !!extra;
+    this.reset();
+    for (const m of moves || []) {                        // gespeicherten Stand nachspielen, dabei jeden Zug prüfen
+      const n = Array.isArray(m) ? Logic.amount(this.tubes, m[0], m[1]) : 0;
+      if (!n) break;
+      Logic.move(this.tubes, m[0], m[1], n); this.hist.push({ a: m[0], b: m[1], n });
+    }
+    this.build(true);
+    this.save(); this.ui();
+    if (Logic.won(this.tubes)) this.onIdle(); else this.checkStuck();
+  },
+  reset() {
+    this.tubes = this.start.map(t => t.slice()); this.hist = []; this.sel = -1; this.hint = null; this.plan = null; this.won = false; this.queue = [];
+    clearTimeout(this.timer);
+    $('vWin').classList.remove('on'); $('vStuck').classList.remove('on');
+  },
+  build(intro) {                                          // Darstellung komplett aus der Logik aufbauen
+    pours = []; transfers = []; sparks = [];
+    glasses = this.tubes.map(newGlass);
+    layout(true);
+    if (intro) glasses.forEach((g, i) => { g.alpha = 0; g.delay = i * .025; g.by = g.y = g.oy = g.hy - 34; });
+  },
+  ui() {
+    $('tLevel').textContent = 'Level ' + this.level;
+    $('tMoves').textContent = 'Züge: ' + this.hist.length;
+    $('bUndo').disabled = !this.hist.length || this.won;
+    $('bRestart').disabled = this.won;
+    $('bHint').disabled = this.won;
+    $('bExtra').disabled = this.extra || this.won;
+    const q = this.queue.map(e => e.name);
+    for (const [id, name] of [['bUndo', 'undo'], ['bRestart', 'restart'], ['bHint', 'hint'], ['bExtra', 'extra']]) $(id).classList.toggle('waiting', q.includes(name));
+    $('bSound').innerHTML = Sound.on ? ICON_ON : ICON_OFF;
+    $('bSound').setAttribute('aria-label', Sound.on ? 'Ton ausschalten' : 'Ton einschalten');
+  },
+
+  tap(i) {
+    if (this.won || this.queue.length || !glasses[i]) return;
+    this.hint = null;
+    finishTransfers();
+    const g = glasses[i];
+    if (g.role) return;                                   // beteiligte Gläser sind gesperrt
+    if (this.sel < 0) {
+      if (!this.tubes[i].length || Logic.done(this.tubes[i])) { g.wig = .5; Sound.drop(); return; }
+      this.sel = i; setLift(g, 18); Sound.pick(); return;
+    }
+    const a = this.sel, A = glasses[a];
+    this.sel = -1;
+    if (a === i) { setLift(A, 0); Sound.drop(); return; }
+    const n = Logic.amount(this.tubes, a, i);
+    if (!n) { A.lift = 0; A.wig = .5; Sound.bad(); return; }
+    this.pour(a, i, n);
+  },
+  pour(a, b, n) {
+    const c = this.tubes[a][this.tubes[a].length - 1];
+    if (this.plan) { const m = this.plan[0]; if (m && m.a === a && m.b === b) this.plan.shift(); else this.plan = null; }
+    Logic.move(this.tubes, a, b, n);
+    this.hist.push({ a, b, n });
+    this.won = Logic.won(this.tubes);
+    this.save(); this.ui();
+    startPour(a, b, c, n, p => {
+      // Beide Darstellungen haben jetzt genau n Einheiten bewegt; nur Rundungsreste (< 1e-6) verschwinden hier.
+      p.A.layers = layersOf(this.tubes[a]); p.B.layers = layersOf(this.tubes[b]);
+      if (Logic.done(this.tubes[b])) this.celebrate(p.B, c);
+    });
+  },
+  celebrate(g, c) {
+    g.cork = 1; g.corkY = -46; g.corkV = 0;
+    Sound.cling();
+    for (let i = 0; i < 26; i++) {
+      const w = rand(-2.7, -.45), v = rand(70, 240);
+      sparks.push({ g, x: rand(-14, 14), y: rand(-8, 4), vx: Math.cos(w) * v, vy: Math.sin(w) * v, r: rand(1.4, 3.4), t: 0, life: rand(.5, 1.05), col: i % 3 ? LIGHT[c] : '#fff3c4' });
+    }
+  },
+  onIdle() {                                              // alle Gießvorgänge sind abgeschlossen
+    if (this.won) {
+      this.queue = [];
+      this.timer = setTimeout(() => {
+        const n = this.hist.length;
+        $('wText').textContent = 'Level ' + this.level + ' in ' + n + (n === 1 ? ' Zug' : ' Zügen') + ' gelöst.';
+        $('vWin').classList.add('on'); $('bNext').focus({ preventScroll: true });
+        Sound.win(); burstConfetti();
+      }, 650);
+      return;
+    }
+    const q = this.queue; this.queue = [];
+    for (const e of q) e.fn();
+    this.ui(); this.checkStuck();
+  },
+  checkStuck() {
+    if (this.won || pours.length || Logic.hasMoves(this.tubes)) return;
+    $('bStuckUndo').style.display = this.hist.length ? '' : 'none';
+    $('bStuckExtra').style.display = this.extra ? 'none' : '';
+    $('vStuck').classList.add('on');
+  },
+  whenIdle(name, fn) {
+    if (!pours.length) { fn(); this.ui(); return; }
+    if (this.won) return;
+    if (name === 'restart') this.queue = [];
+    else if (name !== 'undo' && this.queue.some(e => e.name === name)) return;
+    else if (this.queue.length >= this.hist.length + 2) return;
+    this.drop();
+    this.queue.push({ name, fn }); this.ui();
+  },
+  drop() { if (this.sel >= 0) { setLift(glasses[this.sel], 0); this.sel = -1; } this.hint = null; },
+
+  undo() {
+    this.whenIdle('undo', () => {
+      const m = this.hist.pop();
+      if (!m) return;
+      this.drop(); finishTransfers(); this.plan = null; $('vStuck').classList.remove('on');
+      const c = this.tubes[m.b][this.tubes[m.b].length - 1], from = glasses[m.b], to = glasses[m.a];
+      Logic.move(this.tubes, m.b, m.a, m.n);
+      from.cork = 0; from.corkY = -46;
+      from.phiV += rand(-2.500, 2.500); to.phiV += rand(-2.500, 2.500);
+      // Ziel der Animation festhalten, falls sie vorzeitig beendet wird
+      const lf = layersOf(this.tubes[m.b]), lt = layersOf(this.tubes[m.a]);
+      transfers.push({ from, to, c, left: m.n, done() { from.layers = lf; to.layers = lt; } });
+      Sound.drop(); this.save();
+    });
+  },
+  restart() { this.whenIdle('restart', () => { this.reset(); this.build(true); this.save(); Sound.drop(); }); },
+  addGlass() {
+    if (this.extra) return;
+    this.whenIdle('extra', () => {
+      if (this.extra) return;
+      this.drop(); finishTransfers();
+      this.extra = true; this.plan = null; this.start.push([]); this.tubes.push([]);
+      const g = newGlass([]); glasses.push(g);
+      const s = view.s; layout(false);
+      if (Math.abs(s - view.s) > 1e-6) for (const q of glasses) { q.bx *= s / view.s; q.by *= s / view.s; q.fresh = 3; }
+      g.bx = g.x = g.ox = g.hx; g.by = g.y = g.oy = g.hy - 34; g.alpha = 0;
+      $('vStuck').classList.remove('on'); Sound.pick(); this.save();
+    });
+  },
+  tip() {
+    this.whenIdle('hint', () => {
+      this.drop(); finishTransfers();
+      if (!this.plan || !this.plan.length) {
+        const r = solve(this.tubes, 40000);
+        if (!r.ok) { toast(r.over ? 'Kein Tipp gefunden. Nimm am besten ein paar Züge zurück.' : 'Von hier aus ist das Level nicht mehr lösbar. Nimm Züge zurück.'); return; }
+        this.plan = r.path;
+      }
+      this.hint = { a: this.plan[0].a, b: this.plan[0].b };
+      Sound.pick();
+    });
+  },
+  toggleSound() { Sound.on = !Sound.on; if (Sound.on) Sound.unlock(); this.save(); this.ui(); }
+};
+
+let toastTimer = 0;
+function toast(text) {
+  $('toast').textContent = text; $('toast').classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 3200);
+}
+
+/* Eingaben */
+canvas.addEventListener('pointerdown', e => {
+  if (e.button) return;
+  e.preventDefault();
+  const x = e.clientX / view.s, y = e.clientY / view.s;
+  let best = -1, dist = 1e9;
+  glasses.forEach((g, i) => {
+    const dx = Math.abs(x - g.hx);
+    if (dx < 34 && y > g.hy - 30 && y < g.hy + DEPTH + 12 && dx < dist) { dist = dx; best = i; }
+  });
+  if (best >= 0) Game.tap(best);
+  else if (Game.sel >= 0) { Game.drop(); Sound.drop(); }
+});
+for (const ev of ['pointerdown', 'pointerup', 'keydown']) window.addEventListener(ev, () => Sound.unlock(), { capture: true, passive: true });
+$('bUndo').onclick = $('bStuckUndo').onclick = () => Game.undo();
+$('bRestart').onclick = $('bStuckRestart').onclick = () => Game.restart();
+$('bExtra').onclick = $('bStuckExtra').onclick = () => Game.addGlass();
+$('bHint').onclick = () => Game.tip();
+$('bSound').onclick = () => Game.toggleSound();
+$('bNext').onclick = () => { if (!Game.won || !$('vWin').classList.contains('on')) return; confetti = []; Game.open(Game.level + 1, false, []); };
+window.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (Game.hist.length && !Game.won) Game.undo(); }
+});
+window.addEventListener('resize', () => layout(true));
+
+/* Hauptschleife: fester Zeitschritt mit Akkumulator */
+let last = 0, acc = 0;
+function advance(dt) {
+  dt = clamp(dt, 0, .1);                                  // nach Tabwechsel wird nichts nachgeholt
+  clock += dt; acc += dt;
+  while (acc >= DT) { physicsStep(); acc -= DT; }
+  let q = 0, fill = 0;
+  for (const p of pours) if (p.flow > 0) { q = Math.max(q, p.flow / QMAX); fill = volume(p.B) / CAP; }
+  Sound.flow(q, fill);
+  render(acc / DT);
+  stepConfetti(dt);
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = (now - last) / 1000; last = now;
+  advance(dt);
+}
+document.addEventListener('visibilitychange', () => {
+  last = performance.now(); acc = 0;
+  if (document.hidden) Sound.flow(0, 0);
+});
+
+Game.load();
+requestAnimationFrame(t => { last = t; frame(t); });
+})();
+</script>
+</body>
+</html>
