@@ -3,7 +3,6 @@
    Nach außen gehen nur Kopien. Der Spielstand ändert sich ausschließlich
    über gültige Züge und das Laden von Leveln.
    ===================================================================== */
-const COLOR_NAMES = ['Cyan', 'Magenta', 'Gelb', 'Orange', 'Königsblau', 'Grün', 'Rot', 'Violett', 'Pink', 'Türkis'];
 const PROTOCOL = 1, MAX_STRIKES = 3;
 
 class WaterSortError extends Error {
@@ -123,11 +122,11 @@ const Api = {
     const T = Game.tubes, rows = [], css = [];
     for (let y = CAP - 1; y >= 0; y--) {
       let row = '';
-      T.forEach(t => { row += ' %c ' + (t[y] === undefined ? '·' : t[y]) + ' %c'; css.push(t[y] === undefined ? 'color:#888' : 'background:' + COLORS[t[y]] + ';color:#000', ''); });
+      T.forEach(t => { row += ' %c ' + (t[y] === undefined ? '·' : Position.DIGITS[t[y]]) + ' %c'; css.push(t[y] === undefined ? 'color:#888' : 'background:' + COLORS[t[y]] + ';color:' + inkOn(COLORS[t[y]]), ''); });
       rows.push(row);
     }
     rows.push(T.map((t, i) => ' ' + String(i).padStart(2) + ' ').join(''));
-    const used = [...new Set(T.flat())].sort((a, b) => a - b).map(c => c + ' = ' + COLOR_NAMES[c]).join(', ');
+    const used = [...new Set(T.flat())].sort((a, b) => a - b).map(c => Position.DIGITS[c] + ' = ' + COLOR_NAMES[c]).join(', ');
     console.log(Game.title() + ', Züge: ' + Game.hist.length + '\n' + rows.join('\n') + '\n' + used + '\n' + Position.write(T), ...css);
   },
   help() {

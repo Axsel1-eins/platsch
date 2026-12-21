@@ -8,7 +8,7 @@ const Game = {
   level: 1, tubes: [], start: [], hist: [], extra: false, sel: -1, hint: null, plan: null, won: false, queue: [], timer: 0,
   free: '',            // '' = eigener Fortschritt, 'replay' = altes Level nochmals, 'level' oder 'position' = frei geladen
   engine: false,       // API oder Engine war beteiligt
-  par: 0, boss: false, formula: LEVEL_FORMULA, session: 0, stuckAt: '',
+  par: 0, boss: false, many: false, formula: LEVEL_FORMULA, session: 0, stuckAt: '',
 
   load() {                                                // zurück zum gespeicherten Fortschritt
     const c = Store.data.current;
@@ -26,7 +26,8 @@ const Game = {
   open(o) {
     this.level = o.level; this.free = o.free || ''; this.engine = !!o.engine;
     const made = o.tubes ? { tubes: o.tubes, par: 0, boss: false } : Levels.get(o.level, o.formula);
-    this.start = made.tubes; this.par = made.par; this.boss = made.boss; this.formula = o.formula === 1 ? 1 : LEVEL_FORMULA;
+    this.start = made.tubes; this.par = made.par; this.boss = made.boss; this.formula = formulaOf(o.formula);
+    this.many = new Set(this.start.flat()).size > PLAIN;   // ab hier helfen Zeichen auf den Farben
     if (o.extra) this.start.push([]);
     this.extra = !!o.extra || this.start.length >= Position.MAX_GLASSES;
     this.reset();
@@ -118,6 +119,7 @@ const Game = {
     Bus.emit('move', info);
   },
   celebrate(g, c) {
+    Drips.pour(g.hx * view.s, c);
     g.cork = 1; g.corkY = -46; g.corkV = 0;
     Sound.cling();
     for (let i = 0; i < 26 && Prefs.effects; i++) {
@@ -139,6 +141,8 @@ const Game = {
         $('wText').textContent = this.title() + ' in ' + n + (n === 1 ? ' Zug' : ' Zügen') + (this.engine ? ' mit Engine' : '') + ' gelöst.' + (st && st < 3 ? ' 3 Sterne gibt es bis ' + Math.ceil(this.par * 1.05) + ' Züge.' : '');
         $('vWin').classList.add('on'); $('bNext').focus({ preventScroll: true });
         Sound.win(); burstConfetti();
+        Drips.boost = 5;                                  // zum Sieg läuft die Farbe des Levels herunter
+        [...new Set(this.start.flat())].forEach((c, i, all) => Drips.pour((i + .5) / all.length * view.cw, c));
       }, 650);
       return;
     }
@@ -232,6 +236,7 @@ function toast(text) {
 canvas.addEventListener('pointerdown', e => {
   if (e.button) return;
   e.preventDefault();
+  if (Screens.timer) return;
   if (Screens.now === 'menu') { Menu.tap(e.clientX, e.clientY); return; }
   if (Screens.now !== 'game') return;
   const x = e.clientX / view.s, y = e.clientY / view.s;
@@ -261,7 +266,7 @@ window.addEventListener('keydown', e => {
   else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
   else Screens.back();
 });
-window.addEventListener('resize', () => { layout(true); if (Screens.now === 'menu') Menu.layout(); if (Screens.now === 'levels') Overview.show(); });
+window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'levels') Overview.show(); });
 
 $('bPlay').onclick = () => Screens.play();
 $('bLevels').onclick = () => Screens.go('levels');
@@ -273,6 +278,8 @@ $('bResume').onclick = () => Screens.pause(false);
 $('bGiveUp').onclick = () => Game.giveUp();
 $('bHome').onclick = $('bWinHome').onclick = () => Screens.home();
 for (const id of Object.keys(Settings.rows)) $(id).onclick = () => Settings.toggle(Settings.rows[id]);
+for (const l of Store.LABELS) $('oLabel-' + l).onclick = () => Settings.label(l);
+document.addEventListener('pointerdown', e => Paint.splash(e), { passive: true });
 $('bExport').onclick = () => Settings.code('export');
 $('bImport').onclick = () => Settings.code('import');
 $('bWipe').onclick = () => Settings.wipe();
@@ -287,6 +294,7 @@ function advance(dt) {
   let q = 0, fill = 0;
   for (const p of pours) if (p.flow > 0) { q = Math.max(q, p.flow / QMAX); fill = volume(p.B) / CAP; }
   Sound.flow(q, fill);
+  Drips.step(dt);
   render(acc / DT);
   stepConfetti(dt);
 }

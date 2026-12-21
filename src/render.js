@@ -8,18 +8,6 @@ const view = { w: 400, h: 700, s: 1, dpr: 1, cw: 0, ch: 0, top: 0 };
 const bg = document.createElement('canvas');
 let motes = [], confetti = [], clock = 0;
 
-const COLORS = [
-  '#19d3fa', // Cyan
-  '#d91bb8', // Magenta
-  '#ffe01b', // Gelb
-  '#ff8412', // Orange
-  '#2350f5', // Königsblau
-  '#4fd12c', // Grün
-  '#e8152d', // Rot
-  '#7f2ee6', // Violett
-  '#ffa6d2', // Pink
-  '#078f84'  // Türkis
-];
 function mix(hex, to, k) {
   const a = parseInt(hex.slice(1), 16), b = parseInt(to.slice(1), 16);
   const ch = s => Math.round(lerp((a >> s) & 255, (b >> s) & 255, k));
@@ -57,7 +45,7 @@ const pill = (c, x, y, w, h) => {
   c.lineTo(x + r, y + h); c.arc(x + r, y + r, r, Math.PI / 2, Math.PI * 1.5); c.closePath();
 };
 
-/* Anordnung in 1 bis 3 Reihen. Es wird immer Platz für das Extra-Glas
+/* Anordnung in 1 bis 5 Reihen. Es wird immer Platz für das Extra-Glas
    mitgerechnet, damit sich die Größe beim Hinzufügen nicht ändert. */
 function layout(snap) {
   view.cw = Math.max(1, window.innerWidth); view.ch = Math.max(1, window.innerHeight);
@@ -71,7 +59,7 @@ function layout(snap) {
   const topPx = document.querySelector('header').offsetHeight, botPx = document.querySelector('footer').offsetHeight;
   const n = glasses.length, plan = n + (Game.extra ? 0 : 1), aw = view.cw, ah = Math.max(80, view.ch - topPx - botPx);
   let best = null;
-  for (let r = 1; r <= 3; r++) {
+  for (let r = 1; r <= 5; r++) {
     const cols = Math.ceil(plan / r), s = Math.min(aw / Math.max(2 * REACH + 4, cols * 64 + 14), ah / (HEAD + r * 174 + (r - 1) * 40 + 16), 2);
     if (!best || s > best.s * 1.04) best = { s, r, cols };
   }
@@ -147,11 +135,17 @@ function drawLiquid(g, nx, ny) {
     const low = i ? lvls[i - 1] + 1.5 : 400;
     pt(260, low); pt(-260, low); ctx.closePath();
     ctx.fillStyle = FILL[g.layers[i].c]; ctx.fill();
+    const pat = patternOf(g.layers[i].c, ctx);
+    if (pat) {                                            // Muster liegt waagrecht wie die Flüssigkeit
+      ctx.save(); ctx.rotate(Math.atan2(uy, ux)); ctx.scale(1 / TILE_K, 1 / TILE_K);
+      ctx.fillStyle = pat; ctx.fill(); ctx.restore();
+    }
   }
   // helle Oberfläche
   ctx.lineJoin = 'round';
   const thick = Math.min(3.2, sum * 20);
-  if (Prefs.symbols) {
+  const labels = Prefs.labels;
+  if (labels !== 'off') {
     for (let i = 0; i < n; i++) {
       const lo = i ? lvls[i - 1] : NX(nx, ny), hi = lvls[i], v = g.layers[i].v, k = Math.max(1, Math.round(v)), size = Math.min(1, v * 1.3);
       if (size < .3) continue;
@@ -160,8 +154,13 @@ function drawLiquid(g, nx, ny) {
         chordAt(nx, ny, d);
         const t = (chord.a + chord.b) / 2;
         ctx.save(); ctx.translate(ux * t + nx * d, uy * t + ny * d); ctx.rotate(Math.atan2(uy, ux)); ctx.scale(size, size);
-        ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(20,8,45,.75)'; ctx.stroke(SYMBOLS[g.layers[i].c]);
-        ctx.fillStyle = '#fff'; ctx.fill(SYMBOLS[g.layers[i].c]); ctx.restore();
+        ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(20,8,45,.85)'; ctx.fillStyle = '#fff';
+        const c = g.layers[i].c;
+        if (labels === 'letters') {
+          ctx.font = '800 17px "Segoe UI", Roboto, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3.6;
+          ctx.strokeText(LETTERS[c], 0, .8); ctx.fillText(LETTERS[c], 0, .8);
+        } else { ctx.stroke(SYMBOLS[c]); ctx.fill(SYMBOLS[c], 'evenodd'); }
+        ctx.restore();
       }
     }
   }
@@ -288,8 +287,9 @@ function render(a) {
     ctx.fillStyle = 'rgba(205,190,255,' + (.10 + .09 * Math.sin(clock * m.v + m.f)) + ')';
     ctx.beginPath(); ctx.arc((m.x + .01 * Math.sin(clock * .3 * m.v + m.f)) * view.cw, y * view.ch, m.r * 1.6, 0, 7); ctx.fill();
   }
-  if (Screens.now !== 'game') {
-    if (Screens.now !== 'menu') return;
+  Drips.draw(ctx);
+  if (Screens.seen !== 'game') {
+    if (Screens.seen !== 'menu') return;
     const m = view.dpr * Menu.s;
     ctx.setTransform(m, 0, 0, m, 0, 0);
     for (const g of Menu.glasses) if (!g.off) drawGlass(g, a, -2);
@@ -323,10 +323,10 @@ function burstConfetti() {
 }
 let confDirty = false;
 function stepConfetti(dt) {
-  if (!confetti.length && !confDirty) return;
+  if (!confetti.length && !confDirty && !Curtain.on) return;
   cctx.setTransform(1, 0, 0, 1, 0, 0);
   cctx.clearRect(0, 0, confCanvas.width, confCanvas.height);
-  confDirty = confetti.length > 0;
+  confDirty = confetti.length > 0 || Curtain.on;
   for (let i = confetti.length - 1; i >= 0; i--) {
     const c = confetti[i], drag = Math.exp(-1.5 * dt);
     c.t += dt; c.vx *= drag; c.vy = c.vy * drag + 620 * dt; c.x += (c.vx + Math.sin(c.t * 5 + c.f) * 32) * dt; c.y += c.vy * dt; c.a += c.va * dt;
@@ -337,4 +337,6 @@ function stepConfetti(dt) {
     const h = c.s * .62 * Math.cos(c.t * 7 + c.f);
     cctx.fillRect(-c.s / 2, -h / 2, c.s, h);
   }
+  cctx.setTransform(1, 0, 0, 1, 0, 0);
+  Curtain.draw(cctx, dt);
 }

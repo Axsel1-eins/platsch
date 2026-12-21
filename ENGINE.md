@@ -50,7 +50,7 @@ Frei geladene Level und Stellungen ändern den gespeicherten Fortschritt nicht. 
 
 `mode` ist `campaign` (eigener Fortschritt), `replay` (geschafftes Level nochmals) oder `free` (über die API geladen). `par` ist die Lösungslänge des Solvers, nach ihr richten sich die Sterne; bei eigenen Stellungen ist sie `null`. Level gibt es von 1 bis 2.000.000.000.
 
-**Stellungstext:** `4:0011/1100//` heißt Kapazität 4, dann je Glas die Farbnummern von unten nach oben. Leere Abschnitte sind leere Gläser, hier also zwei. Erlaubt sind 2 bis 14 Gläser und die Farben 0 bis 9, jede Farbe mit einem Vielfachen von 4 Einheiten.
+**Stellungstext:** `4:0011/1100//` heißt Kapazität 4, dann je Glas die Farben von unten nach oben (`0` bis `9`, danach `a` bis `n` für die Farben 10 bis 23). In `state().tubes` stehen immer Zahlen. Leere Abschnitte sind leere Gläser, hier also zwei. Erlaubt sind 2 bis 30 Gläser und 24 Farben, jede Farbe mit einem Vielfachen von 4 Einheiten.
 
 **Ereignisse:** `levelStart`, `move`, `pourEnd`, `tubeDone`, `win`, `stuck`
 

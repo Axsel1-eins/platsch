@@ -3,11 +3,12 @@
    Bei blockiertem Speicher läuft das Spiel ohne Sichern weiter.
    ===================================================================== */
 const Store = {
+  LABELS: ['auto', 'off', 'symbols', 'letters'],
   KEY: 'reagenz-sortierer-v2', OLD: 'reagenz-sortierer-v1', CODE: 'WSP2:', data: null,
 
   fresh() {
     return {
-      v: 2, sound: true, settings: { effects: true, calm: null, symbols: false },
+      v: 2, sound: true, settings: { effects: true, calm: null, labels: 'auto' },
       current: this.begin(1), max: 1, results: {}
     };
   },
@@ -23,13 +24,13 @@ const Store = {
     if (set && typeof set === 'object') {
       d.settings.effects = set.effects !== false;
       d.settings.calm = typeof set.calm === 'boolean' ? set.calm : null;
-      d.settings.symbols = set.symbols === true;
+      d.settings.labels = this.LABELS.includes(set.labels) ? set.labels : set.symbols === true ? 'symbols' : 'auto';
     }
     if (cur && typeof cur === 'object') {
       const level = this.level(cur.level), begun = !!cur.extra || (Array.isArray(cur.moves) && cur.moves.length > 0);
       d.current = this.begin(level);
       if (begun) {                                        // Angefangenes in der Fassung zu Ende spielen, in der es begonnen wurde
-        d.current.formula = cur.formula === LEVEL_FORMULA ? LEVEL_FORMULA : 1;
+        d.current.formula = cur.formula === undefined ? 1 : formulaOf(cur.formula);
         d.current.extra = !!cur.extra; d.current.engine = !!cur.engine;
         d.current.moves = (Array.isArray(cur.moves) ? cur.moves : []).filter(m => Array.isArray(m) && Number.isInteger(m[0]) && Number.isInteger(m[1])).map(m => [m[0], m[1]]);
       }
@@ -70,7 +71,10 @@ const Store = {
 
 const Prefs = {
   get effects() { return Store.data.settings.effects; },
-  get symbols() { return Store.data.settings.symbols; },
+  get labels() {                                          // 'off', 'symbols' oder 'letters'
+    const l = Store.data.settings.labels;
+    return l !== 'auto' ? l : Screens.seen === 'game' && Game.many ? 'symbols' : 'off';
+  },
   get calm() {                                            // ohne eigene Wahl gilt die Einstellung des Geräts
     const c = Store.data.settings.calm;
     return c === null ? !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) : c;

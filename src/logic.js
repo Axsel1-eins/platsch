@@ -29,16 +29,17 @@ const Logic = {
 };
 
 /* Stellung als kurzer Text: "4:0011/1100//" = Kapazität, dann je Glas die
-   Farbnummern von unten nach oben; leere Gläser sind leere Abschnitte. */
+   Farben von unten nach oben; leere Gläser sind leere Abschnitte.
+   Farbe 0 bis 9 sind Ziffern, 10 bis 23 die Buchstaben a bis n. */
 const Position = {
-  MAX_GLASSES: 14, COLORS: 10,
-  write(tubes) { return CAP + ':' + tubes.map(t => t.join('')).join('/'); },
+  MAX_GLASSES: 30, COLORS: 24, DIGITS: '0123456789abcdefghijklmn',
+  write(tubes) { return CAP + ':' + tubes.map(t => t.map(c => Position.DIGITS[c]).join('')).join('/'); },
   read(text) {                                            // liefert Gläser oder wirft einen Fehler mit Begründung
-    if (typeof text !== 'string' || text.length > 120) throw new Error('Die Stellung muss ein kurzer Text sein, z. B. 4:0011/1100//');
-    const m = /^(\d+):([0-9/]*)$/.exec(text.trim());
+    if (typeof text !== 'string' || text.length > 200) throw new Error('Die Stellung muss ein kurzer Text sein, z. B. 4:0011/1100//');
+    const m = /^(\d+):([0-9a-n/]*)$/.exec(text.trim());
     if (!m) throw new Error('Unbekanntes Format. Beispiel: 4:0011/1100//');
     if (+m[1] !== CAP) throw new Error('Nur Gläser mit ' + CAP + ' Einheiten sind möglich.');
-    const tubes = m[2].split('/').map(p => [...p].map(Number));
+    const tubes = m[2].split('/').map(p => [...p].map(c => Position.DIGITS.indexOf(c)));
     if (tubes.length < 2 || tubes.length > Position.MAX_GLASSES) throw new Error('Erlaubt sind 2 bis ' + Position.MAX_GLASSES + ' Gläser.');
     const sum = new Array(Position.COLORS).fill(0);
     tubes.forEach((t, i) => {

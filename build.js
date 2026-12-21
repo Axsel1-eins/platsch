@@ -9,7 +9,7 @@ const core = [
   'return { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, levelSpec, LEVEL_FORMULA, LEVEL_MAX };', '}',
   'const { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, levelSpec, LEVEL_FORMULA, LEVEL_MAX } = coreModule();'
 ].join('\n');
-const parts = ['worker.js', 'store.js', 'physics.js', 'sound.js', 'render.js', 'screens.js', 'api.js', 'main.js'].map(read);
+const parts = ['worker.js', 'store.js', 'physics.js', 'sound.js', 'colors.js', 'render.js', 'paint.js', 'screens.js', 'api.js', 'main.js'].map(read);
 const js = ["(function () {", "'use strict';", core, ...parts, '})();'].join('\n\n');
 if (/<\/script/i.test(js)) throw new Error('Der Code darf kein schließendes script-Tag enthalten.');
 const html = read('page.html').replace('{{CSS}}', () => read('style.css')).replace('{{JS}}', () => js) + '\n';

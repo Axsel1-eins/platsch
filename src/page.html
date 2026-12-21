@@ -33,7 +33,7 @@
 
 <main class="screen" id="sMenu" hidden>
   <div id="menuCol">
-    <h1>Water Sort <span>Puzzle</span></h1>
+    <h1 aria-label="Water Sort Puzzle"><span id="hWater" aria-hidden="true">Water Sort</span> <span id="hPuzzle" aria-hidden="true">Puzzle</span></h1>
     <div id="menuGap"></div>
     <nav>
       <button class="big" id="bPlay" type="button"><b id="tPlay">Spielen</b><small id="tPlaySub"></small></button>
@@ -52,9 +52,17 @@
   <div class="bar"><button class="back" id="bSetBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Einstellungen</h2></div>
   <div class="opts">
     <button class="opt" id="oSound" type="button" role="switch"><span>Ton</span><i></i></button>
-    <button class="opt" id="oEffects" type="button" role="switch"><span>Effekte<small>Spritzer, Blasen, Funken und Konfetti</small></span><i></i></button>
-    <button class="opt" id="oCalm" type="button" role="switch"><span>Weniger Bewegung<small>Ruhiger Hintergrund, kein Konfetti</small></span><i></i></button>
-    <button class="opt" id="oSymbols" type="button" role="switch"><span>Farbsymbole<small>Jede Farbe bekommt ein eigenes Zeichen</small></span><i></i></button>
+    <button class="opt" id="oEffects" type="button" role="switch"><span>Effekte<small>Farbverläufe, Spritzer, Blasen und Konfetti</small></span><i></i></button>
+    <button class="opt" id="oCalm" type="button" role="switch"><span>Weniger Bewegung<small>Stehender Hintergrund, keine Übergänge</small></span><i></i></button>
+    <div class="opt choice" role="radiogroup" aria-labelledby="lLabels">
+      <span id="lLabels">Beschriftung der Farben<small>Automatisch zeigt Symbole ab 11 Farben</small></span>
+      <div class="seg">
+        <button id="oLabel-auto" type="button" role="radio">Automatisch</button>
+        <button id="oLabel-off" type="button" role="radio">Aus</button>
+        <button id="oLabel-symbols" type="button" role="radio">Symbole</button>
+        <button id="oLabel-letters" type="button" role="radio">Buchstaben</button>
+      </div>
+    </div>
     <h3>Spielstand</h3>
     <button class="opt plain" id="bExport" type="button">Sichern</button>
     <button class="opt plain" id="bImport" type="button">Laden</button>

@@ -52,7 +52,7 @@ Stelle `window.WaterSort` bereit, nutzbar aus der Browserkonsole und für angesc
 - **Startmenü:** Weiterspielen, Levelübersicht, Tagesrätsel, Online, Editor, Shop, Einstellungen. Oben Münzstand und tägliche Belohnung. Im Hintergrund schwappen echte Gläser aus der bestehenden Physik.
 - **Levelübersicht:** Raster mit gesperrt, offen, geschafft, 1 bis 3 Sternen und Bestwert. Sterne nach Zügen im Verhältnis zur Lösungslänge des Solvers. Endlos nachladend. Geschaffte Level sind wiederholbar.
 - **Pausenmenü:** Fortsetzen, Aufgeben, Einstellungen, Startmenü.
-- **Einstellungen:** Ton, Effekte, reduzierte Bewegung, Farbsymbole für Farbenblinde, Spielstand exportieren, importieren und löschen (mit Rückfrage).
+- **Einstellungen:** Ton, Effekte, reduzierte Bewegung, Beschriftung der Farben (automatisch, aus, Symbole, Buchstaben), Spielstand exportieren, importieren und löschen (mit Rückfrage).
 - Die Zurück-Taste des Browsers und Handys führt zum vorherigen Bildschirm.
 
 ## 5. Münzen, Boni, Shop
@@ -79,7 +79,7 @@ Preise: Rückgängig 15, Neustart 20, Tipp 40, Extra-Glas 80, Skins 200 bis 1500
 ## 6. Editor und Generator
 
 **Generator**
-- Regler für Farben (2 bis 10) und Gläser (Farben + 1 bis 14), dazu Seed und Schwierigkeit. Der Gläserregler passt seine Untergrenze an die Farben an.
+- Regler für Farben (2 bis 24) und Gläser (Farben + 1 bis 29), dazu Seed und Schwierigkeit. Der Gläserregler passt seine Untergrenze an die Farben an.
 - Mischt neu, bis der Solver eine Lösung beweist, mit Fortschritt und Abbrechen. Findet er in 10 Sekunden nichts, erklärt er das und schlägt ein Glas mehr vor. Nie ein ungeprüftes Level ausgeben.
 
 **Editor**
@@ -94,8 +94,8 @@ Jede Levelnummer `L` ab 1 ergibt immer dasselbe Level, ohne gespeicherte Liste u
 
 | Eigenschaft | Formel | Wirkung |
 |---|---|---|
-| Farben `F` | `begrenze(runde(3 + 7·(1 − e^(−(L−1)/18)) + 1,2·min(1, L/10)·sin(2πL/10)), 3, 10)` | steigt schnell, dann langsam, mit leichteren und schwereren Phasen |
-| Leere Gläser `E` | 2; ab Level 9 nur 1, wenn `L mod 9 = 0`, dann höchstens 5 Farben | seltene knappe Level |
+| Farben `F` | `begrenze(runde(3 + 7·(1 − e^(−(L−1)/18)) + 14·(1 − e^(−S/250)) + (1,2·min(1, L/10) + 3·min(1, S/300))·sin(2πL/10)), 3, 24)` mit `S = max(0, L − 40)` | steigt schnell, dann langsam, mit leichteren und schwereren Phasen |
+| Leere Gläser `E` | 2 bis 13 Farben, 3 bis 18, sonst 4; ab Level 9 nur 1, wenn `L mod 9 = 0`, dann höchstens 5 Farben | seltene knappe Level |
 | Gläser `G` | `F + E` | ergibt sich immer passend |
 | Auswahl `K` | `min(12, 1 + ⌊log2(L)⌋)` | so viele lösbare Mischungen werden verglichen |
 | Zielschwierigkeit `Z` | `1 − 1/(1 + L/40)` | wächst immer weiter und nähert sich 1 |
@@ -103,11 +103,11 @@ Jede Levelnummer `L` ab 1 ergibt immer dasselbe Level, ohne gespeicherte Liste u
 
 - Schwierigkeit einer Mischung aus Lösungslänge, Anteil der Sackgassen und Zahl der Farbwechsel berechnen und auf 0 bis 1 bringen. Von `K` lösbaren Mischungen gewinnt die, die `Z` am nächsten liegt.
 - Jede zehnte Nummer ist ein Boss-Level mit eigenem Rahmen und der schwersten der `K` Mischungen.
-- 10 Farben und 14 Gläser bleiben die Obergrenze, damit alles unterscheidbar und am Handy lesbar ist. Danach steigt die Schwierigkeit über die Mischung statt über die Menge.
+- 24 Farben und 29 Gläser (mit Extra-Glas) sind die Obergrenze, siehe Abschnitt 11. Danach steigt die Schwierigkeit über die Mischung statt über die Menge.
 - Der Solver beweist die Lösbarkeit jedes Levels. Findet sich in 60 Versuchen nichts, kommt ein leeres Glas dazu.
 - Rechnen im Web Worker, das nächste Level im Voraus. Nur Such- und Versuchslimits verwenden, keine Zeitlimits, damit jedes Gerät dasselbe Level erhält.
-- Formeln als `LEVEL_FORMEL = 2` kennzeichnen und die Version mitspeichern. Ein angefangenes Level aus der alten Fassung wird noch in der alten Fassung zu Ende gespielt.
-- Prüfen: Level 1 bis 1000 sowie Stichproben um 10.000, 1 Million und 1 Milliarde sind lösbar, bei jedem Aufruf gleich und in unter 1 Sekunde fertig. Die mittlere Schwierigkeit steigt über je 100 Level.
+- Formeln als `LEVEL_FORMULA = 3` kennzeichnen und die Version mitspeichern. Ein angefangenes Level aus der alten Fassung wird noch in der alten Fassung zu Ende gespielt.
+- Prüfen: Level 1 bis 1000 sowie Stichproben um 10.000, 1 Million und 1 Milliarde sind lösbar, bei jedem Aufruf gleich und in unter 1 Sekunde fertig. Die mittlere Schwierigkeit steigt über je 100 Level bis zu einem Plateau.
 
 ## 7. Online
 
@@ -146,12 +146,14 @@ Jede Etappe endet spielbar, getestet und mit eigenem Commit.
 
 1. Code aufteilen, Build, Tests, Engine-API mit Beispiel-Engines
 2. Unendliche Level aus Formeln, Startmenü, Levelübersicht, Pausenmenü, Einstellungen
-3. Münzen, Boni, tägliche Belohnung, Shop, Skins
-4. Generator, Editor, Teilen per Link
-5. GitHub Pages und installierbare App
-6. Online: Räume und Partien, danach Community-Level, Tagesrätsel, Bestenlisten
+   Zusatz: 24 Farben, Muster, Beschriftungen, Farbspiel (Abschnitt 11)
+3. Level-Vorrat und Spezialgläser (Abschnitt 12), vor Shop, Editor und Online, weil diese die neuen Regeln kennen müssen
+4. Münzen, Boni, tägliche Belohnung, Shop, Skins
+5. Generator, Editor, Teilen per Link
+6. GitHub Pages und installierbare App
+7. Online mit Cheat-Schutz (Abschnitt 12): Räume und Partien, danach Community-Level, Tagesrätsel, Bestenlisten
 
-**Nur der Besitzer kann das erledigen:** ein Firebase-Projekt im eigenen Google-Konto anlegen und die Web-Konfiguration bereitstellen. Vor Etappe 6 mit einer genauen Klick-Anleitung darum bitten. Bis dahin gegen den lokalen Emulator entwickeln.
+**Nur der Besitzer kann das erledigen:** ein Firebase-Projekt im eigenen Google-Konto anlegen und die Web-Konfiguration bereitstellen. Vor Etappe 7 mit einer genauen Klick-Anleitung darum bitten. Bis dahin gegen den lokalen Emulator entwickeln.
 
 ## 10. Vor der Abgabe jeder Etappe prüfen
 
@@ -164,3 +166,58 @@ Jede Etappe endet spielbar, getestet und mit eigenem Commit.
 - Handy-Hochformat, Querformat und Desktop im Browser angesehen, keine Fehler in der Konsole.
 
 Berichte am Ende jeder Etappe kurz, was geht, was geprüft wurde und was offen ist. Keine Platzhalter und keine Knöpfe ohne Funktion. Bei kleinen Unklarheiten selbst sinnvoll entscheiden.
+
+## 11. Mehr Farben und eine verspielte Oberfläche
+
+Auftrag: Das Spiel bekommt mehr als 20 Farben, die jeder unterscheiden kann, und eine Oberfläche, in der überall Farbe fließt. Physik, Regeln und vorhandene Spielstände bleiben unverändert.
+
+**24 Farben**
+- Die ersten 10 Farben bleiben gleich und glatt. Farbe 11 bis 24 unterscheiden sich vor allem in der Helligkeit, von fast Weiß bis fast Schwarz, und tragen immer ein eigenes Muster (Punkte, Streifen, Wellen, Karos …).
+- Abstände in OKLab messen: Jede neue Farbe ist von jeder anderen weiter entfernt als das ähnlichste Paar der ersten 10. Auch zum Hintergrund genug Abstand halten.
+- Muster liegen in der Flüssigkeit und kippen mit ihr, ohne Volumen oder Geometrie zu ändern.
+- Neue Farben kommen erst nach Level 40 dazu, eine nach der anderen. Mehr Farben bekommen mehr leere Gläser. Der Solver beweist weiterhin jedes Level.
+- Bis zu 29 Gläser passen auf ein Handy im Hochformat, notfalls in 5 Reihen, und bleiben antippbar.
+
+**Beschriftungen**
+- Einstellung mit vier Möglichkeiten: Automatisch (Symbole, sobald ein Level mehr als 10 Farben hat), Aus, Symbole, Buchstaben. 24 verschiedene Symbole, weiß mit dunklem Rand, immer aufrecht.
+
+**Farbe überall**
+- Hintergrund: Farbbahnen laufen zäh herunter, stocken, rutschen nach und fließen ab. Im Menü kräftig, im Spiel so blass, dass die Gläser klar im Vordergrund stehen.
+- Bildschirmwechsel: Ein Farbvorhang aus drei Farben deckt den alten Bildschirm zu und gibt den neuen frei. Vorwärts fließt er von oben, zurück steigt er von unten. Unter einer Sekunde.
+- Knöpfe wechseln bei jedem Wechsel ihre Farbe, die Schrift bleibt immer gut lesbar. Beim Drücken breitet sich ein Farbklecks von der Berührungsstelle aus.
+- Titelbuchstaben bunt, Levelübersicht alle zehn Level in einer neuen Farbe. Ist ein Glas fertig, läuft seine Farbe im Hintergrund herunter, beim Sieg alle Farben des Levels.
+- „Effekte“ aus schaltet das ab. „Weniger Bewegung“ lässt den Hintergrund stehen und wechselt ohne Vorhang.
+
+**Prüfen:** Farbabstände und Schriftkontrast per Test, alte angefangene Level unverändert, große Level lösbar und in unter 1 Sekunde berechnet, 28 Gläser auf 375 × 760 ansehen, flüssige Bildrate im größten Level.
+
+## 12. Faire Online-Partien, Level-Vorrat, Spezialgläser
+
+### Cheat-Schutz online
+- In jeder Partie gegen andere (1v1, 1v1v1 …) ist die Engine-API gesperrt: Beim Start wird eine laufende Engine getrennt, danach antworten alle Befehle, auch das Auslesen und `solve`, mit dem Fehler `locked-online`. Der Tipp ist ebenfalls aus. Nach der Partie geht alles wieder.
+- Diese Sperre hält nur ehrliche Spieler auf. Wer den Code im eigenen Browser ändert, umgeht sie. Deshalb zählt nie eine bloße Meldung „ich habe gewonnen“, sondern nur das Zugprotokoll.
+- Jeder Mitspieler spielt das Protokoll der anderen mit derselben Logik nach. Ungültige Züge, falsches Level oder unmöglich schnelle Züge machen das Ergebnis ungültig. Bei Widerspruch zählt die Partie nicht.
+- Das Level wird erst mit dem gemeinsamen Startzeitpunkt bekannt. Bestenlisten nehmen nur geprüfte Protokolle an, am besten auf einem Server geprüft. Kostet das beim Anbieter Geld, vorher fragen.
+- Ehrlich bleiben: Ein Programm, das den Bildschirm abliest und in menschlichem Tempo spielt, lässt sich nicht sicher erkennen. Auffällige Partien nur markieren, niemanden automatisch sperren.
+- Freundschaftspartie „Engine gegen Engine“ als eigene Art erlauben, klar gekennzeichnet und ohne Wertung.
+
+### Immer 100 Level im Voraus
+- Bei Level `n` liegen `n + 1` bis `n + 100` fertig bereit, bei Level 3 also bis 103. Nach jedem Level kommt eines nach.
+- Formel-Level müssen nicht geladen werden: Der Web Worker berechnet sie im Hintergrund, eines nach dem anderen, das nächste zuerst. Beim Gießen darf das Bild nicht ruckeln, und ein Tipp hat Vorrang.
+- Als kurze Stellungstexte mit Formelversion speichern (rund 15 KB). Ist der Speicher voll oder gesperrt, geht es ohne weiter. Eine neue Formelversion verwirft den Vorrat.
+- Echte Downloads sind nur Community-Level und Tagesrätsel: Davon ebenfalls bis zu 100 auf Vorrat halten, nach dem Laden prüfen und selbst lösen.
+- Prüfen: Offline lassen sich 100 Level hintereinander ohne Wartezeit öffnen.
+
+### Spezialgläser
+Gute Idee, wenn jede Fähigkeit eindeutig, ohne Zufall und am Glas sofort erkennbar ist. Mit vier Arten anfangen:
+
+| Glas | Fähigkeit | Aussehen |
+|---|---|---|
+| Schloss | öffnet sich erst, wenn 1 bis 3 andere Gläser fertig sind | Kette mit Zahl, springt auf |
+| Filter | nimmt nur eine bestimmte Farbe an | Ring in dieser Farbe mit ihrem Zeichen |
+| Ventil | lässt nur hineingießen, nichts mehr heraus | Pfeil nach unten am Hals |
+| Zentrifuge | dreht den Inhalt einmal pro Level auf den Kopf | Drehknopf, Flüssigkeit wirbelt sichtbar |
+
+- Einführung einzeln ab Level 15, jeweils mit einem leichten Level und einem Satz Erklärung. Danach höchstens zwei Arten und drei Spezialgläser pro Level. Boss-Level dürfen mehr mischen.
+- Die Logik bleibt alleinige Wahrheit. Solver, Tipp, Rückgängig, Neustart, Speichern, Sackgassen-Prüfung, API und Stellungstext kennen die Regeln. Spezialgläser sind im Solver nicht austauschbar, und das Drehen ist ein eigener Zug.
+- Jedes Level bleibt mit den Spezialgläsern bewiesen lösbar. Als `LEVEL_FORMULA = 4` einführen, angefangene Level bleiben in ihrer Fassung.
+- Erst danach prüfen, ob weitere Arten Spaß machen, z. B. verdeckte Schichten oder ein Eis-Glas. Glasgrößen mit anderer Kapazität vorerst nicht, sie ändern Volumen und Geometrie.

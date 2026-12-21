@@ -382,7 +382,7 @@ function finishTransfers() { for (const m of transfers) m.done(); transfers = []
 
 function physicsStep() {
   stepNo++;
-  if (Screens.now === 'menu') Menu.step();
+  if (Screens.seen === 'menu') Menu.step();
   for (const g of glasses) { g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe; }
   for (const g of glasses) if (g.role !== 'src') stepIdle(g);
   for (const p of pours) stepPourPose(p);

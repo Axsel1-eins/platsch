@@ -5,44 +5,58 @@
    ===================================================================== */
 const Screens = {
   names: ['menu', 'game', 'levels', 'settings'], stack: ['menu'],
+  seen: 'menu', timer: 0,                                 // seen: was gerade zu sehen ist, hinkt beim Wechsel kurz hinterher
   get now() { return this.stack[this.stack.length - 1]; },
 
   init() {
     this.record('replaceState');
     window.addEventListener('popstate', e => {
       const s = e.state && e.state.screens;
+      const depth = this.stack.length;
       this.stack = Array.isArray(s) && s.length && s.every(n => this.names.includes(n)) ? s.slice() : ['menu'];
+      this.up = this.stack.length < depth;
       this.show();
     });
-    this.show();
+    this.show(true);
   },
   record(how) { try { window.history[how]({ screens: this.stack.slice() }, ''); this.native = true; } catch (e) { this.native = false; } },
   go(name) {
     if (this.now === name) return;
     if (this.stack[this.stack.length - 2] === name) { this.back(); return; }
     this.stack.push(name);
-    this.record('pushState');
+    this.record('pushState'); this.up = false;
     this.show();
   },
   back(steps) {
     const n = Math.min(steps || 1, this.stack.length - 1);
     if (n < 1) return;
     if (this.native) { window.history.go(-n); return; }   // popstate zeigt dann den Bildschirm
-    this.stack.length -= n; this.show();
+    this.stack.length -= n; this.up = true; this.show();
   },
   home() { this.back(this.stack.length - 1); },
 
-  show() {
+  show(first) {                                           // Spielzustand sofort, das Bild wechselt hinter dem Farbvorhang
     const s = this.now;
-    document.body.dataset.screen = s;
-    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings']]) $(id).hidden = s !== name;
     for (const id of ['vPause', 'vWin', 'vStuck', 'vCode']) $(id).classList.remove('on');
     if (Ask.cancel) Ask.cancel();
     if (s !== 'game') { clearTimeout(Game.timer); confetti = []; Game.drop(); Runner.stop('left-game'); }
-    if (s === 'menu') Menu.show();
+    if (s === 'game') { if (Game.won) Game.load(); else Game.checkStuck(); }
+    if (first || Prefs.calm || !Prefs.effects || document.hidden) { this.reveal(); return; }
+    Curtain.start(this.up);
+    document.body.classList.add('turning');
+    if (!this.timer) this.timer = setTimeout(() => this.reveal(), Curtain.COVER * 1000);
+  },
+  reveal() {
+    const s = this.seen = this.now;
+    clearTimeout(this.timer); this.timer = 0;
+    document.body.classList.remove('turning');
+    document.body.dataset.screen = s;
+    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings']]) $(id).hidden = s !== name;
+    Paint.buttons();
+    if (s === 'menu') { Paint.title(); Menu.show(); }
     if (s === 'levels') Overview.show();
     if (s === 'settings') Settings.show();
-    if (s === 'game') { if (Game.won) Game.load(); else Game.checkStuck(); }
+    Curtain.open();
   },
 
   play1() { if (this.now !== 'game') this.go('game'); },      // für die API: Spielfeld zeigen, ohne die Stellung zu ändern
@@ -140,7 +154,7 @@ const Overview = {
   },
   size() { $('lvGrid').style.height = Math.ceil(this.count / this.cols) * this.CELL + 'px'; $('lvGrid').style.width = this.cols * this.CELL + 'px'; },
   draw() {
-    if (Screens.now !== 'levels') return;
+    if (Screens.seen !== 'levels') return;
     const list = $('lvList'), end = Math.ceil(this.count / this.cols);
     if (list.scrollTop + list.clientHeight * 2 > end * this.CELL && this.count < 400000) { this.count += 60; this.size(); }
     const from = Math.max(0, Math.floor(list.scrollTop / this.CELL) - 2), to = Math.min(Math.ceil(this.count / this.cols), from + Math.ceil(list.clientHeight / this.CELL) + 5);
@@ -154,6 +168,8 @@ const Overview = {
     b.type = 'button'; b.disabled = !open;
     b.className = 'lv' + (boss ? ' boss' : '') + (r ? ' done' : '') + (n === d.current.level ? ' now' : '');
     b.style.left = (n - 1) % this.cols * this.CELL + 'px'; b.style.top = Math.floor((n - 1) / this.cols) * this.CELL + 'px';
+    const zone = COLORS[VIVID[Math.floor((n - 1) / 10) % VIVID.length]];           // alle zehn Level eine neue Farbe
+    b.style.setProperty('--zone', mix(zone, '#1b0f45', .62)); b.style.setProperty('--zone-line', zone);
     const add = (cls, text) => { const s = document.createElement('span'); s.className = cls; s.textContent = text; b.appendChild(s); };
     add('n', String(n));
     if (r) { add(r.engine ? 'st eng' : 'st', '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars)); add('mv', r.engine ? 'Engine' : r.moves + ' Züge'); }
@@ -166,16 +182,18 @@ const Overview = {
 };
 
 const Settings = {
-  rows: { oSound: 'sound', oEffects: 'effects', oCalm: 'calm', oSymbols: 'symbols' },
+  rows: { oSound: 'sound', oEffects: 'effects', oCalm: 'calm' },
   show() {
-    const on = { sound: Sound.on, effects: Prefs.effects, calm: Prefs.calm, symbols: Prefs.symbols };
+    const on = { sound: Sound.on, effects: Prefs.effects, calm: Prefs.calm };
     for (const id of Object.keys(this.rows)) $(id).setAttribute('aria-checked', String(on[this.rows[id]]));
+    for (const l of Store.LABELS) $('oLabel-' + l).setAttribute('aria-checked', String(Store.data.settings.labels === l));
   },
   toggle(name) {
     if (name === 'sound') Game.toggleSound();
     else { Store.data.settings[name] = !Prefs[name]; Store.flush(); }
     Sound.pick(); this.show();
   },
+  label(l) { Store.data.settings.labels = l; Store.flush(); Sound.pick(); this.show(); },
   code(mode) {
     const out = mode === 'export', t = $('cText');
     $('cTitle').textContent = out ? 'Spielstand sichern' : 'Spielstand laden';
@@ -202,17 +220,3 @@ const Settings = {
     this.replace(Store.fresh()); toast('Der Fortschritt ist gelöscht.');
   }
 };
-
-/* Symbole auf den Schichten, damit Farben auch ohne Farbsehen unterscheidbar sind */
-const SYMBOLS = [
-  'M5 0A5 5 0 1 1-5 0A5 5 0 1 1 5 0Z',
-  'M0-6L6 5H-6Z',
-  'M-5-5H5V5H-5Z',
-  'M0-7L6 0L0 7L-6 0Z',
-  'M0-7L1.8-2.300L6.700-2.200L2.800.9L4.100 5.700L0 2.900L-4.100 5.700L-2.800.9L-6.700-2.200L-1.800-2.300Z',
-  'M-2-6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z',
-  'M0 6C-10-1-5-7 0-2.500C5-7 10-1 0 6Z',
-  'M-7-2.200H7V2.200H-7Z',
-  'M-6-3.500L-3.500-6L0-2.500L3.500-6L6-3.500L2.500 0L6 3.500L3.500 6L0 2.500L-3.500 6L-6 3.500L-2.500 0Z',
-  'M2-6A6.200 6.200 0 1 0 2 6A7.500 7.500 0 0 1 2-6Z'
-].map(d => new Path2D(d));

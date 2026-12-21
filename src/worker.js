@@ -57,10 +57,11 @@ const Solver = {
 
 /* Level nach Nummer. Das nächste wird im Voraus berechnet; fehlt es doch,
    rechnet der Hauptthread es sofort aus. Beide Wege liefern dasselbe. */
+const formulaOf = f => Number.isInteger(f) && f >= 1 && f < LEVEL_FORMULA ? f : LEVEL_FORMULA;
 const Levels = {
   cache: new Map(),
   get(level, formula) {
-    const f = formula === 1 ? 1 : LEVEL_FORMULA, key = f + ':' + level;
+    const f = formulaOf(formula), key = f + ':' + level;
     let r = this.cache.get(key);
     if (!r) { r = buildLevel(level, f); this.keep(key, r); }
     return { tubes: r.tubes.map(t => t.slice()), par: r.par, boss: r.boss };

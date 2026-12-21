@@ -56,5 +56,6 @@ test('„unlösbar“ stimmt mit einer vollständigen Suche ohne Abkürzungen ü
 
 test('Stellungstext: hin und zurück, Unsinn wird abgelehnt', () => {
   for (const l of [1, 9, 40]) assert.deepEqual(Position.read(Position.write(makeLevel(l))), makeLevel(l));
-  for (const bad of ['', 'x', '5:0000/', '4:0000', '4:00000/000/', '4:001/', '4:00a0/', null, {}, '4:' + '/'.repeat(20)]) assert.throws(() => Position.read(bad), undefined, String(bad));
+  assert.deepEqual(Position.read('4:anan/nana/'), [[10, 23, 10, 23], [23, 10, 23, 10], []]);
+  for (const bad of ['', 'x', '5:0000/', '4:0000', '4:00000/000/', '4:001/', '4:00o0/', '4:00A0/', null, {}, '4:' + '/'.repeat(30)]) assert.throws(() => Position.read(bad), undefined, String(bad));
 });

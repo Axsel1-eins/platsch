@@ -21,9 +21,9 @@ for (const [width, height] of [[375, 812], [812, 375], [1500, 900], [320, 568]])
       }
       for (const p of T.pours) for (const q of p.parcels) if (q.y > 0) assert.ok(Math.abs(q.x) < 17, 'Strahl trifft daneben');
     };
-    for (const level of [1, 8, 14, 40]) {
+    for (const level of [1, 8, 14, 40, 802]) {              // 802 hat 24 Farben
       Game.open({ level });
-      for (const m of T.solve(Game.tubes, 40000).path) {
+      for (const m of T.solve(Game.tubes, 40000).path.slice(0, level > 40 ? 45 : 999)) {
         if (!Game.tubes[m.b].length) empty++;
         Game.tap(m.a); for (let i = 0; i < 20; i++) T.advance(1 / 60);
         Game.tap(m.b);
@@ -32,7 +32,7 @@ for (const [width, height] of [[375, 812], [812, 375], [1500, 900], [320, 568]])
         while (T.pours.length) { T.physicsStep(); check(); assert.ok(++k < 1200, 'hängt'); }
         T.glasses.forEach((x, i) => assert.ok(Math.abs(T.volume(x) - Game.tubes[i].length) < 1e-9));
       }
-      assert.ok(Game.won);
+      assert.ok(Game.won || level > 40);
     }
     assert.ok(left > 5 && right > 5 && empty > 5, [left, right, empty].join());
   });

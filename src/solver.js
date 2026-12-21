@@ -35,7 +35,7 @@ function* solveSteps(start, limit) {
   for (;;) {
     if (Logic.won(T)) return result('solvable');
     if (++nodes > limit) return result('unknown');
-    const k = T.map(t => t.join('')).sort().join('|');
+    const k = T.map(t => String.fromCharCode(...t.map(c => 65 + c))).sort().join('|');
     if (!seen.has(k)) { seen.add(k); stack.push({ moves: candidateMoves(T), i: 0, m: null }); }
     let f;
     while ((f = stack[stack.length - 1])) {               // zurück bis zur nächsten offenen Möglichkeit
@@ -93,17 +93,19 @@ function makeLevel(level) {
 
 /* ---------------------------------------------------------------------
    Unendliche Level: alle Eigenschaften sind Funktionen der Levelnummer L.
-   makeLevel oben ist Fassung 1 und bleibt nur für angefangene alte Level.
+   Fassung 1 (makeLevel) und 2 (höchstens 10 Farben) bleiben nur für
+   angefangene alte Level. Fassung 3 geht nach Level 40 weiter bis 24 Farben.
    --------------------------------------------------------------------- */
-const LEVEL_FORMULA = 2, LEVEL_MAX = 2000000000;
+const LEVEL_FORMULA = 3, LEVEL_MAX = 2000000000;
 
-function levelSpec(L) {
+function levelSpec(L, formula) {
+  const late = formula === 2 ? 0 : Math.max(0, L - 40);
   const tight = L >= 9 && L % 9 === 0;                    // seltene Level mit nur einem leeren Glas
-  const wave = 1.2 * Math.min(1, L / 10) * Math.sin(2 * Math.PI * (L % 10) / 10);
-  let colors = Math.min(10, Math.max(3, Math.round(3 + 7 * (1 - Math.exp(-(L - 1) / 18)) + wave)));
+  const wave = (1.2 * Math.min(1, L / 10) + 3 * Math.min(1, late / 300)) * Math.sin(2 * Math.PI * (L % 10) / 10);
+  let colors = Math.min(formula === 2 ? 10 : 24, Math.max(3, Math.round(3 + 7 * (1 - Math.exp(-(L - 1) / 18)) + 14 * (1 - Math.exp(-late / 250)) + wave)));
   if (tight) colors = Math.min(colors, 5);
   return {
-    colors, empty: tight ? 1 : 2, boss: L % 10 === 0,
+    colors, empty: tight ? 1 : colors <= 13 ? 2 : colors <= 18 ? 3 : 4, boss: L % 10 === 0,
     picks: Math.min(12, 32 - Math.clz32(L)),              // 1 + floor(log2 L)
     target: 1 - 1 / (1 + L / 40)
   };
@@ -111,14 +113,14 @@ function levelSpec(L) {
 
 // Schwierigkeit 0..1 aus Sackgassen (zufälliges Spielen), Lösungslänge und Farbwechseln
 function difficulty(tubes, length, rnd) {
-  const filled = tubes.filter(t => t.length), units = filled.length * CAP, runs = 24;
+  const filled = tubes.filter(t => t.length), units = filled.length * CAP, runs = 24, most = Math.max(80, units * 2);
   let changes = 0, lost = 0;
   for (const t of filled) for (let i = 1; i < t.length; i++) if (t[i] !== t[i - 1]) changes++;
   for (let r = 0; r < runs; r++) {
     const T = tubes.map(t => t.slice());
     let step = 0;
     while (!Logic.won(T)) {
-      const m = step++ < 80 ? candidateMoves(T) : [];
+      const m = step++ < most ? candidateMoves(T) : [];
       if (!m.length) { lost++; break; }
       const x = m[Math.floor(rnd() * m.length)];
       Logic.move(T, x.a, x.b, x.n);
@@ -129,7 +131,7 @@ function difficulty(tubes, length, rnd) {
 
 function buildLevel(L, formula) {
   if (formula === 1) { const tubes = makeLevel(L); return { tubes, par: solve(tubes, 40000).path.length, boss: false, score: 0 }; }
-  const spec = levelSpec(L);
+  const spec = levelSpec(L, formula), palette = Array.from({ length: Math.max(10, spec.colors) }, (_, i) => i);
   for (let empty = spec.empty; ; empty++) {
     let best = null, found = 0;
     for (let attempt = 0; attempt < 60 && found < spec.picks; attempt++) {
@@ -139,7 +141,7 @@ function buildLevel(L, formula) {
         return a;
       };
       const units = [], tubes = [];
-      for (const c of shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, spec.colors)) for (let i = 0; i < CAP; i++) units.push(c);
+      for (const c of shuffle(palette.slice()).slice(0, spec.colors)) for (let i = 0; i < CAP; i++) units.push(c);
       shuffle(units);
       for (let i = 0; i < spec.colors; i++) tubes.push(units.slice(i * CAP, i * CAP + CAP));
       if (tubes.some(Logic.done)) continue;

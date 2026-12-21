@@ -36,7 +36,8 @@
   button {
     font: inherit; color: var(--ink); border: 1px solid var(--line); background: var(--panel);
     border-radius: 14px; cursor: pointer; touch-action: manipulation;
-    transition: background .15s, transform .1s, opacity .2s;
+    position: relative; overflow: hidden; isolation: isolate;
+    transition: background .25s, border-color .25s, color .25s, filter .15s, transform .1s, opacity .2s;
   }
   button:hover { background: rgba(70, 47, 145, .85); }
   button:active { transform: scale(.95); }
@@ -53,6 +54,13 @@
     align-items: center; justify-content: center; gap: 3px; font-size: clamp(11px, 3.4vw, 13px); font-weight: 650; white-space: nowrap;
   }
   .tool.waiting { border-color: var(--accent); color: var(--accent); }
+  .splash { position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; animation: splash .6s cubic-bezier(.15, .7, .3, 1) forwards; }
+  @keyframes splash { from { transform: scale(.02); opacity: .95; } 55% { opacity: .8; } to { transform: scale(1); opacity: 0; } }
+  .turning .screen, .turning .screen button, .turning header > *, .turning footer > *, .turning .veil { pointer-events: none !important; }
+  .tool, .back, #bSound, #bPause { border-color: var(--paint, var(--line)); }
+  .tool svg, .back svg, #bSound svg, #bPause svg { color: var(--paint-light, currentColor); }
+  .tool:hover svg { animation: wobble .45s; }
+  @keyframes wobble { 30% { transform: rotate(-14deg) scale(1.12); } 65% { transform: rotate(9deg) scale(1.06); } }
   #toast {
     position: absolute; left: 50%; bottom: 96px; transform: translate(-50%, 12px); z-index: 12; max-width: min(92vw, 420px);
     padding: 11px 18px; border-radius: 14px; background: rgba(28, 16, 68, .95); border: 1px solid var(--line);
@@ -74,8 +82,8 @@
   .card p { margin: 0 0 20px; font-size: 16px; line-height: 1.45; color: #d3c9f7; text-wrap: balance; }
   .card .row { display: flex; flex-wrap: wrap; gap: 10px; }
   .card button { flex: 1 1 130px; min-height: 50px; padding: 0 14px; font-size: 16px; font-weight: 700; }
-  .card button.main { background: var(--accent); color: #2b1a02; border-color: transparent; }
-  .card button.main:hover { background: #ffdf70; }
+  .card button.main { background: var(--paint, var(--accent)); color: var(--paint-ink, #2b1a02); border-color: transparent; }
+  .card button.main:hover { filter: brightness(1.1); }
   .right { display: flex; gap: 8px; }
   .level.boss { color: var(--accent); }
   body[data-boss="true"][data-screen="game"]::after {
@@ -95,11 +103,13 @@
   #sMenu.wide #menuCol { justify-content: center; gap: 30px; }
   #sMenu.wide #menuGap { display: none; }
   #sMenu h1 { margin: 0; text-align: center; font-size: clamp(40px, 13vw, 54px); line-height: 1; font-weight: 850; letter-spacing: -.02em; }
-  #sMenu h1 span { display: block; margin-top: 6px; font-size: .5em; font-weight: 700; letter-spacing: 0; color: #cbbcff; }
+  #sMenu h1 { text-shadow: 0 3px 0 rgba(18, 6, 46, .8), 0 0 18px rgba(18, 6, 46, .8); }
+  #hPuzzle { display: block; margin-top: 6px; font-size: .5em; letter-spacing: .02em; }
   #sMenu nav { display: flex; flex-direction: column; gap: 11px; }
   .big, .wideb { min-height: 54px; font-size: 17px; font-weight: 700; }
-  .big { min-height: 72px; background: var(--accent); border-color: transparent; color: #2b1a02; }
-  .big:hover { background: #ffdf70; }
+  .big, .wideb { background: var(--paint, var(--accent)); border-color: transparent; color: var(--paint-ink, #2b1a02); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .3), inset 0 -5px 0 rgba(20, 4, 50, .22), 0 6px 18px rgba(10, 2, 35, .4); }
+  .big:hover, .wideb:hover { background: var(--paint); filter: brightness(1.1); }
+  .big { min-height: 72px; }
   .big b { display: block; font-size: 22px; font-weight: 800; }
   .big small { font-size: 14px; font-weight: 650; }
 
@@ -121,7 +131,8 @@
   .lv .st { font-size: 13px; line-height: 1.1; color: var(--accent); }
   .lv .st.eng { color: var(--ink-soft); }
   .lv .mv { min-height: 13px; font-size: 11px; line-height: 13px; font-weight: 600; color: var(--ink-soft); }
-  .lv.done { background: rgba(84, 58, 168, .78); }
+  .lv.done { background: var(--zone); border-color: var(--zone-line); }
+  .lv.done .mv, .lv.done .st.eng { color: #f3efff; }
   .lv.boss { border: 2px solid rgba(255, 210, 62, .65); }
   .lv.now { background: var(--accent); color: #2b1a02; border-color: transparent; }
   .lv.now span { color: #2b1a02; }
@@ -134,6 +145,10 @@
   .opt i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s; }
   .opt[aria-checked="true"] i { background: #35c46b; }
   .opt[aria-checked="true"] i::after { transform: translateX(20px); }
+  .opt.choice { flex-wrap: wrap; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+  .seg { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 7px; padding-bottom: 5px; }
+  .seg button { min-height: 44px; padding: 0 8px; border-radius: 11px; font-size: 14.5px; font-weight: 650; }
+  .seg button[aria-checked="true"] { background: #35c46b; border-color: transparent; color: #06240f; }
   .opt.danger { color: #ff9aa6; }
 
   #bNext { flex-basis: 100%; }
@@ -150,7 +165,7 @@
   @media (max-height: 480px) {
     #sMenu.wide #menuCol { gap: 12px; padding-top: 10px; padding-bottom: 10px; }
     #sMenu h1 { font-size: 32px; }
-    #sMenu h1 span { display: inline; font-size: 1em; }
+    #hPuzzle { display: inline; font-size: 1em; }
     .big { min-height: 58px; } .wideb { min-height: 46px; }
     .veil { padding: 8px; }
     .card { padding: 14px 20px; }
@@ -166,7 +181,7 @@
     .tool svg { width: 18px; height: 18px; }
     #toast { bottom: 56px; }
   }
-  @media (prefers-reduced-motion: reduce) { .card, #toast, .veil { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .card, #toast, .veil, button { transition: none; } .tool:hover svg { animation: none; } }
 </style>
 </head>
 <body>
@@ -193,7 +208,7 @@
 
 <main class="screen" id="sMenu" hidden>
   <div id="menuCol">
-    <h1>Water Sort <span>Puzzle</span></h1>
+    <h1 aria-label="Water Sort Puzzle"><span id="hWater" aria-hidden="true">Water Sort</span> <span id="hPuzzle" aria-hidden="true">Puzzle</span></h1>
     <div id="menuGap"></div>
     <nav>
       <button class="big" id="bPlay" type="button"><b id="tPlay">Spielen</b><small id="tPlaySub"></small></button>
@@ -212,9 +227,17 @@
   <div class="bar"><button class="back" id="bSetBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Einstellungen</h2></div>
   <div class="opts">
     <button class="opt" id="oSound" type="button" role="switch"><span>Ton</span><i></i></button>
-    <button class="opt" id="oEffects" type="button" role="switch"><span>Effekte<small>Spritzer, Blasen, Funken und Konfetti</small></span><i></i></button>
-    <button class="opt" id="oCalm" type="button" role="switch"><span>Weniger Bewegung<small>Ruhiger Hintergrund, kein Konfetti</small></span><i></i></button>
-    <button class="opt" id="oSymbols" type="button" role="switch"><span>Farbsymbole<small>Jede Farbe bekommt ein eigenes Zeichen</small></span><i></i></button>
+    <button class="opt" id="oEffects" type="button" role="switch"><span>Effekte<small>Farbverläufe, Spritzer, Blasen und Konfetti</small></span><i></i></button>
+    <button class="opt" id="oCalm" type="button" role="switch"><span>Weniger Bewegung<small>Stehender Hintergrund, keine Übergänge</small></span><i></i></button>
+    <div class="opt choice" role="radiogroup" aria-labelledby="lLabels">
+      <span id="lLabels">Beschriftung der Farben<small>Automatisch zeigt Symbole ab 11 Farben</small></span>
+      <div class="seg">
+        <button id="oLabel-auto" type="button" role="radio">Automatisch</button>
+        <button id="oLabel-off" type="button" role="radio">Aus</button>
+        <button id="oLabel-symbols" type="button" role="radio">Symbole</button>
+        <button id="oLabel-letters" type="button" role="radio">Buchstaben</button>
+      </div>
+    </div>
     <h3>Spielstand</h3>
     <button class="opt plain" id="bExport" type="button">Sichern</button>
     <button class="opt plain" id="bImport" type="button">Laden</button>
@@ -318,16 +341,17 @@ const Logic = {
 };
 
 /* Stellung als kurzer Text: "4:0011/1100//" = Kapazität, dann je Glas die
-   Farbnummern von unten nach oben; leere Gläser sind leere Abschnitte. */
+   Farben von unten nach oben; leere Gläser sind leere Abschnitte.
+   Farbe 0 bis 9 sind Ziffern, 10 bis 23 die Buchstaben a bis n. */
 const Position = {
-  MAX_GLASSES: 14, COLORS: 10,
-  write(tubes) { return CAP + ':' + tubes.map(t => t.join('')).join('/'); },
+  MAX_GLASSES: 30, COLORS: 24, DIGITS: '0123456789abcdefghijklmn',
+  write(tubes) { return CAP + ':' + tubes.map(t => t.map(c => Position.DIGITS[c]).join('')).join('/'); },
   read(text) {                                            // liefert Gläser oder wirft einen Fehler mit Begründung
-    if (typeof text !== 'string' || text.length > 120) throw new Error('Die Stellung muss ein kurzer Text sein, z. B. 4:0011/1100//');
-    const m = /^(\d+):([0-9/]*)$/.exec(text.trim());
+    if (typeof text !== 'string' || text.length > 200) throw new Error('Die Stellung muss ein kurzer Text sein, z. B. 4:0011/1100//');
+    const m = /^(\d+):([0-9a-n/]*)$/.exec(text.trim());
     if (!m) throw new Error('Unbekanntes Format. Beispiel: 4:0011/1100//');
     if (+m[1] !== CAP) throw new Error('Nur Gläser mit ' + CAP + ' Einheiten sind möglich.');
-    const tubes = m[2].split('/').map(p => [...p].map(Number));
+    const tubes = m[2].split('/').map(p => [...p].map(c => Position.DIGITS.indexOf(c)));
     if (tubes.length < 2 || tubes.length > Position.MAX_GLASSES) throw new Error('Erlaubt sind 2 bis ' + Position.MAX_GLASSES + ' Gläser.');
     const sum = new Array(Position.COLORS).fill(0);
     tubes.forEach((t, i) => {
@@ -375,7 +399,7 @@ function* solveSteps(start, limit) {
   for (;;) {
     if (Logic.won(T)) return result('solvable');
     if (++nodes > limit) return result('unknown');
-    const k = T.map(t => t.join('')).sort().join('|');
+    const k = T.map(t => String.fromCharCode(...t.map(c => 65 + c))).sort().join('|');
     if (!seen.has(k)) { seen.add(k); stack.push({ moves: candidateMoves(T), i: 0, m: null }); }
     let f;
     while ((f = stack[stack.length - 1])) {               // zurück bis zur nächsten offenen Möglichkeit
@@ -433,17 +457,19 @@ function makeLevel(level) {
 
 /* ---------------------------------------------------------------------
    Unendliche Level: alle Eigenschaften sind Funktionen der Levelnummer L.
-   makeLevel oben ist Fassung 1 und bleibt nur für angefangene alte Level.
+   Fassung 1 (makeLevel) und 2 (höchstens 10 Farben) bleiben nur für
+   angefangene alte Level. Fassung 3 geht nach Level 40 weiter bis 24 Farben.
    --------------------------------------------------------------------- */
-const LEVEL_FORMULA = 2, LEVEL_MAX = 2000000000;
+const LEVEL_FORMULA = 3, LEVEL_MAX = 2000000000;
 
-function levelSpec(L) {
+function levelSpec(L, formula) {
+  const late = formula === 2 ? 0 : Math.max(0, L - 40);
   const tight = L >= 9 && L % 9 === 0;                    // seltene Level mit nur einem leeren Glas
-  const wave = 1.2 * Math.min(1, L / 10) * Math.sin(2 * Math.PI * (L % 10) / 10);
-  let colors = Math.min(10, Math.max(3, Math.round(3 + 7 * (1 - Math.exp(-(L - 1) / 18)) + wave)));
+  const wave = (1.2 * Math.min(1, L / 10) + 3 * Math.min(1, late / 300)) * Math.sin(2 * Math.PI * (L % 10) / 10);
+  let colors = Math.min(formula === 2 ? 10 : 24, Math.max(3, Math.round(3 + 7 * (1 - Math.exp(-(L - 1) / 18)) + 14 * (1 - Math.exp(-late / 250)) + wave)));
   if (tight) colors = Math.min(colors, 5);
   return {
-    colors, empty: tight ? 1 : 2, boss: L % 10 === 0,
+    colors, empty: tight ? 1 : colors <= 13 ? 2 : colors <= 18 ? 3 : 4, boss: L % 10 === 0,
     picks: Math.min(12, 32 - Math.clz32(L)),              // 1 + floor(log2 L)
     target: 1 - 1 / (1 + L / 40)
   };
@@ -451,14 +477,14 @@ function levelSpec(L) {
 
 // Schwierigkeit 0..1 aus Sackgassen (zufälliges Spielen), Lösungslänge und Farbwechseln
 function difficulty(tubes, length, rnd) {
-  const filled = tubes.filter(t => t.length), units = filled.length * CAP, runs = 24;
+  const filled = tubes.filter(t => t.length), units = filled.length * CAP, runs = 24, most = Math.max(80, units * 2);
   let changes = 0, lost = 0;
   for (const t of filled) for (let i = 1; i < t.length; i++) if (t[i] !== t[i - 1]) changes++;
   for (let r = 0; r < runs; r++) {
     const T = tubes.map(t => t.slice());
     let step = 0;
     while (!Logic.won(T)) {
-      const m = step++ < 80 ? candidateMoves(T) : [];
+      const m = step++ < most ? candidateMoves(T) : [];
       if (!m.length) { lost++; break; }
       const x = m[Math.floor(rnd() * m.length)];
       Logic.move(T, x.a, x.b, x.n);
@@ -469,7 +495,7 @@ function difficulty(tubes, length, rnd) {
 
 function buildLevel(L, formula) {
   if (formula === 1) { const tubes = makeLevel(L); return { tubes, par: solve(tubes, 40000).path.length, boss: false, score: 0 }; }
-  const spec = levelSpec(L);
+  const spec = levelSpec(L, formula), palette = Array.from({ length: Math.max(10, spec.colors) }, (_, i) => i);
   for (let empty = spec.empty; ; empty++) {
     let best = null, found = 0;
     for (let attempt = 0; attempt < 60 && found < spec.picks; attempt++) {
@@ -479,7 +505,7 @@ function buildLevel(L, formula) {
         return a;
       };
       const units = [], tubes = [];
-      for (const c of shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, spec.colors)) for (let i = 0; i < CAP; i++) units.push(c);
+      for (const c of shuffle(palette.slice()).slice(0, spec.colors)) for (let i = 0; i < CAP; i++) units.push(c);
       shuffle(units);
       for (let i = 0; i < spec.colors; i++) tubes.push(units.slice(i * CAP, i * CAP + CAP));
       if (tubes.some(Logic.done)) continue;
@@ -556,10 +582,11 @@ const Solver = {
 
 /* Level nach Nummer. Das nächste wird im Voraus berechnet; fehlt es doch,
    rechnet der Hauptthread es sofort aus. Beide Wege liefern dasselbe. */
+const formulaOf = f => Number.isInteger(f) && f >= 1 && f < LEVEL_FORMULA ? f : LEVEL_FORMULA;
 const Levels = {
   cache: new Map(),
   get(level, formula) {
-    const f = formula === 1 ? 1 : LEVEL_FORMULA, key = f + ':' + level;
+    const f = formulaOf(formula), key = f + ':' + level;
     let r = this.cache.get(key);
     if (!r) { r = buildLevel(level, f); this.keep(key, r); }
     return { tubes: r.tubes.map(t => t.slice()), par: r.par, boss: r.boss };
@@ -581,11 +608,12 @@ const Levels = {
    Bei blockiertem Speicher läuft das Spiel ohne Sichern weiter.
    ===================================================================== */
 const Store = {
+  LABELS: ['auto', 'off', 'symbols', 'letters'],
   KEY: 'reagenz-sortierer-v2', OLD: 'reagenz-sortierer-v1', CODE: 'WSP2:', data: null,
 
   fresh() {
     return {
-      v: 2, sound: true, settings: { effects: true, calm: null, symbols: false },
+      v: 2, sound: true, settings: { effects: true, calm: null, labels: 'auto' },
       current: this.begin(1), max: 1, results: {}
     };
   },
@@ -601,13 +629,13 @@ const Store = {
     if (set && typeof set === 'object') {
       d.settings.effects = set.effects !== false;
       d.settings.calm = typeof set.calm === 'boolean' ? set.calm : null;
-      d.settings.symbols = set.symbols === true;
+      d.settings.labels = this.LABELS.includes(set.labels) ? set.labels : set.symbols === true ? 'symbols' : 'auto';
     }
     if (cur && typeof cur === 'object') {
       const level = this.level(cur.level), begun = !!cur.extra || (Array.isArray(cur.moves) && cur.moves.length > 0);
       d.current = this.begin(level);
       if (begun) {                                        // Angefangenes in der Fassung zu Ende spielen, in der es begonnen wurde
-        d.current.formula = cur.formula === LEVEL_FORMULA ? LEVEL_FORMULA : 1;
+        d.current.formula = cur.formula === undefined ? 1 : formulaOf(cur.formula);
         d.current.extra = !!cur.extra; d.current.engine = !!cur.engine;
         d.current.moves = (Array.isArray(cur.moves) ? cur.moves : []).filter(m => Array.isArray(m) && Number.isInteger(m[0]) && Number.isInteger(m[1])).map(m => [m[0], m[1]]);
       }
@@ -648,7 +676,10 @@ const Store = {
 
 const Prefs = {
   get effects() { return Store.data.settings.effects; },
-  get symbols() { return Store.data.settings.symbols; },
+  get labels() {                                          // 'off', 'symbols' oder 'letters'
+    const l = Store.data.settings.labels;
+    return l !== 'auto' ? l : Screens.seen === 'game' && Game.many ? 'symbols' : 'off';
+  },
   get calm() {                                            // ohne eigene Wahl gilt die Einstellung des Geräts
     const c = Store.data.settings.calm;
     return c === null ? !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) : c;
@@ -1039,7 +1070,7 @@ function finishTransfers() { for (const m of transfers) m.done(); transfers = []
 
 function physicsStep() {
   stepNo++;
-  if (Screens.now === 'menu') Menu.step();
+  if (Screens.seen === 'menu') Menu.step();
   for (const g of glasses) { g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe; }
   for (const g of glasses) if (g.role !== 'src') stepIdle(g);
   for (const p of pours) stepPourPose(p);
@@ -1107,6 +1138,91 @@ const Sound = {
 };
 
 /* =====================================================================
+   FARBEN, MUSTER, ZEICHEN
+   Die ersten 10 Farben sind glatt. Farbe 11 bis 24 tragen zusätzlich ein
+   Muster und unterscheiden sich vor allem in der Helligkeit. Der Abstand
+   zu jeder anderen Farbe ist größer als der kleinste unter den ersten 10.
+   ===================================================================== */
+const PALETTE = [
+  ['Cyan', '#19d3fa'], ['Magenta', '#d91bb8'], ['Gelb', '#ffe01b'], ['Orange', '#ff8412'], ['Königsblau', '#2350f5'],
+  ['Grün', '#4fd12c'], ['Rot', '#e8152d'], ['Violett', '#7f2ee6'], ['Pink', '#ffa6d2'], ['Türkis', '#078f84'],
+  ['Weiß', '#fffaff', 'dots'], ['Braun', '#933d00', 'slash'], ['Mint', '#59ffbf', 'waves'], ['Weinrot', '#610019', 'rings'],
+  ['Taubenblau', '#8591ff', 'back'], ['Tannengrün', '#003400', 'grid'], ['Salbei', '#b6bf8e', 'zigzag'], ['Pflaume', '#7a007e', 'bigdots'],
+  ['Neonrosa', '#fe6aff', 'bars'], ['Petrol', '#015066', 'plus'], ['Ocker', '#a07f00', 'checker'], ['Schwarz', '#1c0707', 'lines'],
+  ['Altrosa', '#c67891', 'triangles'], ['Graulila', '#72629a', 'diamonds']
+];
+const COLOR_NAMES = PALETTE.map(p => p[0]), COLORS = PALETTE.map(p => p[1]);
+const PLAIN = 10;                                         // so viele Farben kommen ohne Muster aus
+
+const channels = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+const luminance = hex => {
+  const [r, g, b] = channels(hex).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  return .2126 * r + .7152 * g + .0722 * b;
+};
+// Schriftfarbe mit dem größeren Kontrast auf einer Farbfläche
+const inkOn = hex => { const l = luminance(hex); return 1.05 / (l + .05) > (l + .05) / .063 ? '#ffffff' : '#1c0f3e'; };
+
+/* Muster werden vierfach vergrößert auf eine Kachel von 12 Einheiten gezeichnet. */
+const TILE = 12, TILE_K = 4;
+const PATTERNS = {
+  dots: c => { for (const [x, y] of [[3, 3], [9, 9]]) { c.moveTo(x + 1.5, y); c.arc(x, y, 1.5, 0, 7); } c.fill(); },
+  bigdots: c => { c.arc(6, 6, 3.3, 0, 7); c.fill(); },
+  slash: c => { for (const o of [-12, 0, 12]) { c.moveTo(o - 2, 14); c.lineTo(o + 14, -2); } c.lineWidth = 3; c.stroke(); },
+  back: c => { for (const o of [-12, 0, 12]) { c.moveTo(o - 2, -2); c.lineTo(o + 14, 14); } c.lineWidth = 3; c.stroke(); },
+  bars: c => { c.rect(1.5, 0, 2.5, 12); c.rect(7.5, 0, 2.5, 12); c.fill(); },
+  lines: c => { c.rect(0, 2, 12, 2); c.rect(0, 8, 12, 2); c.fill(); },
+  grid: c => { c.rect(0, 5, 12, 1.8); c.rect(5, 0, 1.8, 12); c.fill(); },
+  checker: c => { c.rect(0, 0, 6, 6); c.rect(6, 6, 6, 6); c.fill(); },
+  zigzag: c => { for (const y of [3, 9]) { c.moveTo(-1, y + 2.5); c.lineTo(3, y - 1.5); c.lineTo(9, y + 1.5 + 2); c.lineTo(13, y - 1.5); } c.lineWidth = 1.7; c.stroke(); },
+  waves: c => { for (const y of [3, 9]) { c.moveTo(-3, y); c.quadraticCurveTo(0, y - 4, 3, y); c.quadraticCurveTo(6, y + 4, 9, y); c.quadraticCurveTo(12, y - 4, 15, y); } c.lineWidth = 1.8; c.stroke(); },
+  rings: c => { c.arc(6, 6, 3.6, 0, 7); c.lineWidth = 1.7; c.stroke(); },
+  plus: c => { c.rect(5, 2, 2, 8); c.rect(2, 5, 8, 2); c.fill(); },
+  triangles: c => { c.moveTo(6, 2); c.lineTo(10.5, 10); c.lineTo(1.5, 10); c.fill(); },
+  diamonds: c => { c.moveTo(6, 1); c.lineTo(11, 6); c.lineTo(6, 11); c.lineTo(1, 6); c.fill(); }
+};
+const patternCache = [];
+function patternOf(i, target) {
+  if (!PALETTE[i][2]) return null;
+  if (patternCache[i]) return patternCache[i];
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = TILE * TILE_K;
+  const c = tile.getContext('2d'), dark = luminance(COLORS[i]) < .2;
+  c.scale(TILE_K, TILE_K);
+  c.fillStyle = c.strokeStyle = dark ? 'rgba(255,255,255,.40)' : 'rgba(40,10,60,.30)';
+  c.beginPath(); PATTERNS[PALETTE[i][2]](c);
+  return patternCache[i] = target.createPattern(tile, 'repeat');
+}
+
+/* Zeichen für die Beschriftung, je Farbe eines, etwa 13 Einheiten groß */
+const SYMBOLS = [
+  'M5 0A5 5 0 1 1-5 0A5 5 0 1 1 5 0Z',
+  'M0-6L6 5H-6Z',
+  'M-5-5H5V5H-5Z',
+  'M0-7L6 0L0 7L-6 0Z',
+  'M0-7L1.8-2.300L6.700-2.200L2.800.9L4.100 5.700L0 2.900L-4.100 5.700L-2.800.9L-6.700-2.200L-1.800-2.300Z',
+  'M-2-6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z',
+  'M0 6C-10-1-5-7 0-2.500C5-7 10-1 0 6Z',
+  'M-7-2.200H7V2.200H-7Z',
+  'M-6-3.500L-3.500-6L0-2.500L3.500-6L6-3.500L2.500 0L6 3.500L3.500 6L0 2.500L-3.500 6L-6 3.500L-2.500 0Z',
+  'M2-6A6.200 6.200 0 1 0 2 6A7.500 7.500 0 0 1 2-6Z',
+  'M6 0A6 6 0 1 1-6 0A6 6 0 1 1 6 0ZM2.800 0A2.800 2.800 0 1 0-2.800 0A2.800 2.800 0 1 0 2.800 0Z',      // Ring
+  'M0 6L-6-5H6Z',                                                                                          // Dreieck nach unten
+  'M0-7C2.500-3 5-.5 5 2A5 5 0 0 1-5 2C-5-.5-2.500-3 0-7Z',                                                 // Tropfen
+  'M2-7L-5 1.200H-.8L-2 7L5-1.700H.8Z',                                                                     // Blitz
+  'M0-7L6 0H2.300V6H-2.300V0H-6Z',                                                                          // Pfeil nach oben
+  'M0 7L-6 0H-2.300V-6H2.300V0H6Z',                                                                         // Pfeil nach unten
+  'M-5-6H5L1.200 0L5 6H-5L-1.200 0Z',                                                                       // Sanduhr
+  'M-3.200-5.600H3.200L6.400 0L3.200 5.600H-3.200L-6.400 0Z',                                               // Sechseck
+  'M-6-5.500H-2.700V5.500H-6ZM-1.600-5.500H1.600V5.500H-1.600ZM2.700-5.500H6V5.500H2.700Z',                 // drei Balken
+  'M-6 3A6 6 0 0 1 6 3Z',                                                                                  // Halbkreis
+  'M0-6L6-1H4V6H-4V-1H-6Z',                                                                                // Haus
+  'M-1 0A2.800 2.800 0 1 1-6.600 0A2.800 2.800 0 1 1-1 0ZM6.600 0A2.800 2.800 0 1 1 1 0A2.800 2.800 0 1 1 6.600 0Z',   // zwei Punkte
+  'M-6-6H-1.800V1.800H6V6H-6Z',                                                                             // Winkel
+  'M-5.500-5.500L0-1.500L5.500-5.500V-.5L0 3.500L-5.500-.5ZM-5.500 2L0 6L5.500 2V4.500L0 8.500L-5.500 4.500Z'   // Doppelwinkel
+].map(d => new Path2D(d));
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWX';
+
+/* =====================================================================
    ANZEIGE
    ===================================================================== */
 const $ = id => document.getElementById(id);
@@ -1116,18 +1232,6 @@ const view = { w: 400, h: 700, s: 1, dpr: 1, cw: 0, ch: 0, top: 0 };
 const bg = document.createElement('canvas');
 let motes = [], confetti = [], clock = 0;
 
-const COLORS = [
-  '#19d3fa', // Cyan
-  '#d91bb8', // Magenta
-  '#ffe01b', // Gelb
-  '#ff8412', // Orange
-  '#2350f5', // Königsblau
-  '#4fd12c', // Grün
-  '#e8152d', // Rot
-  '#7f2ee6', // Violett
-  '#ffa6d2', // Pink
-  '#078f84'  // Türkis
-];
 function mix(hex, to, k) {
   const a = parseInt(hex.slice(1), 16), b = parseInt(to.slice(1), 16);
   const ch = s => Math.round(lerp((a >> s) & 255, (b >> s) & 255, k));
@@ -1165,7 +1269,7 @@ const pill = (c, x, y, w, h) => {
   c.lineTo(x + r, y + h); c.arc(x + r, y + r, r, Math.PI / 2, Math.PI * 1.5); c.closePath();
 };
 
-/* Anordnung in 1 bis 3 Reihen. Es wird immer Platz für das Extra-Glas
+/* Anordnung in 1 bis 5 Reihen. Es wird immer Platz für das Extra-Glas
    mitgerechnet, damit sich die Größe beim Hinzufügen nicht ändert. */
 function layout(snap) {
   view.cw = Math.max(1, window.innerWidth); view.ch = Math.max(1, window.innerHeight);
@@ -1179,7 +1283,7 @@ function layout(snap) {
   const topPx = document.querySelector('header').offsetHeight, botPx = document.querySelector('footer').offsetHeight;
   const n = glasses.length, plan = n + (Game.extra ? 0 : 1), aw = view.cw, ah = Math.max(80, view.ch - topPx - botPx);
   let best = null;
-  for (let r = 1; r <= 3; r++) {
+  for (let r = 1; r <= 5; r++) {
     const cols = Math.ceil(plan / r), s = Math.min(aw / Math.max(2 * REACH + 4, cols * 64 + 14), ah / (HEAD + r * 174 + (r - 1) * 40 + 16), 2);
     if (!best || s > best.s * 1.04) best = { s, r, cols };
   }
@@ -1255,11 +1359,17 @@ function drawLiquid(g, nx, ny) {
     const low = i ? lvls[i - 1] + 1.5 : 400;
     pt(260, low); pt(-260, low); ctx.closePath();
     ctx.fillStyle = FILL[g.layers[i].c]; ctx.fill();
+    const pat = patternOf(g.layers[i].c, ctx);
+    if (pat) {                                            // Muster liegt waagrecht wie die Flüssigkeit
+      ctx.save(); ctx.rotate(Math.atan2(uy, ux)); ctx.scale(1 / TILE_K, 1 / TILE_K);
+      ctx.fillStyle = pat; ctx.fill(); ctx.restore();
+    }
   }
   // helle Oberfläche
   ctx.lineJoin = 'round';
   const thick = Math.min(3.2, sum * 20);
-  if (Prefs.symbols) {
+  const labels = Prefs.labels;
+  if (labels !== 'off') {
     for (let i = 0; i < n; i++) {
       const lo = i ? lvls[i - 1] : NX(nx, ny), hi = lvls[i], v = g.layers[i].v, k = Math.max(1, Math.round(v)), size = Math.min(1, v * 1.3);
       if (size < .3) continue;
@@ -1268,8 +1378,13 @@ function drawLiquid(g, nx, ny) {
         chordAt(nx, ny, d);
         const t = (chord.a + chord.b) / 2;
         ctx.save(); ctx.translate(ux * t + nx * d, uy * t + ny * d); ctx.rotate(Math.atan2(uy, ux)); ctx.scale(size, size);
-        ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(20,8,45,.75)'; ctx.stroke(SYMBOLS[g.layers[i].c]);
-        ctx.fillStyle = '#fff'; ctx.fill(SYMBOLS[g.layers[i].c]); ctx.restore();
+        ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(20,8,45,.85)'; ctx.fillStyle = '#fff';
+        const c = g.layers[i].c;
+        if (labels === 'letters') {
+          ctx.font = '800 17px "Segoe UI", Roboto, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3.6;
+          ctx.strokeText(LETTERS[c], 0, .8); ctx.fillText(LETTERS[c], 0, .8);
+        } else { ctx.stroke(SYMBOLS[c]); ctx.fill(SYMBOLS[c], 'evenodd'); }
+        ctx.restore();
       }
     }
   }
@@ -1396,8 +1511,9 @@ function render(a) {
     ctx.fillStyle = 'rgba(205,190,255,' + (.10 + .09 * Math.sin(clock * m.v + m.f)) + ')';
     ctx.beginPath(); ctx.arc((m.x + .01 * Math.sin(clock * .3 * m.v + m.f)) * view.cw, y * view.ch, m.r * 1.6, 0, 7); ctx.fill();
   }
-  if (Screens.now !== 'game') {
-    if (Screens.now !== 'menu') return;
+  Drips.draw(ctx);
+  if (Screens.seen !== 'game') {
+    if (Screens.seen !== 'menu') return;
     const m = view.dpr * Menu.s;
     ctx.setTransform(m, 0, 0, m, 0, 0);
     for (const g of Menu.glasses) if (!g.off) drawGlass(g, a, -2);
@@ -1431,10 +1547,10 @@ function burstConfetti() {
 }
 let confDirty = false;
 function stepConfetti(dt) {
-  if (!confetti.length && !confDirty) return;
+  if (!confetti.length && !confDirty && !Curtain.on) return;
   cctx.setTransform(1, 0, 0, 1, 0, 0);
   cctx.clearRect(0, 0, confCanvas.width, confCanvas.height);
-  confDirty = confetti.length > 0;
+  confDirty = confetti.length > 0 || Curtain.on;
   for (let i = confetti.length - 1; i >= 0; i--) {
     const c = confetti[i], drag = Math.exp(-1.5 * dt);
     c.t += dt; c.vx *= drag; c.vy = c.vy * drag + 620 * dt; c.x += (c.vx + Math.sin(c.t * 5 + c.f) * 32) * dt; c.y += c.vy * dt; c.a += c.va * dt;
@@ -1445,7 +1561,170 @@ function stepConfetti(dt) {
     const h = c.s * .62 * Math.cos(c.t * 7 + c.f);
     cctx.fillRect(-c.s / 2, -h / 2, c.s, h);
   }
+  cctx.setTransform(1, 0, 0, 1, 0, 0);
+  Curtain.draw(cctx, dt);
 }
+
+/* =====================================================================
+   FARBSPIEL  –  herunterlaufende Farbe im Hintergrund, Farbvorhang beim
+   Bildschirmwechsel, wechselnde Knopffarben und Farbkleckse beim Drücken
+   ===================================================================== */
+const VIVID = [0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 14, 18];    // kräftige Farben für Oberfläche und Hintergrund
+
+const Paint = {
+  bag: [], last: -1,
+  next() {                                                // alle Farben einmal, dann neu gemischt, nie zweimal dieselbe hintereinander
+    if (!this.bag.length) {
+      this.bag = VIVID.slice();
+      for (let i = this.bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]]; }
+      if (this.bag[this.bag.length - 1] === this.last) this.bag.reverse();
+    }
+    return this.last = this.bag.pop();
+  },
+  // Verteilt neue Farben an die Knöpfe; läuft bei jedem Bildschirmwechsel.
+  buttons() {
+    for (const id of ['bPlay', 'bLevels', 'bSettings', 'bLvBack', 'bSetBack', 'bUndo', 'bRestart', 'bHint', 'bExtra', 'bSound', 'bPause', 'bNext', 'bResume', 'bStuckUndo', 'bAskYes', 'bCodeOk']) this.color($(id), this.next());
+  },
+  color(e, c) {
+    e.style.setProperty('--paint', COLORS[c]);
+    e.style.setProperty('--paint-ink', inkOn(COLORS[c]));
+    e.style.setProperty('--paint-light', mix(COLORS[c], '#ffffff', .5));
+  },
+  title() {                                               // jeder Buchstabe in einer eigenen Farbe
+    for (const [id, text] of [['hWater', 'Water Sort'], ['hPuzzle', 'Puzzle']]) {
+      const e = $(id);
+      e.textContent = '';
+      for (const ch of text) {
+        const s = document.createElement('span');
+        s.textContent = ch;
+        if (ch !== ' ') s.style.color = mix(COLORS[this.next()], '#ffffff', .38);
+        e.appendChild(s);
+      }
+    }
+  },
+  splash(e) {                                             // Farbklecks an der Stelle, an der gedrückt wurde
+    const b = e.target && e.target.closest && e.target.closest('button');
+    if (!b || b.disabled || !Prefs.effects || Prefs.calm) return;
+    const r = b.getBoundingClientRect(), s = document.createElement('span'), size = Math.hypot(r.width, r.height) * 2;
+    s.className = 'splash'; s.setAttribute('aria-hidden', 'true');
+    s.style.width = s.style.height = size + 'px';
+    s.style.left = e.clientX - r.left - size / 2 + 'px'; s.style.top = e.clientY - r.top - size / 2 + 'px';
+    s.style.background = COLORS[this.next()];
+    b.appendChild(s);
+    setTimeout(() => s.remove(), 650);
+  }
+};
+
+/* Farbbahnen: hängen am oberen Rand, laufen ruckweise nach unten und fließen dann ab. */
+const Drips = {
+  list: [], cw: 0, ch: 0, power: 0, boost: 0,
+  make(x, w, c, start) { return { x, w, c, head: start, tail: -60, v: 0, want: rand(18, 60), t: rand(.2, 1.4), f: rand(0, 6), hold: rand(2, 7) }; },
+  fit() {
+    if (this.cw === view.cw && this.ch === view.ch) return;
+    this.cw = view.cw; this.ch = view.ch;
+    const n = Math.round(clamp(view.cw / 62, 6, 20));
+    this.list = [];
+    for (let i = 0; i < n; i++) this.list.push(this.fresh(i, n, rand(-.1, .95) * view.ch));
+  },
+  fresh(i, n, start) {
+    const d = this.make((i + rand(.2, .8)) / n * view.cw, rand(9, 24), Paint.next(), start === undefined ? -40 : start);
+    d.i = i; d.n = n;
+    return d;
+  },
+  // zusätzliche Bahn, z. B. wenn ein Glas fertig ist
+  pour(x, c) {
+    if (!Prefs.effects || Prefs.calm || this.list.length > 40) return;
+    const d = this.make(x, rand(16, 26), c, -20); d.want = rand(220, 320); d.t = 3; d.hold = 1.5; d.extra = true;
+    this.list.push(d);
+  },
+  step(dt) {
+    this.fit();
+    this.boost = Math.max(0, this.boost - dt);
+    const goal = !Prefs.effects ? 0 : this.boost ? .55 : Screens.seen === 'menu' ? .62 : Screens.seen === 'game' ? .20 : .50;
+    this.power += (goal - this.power) * Math.min(1, dt * 5);
+    if (Prefs.calm || !Prefs.effects) return;             // ruhige Einstellung: Bahnen stehen still
+    for (let i = this.list.length - 1; i >= 0; i--) {
+      const d = this.list[i];
+      d.t -= dt;
+      if (d.t <= 0) { d.t = rand(.4, 2.2); d.want = Math.random() < .3 ? rand(2, 8) : rand(18, 95); }   // zähe Farbe stockt und rutscht nach
+      d.v += (d.want - d.v) * Math.min(1, dt * 2.5);
+      if (d.head < view.ch + 60) d.head += d.v * dt;
+      else if (d.hold > 0) d.hold -= dt;
+      else {
+        d.tail += (90 + d.v) * dt;
+        if (d.tail > view.ch + 60) { if (d.extra) this.list.splice(i, 1); else this.list[i] = this.fresh(d.i, d.n); }
+      }
+    }
+  },
+  draw(c) {
+    if (this.power < .01) return;
+    for (const d of this.list) {
+      const r = d.w / 2, bulb = r * 1.32, top = d.tail < -30 ? -10 : d.tail, y = d.head, len = y - top;
+      if (len < bulb) continue;
+      const neck = Math.max(top, y - bulb * 3.4), mid = (top + neck) / 2, sway = Math.sin(d.f) * r * .35;
+      c.globalAlpha = this.power;
+      c.fillStyle = COLORS[d.c];
+      c.beginPath();
+      if (top < 0) {                                      // breiter Ansatz am oberen Rand
+        c.moveTo(d.x - r * 3.2, -10); c.quadraticCurveTo(d.x - r, -4, d.x - r, Math.min(neck, r * 2.6));
+      } else { c.moveTo(d.x, top); c.quadraticCurveTo(d.x - r, top + r, d.x - r, Math.min(neck, top + r * 3)); }
+      c.quadraticCurveTo(d.x - r * .74 + sway, mid, d.x - r * .8, neck);
+      c.bezierCurveTo(d.x - bulb, y - bulb * 1.6, d.x - bulb * 1.15, y, d.x, y);
+      c.bezierCurveTo(d.x + bulb * 1.15, y, d.x + bulb, y - bulb * 1.6, d.x + r * .8, neck);
+      if (top < 0) {
+        c.quadraticCurveTo(d.x + r * .74 + sway, mid, d.x + r, Math.min(neck, r * 2.6));
+        c.quadraticCurveTo(d.x + r, -4, d.x + r * 3.2, -10);
+      } else { c.quadraticCurveTo(d.x + r * .74 + sway, mid, d.x + r, Math.min(neck, top + r * 3)); c.quadraticCurveTo(d.x + r, top + r, d.x, top); }
+      c.closePath(); c.fill();
+      c.globalAlpha = this.power * .5;                    // nasser Glanz
+      c.strokeStyle = '#fff'; c.lineWidth = Math.max(1.2, r * .22); c.lineCap = 'round';
+      c.beginPath(); c.moveTo(d.x - bulb * .52, y - bulb * 1.15); c.quadraticCurveTo(d.x - bulb * .62, y - bulb * .75, d.x - bulb * .42, y - bulb * .45); c.stroke();
+    }
+    c.globalAlpha = 1;
+  }
+};
+
+/* Farbvorhang: deckt den alten Bildschirm zu, darunter wird gewechselt, dann läuft er ab.
+   Hinein fließt er von oben, zurück steigt er von unten, jedes Mal in neuen Farben. */
+const Curtain = {
+  COVER: .30, REVEAL: .42, on: false, t: 0, opened: false, up: false, cols: [], colors: [],
+  start(up) {
+    if (this.on && !this.opened) return;
+    this.on = true; this.opened = false; this.t = 0; this.up = up;
+    this.colors = [Paint.next(), Paint.next(), Paint.next()];
+    const n = Math.round(clamp(view.cw / 46, 8, 34));
+    this.cols = [];
+    for (let i = 0; i <= n; i++) this.cols.push([rand(0, 1), rand(0, 1), rand(0, 1), rand(0, 1)]);
+  },
+  open() { if (this.on && !this.opened) { this.opened = true; this.t = 0; } },
+  edge(k, p, c) {                                         // welliger Rand mit Nasen; p = 0 bis 1 über die Höhe
+    const n = this.cols.length - 1, w = view.cw / n, H = view.ch, reach = Math.min(170, H * .24);
+    const y = i => { const v = p * (H + reach * 1.3) - reach * this.cols[i][k]; return this.up ? H - v : v; };
+    c.lineTo(0, y(0));
+    for (let i = 0; i < n; i++) c.bezierCurveTo((i + .5) * w, y(i), (i + .5) * w, y(i + 1), (i + 1) * w, y(i + 1));
+  },
+  draw(c, dt) {
+    if (!this.on) return;
+    this.t += dt;
+    const H = view.ch, W = view.cw, from = this.up ? H + 5 : -5, to = this.up ? -5 : H + 5;
+    const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+    if (!this.opened) {
+      for (let k = 0; k < 3; k++) {                       // drei Farben laufen hintereinander her
+        const p = smooth((this.t - k * .035) / (this.COVER - .07));
+        if (p <= 0) continue;
+        c.fillStyle = COLORS[this.colors[k]];
+        c.beginPath(); c.moveTo(0, from); this.edge(k, p, c); c.lineTo(W, from); c.closePath(); c.fill();
+      }
+      return;
+    }
+    if (this.t >= this.REVEAL) { this.on = false; return; }
+    for (let k = 0; k < 3; k++) {                         // der Rest läuft in derselben Richtung ab
+      const p = smooth((this.t - (k ? (3 - k) * .04 : .10)) / (this.REVEAL - .10));
+      c.fillStyle = COLORS[this.colors[k]];
+      c.beginPath(); c.moveTo(0, to); this.edge(k, p, c); c.lineTo(W, to); c.closePath(); c.fill();
+    }
+  }
+};
 
 /* =====================================================================
    BILDSCHIRME  –  Startmenü, Levelübersicht, Einstellungen, Pause
@@ -1454,44 +1733,58 @@ function stepConfetti(dt) {
    ===================================================================== */
 const Screens = {
   names: ['menu', 'game', 'levels', 'settings'], stack: ['menu'],
+  seen: 'menu', timer: 0,                                 // seen: was gerade zu sehen ist, hinkt beim Wechsel kurz hinterher
   get now() { return this.stack[this.stack.length - 1]; },
 
   init() {
     this.record('replaceState');
     window.addEventListener('popstate', e => {
       const s = e.state && e.state.screens;
+      const depth = this.stack.length;
       this.stack = Array.isArray(s) && s.length && s.every(n => this.names.includes(n)) ? s.slice() : ['menu'];
+      this.up = this.stack.length < depth;
       this.show();
     });
-    this.show();
+    this.show(true);
   },
   record(how) { try { window.history[how]({ screens: this.stack.slice() }, ''); this.native = true; } catch (e) { this.native = false; } },
   go(name) {
     if (this.now === name) return;
     if (this.stack[this.stack.length - 2] === name) { this.back(); return; }
     this.stack.push(name);
-    this.record('pushState');
+    this.record('pushState'); this.up = false;
     this.show();
   },
   back(steps) {
     const n = Math.min(steps || 1, this.stack.length - 1);
     if (n < 1) return;
     if (this.native) { window.history.go(-n); return; }   // popstate zeigt dann den Bildschirm
-    this.stack.length -= n; this.show();
+    this.stack.length -= n; this.up = true; this.show();
   },
   home() { this.back(this.stack.length - 1); },
 
-  show() {
+  show(first) {                                           // Spielzustand sofort, das Bild wechselt hinter dem Farbvorhang
     const s = this.now;
-    document.body.dataset.screen = s;
-    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings']]) $(id).hidden = s !== name;
     for (const id of ['vPause', 'vWin', 'vStuck', 'vCode']) $(id).classList.remove('on');
     if (Ask.cancel) Ask.cancel();
     if (s !== 'game') { clearTimeout(Game.timer); confetti = []; Game.drop(); Runner.stop('left-game'); }
-    if (s === 'menu') Menu.show();
+    if (s === 'game') { if (Game.won) Game.load(); else Game.checkStuck(); }
+    if (first || Prefs.calm || !Prefs.effects || document.hidden) { this.reveal(); return; }
+    Curtain.start(this.up);
+    document.body.classList.add('turning');
+    if (!this.timer) this.timer = setTimeout(() => this.reveal(), Curtain.COVER * 1000);
+  },
+  reveal() {
+    const s = this.seen = this.now;
+    clearTimeout(this.timer); this.timer = 0;
+    document.body.classList.remove('turning');
+    document.body.dataset.screen = s;
+    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings']]) $(id).hidden = s !== name;
+    Paint.buttons();
+    if (s === 'menu') { Paint.title(); Menu.show(); }
     if (s === 'levels') Overview.show();
     if (s === 'settings') Settings.show();
-    if (s === 'game') { if (Game.won) Game.load(); else Game.checkStuck(); }
+    Curtain.open();
   },
 
   play1() { if (this.now !== 'game') this.go('game'); },      // für die API: Spielfeld zeigen, ohne die Stellung zu ändern
@@ -1589,7 +1882,7 @@ const Overview = {
   },
   size() { $('lvGrid').style.height = Math.ceil(this.count / this.cols) * this.CELL + 'px'; $('lvGrid').style.width = this.cols * this.CELL + 'px'; },
   draw() {
-    if (Screens.now !== 'levels') return;
+    if (Screens.seen !== 'levels') return;
     const list = $('lvList'), end = Math.ceil(this.count / this.cols);
     if (list.scrollTop + list.clientHeight * 2 > end * this.CELL && this.count < 400000) { this.count += 60; this.size(); }
     const from = Math.max(0, Math.floor(list.scrollTop / this.CELL) - 2), to = Math.min(Math.ceil(this.count / this.cols), from + Math.ceil(list.clientHeight / this.CELL) + 5);
@@ -1603,6 +1896,8 @@ const Overview = {
     b.type = 'button'; b.disabled = !open;
     b.className = 'lv' + (boss ? ' boss' : '') + (r ? ' done' : '') + (n === d.current.level ? ' now' : '');
     b.style.left = (n - 1) % this.cols * this.CELL + 'px'; b.style.top = Math.floor((n - 1) / this.cols) * this.CELL + 'px';
+    const zone = COLORS[VIVID[Math.floor((n - 1) / 10) % VIVID.length]];           // alle zehn Level eine neue Farbe
+    b.style.setProperty('--zone', mix(zone, '#1b0f45', .62)); b.style.setProperty('--zone-line', zone);
     const add = (cls, text) => { const s = document.createElement('span'); s.className = cls; s.textContent = text; b.appendChild(s); };
     add('n', String(n));
     if (r) { add(r.engine ? 'st eng' : 'st', '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars)); add('mv', r.engine ? 'Engine' : r.moves + ' Züge'); }
@@ -1615,16 +1910,18 @@ const Overview = {
 };
 
 const Settings = {
-  rows: { oSound: 'sound', oEffects: 'effects', oCalm: 'calm', oSymbols: 'symbols' },
+  rows: { oSound: 'sound', oEffects: 'effects', oCalm: 'calm' },
   show() {
-    const on = { sound: Sound.on, effects: Prefs.effects, calm: Prefs.calm, symbols: Prefs.symbols };
+    const on = { sound: Sound.on, effects: Prefs.effects, calm: Prefs.calm };
     for (const id of Object.keys(this.rows)) $(id).setAttribute('aria-checked', String(on[this.rows[id]]));
+    for (const l of Store.LABELS) $('oLabel-' + l).setAttribute('aria-checked', String(Store.data.settings.labels === l));
   },
   toggle(name) {
     if (name === 'sound') Game.toggleSound();
     else { Store.data.settings[name] = !Prefs[name]; Store.flush(); }
     Sound.pick(); this.show();
   },
+  label(l) { Store.data.settings.labels = l; Store.flush(); Sound.pick(); this.show(); },
   code(mode) {
     const out = mode === 'export', t = $('cText');
     $('cTitle').textContent = out ? 'Spielstand sichern' : 'Spielstand laden';
@@ -1652,26 +1949,11 @@ const Settings = {
   }
 };
 
-/* Symbole auf den Schichten, damit Farben auch ohne Farbsehen unterscheidbar sind */
-const SYMBOLS = [
-  'M5 0A5 5 0 1 1-5 0A5 5 0 1 1 5 0Z',
-  'M0-6L6 5H-6Z',
-  'M-5-5H5V5H-5Z',
-  'M0-7L6 0L0 7L-6 0Z',
-  'M0-7L1.8-2.300L6.700-2.200L2.800.9L4.100 5.700L0 2.900L-4.100 5.700L-2.800.9L-6.700-2.200L-1.800-2.300Z',
-  'M-2-6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z',
-  'M0 6C-10-1-5-7 0-2.500C5-7 10-1 0 6Z',
-  'M-7-2.200H7V2.200H-7Z',
-  'M-6-3.500L-3.500-6L0-2.500L3.500-6L6-3.500L2.500 0L6 3.500L3.500 6L0 2.500L-3.500 6L-6 3.500L-2.500 0Z',
-  'M2-6A6.200 6.200 0 1 0 2 6A7.500 7.500 0 0 1 2-6Z'
-].map(d => new Path2D(d));
-
 /* =====================================================================
    ENGINE-API  –  window.WaterSort
    Nach außen gehen nur Kopien. Der Spielstand ändert sich ausschließlich
    über gültige Züge und das Laden von Leveln.
    ===================================================================== */
-const COLOR_NAMES = ['Cyan', 'Magenta', 'Gelb', 'Orange', 'Königsblau', 'Grün', 'Rot', 'Violett', 'Pink', 'Türkis'];
 const PROTOCOL = 1, MAX_STRIKES = 3;
 
 class WaterSortError extends Error {
@@ -1791,11 +2073,11 @@ const Api = {
     const T = Game.tubes, rows = [], css = [];
     for (let y = CAP - 1; y >= 0; y--) {
       let row = '';
-      T.forEach(t => { row += ' %c ' + (t[y] === undefined ? '·' : t[y]) + ' %c'; css.push(t[y] === undefined ? 'color:#888' : 'background:' + COLORS[t[y]] + ';color:#000', ''); });
+      T.forEach(t => { row += ' %c ' + (t[y] === undefined ? '·' : Position.DIGITS[t[y]]) + ' %c'; css.push(t[y] === undefined ? 'color:#888' : 'background:' + COLORS[t[y]] + ';color:' + inkOn(COLORS[t[y]]), ''); });
       rows.push(row);
     }
     rows.push(T.map((t, i) => ' ' + String(i).padStart(2) + ' ').join(''));
-    const used = [...new Set(T.flat())].sort((a, b) => a - b).map(c => c + ' = ' + COLOR_NAMES[c]).join(', ');
+    const used = [...new Set(T.flat())].sort((a, b) => a - b).map(c => Position.DIGITS[c] + ' = ' + COLOR_NAMES[c]).join(', ');
     console.log(Game.title() + ', Züge: ' + Game.hist.length + '\n' + rows.join('\n') + '\n' + used + '\n' + Position.write(T), ...css);
   },
   help() {
@@ -1988,7 +2270,7 @@ const Game = {
   level: 1, tubes: [], start: [], hist: [], extra: false, sel: -1, hint: null, plan: null, won: false, queue: [], timer: 0,
   free: '',            // '' = eigener Fortschritt, 'replay' = altes Level nochmals, 'level' oder 'position' = frei geladen
   engine: false,       // API oder Engine war beteiligt
-  par: 0, boss: false, formula: LEVEL_FORMULA, session: 0, stuckAt: '',
+  par: 0, boss: false, many: false, formula: LEVEL_FORMULA, session: 0, stuckAt: '',
 
   load() {                                                // zurück zum gespeicherten Fortschritt
     const c = Store.data.current;
@@ -2006,7 +2288,8 @@ const Game = {
   open(o) {
     this.level = o.level; this.free = o.free || ''; this.engine = !!o.engine;
     const made = o.tubes ? { tubes: o.tubes, par: 0, boss: false } : Levels.get(o.level, o.formula);
-    this.start = made.tubes; this.par = made.par; this.boss = made.boss; this.formula = o.formula === 1 ? 1 : LEVEL_FORMULA;
+    this.start = made.tubes; this.par = made.par; this.boss = made.boss; this.formula = formulaOf(o.formula);
+    this.many = new Set(this.start.flat()).size > PLAIN;   // ab hier helfen Zeichen auf den Farben
     if (o.extra) this.start.push([]);
     this.extra = !!o.extra || this.start.length >= Position.MAX_GLASSES;
     this.reset();
@@ -2098,6 +2381,7 @@ const Game = {
     Bus.emit('move', info);
   },
   celebrate(g, c) {
+    Drips.pour(g.hx * view.s, c);
     g.cork = 1; g.corkY = -46; g.corkV = 0;
     Sound.cling();
     for (let i = 0; i < 26 && Prefs.effects; i++) {
@@ -2119,6 +2403,8 @@ const Game = {
         $('wText').textContent = this.title() + ' in ' + n + (n === 1 ? ' Zug' : ' Zügen') + (this.engine ? ' mit Engine' : '') + ' gelöst.' + (st && st < 3 ? ' 3 Sterne gibt es bis ' + Math.ceil(this.par * 1.05) + ' Züge.' : '');
         $('vWin').classList.add('on'); $('bNext').focus({ preventScroll: true });
         Sound.win(); burstConfetti();
+        Drips.boost = 5;                                  // zum Sieg läuft die Farbe des Levels herunter
+        [...new Set(this.start.flat())].forEach((c, i, all) => Drips.pour((i + .5) / all.length * view.cw, c));
       }, 650);
       return;
     }
@@ -2212,6 +2498,7 @@ function toast(text) {
 canvas.addEventListener('pointerdown', e => {
   if (e.button) return;
   e.preventDefault();
+  if (Screens.timer) return;
   if (Screens.now === 'menu') { Menu.tap(e.clientX, e.clientY); return; }
   if (Screens.now !== 'game') return;
   const x = e.clientX / view.s, y = e.clientY / view.s;
@@ -2241,7 +2528,7 @@ window.addEventListener('keydown', e => {
   else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
   else Screens.back();
 });
-window.addEventListener('resize', () => { layout(true); if (Screens.now === 'menu') Menu.layout(); if (Screens.now === 'levels') Overview.show(); });
+window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'levels') Overview.show(); });
 
 $('bPlay').onclick = () => Screens.play();
 $('bLevels').onclick = () => Screens.go('levels');
@@ -2253,6 +2540,8 @@ $('bResume').onclick = () => Screens.pause(false);
 $('bGiveUp').onclick = () => Game.giveUp();
 $('bHome').onclick = $('bWinHome').onclick = () => Screens.home();
 for (const id of Object.keys(Settings.rows)) $(id).onclick = () => Settings.toggle(Settings.rows[id]);
+for (const l of Store.LABELS) $('oLabel-' + l).onclick = () => Settings.label(l);
+document.addEventListener('pointerdown', e => Paint.splash(e), { passive: true });
 $('bExport').onclick = () => Settings.code('export');
 $('bImport').onclick = () => Settings.code('import');
 $('bWipe').onclick = () => Settings.wipe();
@@ -2267,6 +2556,7 @@ function advance(dt) {
   let q = 0, fill = 0;
   for (const p of pours) if (p.flow > 0) { q = Math.max(q, p.flow / QMAX); fill = volume(p.B) / CAP; }
   Sound.flow(q, fill);
+  Drips.step(dt);
   render(acc / DT);
   stepConfetti(dt);
 }
