@@ -15,3 +15,8 @@ if (/<\/script/i.test(js)) throw new Error('Der Code darf kein schließendes scr
 const html = read('page.html').replace('{{CSS}}', () => read('style.css')).replace('{{JS}}', () => js) + '\n';
 fs.writeFileSync(path.join(__dirname, 'index.html'), html);
 console.log('index.html: ' + (Buffer.byteLength(html) / 1024).toFixed(0) + ' KB');
+
+// Für die Veröffentlichung: Symbole und Offline-Betrieb. Die Kennung ändert sich mit jedem neuen Inhalt.
+const out = (name, data) => fs.writeFileSync(path.join(__dirname, name), data), icon = require('./icons.js');
+out('icon-192.png', icon(192)); out('icon-512.png', icon(512));
+out('sw.js', read('sw.js').replace('{{HASH}}', require('crypto').createHash('sha256').update(html).digest('hex').slice(0, 12)) + '\n');

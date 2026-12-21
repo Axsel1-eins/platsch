@@ -105,3 +105,11 @@ test('Aus dem Level zurück zum letzten Bildschirm und zur Levelübersicht, ohne
   await solveLevel(g); g.el('bWinLevels').onclick(); assert.equal(Screens.now, 'levels');
   Screens.back(); assert.equal(Screens.now, 'game'); assert.equal(Game.level, 2);
 });
+
+test('Zweiter Tab: dessen Fortschritt wird übernommen und nicht überschrieben', () => {
+  const storage = {}, a = start({ storage }), b = start({ storage }); a.stop(); b.stop();
+  a.T.Wallet.take(); a.T.Wallet.earn(500); a.fire('storage', { key: 'etwas anderes' });
+  b.fire('storage', { key: a.T.Store.KEY }); b.fire('focus');
+  assert.equal(b.T.Wallet.data.coins, 530); assert.equal(b.T.Wallet.gift(), false, 'die Belohnung gibt es nur einmal');
+  b.T.Wallet.pay(30); assert.equal(JSON.parse(storage[a.T.Store.KEY]).wallet.coins, 500);
+});

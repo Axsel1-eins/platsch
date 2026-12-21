@@ -421,6 +421,24 @@ setInterval(() => {
   for (let i = Math.round(dt * Api.speed / DT); i > 0 && (pours.length || transfers.length); i--) physicsStep();
 }, 250);
 
+// Hat ein anderer Tab gespeichert, gilt dessen Stand, sobald dieser hier wieder benutzt wird.
+let stale = false;
+function adopt() {
+  if (!stale || document.hidden) return;
+  stale = false;
+  Store.load(); Sound.on = Store.data.sound; Overview.count = 0; Look.apply();
+  if (Editor.id && !Mine.find(Editor.id)) Editor.id = 0;
+  if (!Game.free) Game.load(); else if (Game.free === 'mix') Game.loadMix();
+  Screens.show(true);
+}
+window.addEventListener('storage', e => { if (e.key === Store.KEY) stale = true; });
+window.addEventListener('focus', adopt);
+document.addEventListener('visibilitychange', adopt);
+document.addEventListener('pointerdown', adopt, { capture: true, passive: true });
+
+// Installierbar und offline nutzbar, aber nur von einem Webserver, nicht als geöffnete Datei
+if (window.isSecureContext && navigator.serviceWorker && /^https?:$/.test(window.location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { /* geht auch ohne */ });
+
 Store.load();
 Levels.load();
 Sound.on = Store.data.sound;

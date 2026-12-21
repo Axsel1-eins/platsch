@@ -40,7 +40,8 @@ function start({ width = 375, height = 812, storage = {}, blocked = false, noHis
     get glasses() { return glasses; }, get pours() { return pours; }, get transfers() { return transfers; } };` + src.slice(end);
   const els = {}, el = id => els[id] || (els[id] = element()), frames = [];
   const no = () => { throw new Error('gesperrt'); };
-  const win = { location, innerWidth: width, innerHeight: height, devicePixelRatio: 2, performance, addEventListener(n, fn) { if (n === 'popstate') pop = fn; } };
+  const win = { location, innerWidth: width, innerHeight: height, devicePixelRatio: 2, performance, addEventListener(n, fn) { if (n === 'popstate') pop = fn; else (heard[n] = heard[n] || []).push(fn); } };
+  const heard = {};
   let pop = null, at = 0;
   const entries = [null];                                 // Browserverlauf, hier ohne Verzögerung
   const history = {
@@ -62,6 +63,6 @@ function start({ width = 375, height = 812, storage = {}, blocked = false, noHis
     for (const f of frames.splice(0)) f(now);
     setImmediate(pump);
   })();
-  return { T: win.T, WS: win.WaterSort, window: win, el, storage, history, stop() { win.WaterSort.stop(); live = false; } };
+  return { T: win.T, WS: win.WaterSort, window: win, el, storage, history, fire(n, e) { for (const fn of heard[n] || []) fn(e || {}); }, stop() { win.WaterSort.stop(); live = false; } };
 }
 module.exports = { start };

@@ -1,0 +1,31 @@
+# Water Sort Puzzle
+
+Ein Farbsortierspiel im Browser: Gieße gleiche Farben zusammen, bis jedes Glas nur noch eine Farbe enthält. Die Flüssigkeit schwappt, fließt und tropft nach einer eigenen Physik.
+
+**Spielen:** `index.html` öffnen. Mehr braucht es nicht, auch kein Internet.
+
+## Was drin ist
+
+- Unendlich viele Level aus Formeln, jedes vom Solver als lösbar bewiesen. Die nächsten 100 liegen immer bereit.
+- Bis zu 24 Farben mit Mustern, Symbolen oder Buchstaben als Hilfe
+- Spezialgläser: Schloss, Filter, Ventil und Zentrifuge
+- Mischlabor: Grundfarben mischen und Aufträge erfüllen
+- Münzen, tägliche Belohnung und Shop, alles ohne echtes Geld
+- Umkleide mit neun frei kombinierbaren Skin-Plätzen
+- Levelgenerator, Leveleditor und Teilen per Link. Das ganze Level steckt im Link, es wird nichts hochgeladen.
+- Schnittstelle für eigene Engines, siehe [ENGINE.md](ENGINE.md)
+
+## Daten
+
+Der Spielstand liegt nur im Browser auf deinem Gerät. In den Einstellungen lässt er sich als Code sichern und auf ein anderes Gerät übertragen. Das Spiel sendet keine Daten und hat keine Werbung und kein Tracking.
+
+## Entwickeln
+
+Es gibt keine Zusatzpakete, nur Node.js ab Version 22.
+
+```
+node build.js                      # baut index.html aus src/
+node --test "tests/*.test.js"      # alle Tests
+```
+
+`index.html` wird gebaut. Änderungen gehören in `src/`.
