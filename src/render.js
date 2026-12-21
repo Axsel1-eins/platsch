@@ -289,10 +289,7 @@ function render(a) {
   Flows.draw(ctx);
   if (Screens.seen !== 'game') {
     if (Screens.seen !== 'menu') return;
-    Menu.drawStreams(ctx);
-    const m = view.dpr * Menu.s;
-    ctx.setTransform(m, 0, 0, m, 0, 0);
-    for (const g of Menu.glasses) if (!g.off) drawGlass(g, a, -2);
+    Menu.draw(ctx, a);
     return;
   }
   const k = view.dpr * view.s;

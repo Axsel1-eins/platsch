@@ -92,3 +92,16 @@ test('Levelübersicht zeigt nur sichtbare Zellen, auch bei Level 5000', () => {
   g.el('lvList').scrollTop = 0; Overview.draw(); assert.ok(Overview.cells.has(1)); assert.ok(!Overview.cells.has(5000));
   assert.equal(Overview.cells.get(1).disabled, false);
 });
+
+test('Aus dem Level zurück zum letzten Bildschirm und zur Levelübersicht, ohne Fortschritt zu verlieren', async t => {
+  const g = start(), { Screens, Game } = g.T; t.after(() => g.stop());
+  g.WS.speed(10);
+  g.el('bPlay').onclick(); const m = g.WS.legalMoves()[0]; await g.WS.move(m.from, m.to); const mine = g.WS.exportPosition();
+  g.el('bBack').onclick(); assert.equal(Screens.now, 'menu');
+  g.el('bLevels').onclick(); Screens.playLevel(1); assert.equal(g.WS.exportPosition(), mine);
+  g.el('bBack').onclick(); assert.equal(Screens.now, 'levels'); g.el('bLvBack').onclick(); assert.equal(Screens.now, 'menu');
+  g.el('bPlay').onclick(); g.el('bPause').onclick(); g.el('bPauseLevels').onclick(); assert.equal(Screens.now, 'levels'); assert.ok(!g.el('vPause').classList.contains('on'));
+  Screens.playLevel(1); assert.equal(Screens.now, 'game'); assert.equal(g.WS.exportPosition(), mine);
+  await solveLevel(g); g.el('bWinLevels').onclick(); assert.equal(Screens.now, 'levels');
+  Screens.back(); assert.equal(Screens.now, 'game'); assert.equal(Game.level, 2);
+});

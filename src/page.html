@@ -13,9 +13,12 @@
 <canvas id="game" aria-label="Spielfeld mit Reagenzgläsern"></canvas>
 
 <header>
+  <div class="left">
+  <button class="back" id="bBack" type="button" aria-label="Zurück zum letzten Bildschirm"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
   <div class="hud">
     <div class="level" id="tLevel">Level 1</div>
     <div class="moves" id="tMoves">Züge: 0</div>
+  </div>
   </div>
   <button id="bEngine" type="button" hidden aria-label="Engine stoppen"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span id="tEngine"></span></button>
   <div class="right">
@@ -77,7 +80,7 @@
     <h2 id="wTitle">Geschafft!</h2>
     <div class="stars" id="wStars" role="img"></div>
     <p id="wText"></p>
-    <div class="row"><button class="main" id="bNext" type="button">Nächstes Level</button><button id="bWinHome" type="button">Startmenü</button></div>
+    <div class="row"><button class="main" id="bNext" type="button">Nächstes Level</button><button id="bWinLevels" type="button">Levelübersicht</button><button id="bWinHome" type="button">Startmenü</button></div>
   </div>
 </div>
 
@@ -99,6 +102,7 @@
     <p id="tPause"></p>
     <div class="row col">
       <button class="main" id="bResume" type="button">Fortsetzen</button>
+      <button id="bPauseLevels" type="button">Levelübersicht</button>
       <button id="bPauseSettings" type="button">Einstellungen</button>
       <button id="bGiveUp" type="button">Aufgeben<small>Level später von vorn beginnen</small></button>
       <button id="bHome" type="button">Startmenü</button>

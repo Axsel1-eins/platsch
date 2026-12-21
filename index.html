@@ -84,6 +84,8 @@
   .card button { flex: 1 1 130px; min-height: 50px; padding: 0 14px; font-size: 16px; font-weight: 700; }
   .card button.main { background: var(--paint, var(--accent)); color: var(--paint-ink, #2b1a02); border-color: transparent; }
   .card button.main:hover { filter: brightness(1.1); }
+  .left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .left .back { flex: none; }
   .right { display: flex; gap: 8px; }
   .level.boss { color: var(--accent); }
   body[data-boss="true"][data-screen="game"]::after {
@@ -97,7 +99,7 @@
   #sMenu button { pointer-events: auto; }
   #menuCol {
     width: min(100%, 380px); height: 100%; display: flex; flex-direction: column;
-    padding: max(34px, env(safe-area-inset-top)) 24px max(26px, env(safe-area-inset-bottom));
+    padding: calc(56px + env(safe-area-inset-top, 0px)) 24px max(30px, env(safe-area-inset-bottom));
   }
   #menuGap { flex: 1; min-height: 40px; }
   #sMenu.wide #menuCol { justify-content: center; gap: 30px; }
@@ -175,7 +177,7 @@
     header { padding-top: max(5px, env(safe-area-inset-top)); }
     .hud { display: flex; align-items: baseline; gap: 14px; }
     .level { font-size: 19px; }
-    #bSound, #bPause { width: 38px; height: 38px; border-radius: 11px; }
+    #bSound, #bPause, #bBack { width: 38px; height: 38px; border-radius: 11px; }
     footer { padding-bottom: max(5px, env(safe-area-inset-bottom)); }
     .tool { flex: 0 1 136px; flex-direction: row; min-height: 40px; gap: 7px; padding: 4px 8px; }
     .tool svg { width: 18px; height: 18px; }
@@ -188,9 +190,12 @@
 <canvas id="game" aria-label="Spielfeld mit Reagenzgläsern"></canvas>
 
 <header>
+  <div class="left">
+  <button class="back" id="bBack" type="button" aria-label="Zurück zum letzten Bildschirm"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
   <div class="hud">
     <div class="level" id="tLevel">Level 1</div>
     <div class="moves" id="tMoves">Züge: 0</div>
+  </div>
   </div>
   <button id="bEngine" type="button" hidden aria-label="Engine stoppen"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span id="tEngine"></span></button>
   <div class="right">
@@ -252,7 +257,7 @@
     <h2 id="wTitle">Geschafft!</h2>
     <div class="stars" id="wStars" role="img"></div>
     <p id="wText"></p>
-    <div class="row"><button class="main" id="bNext" type="button">Nächstes Level</button><button id="bWinHome" type="button">Startmenü</button></div>
+    <div class="row"><button class="main" id="bNext" type="button">Nächstes Level</button><button id="bWinLevels" type="button">Levelübersicht</button><button id="bWinHome" type="button">Startmenü</button></div>
   </div>
 </div>
 
@@ -274,6 +279,7 @@
     <p id="tPause"></p>
     <div class="row col">
       <button class="main" id="bResume" type="button">Fortsetzen</button>
+      <button id="bPauseLevels" type="button">Levelübersicht</button>
       <button id="bPauseSettings" type="button">Einstellungen</button>
       <button id="bGiveUp" type="button">Aufgeben<small>Level später von vorn beginnen</small></button>
       <button id="bHome" type="button">Startmenü</button>
@@ -1519,10 +1525,7 @@ function render(a) {
   Flows.draw(ctx);
   if (Screens.seen !== 'game') {
     if (Screens.seen !== 'menu') return;
-    Menu.drawStreams(ctx);
-    const m = view.dpr * Menu.s;
-    ctx.setTransform(m, 0, 0, m, 0, 0);
-    for (const g of Menu.glasses) if (!g.off) drawGlass(g, a, -2);
+    Menu.draw(ctx, a);
     return;
   }
   const k = view.dpr * view.s;
@@ -1589,7 +1592,7 @@ const Paint = {
   },
   // Verteilt neue Farben an die Knöpfe; läuft bei jedem Bildschirmwechsel.
   buttons() {
-    for (const id of ['bPlay', 'bLevels', 'bSettings', 'bLvBack', 'bSetBack', 'bUndo', 'bRestart', 'bHint', 'bExtra', 'bSound', 'bPause', 'bNext', 'bResume', 'bStuckUndo', 'bAskYes', 'bCodeOk']) this.color($(id), this.next());
+    for (const id of ['bPlay', 'bLevels', 'bSettings', 'bBack', 'bLvBack', 'bSetBack', 'bUndo', 'bRestart', 'bHint', 'bExtra', 'bSound', 'bPause', 'bNext', 'bResume', 'bStuckUndo', 'bAskYes', 'bCodeOk']) this.color($(id), this.next());
   },
   color(e, c) {
     e.style.setProperty('--paint', COLORS[c]);
@@ -1653,7 +1656,8 @@ class Stream {
   }
 }
 
-/* Behälter am oberen Rand: Farbe strömt heraus, bis sie leer sind. Dann füllen sie sich mit einer anderen Farbe. */
+/* Trichter außerhalb des Startmenüs: Farbe strömt ins Becken, bis sie leer sind. Dann füllen sie sich mit einer anderen Farbe.
+   Im Startmenü gehört stattdessen zu jedem Glas ein Trichter, siehe scene.js. */
 const Flows = {
   tanks: [], extra: [], cw: 0, ch: 0, power: 0, boost: 0, time: 0,
   fit() {
@@ -1663,12 +1667,13 @@ const Flows = {
     this.tanks = [];
     for (let i = 0; i < n; i++) {
       const t = { x: (i + .5) / n * view.cw + rand(-9, 9), w: rand(9, 17), c: Paint.next(), level: rand(.15, 1), drain: rand(9, 17), state: 'flow', wait: 0, stream: null };
-      if (i % 3 !== 2) { t.stream = this.source(t); t.stream.head = view.ch + 20; }
+      if (i % 3 !== 2) { t.stream = this.source(t); t.stream.head = t.stream.y1; }
       else { t.state = 'wait'; t.wait = rand(.5, 4); t.level = 1; }
       this.tanks.push(t);
     }
   },
-  source(t) { return new Stream(t.x, 30, view.ch + 20, t.w, t.c); },
+  source(t) { const q = new Stream(t.x, FUNNEL_H - 2, 0, t.w, t.c); q.y1 = Pool.y(t.x) + 5; return q; },
+  land(q, dt) { q.y1 = Pool.y(q.x) + 5; if (q.landed && !q.gone) Pool.hit(q.x, q.c, q.w, dt); },
   // zusätzlicher Strahl, z. B. wenn ein Glas fertig ist
   pour(x, c) {
     if (!Prefs.effects || Prefs.calm || this.extra.length > 24) return;
@@ -1676,48 +1681,42 @@ const Flows = {
     this.extra.push(q);
   },
   step(dt) {
-    this.fit();
+    Pool.fit(); this.fit();
     this.boost = Math.max(0, this.boost - dt);
     const goal = !Prefs.effects ? 0 : this.boost ? .55 : Screens.seen === 'menu' ? .72 : Screens.seen === 'game' ? .20 : .50;
     this.power += (goal - this.power) * Math.min(1, dt * 5);
     if (Prefs.calm || !Prefs.effects) return;             // ruhige Einstellung: alles steht still
     this.time += dt;
-    for (const t of this.tanks) {
+    Pool.step(dt);
+    const all = 5200;                                     // Inhalt eines Trichters als Fläche in Pixeln
+    if (Screens.seen !== 'menu') for (const t of this.tanks) {
       if (t.stream) {
+        this.land(t.stream, dt);
         t.stream.w = t.w * (.4 + .6 * Math.min(1, t.level * 3));                      // fast leer: der Strahl wird dünn
         t.stream.step(dt);
         if (t.stream.gone) t.stream = null;
       }
       if (t.state === 'flow') {
-        t.level -= dt / t.drain;
+        t.level -= dt / t.drain; Pool.add(all * dt / t.drain);
         if (t.level <= 0) { t.level = 0; t.stream.on = false; t.state = 'empty'; t.wait = rand(.7, 1.6); }
       } else if (t.state === 'empty') {
         t.wait -= dt;
         if (t.wait <= 0 && !t.stream) { const old = t.c; while (t.c === old) t.c = Paint.next(); t.state = 'fill'; }
       } else if (t.state === 'fill') {
-        t.level = Math.min(1, t.level + dt / 1.8);
+        t.level = Math.min(1, t.level + dt / 1.8); Pool.add(-all * dt / 1.8);
         if (t.level === 1) { t.state = 'wait'; t.wait = rand(.3, 2.5); }
       } else if ((t.wait -= dt) <= 0) { t.state = 'flow'; t.drain = rand(9, 17); t.stream = this.source(t); }
     }
-    for (const q of this.extra) { q.left -= dt; if (q.left <= 0) q.on = false; q.step(dt); }
+    for (const q of this.extra) { q.left -= dt; if (q.left <= 0) q.on = false; this.land(q, dt); q.step(dt); }
     this.extra = this.extra.filter(q => !q.gone);
   },
   draw(c) {
     if (this.power < .01) return;
     c.globalAlpha = this.power;
     for (const q of this.extra) q.draw(c, this.time);
-    for (const t of this.tanks) {
-      if (t.stream) t.stream.draw(c, this.time);
-      const cup = () => { c.beginPath(); c.moveTo(t.x - 21, -4); c.lineTo(t.x - 21, 13); c.quadraticCurveTo(t.x - 21, 23, t.x - t.w / 2 - 2, 24); c.lineTo(t.x - t.w / 2 - 2, 31); c.lineTo(t.x + t.w / 2 + 2, 31); c.lineTo(t.x + t.w / 2 + 2, 24); c.quadraticCurveTo(t.x + 21, 23, t.x + 21, 13); c.lineTo(t.x + 21, -4); };
-      cup(); c.fillStyle = 'rgba(200,205,255,.16)'; c.fill();
-      if (t.level > 0) {
-        c.save(); cup(); c.clip();
-        const y = 31 - 33 * t.level;
-        c.fillStyle = COLORS[t.c]; c.beginPath(); c.moveTo(t.x - 24, 34);
-        for (let i = 0; i <= 6; i++) c.lineTo(t.x - 24 + i * 8, y + Math.sin(this.time * 5 + i * 1.1 + t.x) * 1.1);
-        c.lineTo(t.x + 24, 34); c.closePath(); c.fill(); c.restore();
-      }
-      cup(); c.strokeStyle = 'rgba(232,236,255,.85)'; c.lineWidth = 1.6; c.stroke();
+    if (Screens.seen !== 'menu') {
+      for (const t of this.tanks) { if (t.stream) t.stream.draw(c, this.time); drawFunnel(c, t.x, 1, t.w, t.level, t.c, this.time); }
+      Pool.draw(c, this.power);
     }
     c.globalAlpha = 1;
   }
@@ -1761,6 +1760,234 @@ const Curtain = {
       const p = smooth((this.t - (k ? (3 - k) * .04 : .10)) / (this.REVEAL - .10));
       c.fillStyle = COLORS[this.colors[k]];
       c.beginPath(); c.moveTo(0, to); this.edge(k, p, c); c.lineTo(W, to); c.closePath(); c.fill();
+    }
+  }
+};
+
+/* =====================================================================
+   FARBKREISLAUF  –  Trichter oben, Becken unten und die Gläser im Menü
+   Trichter füllen die Gläser. Volle Gläser kippen um, laufen über oder
+   zerspringen, das Becken fängt alles auf und füllt die Trichter wieder.
+   ===================================================================== */
+const FUNNEL_H = 44;                                      // Höhe eines Trichters samt Auslauf
+function drawFunnel(c, x, k, w, level, color, time) {
+  const top = 7, r = 25 * k, neck = w / 2 + 2, cone = top + 24 * k, end = top + (FUNNEL_H - 7) * k;
+  const shape = () => { c.beginPath(); c.moveTo(x - r, top); c.lineTo(x - neck, cone); c.lineTo(x - neck, end); c.lineTo(x + neck, end); c.lineTo(x + neck, cone); c.lineTo(x + r, top); };
+  shape(); c.closePath(); c.fillStyle = 'rgba(200,205,255,.17)'; c.fill();
+  if (level > .002) {
+    c.save(); shape(); c.closePath(); c.clip();
+    const y = cone - (cone - top - 3 * k) * Math.sqrt(Math.min(1, level));      // im Kegel steigt der Pegel oben langsamer
+    c.fillStyle = COLORS[color]; c.beginPath(); c.moveTo(x - r, end);
+    for (let i = 0; i <= 8; i++) c.lineTo(x - r + i * r / 4, y + Math.sin(time * 5 + i * 1.1 + x) * 1.2);
+    c.lineTo(x + r, end); c.closePath(); c.fill(); c.restore();
+  }
+  c.strokeStyle = 'rgba(232,236,255,.88)'; c.lineWidth = 1.7; c.lineJoin = 'round'; c.lineCap = 'round';
+  shape(); c.stroke();
+  pill(c, x - r - 3, top - 3.5, r * 2 + 6, 6); c.fillStyle = 'rgba(200,210,255,.3)'; c.fill(); c.stroke();
+}
+
+/* Becken: gekoppelte Säulen für die Wellen, je Säule eine eigene Farbe, die langsam in die Nachbarn zieht. */
+const Pool = {
+  N: 60, h: [], v: [], rgb: [], level: 0, want: 0, cw: 0, ch: 0,
+  get low() { return clamp(view.ch * .055, 24, 54); },
+  get high() { return view.ch * .19; },
+  fit() {
+    if (this.cw === view.cw && this.ch === view.ch) return;
+    this.cw = view.cw; this.ch = view.ch;
+    this.h = new Array(this.N).fill(0); this.v = new Array(this.N).fill(0);
+    if (!this.rgb.length) {
+      const base = [0, 1, 2, 3].map(() => channels(COLORS[Paint.next()]));
+      for (let i = 0; i < this.N; i++) { const p = i / (this.N - 1) * 3, j = Math.min(2, Math.floor(p)); this.rgb.push(base[j].map((q, k) => lerp(q, base[j + 1][k], p - j))); }
+    }
+    this.level = this.want = this.low * 1.5;
+  },
+  cell(x) { return clamp(Math.round(x / view.cw * (this.N - 1)), 0, this.N - 1); },
+  y(x) { return view.ch - this.level - (this.h[this.cell(x)] || 0); },
+  add(area) { this.want = clamp(this.want + area / view.cw, this.low, this.high); },          // Fläche in Pixeln, negativ = abgepumpt
+  hit(x, c, w, dt) {                                      // laufender Strahl färbt ein und drückt die Oberfläche
+    const i = this.cell(x), to = channels(COLORS[c]);
+    this.v[i] -= rand(60, 260) * dt * w;
+    for (let j = Math.max(0, i - 3); j <= Math.min(this.N - 1, i + 3); j++) {
+      const f = Math.min(1, dt * w * .16 / (1 + (j - i) * (j - i)));
+      this.rgb[j] = this.rgb[j].map((q, k) => lerp(q, to[k], f));
+    }
+  },
+  splash(x, force) {
+    const i = this.cell(x);
+    for (let j = -3; j <= 3; j++) if (this.v[i + j] !== undefined) this.v[i + j] -= force / (1 + j * j * .5);
+  },
+  step(dt) {
+    this.fit();
+    this.level += (this.want - this.level) * Math.min(1, dt * 2.5);
+    const n = this.N, k = Math.pow(250 / (view.cw / n), 2);
+    for (let left = dt; left > 1e-6; left -= DT) {
+      const d = Math.min(DT, left), h = this.h, v = this.v;
+      for (let i = 0; i < n; i++) v[i] += (k * (h[Math.max(0, i - 1)] + h[Math.min(n - 1, i + 1)] - 2 * h[i]) - 9 * h[i] - 1.7 * v[i]) * d;
+      let mean = 0;
+      for (let i = 0; i < n; i++) { h[i] = clamp(h[i] + v[i] * d, -16, 22); mean += h[i] / n; }
+      for (let i = 0; i < n; i++) h[i] -= mean;
+    }
+    const f = Math.min(.4, dt * 1.1), old = this.rgb;
+    this.rgb = old.map((q, i) => q.map((x, j) => x + f * ((old[Math.max(0, i - 1)][j] + old[Math.min(n - 1, i + 1)][j]) / 2 - x)));
+  },
+  draw(c, alpha) {
+    const n = this.N, W = view.cw, H = view.ch, g = c.createLinearGradient(0, 0, W, 0);
+    for (let i = 0; i < n; i += 2) g.addColorStop(i / (n - 1), 'rgb(' + this.rgb[i].map(Math.round).join() + ')');
+    const top = off => { for (let i = 0; i < n; i++) { const x = i / (n - 1) * W, y = H - this.level - this.h[i] - Math.sin(Flows.time * 1.6 + i * .33) * 1.6 + off; if (i) c.lineTo(x, y); else c.moveTo(x, y); } };
+    c.save(); c.globalAlpha = alpha; c.lineJoin = 'round';
+    c.beginPath(); top(0); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fillStyle = g; c.fill();
+    const deep = c.createLinearGradient(0, H - this.level, 0, H);
+    deep.addColorStop(0, 'rgba(20,6,50,0)'); deep.addColorStop(1, 'rgba(20,6,50,.55)'); c.fillStyle = deep; c.fill();
+    c.beginPath(); top(1.5); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3; c.stroke();
+    c.restore();
+  }
+};
+
+/* Was mit den Menügläsern passiert. g.act beschreibt, womit ein Glas gerade beschäftigt ist. */
+const BRIM = areaBelow(0, 1, 1) / UNIT;                   // so viel passt bis zum Rand hinein
+const Acts = {
+  streams: [], front: [], shards: [],                     // hinter den Gläsern, davor, Scherben
+  counts: { tip: 0, over: 0, break: 0 },
+
+  rest(g, t) { g.act = { mode: 'idle', t }; },
+  reset(all) {                                            // nach einer Größenänderung ruhig neu beginnen
+    this.streams = []; this.front = []; this.shards = [];
+    all.forEach((g, i) => { g.gone = false; g.th = 0; g.f = g.f || { level: 0, c: 0, w: 9 }; g.f.level = 0; this.rest(g, .5 + i * 1.3); });
+  },
+  busy(all) { return all.some(g => !g.off && g.act.big); },
+  color(g) { const used = g.layers.map(l => l.c); let c; do c = VIVID[Math.floor(Math.random() * VIVID.length)]; while (used.includes(c)); return c; },
+  area(s) { return UNIT * s * s; },
+
+  fill(g, amount, over) { g.f.c = this.color(g); g.act = { mode: 'load', left: amount, total: amount, over, big: over, stream: null, spill: null }; },
+  tip(g) { g.wig = .5; g.act = { mode: 'wobble', t: .5, big: true, dir: this.side(g), ang: 0, stream: null }; this.counts.tip++; },
+  crack(g) {
+    const lines = [], x = rand(-8, 8), y = rand(70, 115);
+    for (let i = 0; i < 6; i++) {
+      const w = i * 1.05 + rand(-.3, .3), l = [[x, y]];
+      for (let k = 1; k < 5; k++) l.push([l[k - 1][0] + Math.cos(w + rand(-.6, .6)) * rand(6, 13), l[k - 1][1] + Math.sin(w + rand(-.6, .6)) * rand(9, 17)]);
+      lines.push(l);
+    }
+    g.act = { mode: 'crack', t: 0, big: true, lines, ticks: 0 }; this.counts.break++;
+  },
+  side(g) {                                               // dorthin kippen, wo der Ausguss sichtbar bleibt
+    const s = Menu.s, x = d => g.hx * s + d * 100 * s, c = Menu.col;
+    const good = [-1, 1].filter(d => x(d) > 12 && x(d) < view.cw - 12 && !(c && x(d) > c.left - 8 && x(d) < c.right + 8));
+    return good.length ? good[Math.floor(Math.random() * good.length)] : g.hx * s < view.cw / 2 ? 1 : -1;
+  },
+  event(g, by) {
+    const v = volume(g), list = v > 4.05 ? ['tip', 'tip', 'crack'] : ['tip', 'tip', 'over', 'over', 'crack'];
+    const what = list[Math.floor(Math.random() * list.length)];
+    if (what === 'over') { this.fill(g, BRIM - v + rand(1.4, 2.2), true); this.counts.over++; } else this[what](g);
+    g.act.by = by;
+  },
+
+  step(all) {
+    for (const g of all) if (!g.off) this.one(g, all);
+    for (const list of [this.streams, this.front]) for (const q of list) {
+      if (q.pool) { q.y1 = Pool.y(q.x) + 5; if (q.landed && !q.gone) Pool.hit(q.x, q.c, q.w, DT); }
+      q.step(DT);
+    }
+    this.streams = this.streams.filter(q => !q.gone); this.front = this.front.filter(q => !q.gone);
+    for (const p of this.shards) {
+      const wet = p.y > Pool.y(p.x);
+      if (wet && !p.wet) { p.wet = true; Pool.splash(p.x, 70); }
+      if (wet) { p.vy += (45 - p.vy) * 6 * DT; p.vx *= .97; p.life -= DT * 1.4; } else p.vy += 1100 * DT;
+      p.x += p.vx * DT; p.y += p.vy * DT; p.a += p.va * DT * (wet ? .3 : 1);
+    }
+    this.shards = this.shards.filter(p => p.life > 0 && p.y < view.ch + 40);
+  },
+  run(list, x, y0, w, c) { const q = new Stream(x, y0, y0, w, c); q.pool = true; q.y1 = Pool.y(x); list.push(q); return q; },
+
+  one(g, all) {
+    const k = g.act, s = Menu.s;
+    if (k.mode === 'idle') {
+      if ((k.t -= DT) > 0) return;
+      const v = volume(g);
+      if (v < 3.05) this.fill(g, Math.min(4 - v, [1, 1.5, 2][Math.floor(rand(0, 2.99))]), false);
+      else if (this.busy(all)) k.t = rand(.8, 2.5);
+      else this.event(g);
+    } else if (k.mode === 'load') {                       // Trichter saugt sich aus dem Becken voll
+      const d = DT / .9;
+      g.f.level = Math.min(1, g.f.level + d); Pool.add(-k.total * d * this.area(s));
+      if (g.f.level === 1) k.mode = 'fill';
+    } else if (k.mode === 'fill') {
+      const surface = (g.hy + levelFor(0, 1, volume(g) * UNIT) + 3) * s;
+      if (!k.stream) { k.stream = new Stream(g.hx * s, FUNNEL_H * Menu.fk - 2, surface, 9 * s, g.f.c); this.streams.push(k.stream); }
+      k.stream.y1 = surface;
+      if (!k.stream.landed) return;
+      let top = g.layers[g.layers.length - 1];
+      if (!top || top.c !== g.f.c) { top = { c: g.f.c, v: 0 }; g.layers.push(top); }
+      const dv = Math.min(k.left, 1.05 * DT);
+      k.left -= dv; g.f.level = k.left / k.total; g.phiV += rand(-.16, .16);
+      if (volume(g) + dv <= BRIM) top.v += dv;
+      else {                                              // randvoll: läuft links und rechts außen am Glas herunter
+        if (!k.spill) k.spill = [-1, 1].map(d => this.run(this.front, (g.hx + d * (R + 5.5)) * s, (g.hy - 1) * s, 7 * s, g.f.c));
+        Pool.add(dv * this.area(s));
+      }
+      if (k.left <= 1e-9) { k.stream.on = false; if (k.spill) for (const q of k.spill) q.on = false; g.f.level = 0; this.rest(g, k.spill ? rand(2, 4) : rand(1.5, 5)); }
+    } else if (k.mode === 'wobble') {
+      if ((k.t -= DT) <= 0) { k.mode = 'tip'; k.t = 0; k.pre = Math.max(0, spillAngle(volume(g) * UNIT) - .12); }
+    } else if (k.mode === 'tip') this.pourOut(g, k, s);
+    else if (k.mode === 'back') {
+      k.t += DT; k.ang = k.from * (1 - ease(k.t / .8)); this.lean(g, k);
+      if (k.t >= .8) { g.th = 0; g.bx = g.hx; g.by = g.hy; g.vx = g.vy = 0; this.rest(g, rand(.6, 2)); }
+    } else if (k.mode === 'crack') {
+      k.t += DT;
+      if (k.t > k.ticks * .33) { k.ticks++; g.wig = .16; if (k.by) Sound.tone(2600 + 500 * k.ticks, 1900, .04, .1, 'triangle'); }
+      if (k.t >= 1) this.shatter(g, k, s);
+    } else if (k.mode === 'gone') {
+      if ((k.t -= DT) > 0) return;
+      g.gone = false; g.by = g.y = g.oy = -230; g.vy = 0; g.fresh = 3; this.rest(g, 1.2);          // neues Glas kommt von oben
+    }
+  },
+  lean(g, k) {                                            // dreht sich um einen Punkt knapp über der Mitte
+    g.th = k.dir * k.ang; g.x = g.hx + 95 * Math.sin(g.th); g.y = g.hy + 95 - 95 * Math.cos(g.th);
+  },
+  pourOut(g, k, s) {
+    k.t += DT;
+    k.ang = k.t < .7 ? k.pre * ease(k.t / .7) : Math.min(MAX_TILT, k.ang + .85 * DT);
+    this.lean(g, k);
+    const top = g.layers[g.layers.length - 1];
+    if (k.stream && (!top || k.stream.c !== top.c)) { k.stream.on = false; k.stream = null; }
+    if (!top) { k.mode = 'back'; k.t = 0; k.from = k.ang; return; }
+    const over = k.dir * R * g.nx - g.c, late = k.t > 6;
+    if (over <= 0 && !late) return;
+    const q = late ? QMAX : Math.min(QMAX * .7, WEIR * Math.pow(over, 1.5) + Q_MIN), dv = Math.min(top.v, q * DT / UNIT);
+    const x = (g.x + k.dir * (R + 3) * Math.cos(k.ang)) * s, y = (g.y + R * Math.sin(k.ang)) * s;
+    if (!k.stream) k.stream = this.run(this.front, x, y, 8 * s, top.c);
+    k.stream.x = x; k.stream.y0 = y; k.stream.w = (4 + 9 * Math.sqrt(q / QMAX)) * s;
+    top.v -= dv; if (top.v < 1e-6) g.layers.pop();
+    Pool.add(dv * this.area(s));
+  },
+  shatter(g, k, s) {
+    let sum = 0, low = DEPTH;
+    for (const l of g.layers) {                           // jede Schicht fällt als ganzer Schwall
+      sum += l.v;
+      const y = levelFor(0, 1, sum * UNIT), q = this.run(this.front, g.hx * s, (g.hy + y) * s, 2 * R * s, l.c);
+      q.head = (g.hy + low) * s; q.on = false; low = y;
+    }
+    Pool.add(sum * this.area(s));
+    for (let i = 0; i < 16; i++) {
+      const a = rand(0, 6), size = rand(7, 17) * s, pts = [0, 1, 2].map(j => { const w = a + j * 2.1 + rand(-.5, .5); return [Math.cos(w) * size, Math.sin(w) * size * rand(.5, 1)]; });
+      this.shards.push({ x: (g.hx + rand(-R, R)) * s, y: (g.hy + i / 16 * DEPTH) * s, vx: rand(-150, 150), vy: rand(-190, 30), a, va: rand(-7, 7), pts, life: 1, wet: false });
+    }
+    if (k.by) Sound.cling();
+    g.layers = []; g.bubbles = []; g.drops = []; g.gone = true; g.act = { mode: 'gone', t: 1.5, big: true };
+  },
+
+  drawCracks(c, g) {
+    if (g.act.mode !== 'crack') return;
+    const p = Math.min(1, g.act.t / .85) * 4;
+    c.save(); c.translate(g.x, g.y); c.rotate(g.th); c.clip(INNER);
+    c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 1.5; c.lineCap = 'round'; c.beginPath();
+    for (const l of g.act.lines) for (let i = 0; i < Math.min(4, Math.ceil(p)); i++) { const f = Math.min(1, p - i); c.moveTo(l[i][0], l[i][1]); c.lineTo(lerp(l[i][0], l[i + 1][0], f), lerp(l[i][1], l[i + 1][1], f)); }
+    c.stroke(); c.restore();
+  },
+  drawShards(c) {
+    for (const p of this.shards) {
+      c.save(); c.globalAlpha = clamp(p.life, 0, 1); c.translate(p.x, p.y); c.rotate(p.a);
+      c.beginPath(); p.pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath();
+      c.fillStyle = 'rgba(215,224,255,.38)'; c.fill(); c.strokeStyle = 'rgba(245,248,255,.95)'; c.lineWidth = 1.4; c.stroke(); c.restore();
     }
   }
 };
@@ -1852,9 +2079,9 @@ const Ask = {
   }
 };
 
-/* Startmenü: echte Gläser aus derselben Physik, ein Tipp bringt sie zum Schwappen. */
+/* Startmenü: echte Gläser aus derselben Physik. Was mit ihnen passiert, steht in scene.js. */
 const Menu = {
-  glasses: [], s: 1, wait: 1, streams: [], cycle: null, pause: 1.5,
+  glasses: [], s: 1, wait: 1, fk: 1, col: null,                  // fk: Größe der Trichter, col: Platz der Knöpfe
   show() {
     const d = Store.data, run = d.current.moves.length > 0;
     $('tPlay').textContent = d.current.level === 1 && !run ? 'Spielen' : 'Weiterspielen';
@@ -1879,7 +2106,8 @@ const Menu = {
       this.s = Math.max(.2, Math.min(view.cw / (n * 62 + 24), (r.height - 16) / 196));
       for (let i = 0; i < n; i++) spots.push([view.cw / 2 + (i - (n - 1) / 2) * Math.min(66 * this.s, view.cw / n), r.top + r.height / 2 - 86 * this.s + (i % 2 ? 7 : -7) * this.s]);
     }
-    this.streams = []; if (this.cycle) this.cycle.stream = null;
+    this.col = wide ? rect($('menuCol')) : null; this.fk = clamp(this.s, .85, 1.5);
+    Pool.fit(); Acts.reset(all);
     all.forEach((g, i) => {
       g.off = !spots[i];
       if (g.off) return;
@@ -1887,64 +2115,40 @@ const Menu = {
     });
   },
   step() {
-    for (const g of this.glasses) { g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe; stepIdle(g); stepLiquid(g); }
-    if (Prefs.calm) return;
-    this.flow();
+    const alive = !Prefs.calm && Prefs.effects;
+    for (const g of this.glasses) {
+      g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe;
+      if (g.act.mode !== 'tip' && g.act.mode !== 'back' && !g.gone) stepIdle(g);
+    }
+    if (alive) Acts.step(this.glasses);
+    for (const g of this.glasses) if (!g.gone) stepLiquid(g);
+    if (!alive) return;
     this.wait -= DT;
     if (this.wait <= 0) { this.wait = rand(.7, 1.8); this.jolt(this.glasses[Math.floor(Math.random() * this.glasses.length)], rand(1.5, 4)); }
   },
-  /* Reihum läuft ein Glas unten aus und wird von oben mit anderen Farben neu gefüllt. */
-  flow() {
-    for (const q of this.streams) q.step(DT);
-    this.streams = this.streams.filter(q => !q.gone);
-    if (!Prefs.effects) return;
-    if (!this.cycle) {
-      this.pause -= DT;
-      const ready = this.glasses.filter(g => !g.off && g !== this.lastOne);
-      if (this.pause <= 0 && ready.length) this.drain(ready[Math.floor(Math.random() * ready.length)]);
-      return;
-    }
-    const k = this.cycle, g = k.g, s = this.s, x = g.hx * s;
-    if (g.off) { this.cycle = null; return; }
-    if (k.mode === 'drain') {
-      const low = g.layers[0];
-      if (k.stream && (!low || k.stream.c !== low.c)) { k.stream.on = false; k.stream = null; }
-      if (!low) { k.mode = 'fill'; k.t = .7; return; }
-      if (!k.stream) this.streams.push(k.stream = new Stream(x, (g.hy + DEPTH - 2) * s, view.ch + 20, 9 * s, low.c));
-      low.v -= .8 * DT;
-      if (low.v <= .004) g.layers.shift();
-      return;
-    }
-    if ((k.t -= DT) > 0) return;
-    const p = k.plan[0];
-    if (!p) { this.cycle = null; this.lastOne = g; this.pause = rand(1.2, 3); return; }
-    const surface = (g.hy + levelFor(0, 1, volume(g) * UNIT) + 3) * s;
-    if (!k.stream) this.streams.push(k.stream = new Stream(x, -12, surface, 9 * s, p.c));
-    for (const q of this.streams) if (q.y0 < 0) q.y1 = surface;
-    if (!k.stream.landed && !p.started) return;
-    if (!p.started) { p.started = true; g.layers.push({ c: p.c, v: 0 }); }
-    const v = Math.min(p.v, .95 * DT);
-    g.layers[g.layers.length - 1].v += v; p.v -= v; g.phiV += rand(-.16, .16);
-    if (p.v <= 0) { k.stream.on = false; k.stream = null; k.plan.shift(); }
+  draw(c, a) {
+    const px = () => c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0), own = () => { const m = view.dpr * this.s; c.setTransform(m, 0, 0, m, 0, 0); };
+    const show = this.glasses.filter(g => !g.off), moving = g => g.act.mode === 'tip' || g.act.mode === 'back', t = Flows.time;
+    px();
+    if (Prefs.effects) { for (const q of Acts.streams) q.draw(c, t); for (const g of show) drawFunnel(c, g.hx * this.s, this.fk, 9 * this.s, g.f.level, g.f.c, t); }
+    own(); for (const g of show) if (!g.gone && !moving(g)) { drawGlass(g, a, -2); Acts.drawCracks(c, g); }
+    px(); for (const q of Acts.front) q.draw(c, t);
+    own(); for (const g of show) if (moving(g)) drawGlass(g, a, -2);
+    px(); Acts.drawShards(c);
+    if (Prefs.effects) Pool.draw(c, .94);
   },
-  drain(g) {
-    const used = g.layers.map(l => l.c), plan = [];
-    for (const v of [[1, 2], [2, 1], [1, 1, 1], [2, 2]][Math.floor(rand(0, 3.99))]) {
-      let c; do c = VIVID[Math.floor(Math.random() * VIVID.length)]; while (used.includes(c));
-      used.push(c); plan.push({ c, v });
-    }
-    this.cycle = { g, mode: 'drain', plan, stream: null, t: 0 };
-  },
-  drawStreams(c) { for (const q of this.streams) q.draw(c, Flows.time); },
   jolt(g, v) {
     g.phiV += v * (Math.random() < .5 ? -1 : 1);
     if (Prefs.effects && g.bubbles.length < 8) for (let i = 0; i < 3; i++) g.bubbles.push({ x: rand(-9, 9), y: rand(130, 160), v: 0, up: rand(38, 75), r: rand(.9, 2.3), t: 0, f: rand(0, 6) });
   },
   tap(px, py) {
+    const alive = !Prefs.calm && Prefs.effects;
+    if (alive && py > Pool.y(px) - 6) { Pool.splash(px, 260); Sound.glug(.4); return; }
     for (const g of this.glasses) {
-      if (g.off || Math.abs(px / this.s - g.hx) > 32 || Math.abs(py / this.s - g.hy - 80) > 110) continue;
+      if (g.off || g.gone || Math.abs(px / this.s - g.hx) > 32 || Math.abs(py / this.s - g.hy - 80) > 110) continue;
+      if (g.act.mode !== 'idle') return;
       g.wig = .5; this.jolt(g, 5); Sound.drop();
-      if (!this.cycle && !Prefs.calm && Prefs.effects) this.drain(g);                  // angetippt läuft es aus
+      if (alive) { if (volume(g) >= 1) Acts.event(g, true); else Acts.fill(g, 2, false); }          // angetippt passiert sofort etwas
       return;
     }
   }
@@ -2617,9 +2821,9 @@ window.addEventListener('keydown', e => {
 window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'levels') Overview.show(); });
 
 $('bPlay').onclick = () => Screens.play();
-$('bLevels').onclick = () => Screens.go('levels');
+$('bLevels').onclick = $('bPauseLevels').onclick = $('bWinLevels').onclick = () => Screens.go('levels');
 $('bSettings').onclick = $('bPauseSettings').onclick = () => Screens.go('settings');
-$('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
+$('bBack').onclick = $('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
 $('lvList').addEventListener('scroll', () => Overview.draw(), { passive: true });
 $('bPause').onclick = () => Screens.pause(true);
 $('bResume').onclick = () => Screens.pause(false);

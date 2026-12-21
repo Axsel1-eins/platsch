@@ -73,7 +73,7 @@ Preise: Rückgängig 15, Neustart 20, Tipp 40, Extra-Glas 80, Skins 200 bis 1500
 - **Niemand darf festsitzen:** „Aufgeben“ ist immer kostenlos und führt zur Levelübersicht, von dort beginnt das Level neu. Der Neustart-Bonus ist nur der schnelle Weg ohne Verlust der Siegesserie.
 - Ein Bonus wird erst abgezogen, wenn er wirklich gewirkt hat. Ein Tipp ohne Ergebnis kostet nichts.
 - Verpasste Tage setzen die 7-Tage-Reihe nur um einen Tag zurück. Eine zurückgestellte Uhr gibt keine zweite Belohnung.
-- **Skins:** Glasformen als reine Optik (Klassisch, Laborkolben-Rand, Kristall, Neon), Farbpaletten (Standard, Pastell, Kontrast), Hintergründe (Nacht, Labor, Unterwasser, Weltraum), Korken, Gieß-Effekte (Funken, Dampf), Siegeffekte. Mit Vorschau vor dem Kauf. In jeder Palette bleiben alle Farben klar unterscheidbar.
+- **Skins:** Glasformen als reine Optik (Klassisch, Laborkolben-Rand, Kristall, Neon), Farbpaletten (Standard, Pastell, Kontrast), Hintergründe (Nacht, Labor, Unterwasser, Weltraum), Korken, Gieß-Effekte (Funken, Dampf), Siegeffekte. Alle Teile sind frei kombinierbar, siehe Abschnitt 13. Mit Vorschau vor dem Kauf. In jeder Palette bleiben alle Farben klar unterscheidbar.
 - Kein Echtgeld, keine Werbung, keine Zufallskisten.
 
 ## 6. Editor und Generator
@@ -191,8 +191,7 @@ Auftrag: Das Spiel bekommt mehr als 20 Farben, die jeder unterscheiden kann, und
 - Einstellung mit vier Möglichkeiten: Automatisch (nach der Tabelle oben), Aus (dann helfen ab 13 Farben immer Muster), Symbole, Buchstaben (beide auf allen Farben). 24 verschiedene Symbole, weiß mit dunklem Rand, immer aufrecht.
 
 **Farbe überall**
-- Hintergrund: Farbe strömt aus kleinen Behältern am oberen Rand, als durchgehender Strahl und nicht als Tropfen. Man sieht den Behälter leer werden, der Strahl wird dünn und reißt ab, dann füllt sich der Behälter mit einer anderen Farbe.
-- Im Startmenü läuft reihum ein Glas unten aus, Schicht für Schicht, und wird von oben mit anderen Farben neu gefüllt. Antippen lässt ein Glas sofort auslaufen.
+- Hintergrund: ein Farbkreislauf aus Trichtern, Gläsern und Becken, siehe Abschnitt 14. Farbe fließt als durchgehender Strahl, nicht als Tropfen.
 - Die Ströme sind im Menü kräftig, im Spiel so blass, dass die Gläser klar im Vordergrund stehen.
 - Bildschirmwechsel: Ein Farbvorhang aus drei Farben deckt den alten Bildschirm zu und gibt den neuen frei. Vorwärts fließt er von oben, zurück steigt er von unten. Unter einer Sekunde.
 - Knöpfe wechseln bei jedem Wechsel ihre Farbe, die Schrift bleibt immer gut lesbar. Beim Drücken breitet sich ein Farbklecks von der Berührungsstelle aus.
@@ -232,3 +231,44 @@ Gute Idee, wenn jede Fähigkeit eindeutig, ohne Zufall und am Glas sofort erkenn
 - Die Logik bleibt alleinige Wahrheit. Solver, Tipp, Rückgängig, Neustart, Speichern, Sackgassen-Prüfung, API und Stellungstext kennen die Regeln. Spezialgläser sind im Solver nicht austauschbar, und das Drehen ist ein eigener Zug.
 - Jedes Level bleibt mit den Spezialgläsern bewiesen lösbar. Als `LEVEL_FORMULA = 4` einführen, angefangene Level bleiben in ihrer Fassung.
 - Erst danach prüfen, ob weitere Arten Spaß machen, z. B. verdeckte Schichten oder ein Eis-Glas. Glasgrößen mit anderer Kapazität vorerst nicht, sie ändern Volumen und Geometrie.
+
+## 13. Skins frei kombinieren
+
+- Ein Aussehen besteht aus unabhängigen Teilen. Jeder Platz wird einzeln gekauft und gewählt, jede Kombination ist erlaubt:
+
+| Platz | Beispiele |
+|---|---|
+| Glas | Klassisch, Kristall, Neon, Milchglas, Holzfassung |
+| Rand | Rund, Gold, Gezackt, Laborkolben |
+| Verschluss | Korken, Kronkorken, Edelstein, Schleife |
+| Flüssigkeit | Glatt, Glitzer, Perlmutt, Lava-Leuchten |
+| Farbpalette | Standard, Pastell, Kontrast |
+| Gieß-Effekt | Ohne, Funken, Dampf, Notenblätter |
+| Siegeffekt | Konfetti, Feuerwerk, Farbregen |
+| Hintergrund | Nacht, Labor, Unterwasser, Weltraum |
+| Trichter und Becken | Glas, Kupfer, Bambus, Aquarium |
+
+- Umkleide mit einem großen echten Glas als Vorschau, das man antippen und kippen kann. Nicht gekaufte Teile lassen sich anprobieren.
+- Fünf Speicherplätze für eigene Looks mit Namen, dazu ein Würfel-Knopf, der aus den eigenen Teilen einen Look mischt.
+- „Bunt gemischt“: Auf Wunsch bekommt jedes Glas im Level ein anderes gekauftes Glas-Teil.
+- Online sehen Mitspieler deinen Look. Übertragen werden nur Nummern der Teile, nie eigener Code oder Bilder.
+- Teile ändern nur die Zeichnung, nie Volumen, Geometrie oder Regeln. Muster, Zeichen und Farbabstände bleiben in jeder Kombination erkennbar. Kein Teil bringt einen Spielvorteil.
+- Prüfen: Alle Paare aus zwei Plätzen zeichnen fehlerfrei, ein unbekanntes Teil im Spielstand fällt auf „Klassisch“ zurück, die Bildrate bleibt im größten Level flüssig.
+
+## 14. Farbkreislauf im Hintergrund
+
+- **Trichter** hängen am oberen Rand. Im Startmenü sitzt über jedem Glas einer. Er saugt sich voll, strömt aus und ist danach sichtbar leer.
+- **Becken** am unteren Rand fängt alles auf, hat echte Wellen und nimmt an jeder Stelle die Farbe an, die dort hineinläuft. Der Pegel steigt durch Zufluss und sinkt, wenn sich ein Trichter füllt. Antippen macht Wellen.
+- **Volle Gläser** im Startmenü tun etwas, das Sinn ergibt, immer nur eines gleichzeitig:
+  - **Umkippen:** wackelt, kippt, gießt Schicht für Schicht mit der echten Kipp-Physik ins Becken und richtet sich auf.
+  - **Überlaufen:** Der Trichter gibt zu viel, die Farbe läuft außen an beiden Seiten herunter.
+  - **Zerspringen:** Risse wachsen, das Glas platzt, Farbe und Scherben fallen ins Becken, ein neues Glas kommt von oben.
+- Antippen löst sofort etwas aus. Geräusche gibt es nur dann, nicht von allein.
+- In den anderen Bildschirmen laufen Trichter und Becken blasser mit. „Weniger Bewegung“ hält alles an, „Effekte aus“ blendet es aus.
+- Mit den eigentlichen Spielgläsern hat das nichts zu tun: Im Level kippt, überläuft oder zerbricht nie etwas von selbst.
+
+## 15. Wege aus dem Level
+
+- Oben links im Level steht ein Pfeil nach links. Er führt zum letzten Bildschirm zurück, also zum Startmenü oder zur Levelübersicht.
+- Die Levelübersicht ist aus jedem Level direkt erreichbar: im Pausenmenü und im Gewinnfenster. Das angefangene Level bleibt gespeichert, anders als bei „Aufgeben“.
+- Nach dem Gewinnen führt jeder Weg zurück ins Spiel zum nächsten Level.

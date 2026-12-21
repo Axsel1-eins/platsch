@@ -269,9 +269,9 @@ window.addEventListener('keydown', e => {
 window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'levels') Overview.show(); });
 
 $('bPlay').onclick = () => Screens.play();
-$('bLevels').onclick = () => Screens.go('levels');
+$('bLevels').onclick = $('bPauseLevels').onclick = $('bWinLevels').onclick = () => Screens.go('levels');
 $('bSettings').onclick = $('bPauseSettings').onclick = () => Screens.go('settings');
-$('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
+$('bBack').onclick = $('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
 $('lvList').addEventListener('scroll', () => Overview.draw(), { passive: true });
 $('bPause').onclick = () => Screens.pause(true);
 $('bResume').onclick = () => Screens.pause(false);

@@ -85,9 +85,9 @@ const Ask = {
   }
 };
 
-/* Startmenü: echte Gläser aus derselben Physik, ein Tipp bringt sie zum Schwappen. */
+/* Startmenü: echte Gläser aus derselben Physik. Was mit ihnen passiert, steht in scene.js. */
 const Menu = {
-  glasses: [], s: 1, wait: 1, streams: [], cycle: null, pause: 1.5,
+  glasses: [], s: 1, wait: 1, fk: 1, col: null,                  // fk: Größe der Trichter, col: Platz der Knöpfe
   show() {
     const d = Store.data, run = d.current.moves.length > 0;
     $('tPlay').textContent = d.current.level === 1 && !run ? 'Spielen' : 'Weiterspielen';
@@ -112,7 +112,8 @@ const Menu = {
       this.s = Math.max(.2, Math.min(view.cw / (n * 62 + 24), (r.height - 16) / 196));
       for (let i = 0; i < n; i++) spots.push([view.cw / 2 + (i - (n - 1) / 2) * Math.min(66 * this.s, view.cw / n), r.top + r.height / 2 - 86 * this.s + (i % 2 ? 7 : -7) * this.s]);
     }
-    this.streams = []; if (this.cycle) this.cycle.stream = null;
+    this.col = wide ? rect($('menuCol')) : null; this.fk = clamp(this.s, .85, 1.5);
+    Pool.fit(); Acts.reset(all);
     all.forEach((g, i) => {
       g.off = !spots[i];
       if (g.off) return;
@@ -120,64 +121,40 @@ const Menu = {
     });
   },
   step() {
-    for (const g of this.glasses) { g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe; stepIdle(g); stepLiquid(g); }
-    if (Prefs.calm) return;
-    this.flow();
+    const alive = !Prefs.calm && Prefs.effects;
+    for (const g of this.glasses) {
+      g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe;
+      if (g.act.mode !== 'tip' && g.act.mode !== 'back' && !g.gone) stepIdle(g);
+    }
+    if (alive) Acts.step(this.glasses);
+    for (const g of this.glasses) if (!g.gone) stepLiquid(g);
+    if (!alive) return;
     this.wait -= DT;
     if (this.wait <= 0) { this.wait = rand(.7, 1.8); this.jolt(this.glasses[Math.floor(Math.random() * this.glasses.length)], rand(1.5, 4)); }
   },
-  /* Reihum läuft ein Glas unten aus und wird von oben mit anderen Farben neu gefüllt. */
-  flow() {
-    for (const q of this.streams) q.step(DT);
-    this.streams = this.streams.filter(q => !q.gone);
-    if (!Prefs.effects) return;
-    if (!this.cycle) {
-      this.pause -= DT;
-      const ready = this.glasses.filter(g => !g.off && g !== this.lastOne);
-      if (this.pause <= 0 && ready.length) this.drain(ready[Math.floor(Math.random() * ready.length)]);
-      return;
-    }
-    const k = this.cycle, g = k.g, s = this.s, x = g.hx * s;
-    if (g.off) { this.cycle = null; return; }
-    if (k.mode === 'drain') {
-      const low = g.layers[0];
-      if (k.stream && (!low || k.stream.c !== low.c)) { k.stream.on = false; k.stream = null; }
-      if (!low) { k.mode = 'fill'; k.t = .7; return; }
-      if (!k.stream) this.streams.push(k.stream = new Stream(x, (g.hy + DEPTH - 2) * s, view.ch + 20, 9 * s, low.c));
-      low.v -= .8 * DT;
-      if (low.v <= .004) g.layers.shift();
-      return;
-    }
-    if ((k.t -= DT) > 0) return;
-    const p = k.plan[0];
-    if (!p) { this.cycle = null; this.lastOne = g; this.pause = rand(1.2, 3); return; }
-    const surface = (g.hy + levelFor(0, 1, volume(g) * UNIT) + 3) * s;
-    if (!k.stream) this.streams.push(k.stream = new Stream(x, -12, surface, 9 * s, p.c));
-    for (const q of this.streams) if (q.y0 < 0) q.y1 = surface;
-    if (!k.stream.landed && !p.started) return;
-    if (!p.started) { p.started = true; g.layers.push({ c: p.c, v: 0 }); }
-    const v = Math.min(p.v, .95 * DT);
-    g.layers[g.layers.length - 1].v += v; p.v -= v; g.phiV += rand(-.16, .16);
-    if (p.v <= 0) { k.stream.on = false; k.stream = null; k.plan.shift(); }
+  draw(c, a) {
+    const px = () => c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0), own = () => { const m = view.dpr * this.s; c.setTransform(m, 0, 0, m, 0, 0); };
+    const show = this.glasses.filter(g => !g.off), moving = g => g.act.mode === 'tip' || g.act.mode === 'back', t = Flows.time;
+    px();
+    if (Prefs.effects) { for (const q of Acts.streams) q.draw(c, t); for (const g of show) drawFunnel(c, g.hx * this.s, this.fk, 9 * this.s, g.f.level, g.f.c, t); }
+    own(); for (const g of show) if (!g.gone && !moving(g)) { drawGlass(g, a, -2); Acts.drawCracks(c, g); }
+    px(); for (const q of Acts.front) q.draw(c, t);
+    own(); for (const g of show) if (moving(g)) drawGlass(g, a, -2);
+    px(); Acts.drawShards(c);
+    if (Prefs.effects) Pool.draw(c, .94);
   },
-  drain(g) {
-    const used = g.layers.map(l => l.c), plan = [];
-    for (const v of [[1, 2], [2, 1], [1, 1, 1], [2, 2]][Math.floor(rand(0, 3.99))]) {
-      let c; do c = VIVID[Math.floor(Math.random() * VIVID.length)]; while (used.includes(c));
-      used.push(c); plan.push({ c, v });
-    }
-    this.cycle = { g, mode: 'drain', plan, stream: null, t: 0 };
-  },
-  drawStreams(c) { for (const q of this.streams) q.draw(c, Flows.time); },
   jolt(g, v) {
     g.phiV += v * (Math.random() < .5 ? -1 : 1);
     if (Prefs.effects && g.bubbles.length < 8) for (let i = 0; i < 3; i++) g.bubbles.push({ x: rand(-9, 9), y: rand(130, 160), v: 0, up: rand(38, 75), r: rand(.9, 2.3), t: 0, f: rand(0, 6) });
   },
   tap(px, py) {
+    const alive = !Prefs.calm && Prefs.effects;
+    if (alive && py > Pool.y(px) - 6) { Pool.splash(px, 260); Sound.glug(.4); return; }
     for (const g of this.glasses) {
-      if (g.off || Math.abs(px / this.s - g.hx) > 32 || Math.abs(py / this.s - g.hy - 80) > 110) continue;
+      if (g.off || g.gone || Math.abs(px / this.s - g.hx) > 32 || Math.abs(py / this.s - g.hy - 80) > 110) continue;
+      if (g.act.mode !== 'idle') return;
       g.wig = .5; this.jolt(g, 5); Sound.drop();
-      if (!this.cycle && !Prefs.calm && Prefs.effects) this.drain(g);                  // angetippt läuft es aus
+      if (alive) { if (volume(g) >= 1) Acts.event(g, true); else Acts.fill(g, 2, false); }          // angetippt passiert sofort etwas
       return;
     }
   }

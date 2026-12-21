@@ -76,6 +76,8 @@
   .card button { flex: 1 1 130px; min-height: 50px; padding: 0 14px; font-size: 16px; font-weight: 700; }
   .card button.main { background: var(--paint, var(--accent)); color: var(--paint-ink, #2b1a02); border-color: transparent; }
   .card button.main:hover { filter: brightness(1.1); }
+  .left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .left .back { flex: none; }
   .right { display: flex; gap: 8px; }
   .level.boss { color: var(--accent); }
   body[data-boss="true"][data-screen="game"]::after {
@@ -89,7 +91,7 @@
   #sMenu button { pointer-events: auto; }
   #menuCol {
     width: min(100%, 380px); height: 100%; display: flex; flex-direction: column;
-    padding: max(34px, env(safe-area-inset-top)) 24px max(26px, env(safe-area-inset-bottom));
+    padding: calc(56px + env(safe-area-inset-top, 0px)) 24px max(30px, env(safe-area-inset-bottom));
   }
   #menuGap { flex: 1; min-height: 40px; }
   #sMenu.wide #menuCol { justify-content: center; gap: 30px; }
@@ -167,7 +169,7 @@
     header { padding-top: max(5px, env(safe-area-inset-top)); }
     .hud { display: flex; align-items: baseline; gap: 14px; }
     .level { font-size: 19px; }
-    #bSound, #bPause { width: 38px; height: 38px; border-radius: 11px; }
+    #bSound, #bPause, #bBack { width: 38px; height: 38px; border-radius: 11px; }
     footer { padding-bottom: max(5px, env(safe-area-inset-bottom)); }
     .tool { flex: 0 1 136px; flex-direction: row; min-height: 40px; gap: 7px; padding: 4px 8px; }
     .tool svg { width: 18px; height: 18px; }
