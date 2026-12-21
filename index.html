@@ -111,6 +111,11 @@
   .big, .wideb { min-height: 54px; font-size: 17px; font-weight: 700; }
   .big, .wideb { background: var(--paint, var(--accent)); border-color: transparent; color: var(--paint-ink, #2b1a02); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .3), inset 0 -5px 0 rgba(20, 4, 50, .22), 0 6px 18px rgba(10, 2, 35, .4); }
   .big:hover, .wideb:hover { background: var(--paint); filter: brightness(1.1); }
+  #info { position: absolute; z-index: 4; max-width: min(270px, calc(100vw - 16px)); padding: 11px 14px 12px; border-radius: 14px; background: rgba(28, 13, 66, .97); border: 2px solid var(--tint, #fff); box-shadow: 0 10px 30px rgba(8, 2, 30, .55); font-size: 15px; line-height: 1.4; pointer-events: none; visibility: hidden; opacity: 0; transition: opacity .15s; }
+  #info.on { visibility: visible; opacity: 1; }
+  #info b { display: block; margin-bottom: 3px; font-size: 16px; }
+  .drip { z-index: -1; border-radius: inherit; pointer-events: none; }
+  .wet b, .wet small, .wideb.wet { text-shadow: 0 0 3px var(--paint), 0 0 3px var(--paint), 0 0 5px var(--paint), 0 0 5px var(--paint), 0 0 7px var(--paint); }
   .big { min-height: 72px; }
   .big b { display: block; font-size: 22px; font-weight: 800; }
   .big small { font-size: 14px; font-weight: 650; }
@@ -211,6 +216,8 @@
   <button class="tool" id="bHint" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M8.5 15c0-2-2.5-3-2.5-6.500a6 6 0 0 1 12 0C18 12 15.500 13 15.500 15z"/></svg>Tipp</button>
   <button class="tool" id="bExtra" type="button"><svg viewBox="0 0 24 24"><path d="M5 3h8M6.500 3v14a2.500 2.500 0 0 0 5 0V3"/><path d="M18 8v6M15 11h6"/></svg>Extra-Glas</button>
 </footer>
+
+<div id="info" role="tooltip"><b id="iName"></b><span id="iText"></span></div>
 
 <main class="screen" id="sMenu" hidden>
   <div id="menuCol">
@@ -1320,6 +1327,27 @@ function marksFor(count, setting) {
 }
 
 const channels = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+// Farben mischen wie beim Malen: gerechnet wird mit Rot, Gelb und Blau, damit Blau und Gelb Grün ergeben (Verfahren nach Sugita)
+const toPaint = ([r, g, b]) => {
+  const w = Math.min(r, g, b); r -= w; g -= w; b -= w;
+  const y = Math.min(r, g), p = [r - y, (g + y) / 2, (b + g - y) / 2], k = Math.max(...p) / (Math.max(r, g, b) || 1) || 1;
+  const dark = 1 - Math.max(r, g, b) - w;
+  return p.map(v => v / k + dark);
+};
+const fromPaint = ([r, y, b]) => {
+  const d = Math.min(r, y, b); r -= d; y -= d; b -= d;
+  const m = Math.min(y, b), c = [r + y - m, y + m, 2 * (b - m)], top = Math.max(r, y, b), k = Math.max(...c) / (top || 1) || 1;
+  const white = 1 - top - d;
+  return c.map(v => clamp((v / k + white) * 255, 0, 255));
+};
+// Mischt zwei Farben; ein Ausgleich verhindert, dass gemischte Farben blass werden
+const blend = (a, b, t) => {
+  const p = a.map((v, i) => lerp(v, b[i], t)), low = Math.min(...p), top = Math.max(...p);
+  if (top - low < 1e-6) return p;
+  const k = Math.max(1, (lerp(Math.max(...a), Math.max(...b), t) - low) / (top - low));
+  return p.map(v => Math.min(1, low + (v - low) * k));
+};
+const paintOf = c => toPaint(channels(COLORS[c]).map(v => v / 255));
 const luminance = hex => {
   const [r, g, b] = channels(hex).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
   return .2126 * r + .7152 * g + .0722 * b;
@@ -1756,6 +1784,37 @@ const Special = {
       g.kind = k; g.lock = n; g.spun = k === 'Z' && !Logic.canSpin(Game.tubes, i);
     });
   },
+  /* Erklärung am Glas: mit der Maus beim Darüberfahren, am Handy durch langes Drücken */
+  over: -1, timer: 0,
+  hover(i) {
+    if (i >= 0 && !(glasses[i] && glasses[i].kind)) i = -1;
+    if (i === this.over) return;
+    this.hide(); this.over = i;
+    if (i >= 0) this.timer = setTimeout(() => this.info(i), 280);
+  },
+  hold(i) {
+    clearTimeout(this.timer);
+    if (i >= 0 && glasses[i].kind) this.timer = setTimeout(() => { if (Game.sel === i) Game.drop(); this.info(i); this.timer = setTimeout(() => this.hide(), 5000); this.held = true; }, 480);
+  },
+  release() { if (!this.held && this.over < 0) clearTimeout(this.timer); this.held = false; },
+  hide() { clearTimeout(this.timer); this.over = -1; this.held = false; $('info').classList.remove('on'); },
+  describe(i) {
+    const g = glasses[i], k = g.kind;
+    if (k[0] === 'L') return g.lock ? SPECIALS.L.text + ' Es fehl' + (g.lock === 1 ? 't noch eines.' : 'en noch ' + g.lock + '.') : 'Dieses Schloss ist offen. Das Glas ist jetzt ganz normal.';
+    if (k[0] === 'F') return 'Dieses Glas nimmt nur ' + COLOR_NAMES[Position.DIGITS.indexOf(k[1])] + ' an.';
+    if (k === 'Z' && Game.tubes.used >> i & 1) return 'Die Zentrifuge ist in diesem Level schon benutzt. Das Glas ist jetzt ganz normal.';
+    return SPECIALS[k[0]].text;
+  },
+  info(i) {
+    const g = glasses[i];
+    if (!g || !g.kind || Screens.now !== 'game') return;
+    const e = $('info'), x = g.hx * view.s, top = (g.hy - 10) * view.s, low = (g.hy + DEPTH + 18) * view.s;
+    $('iName').textContent = SPECIALS[g.kind[0]].name; $('iText').textContent = this.describe(i);
+    e.style.setProperty('--tint', this.tint(g.kind)); e.classList.add('on');
+    const r = e.getBoundingClientRect(), above = top - r.height > 70;
+    e.style.left = clamp(x - r.width / 2, 8, Math.max(8, view.cw - r.width - 8)) + 'px';
+    e.style.top = (above ? top - r.height : Math.min(low, view.ch - r.height - 8)) + 'px';
+  },
   // Beim ersten Auftauchen einer Art erklärt ein Fenster, was sie kann.
   introduce() {
     if (Screens.seen !== 'game' || Game.free === 'level' || Game.free === 'position' || !Game.start.kinds) return;
@@ -1888,8 +1947,8 @@ class Stream {
   }
 }
 
-/* Trichter außerhalb des Startmenüs: Farbe strömt ins Becken, bis sie leer sind. Dann füllen sie sich mit einer anderen Farbe.
-   Im Startmenü gehört stattdessen zu jedem Glas ein Trichter, siehe scene.js. */
+/* Strahlen außerhalb des Startmenüs: Jeder versiegt nach einer Weile und kommt in einer anderen Farbe wieder.
+   Im Startmenü übernimmt scene.js. */
 const Flows = {
   tanks: [], extra: [], cw: 0, ch: 0, power: 0, boost: 0, time: 0,
   fit() {
@@ -1899,13 +1958,13 @@ const Flows = {
     this.tanks = [];
     for (let i = 0; i < n; i++) {
       const t = { x: (i + .5) / n * view.cw + rand(-9, 9), w: rand(9, 17), c: Paint.next(), level: rand(.15, 1), drain: rand(9, 17), state: 'flow', wait: 0, stream: null };
-      if (i % 3 !== 2) { t.stream = this.source(t); t.stream.head = t.stream.y1; }
-      else { t.state = 'wait'; t.wait = rand(.5, 4); t.level = 1; }
+      if (i % 3 !== 2) { t.stream = this.source(t); t.stream.head = t.stream.y1; t.stream.wet = true; }
+      else { t.state = 'wait'; t.wait = rand(.5, 4); }
       this.tanks.push(t);
     }
   },
-  source(t) { const q = new Stream(t.x, FUNNEL_H - 2, 0, t.w, t.c); q.y1 = Pool.y(t.x) + 5; return q; },
-  land(q, dt) { q.y1 = Pool.y(q.x) + 5; if (q.landed && !q.gone) Pool.hit(q.x, q.c, q.w, dt); },
+  source(t) { const q = new Stream(t.x, SPRING, 0, t.w, t.c); q.y1 = Pool.y(t.x) + 5; return q; },
+  land(q, dt) { q.y1 = Pool.y(q.x) + 5; if (q.landed && !q.gone) Pool.hit(q, dt); },
   // zusätzlicher Strahl, z. B. wenn ein Glas fertig ist
   pour(x, c) {
     if (!Prefs.effects || Prefs.calm || this.extra.length > 24) return;
@@ -1920,7 +1979,7 @@ const Flows = {
     if (Prefs.calm || !Prefs.effects) return;             // ruhige Einstellung: alles steht still
     this.time += dt;
     Pool.step(dt);
-    const all = 5200;                                     // Inhalt eines Trichters als Fläche in Pixeln
+    const all = 5200;                                     // Farbe je Strahl als Fläche in Pixeln
     if (Screens.seen !== 'menu') for (const t of this.tanks) {
       if (t.stream) {
         this.land(t.stream, dt);
@@ -1930,14 +1989,10 @@ const Flows = {
       }
       if (t.state === 'flow') {
         t.level -= dt / t.drain; Pool.add(all * dt / t.drain);
-        if (t.level <= 0) { t.level = 0; t.stream.on = false; t.state = 'empty'; t.wait = rand(.7, 1.6); }
-      } else if (t.state === 'empty') {
-        t.wait -= dt;
-        if (t.wait <= 0 && !t.stream) { const old = t.c; while (t.c === old) t.c = Paint.next(); t.state = 'fill'; }
-      } else if (t.state === 'fill') {
-        t.level = Math.min(1, t.level + dt / 1.8); Pool.add(-all * dt / 1.8);
-        if (t.level === 1) { t.state = 'wait'; t.wait = rand(.3, 2.5); }
-      } else if ((t.wait -= dt) <= 0) { t.state = 'flow'; t.drain = rand(9, 17); t.stream = this.source(t); }
+        if (t.level <= 0) { t.level = 0; t.stream.on = false; t.state = 'wait'; t.wait = rand(1.6, 5); }
+      } else if ((t.wait -= dt) <= 0 && !t.stream) {
+        const old = t.c; while (t.c === old) t.c = Paint.next();
+        t.state = 'flow'; t.level = 1; t.drain = rand(9, 17); t.stream = this.source(t); }
     }
     for (const q of this.extra) { q.left -= dt; if (q.left <= 0) q.on = false; this.land(q, dt); q.step(dt); }
     this.extra = this.extra.filter(q => !q.gone);
@@ -1947,7 +2002,7 @@ const Flows = {
     c.globalAlpha = this.power;
     for (const q of this.extra) q.draw(c, this.time);
     if (Screens.seen !== 'menu') {
-      for (const t of this.tanks) { if (t.stream) t.stream.draw(c, this.time); drawFunnel(c, t.x, 1, t.w, t.level, t.c, this.time); }
+      for (const t of this.tanks) if (t.stream) t.stream.draw(c, this.time);
       Pool.draw(c, this.power);
     }
     c.globalAlpha = 1;
@@ -1997,52 +2052,46 @@ const Curtain = {
 };
 
 /* =====================================================================
-   FARBKREISLAUF  –  Trichter oben, Becken unten und die Gläser im Menü
-   Trichter füllen die Gläser. Volle Gläser kippen um, laufen über oder
-   zerspringen, das Becken fängt alles auf und füllt die Trichter wieder.
+   FARBKREISLAUF  –  Farbe strömt von oben, Becken unten, Gläser im Menü
+   Die Strahlen füllen die Gläser und rinnen über die Menüknöpfe. Volle
+   Gläser kippen um, laufen über oder zerspringen, das Becken fängt alles auf.
    ===================================================================== */
-const FUNNEL_H = 44;                                      // Höhe eines Trichters samt Auslauf
-function drawFunnel(c, x, k, w, level, color, time) {
-  const top = 7, r = 25 * k, neck = w / 2 + 2, cone = top + 24 * k, end = top + (FUNNEL_H - 7) * k;
-  const shape = () => { c.beginPath(); c.moveTo(x - r, top); c.lineTo(x - neck, cone); c.lineTo(x - neck, end); c.lineTo(x + neck, end); c.lineTo(x + neck, cone); c.lineTo(x + r, top); };
-  shape(); c.closePath(); c.fillStyle = 'rgba(200,205,255,.17)'; c.fill();
-  if (level > .002) {
-    c.save(); shape(); c.closePath(); c.clip();
-    const y = cone - (cone - top - 3 * k) * Math.sqrt(Math.min(1, level));      // im Kegel steigt der Pegel oben langsamer
-    c.fillStyle = COLORS[color]; c.beginPath(); c.moveTo(x - r, end);
-    for (let i = 0; i <= 8; i++) c.lineTo(x - r + i * r / 4, y + Math.sin(time * 5 + i * 1.1 + x) * 1.2);
-    c.lineTo(x + r, end); c.closePath(); c.fill(); c.restore();
-  }
-  c.strokeStyle = 'rgba(232,236,255,.88)'; c.lineWidth = 1.7; c.lineJoin = 'round'; c.lineCap = 'round';
-  shape(); c.stroke();
-  pill(c, x - r - 3, top - 3.5, r * 2 + 6, 6); c.fillStyle = 'rgba(200,210,255,.3)'; c.fill(); c.stroke();
-}
+const SPRING = -14;                                       // hier oben, außerhalb des Bildes, beginnt jeder Strahl
 
-/* Becken: gekoppelte Säulen für die Wellen, je Säule eine eigene Farbe, die langsam in die Nachbarn zieht. */
+/* Becken: gekoppelte Säulen für die Wellen, je Säule eine eigene Farbe, die in die Nachbarn zieht und sich dort mischt.
+   Je dicker ein Strahl, desto höher Wellen und Spritzer; darunter breiten sich Farbwolken aus. */
 const Pool = {
-  N: 60, h: [], v: [], rgb: [], level: 0, want: 0, cw: 0, ch: 0,
+  N: 60, h: [], v: [], mix: [], drops: [], clouds: [], level: 0, want: 0, cw: 0, ch: 0,
   get low() { return clamp(view.ch * .055, 24, 54); },
   get high() { return view.ch * .19; },
+  get amp() { return clamp(view.ch * .055, 18, 48); },    // höchste Welle
   fit() {
     if (this.cw === view.cw && this.ch === view.ch) return;
     this.cw = view.cw; this.ch = view.ch;
     this.h = new Array(this.N).fill(0); this.v = new Array(this.N).fill(0);
-    if (!this.rgb.length) {
-      const base = [0, 1, 2, 3].map(() => channels(COLORS[Paint.next()]));
-      for (let i = 0; i < this.N; i++) { const p = i / (this.N - 1) * 3, j = Math.min(2, Math.floor(p)); this.rgb.push(base[j].map((q, k) => lerp(q, base[j + 1][k], p - j))); }
+    this.drops = []; this.clouds = [];
+    if (!this.mix.length) {
+      const base = [0, 1, 2, 3].map(() => paintOf(Paint.next()));
+      for (let i = 0; i < this.N; i++) { const p = i / (this.N - 1) * 3, j = Math.min(2, Math.floor(p)); this.mix.push(base[j].map((q, k) => lerp(q, base[j + 1][k], p - j))); }
     }
     this.level = this.want = this.low * 1.5;
   },
   cell(x) { return clamp(Math.round(x / view.cw * (this.N - 1)), 0, this.N - 1); },
   y(x) { return view.ch - this.level - (this.h[this.cell(x)] || 0); },
   add(area) { this.want = clamp(this.want + area / view.cw, this.low, this.high); },          // Fläche in Pixeln, negativ = abgepumpt
-  hit(x, c, w, dt) {                                      // laufender Strahl färbt ein und drückt die Oberfläche
-    const i = this.cell(x), to = channels(COLORS[c]);
-    this.v[i] -= rand(60, 260) * dt * w;
-    for (let j = Math.max(0, i - 3); j <= Math.min(this.N - 1, i + 3); j++) {
-      const f = Math.min(1, dt * w * .16 / (1 + (j - i) * (j - i)));
-      this.rgb[j] = this.rgb[j].map((q, k) => lerp(q, to[k], f));
+  hit(q, dt) {                                            // laufender Strahl färbt ein, wühlt auf und spritzt
+    const { x, c, w } = q, i = this.cell(x), to = paintOf(c), wide = Math.min(5, 2 + Math.round(w / 9));
+    if (!q.wet) { q.wet = true; this.splash(x, Math.min(620, 90 + w * 17)); this.spray(x, c, Math.min(26, 5 + w * .5), Math.min(430, 190 + w * 5)); }
+    this.v[i] -= w * dt * (330 + 620 * Math.sin(Flows.time * 6.5 + x));
+    for (let j = Math.max(0, i - wide); j <= Math.min(this.N - 1, i + wide); j++) {
+      const f = Math.min(1, dt * w * .22 / (1 + (j - i) * (j - i) * .5));
+      this.mix[j] = blend(this.mix[j], to, f);
     }
+    if (Math.random() < dt * w * .55) this.spray(x, c, 1, 130 + w * 7);
+    if ((q.puff = (q.puff || 0) - dt) <= 0) { q.puff = .13; if (this.clouds.length < 44) this.clouds.push({ x: x + rand(-w, w) * .4, y: 6, r: w * .8, vx: rand(-38, 38), t: 0, c }); }
+  },
+  spray(x, c, n, force) {
+    for (let i = 0; i < n && this.drops.length < 90; i++) this.drops.push({ x: x + rand(-5, 5), y: this.y(x) - 2, vx: rand(-.55, .55) * force, vy: -rand(.45, 1) * force, r: rand(1.6, 4.2), c });
   },
   splash(x, force) {
     const i = this.cell(x);
@@ -2050,27 +2099,45 @@ const Pool = {
   },
   step(dt) {
     this.fit();
+    this.want += (this.low * 1.9 - this.want) * dt * .07;                            // läuft langsam ab, sonst wäre es bald randvoll
     this.level += (this.want - this.level) * Math.min(1, dt * 2.5);
-    const n = this.N, k = Math.pow(250 / (view.cw / n), 2);
+    const n = this.N, A = Math.min(this.amp, this.level * 1.1), k = Math.pow(250 / (view.cw / n), 2);
     for (let left = dt; left > 1e-6; left -= DT) {
       const d = Math.min(DT, left), h = this.h, v = this.v;
-      for (let i = 0; i < n; i++) v[i] += (k * (h[Math.max(0, i - 1)] + h[Math.min(n - 1, i + 1)] - 2 * h[i]) - 9 * h[i] - 1.7 * v[i]) * d;
+      for (let i = 0; i < n; i++) v[i] += (k * (h[Math.max(0, i - 1)] + h[Math.min(n - 1, i + 1)] - 2 * h[i]) - 9 * h[i] - 1.25 * v[i]) * d;
       let mean = 0;
-      for (let i = 0; i < n; i++) { h[i] = clamp(h[i] + v[i] * d, -16, 22); mean += h[i] / n; }
+      for (let i = 0; i < n; i++) { h[i] = clamp(h[i] + v[i] * d, -.7 * A, A); mean += h[i] / n; }
       for (let i = 0; i < n; i++) h[i] -= mean;
     }
-    const f = Math.min(.4, dt * 1.1), old = this.rgb;
-    this.rgb = old.map((q, i) => q.map((x, j) => x + f * ((old[Math.max(0, i - 1)][j] + old[Math.min(n - 1, i + 1)][j]) / 2 - x)));
+    const f = Math.min(.45, dt * 2.6), old = this.mix;
+    this.mix = old.map((q, i) => blend(q, blend(old[Math.max(0, i - 1)], old[Math.min(n - 1, i + 1)], .5), f));
+    for (const p of this.drops) {
+      p.vy += 1000 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.vy > 0 && p.y > this.y(p.x)) { p.done = true; this.splash(p.x, 9 * p.r); }
+    }
+    this.drops = this.drops.filter(p => !p.done);
+    for (const p of this.clouds) { p.t += dt / 2.1; p.x += p.vx * dt; p.y += 24 * dt; p.r += 26 * dt; }
+    this.clouds = this.clouds.filter(p => p.t < 1);
   },
   draw(c, alpha) {
     const n = this.N, W = view.cw, H = view.ch, g = c.createLinearGradient(0, 0, W, 0);
-    for (let i = 0; i < n; i += 2) g.addColorStop(i / (n - 1), 'rgb(' + this.rgb[i].map(Math.round).join() + ')');
+    for (let i = 0; i < n; i += 2) g.addColorStop(i / (n - 1), 'rgb(' + fromPaint(this.mix[i]).map(Math.round).join() + ')');
     const top = off => { for (let i = 0; i < n; i++) { const x = i / (n - 1) * W, y = H - this.level - this.h[i] - Math.sin(Flows.time * 1.6 + i * .33) * 1.6 + off; if (i) c.lineTo(x, y); else c.moveTo(x, y); } };
     c.save(); c.globalAlpha = alpha; c.lineJoin = 'round';
     c.beginPath(); top(0); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fillStyle = g; c.fill();
+    if (this.clouds.length) {                             // Wolken aus frischer Farbe, vom Becken begrenzt
+      c.save(); c.clip();
+      for (const p of this.clouds) {
+        const y = this.y(p.x) + p.y, rgb = channels(COLORS[p.c]).join(), b = c.createRadialGradient(p.x, y, 0, p.x, y, p.r);
+        b.addColorStop(0, 'rgba(' + rgb + ',' + .9 * (1 - p.t) + ')'); b.addColorStop(.5, 'rgba(' + rgb + ',' + .5 * (1 - p.t) + ')'); b.addColorStop(1, 'rgba(' + rgb + ',0)');
+        c.fillStyle = b; c.fillRect(p.x - p.r, y - p.r, p.r * 2, p.r * 2);
+      }
+      c.restore(); c.beginPath(); top(0); c.lineTo(W, H); c.lineTo(0, H); c.closePath();
+    }
     const deep = c.createLinearGradient(0, H - this.level, 0, H);
     deep.addColorStop(0, 'rgba(20,6,50,0)'); deep.addColorStop(1, 'rgba(20,6,50,.55)'); c.fillStyle = deep; c.fill();
     c.beginPath(); top(1.5); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3; c.stroke();
+    for (const p of this.drops) { c.fillStyle = COLORS[p.c]; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); }
     c.restore();
   }
 };
@@ -2078,19 +2145,20 @@ const Pool = {
 /* Was mit den Menügläsern passiert. g.act beschreibt, womit ein Glas gerade beschäftigt ist. */
 const BRIM = areaBelow(0, 1, 1) / UNIT;                   // so viel passt bis zum Rand hinein
 const Acts = {
-  streams: [], front: [], shards: [],                     // hinter den Gläsern, davor, Scherben
+  streams: [], front: [], rain: [], shards: [],           // hinter den Gläsern, davor, frei über die Knöpfe, Scherben
+  next: 1,
   counts: { tip: 0, over: 0, break: 0 },
 
   rest(g, t) { g.act = { mode: 'idle', t }; },
   reset(all) {                                            // nach einer Größenänderung ruhig neu beginnen
-    this.streams = []; this.front = []; this.shards = [];
-    all.forEach((g, i) => { g.gone = false; g.th = 0; g.f = g.f || { level: 0, c: 0, w: 9 }; g.f.level = 0; this.rest(g, .5 + i * 1.3); });
+    this.streams = []; this.front = []; this.rain = []; this.shards = []; this.next = .8;
+    all.forEach((g, i) => { g.gone = false; g.th = 0; g.f = 0; this.rest(g, .5 + i * 1.3); });
   },
   busy(all) { return all.some(g => !g.off && g.act.big); },
   color(g) { const used = g.layers.map(l => l.c); let c; do c = VIVID[Math.floor(Math.random() * VIVID.length)]; while (used.includes(c)); return c; },
   area(s) { return UNIT * s * s; },
 
-  fill(g, amount, over) { g.f.c = this.color(g); g.act = { mode: 'load', left: amount, total: amount, over, big: over, stream: null, spill: null }; },
+  fill(g, amount, over) { g.f = this.color(g); g.act = { mode: 'fill', left: amount, total: amount, over, big: over, stream: null, spill: null }; },
   tip(g) { g.wig = .5; g.act = { mode: 'wobble', t: .5, big: true, dir: this.side(g), ang: 0, stream: null }; this.counts.tip++; },
   crack(g) {
     const lines = [], x = rand(-8, 8), y = rand(70, 115);
@@ -2115,11 +2183,12 @@ const Acts = {
 
   step(all) {
     for (const g of all) if (!g.off) this.one(g, all);
-    for (const list of [this.streams, this.front]) for (const q of list) {
-      if (q.pool) { q.y1 = Pool.y(q.x) + 5; if (q.landed && !q.gone) Pool.hit(q.x, q.c, q.w, DT); }
+    this.drizzle();
+    for (const list of [this.streams, this.front, this.rain]) for (const q of list) {
+      if (q.pool) { q.y1 = Pool.y(q.x) + 5; if (q.landed && !q.gone) Pool.hit(q, DT); }
       q.step(DT);
     }
-    this.streams = this.streams.filter(q => !q.gone); this.front = this.front.filter(q => !q.gone);
+    this.streams = this.streams.filter(q => !q.gone); this.front = this.front.filter(q => !q.gone); this.rain = this.rain.filter(q => !q.gone);
     for (const p of this.shards) {
       const wet = p.y > Pool.y(p.x);
       if (wet && !p.wet) { p.wet = true; Pool.splash(p.x, 70); }
@@ -2127,6 +2196,16 @@ const Acts = {
       p.x += p.vx * DT; p.y += p.vy * DT; p.a += p.va * DT * (wet ? .3 : 1);
     }
     this.shards = this.shards.filter(p => p.life > 0 && p.y < view.ch + 40);
+  },
+  drizzle() {                                             // freie Strahlen, die über Titel und Knöpfe rinnen
+    for (const q of this.rain) if (q.on) { q.left -= DT; Pool.add(q.w * 55 * DT); if (q.left <= 0) q.on = false; }
+    if ((this.next -= DT) > 0) return;
+    this.next = rand(1.6, 4);
+    const b = Menu.rects[0];
+    if (!b || this.rain.length > 2) return;
+    let x = 0;
+    for (let i = 0; i < 9; i++) { x = rand(b.left + 26, b.right - 26); if (this.rain.every(q => Math.abs(q.x - x) > 46)) break; }
+    this.run(this.rain, x, SPRING, rand(8, 15), Paint.next()).left = rand(2.4, 5);
   },
   run(list, x, y0, w, c) { const q = new Stream(x, y0, y0, w, c); q.pool = true; q.y1 = Pool.y(x); list.push(q); return q; },
 
@@ -2138,25 +2217,21 @@ const Acts = {
       if (v < 3.05) this.fill(g, Math.min(4 - v, [1, 1.5, 2][Math.floor(rand(0, 2.99))]), false);
       else if (this.busy(all)) k.t = rand(.8, 2.5);
       else this.event(g);
-    } else if (k.mode === 'load') {                       // Trichter saugt sich aus dem Becken voll
-      const d = DT / .9;
-      g.f.level = Math.min(1, g.f.level + d); Pool.add(-k.total * d * this.area(s));
-      if (g.f.level === 1) k.mode = 'fill';
     } else if (k.mode === 'fill') {
       const surface = (g.hy + levelFor(0, 1, volume(g) * UNIT) + 3) * s;
-      if (!k.stream) { k.stream = new Stream(g.hx * s, FUNNEL_H * Menu.fk - 2, surface, 9 * s, g.f.c); this.streams.push(k.stream); }
+      if (!k.stream) { k.stream = new Stream(g.hx * s, SPRING, surface, 9 * s, g.f); this.streams.push(k.stream); }
       k.stream.y1 = surface;
       if (!k.stream.landed) return;
       let top = g.layers[g.layers.length - 1];
-      if (!top || top.c !== g.f.c) { top = { c: g.f.c, v: 0 }; g.layers.push(top); }
+      if (!top || top.c !== g.f) { top = { c: g.f, v: 0 }; g.layers.push(top); }
       const dv = Math.min(k.left, 1.05 * DT);
-      k.left -= dv; g.f.level = k.left / k.total; g.phiV += rand(-.16, .16);
+      k.left -= dv; g.phiV += rand(-.16, .16);
       if (volume(g) + dv <= BRIM) top.v += dv;
       else {                                              // randvoll: läuft links und rechts außen am Glas herunter
-        if (!k.spill) k.spill = [-1, 1].map(d => this.run(this.front, (g.hx + d * (R + 5.5)) * s, (g.hy - 1) * s, 7 * s, g.f.c));
+        if (!k.spill) k.spill = [-1, 1].map(d => this.run(this.front, (g.hx + d * (R + 5.5)) * s, (g.hy - 1) * s, 7 * s, g.f));
         Pool.add(dv * this.area(s));
       }
-      if (k.left <= 1e-9) { k.stream.on = false; if (k.spill) for (const q of k.spill) q.on = false; g.f.level = 0; this.rest(g, k.spill ? rand(2, 4) : rand(1.5, 5)); }
+      if (k.left <= 1e-9) { k.stream.on = false; if (k.spill) for (const q of k.spill) q.on = false; this.rest(g, k.spill ? rand(2, 4) : rand(1.5, 5)); }
     } else if (k.mode === 'wobble') {
       if ((k.t -= DT) <= 0) { k.mode = 'tip'; k.t = 0; k.pre = Math.max(0, spillAngle(volume(g) * UNIT) - .12); }
     } else if (k.mode === 'tip') this.pourOut(g, k, s);
@@ -2221,6 +2296,44 @@ const Acts = {
       c.beginPath(); p.pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath();
       c.fillStyle = 'rgba(215,224,255,.38)'; c.fill(); c.strokeStyle = 'rgba(245,248,255,.95)'; c.lineWidth = 1.4; c.stroke(); c.restore();
     }
+  }
+};
+
+/* Farbe, die über die Menüknöpfe rinnt: Jeder Knopf hat eine eigene Zeichenfläche zwischen Farbe und Schrift. */
+const Drips = {
+  list: [],
+  layout() {
+    this.list = ['bPlay', 'bLevels', 'bSettings'].map(id => {
+      const e = $(id), old = this.list.find(d => d.e === e), cv = old ? old.cv : document.createElement('canvas'), r = e.getBoundingClientRect();
+      if (!old) { cv.className = 'drip'; cv.setAttribute('aria-hidden', 'true'); e.appendChild(cv); }
+      cv.width = Math.max(1, Math.round(r.width * view.dpr)); cv.height = Math.max(1, Math.round(r.height * view.dpr));
+      return { e, cv, c: cv.getContext('2d'), r, wet: false };
+    });
+    return this.list.map(d => d.r);
+  },
+  draw(time) {
+    for (const d of this.list) {
+      const { c, r } = d, on = Prefs.effects ? [...Acts.front, ...Acts.rain].filter(q => q.x > r.left - 6 && q.x < r.right + 6 && q.head > r.top && q.tail < r.bottom) : [];
+      if (!on.length && !d.wet) continue;
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, d.cv.width, d.cv.height);
+      if (d.wet !== on.length > 0) { d.wet = on.length > 0; d.e.classList.toggle('wet', d.wet); }
+      c.setTransform(view.dpr, 0, 0, view.dpr, -r.left * view.dpr, -r.top * view.dpr);
+      for (const q of on) this.strand(c, q, r, time);
+    }
+  },
+  strand(c, q, r, time) {                                 // trifft oben auf, breitet sich aus und rinnt geschlängelt hinunter
+    const a = Math.max(r.top - 2, q.tail), b = Math.min(r.bottom + 2, q.head), w = Math.min(q.w, 46), n = 14;
+    if (b - a < 1) return;
+    const half = y => {
+      let h = w * .62 + w * .9 * Math.exp(-(y - r.top) / 7) + Math.sin(y * .12 + q.f + time * 2.2) * w * .1;
+      if (q.head < r.bottom) h *= Math.sqrt(clamp((b - y) / (w * .8), 0, 1));
+      return q.on ? h : h * clamp((y - q.tail) / 40, 0, 1);
+    }, mid = y => q.x + Math.sin((y - r.top) * .075 + q.f) * w * .16 * clamp((r.bottom - y) / 12, 0, 1);
+    const ys = Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n), path = off => { c.beginPath(); ys.forEach((y, i) => i ? c.lineTo(mid(y) - half(y) + off, y + off) : c.moveTo(mid(y) - half(y) + off, y + off)); for (const y of ys.slice().reverse()) c.lineTo(mid(y) + half(y) + off, y + off); c.closePath(); };
+    path(1.6); c.fillStyle = 'rgba(20,4,50,.28)'; c.fill();
+    path(0); c.fillStyle = COLORS[q.c]; c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = Math.max(1.2, w * .13); c.lineCap = 'round'; c.setLineDash([16, 13, 7, 21]); c.lineDashOffset = -time * 90;
+    c.beginPath(); ys.forEach((y, i) => { const x = mid(y) - half(y) * .5; if (i) c.lineTo(x, y); else c.moveTo(x, y); }); c.stroke(); c.setLineDash([]);
   }
 };
 
@@ -2339,7 +2452,7 @@ const Menu = {
       this.s = Math.max(.2, Math.min(view.cw / (n * 62 + 24), (r.height - 16) / 196));
       for (let i = 0; i < n; i++) spots.push([view.cw / 2 + (i - (n - 1) / 2) * Math.min(66 * this.s, view.cw / n), r.top + r.height / 2 - 86 * this.s + (i % 2 ? 7 : -7) * this.s]);
     }
-    this.col = wide ? rect($('menuCol')) : null; this.fk = clamp(this.s, .85, 1.5);
+    this.col = wide ? rect($('menuCol')) : null; this.rects = Drips.layout();
     Pool.fit(); Acts.reset(all);
     all.forEach((g, i) => {
       g.off = !spots[i];
@@ -2363,12 +2476,13 @@ const Menu = {
     const px = () => c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0), own = () => { const m = view.dpr * this.s; c.setTransform(m, 0, 0, m, 0, 0); };
     const show = this.glasses.filter(g => !g.off), moving = g => g.act.mode === 'tip' || g.act.mode === 'back', t = Flows.time;
     px();
-    if (Prefs.effects) { for (const q of Acts.streams) q.draw(c, t); for (const g of show) drawFunnel(c, g.hx * this.s, this.fk, 9 * this.s, g.f.level, g.f.c, t); }
+    if (Prefs.effects) for (const list of [Acts.rain, Acts.streams]) for (const q of list) q.draw(c, t);
     own(); for (const g of show) if (!g.gone && !moving(g)) { drawGlass(g, a, -2); Acts.drawCracks(c, g); }
     px(); for (const q of Acts.front) q.draw(c, t);
     own(); for (const g of show) if (moving(g)) drawGlass(g, a, -2);
     px(); Acts.drawShards(c);
     if (Prefs.effects) Pool.draw(c, .94);
+    Drips.draw(t);
   },
   jolt(g, v) {
     g.phiV += v * (Math.random() < .5 ? -1 : 1);
@@ -2376,7 +2490,7 @@ const Menu = {
   },
   tap(px, py) {
     const alive = !Prefs.calm && Prefs.effects;
-    if (alive && py > Pool.y(px) - 6) { Pool.splash(px, 260); Sound.glug(.4); return; }
+    if (alive && py > Pool.y(px) - 6) { Pool.splash(px, 480); Pool.spray(px, Paint.next(), 9, 330); Sound.glug(.4); return; }
     for (const g of this.glasses) {
       if (g.off || g.gone || Math.abs(px / this.s - g.hx) > 32 || Math.abs(py / this.s - g.hy - 80) > 110) continue;
       if (g.act.mode !== 'idle') return;
@@ -2861,7 +2975,7 @@ const Game = {
   },
   build(intro) {                                          // Darstellung komplett aus der Logik aufbauen
     const open = pours;
-    pours = []; transfers = []; sparks = [];
+    pours = []; transfers = []; sparks = []; Special.hide();
     for (const p of open) p.onCancel();
     glasses = this.tubes.map(t => newGlass(t));
     Special.sync();
@@ -3067,20 +3181,30 @@ function toast(text) {
 }
 
 /* Eingaben */
+function glassAt(e) {                                     // nächstes Glas unter dem Zeiger oder -1
+  const x = e.clientX / view.s, y = e.clientY / view.s;
+  let best = -1, dist = 1e9;
+  glasses.forEach((g, i) => {
+    const dx = Math.abs(x - g.hx);
+    if (dx < 34 && y > g.hy - 30 && y < g.hy + DEPTH + 12 && dx < dist) { dist = dx; best = i; }
+  });
+  return best;
+}
+canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') Special.hover(Screens.now === 'game' && !Screens.timer ? glassAt(e) : -1); });
+canvas.addEventListener('pointerleave', () => Special.hover(-1));
+for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => Special.release());
 canvas.addEventListener('pointerdown', e => {
   if (e.button) return;
   e.preventDefault();
   if (Screens.timer) return;
   if (Screens.now === 'menu') { Menu.tap(e.clientX, e.clientY); return; }
   if (Screens.now !== 'game') return;
+  Special.hide();
   const x = e.clientX / view.s, y = e.clientY / view.s;
   const spin = glasses.findIndex((g, i) => g.kind === 'Z' && !g.role && Math.hypot(x - g.hx, y - g.hy - DEPTH) < 19 && Logic.canSpin(Game.tubes, i));
   if (spin >= 0 && (Game.sel < 0 || Game.sel === spin)) { if (Runner.cur) Game.tap(spin); else Game.spin(spin); return; }
-  let best = -1, dist = 1e9;
-  glasses.forEach((g, i) => {
-    const dx = Math.abs(x - g.hx);
-    if (dx < 34 && y > g.hy - 30 && y < g.hy + DEPTH + 12 && dx < dist) { dist = dx; best = i; }
-  });
+  const best = glassAt(e);
+  if (e.pointerType !== 'mouse') Special.hold(best);
   if (best >= 0) Game.tap(best);
   else if (Game.sel >= 0) { Game.drop(); Sound.drop(); }
 });

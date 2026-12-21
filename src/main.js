@@ -60,7 +60,7 @@ const Game = {
   },
   build(intro) {                                          // Darstellung komplett aus der Logik aufbauen
     const open = pours;
-    pours = []; transfers = []; sparks = [];
+    pours = []; transfers = []; sparks = []; Special.hide();
     for (const p of open) p.onCancel();
     glasses = this.tubes.map(t => newGlass(t));
     Special.sync();
@@ -266,20 +266,30 @@ function toast(text) {
 }
 
 /* Eingaben */
+function glassAt(e) {                                     // nächstes Glas unter dem Zeiger oder -1
+  const x = e.clientX / view.s, y = e.clientY / view.s;
+  let best = -1, dist = 1e9;
+  glasses.forEach((g, i) => {
+    const dx = Math.abs(x - g.hx);
+    if (dx < 34 && y > g.hy - 30 && y < g.hy + DEPTH + 12 && dx < dist) { dist = dx; best = i; }
+  });
+  return best;
+}
+canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') Special.hover(Screens.now === 'game' && !Screens.timer ? glassAt(e) : -1); });
+canvas.addEventListener('pointerleave', () => Special.hover(-1));
+for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => Special.release());
 canvas.addEventListener('pointerdown', e => {
   if (e.button) return;
   e.preventDefault();
   if (Screens.timer) return;
   if (Screens.now === 'menu') { Menu.tap(e.clientX, e.clientY); return; }
   if (Screens.now !== 'game') return;
+  Special.hide();
   const x = e.clientX / view.s, y = e.clientY / view.s;
   const spin = glasses.findIndex((g, i) => g.kind === 'Z' && !g.role && Math.hypot(x - g.hx, y - g.hy - DEPTH) < 19 && Logic.canSpin(Game.tubes, i));
   if (spin >= 0 && (Game.sel < 0 || Game.sel === spin)) { if (Runner.cur) Game.tap(spin); else Game.spin(spin); return; }
-  let best = -1, dist = 1e9;
-  glasses.forEach((g, i) => {
-    const dx = Math.abs(x - g.hx);
-    if (dx < 34 && y > g.hy - 30 && y < g.hy + DEPTH + 12 && dx < dist) { dist = dx; best = i; }
-  });
+  const best = glassAt(e);
+  if (e.pointerType !== 'mouse') Special.hold(best);
   if (best >= 0) Game.tap(best);
   else if (Game.sel >= 0) { Game.drop(); Sound.drop(); }
 });

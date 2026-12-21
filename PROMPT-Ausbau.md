@@ -191,7 +191,7 @@ Auftrag: Das Spiel bekommt mehr als 20 Farben, die jeder unterscheiden kann, und
 - Einstellung mit vier Möglichkeiten: Automatisch (nach der Tabelle oben), Aus (dann helfen ab 13 Farben immer Muster), Symbole, Buchstaben (beide auf allen Farben). 24 verschiedene Symbole, weiß mit dunklem Rand, immer aufrecht.
 
 **Farbe überall**
-- Hintergrund: ein Farbkreislauf aus Trichtern, Gläsern und Becken, siehe Abschnitt 14. Farbe fließt als durchgehender Strahl, nicht als Tropfen.
+- Hintergrund: ein Farbkreislauf aus Strahlen, Gläsern und Becken, siehe Abschnitt 14. Farbe fließt als durchgehender Strahl, nicht als Tropfen.
 - Die Ströme sind im Menü kräftig, im Spiel so blass, dass die Gläser klar im Vordergrund stehen.
 - Bildschirmwechsel: Ein Farbvorhang aus drei Farben deckt den alten Bildschirm zu und gibt den neuen frei. Vorwärts fließt er von oben, zurück steigt er von unten. Unter einer Sekunde.
 - Knöpfe wechseln bei jedem Wechsel ihre Farbe, die Schrift bleibt immer gut lesbar. Beim Drücken breitet sich ein Farbklecks von der Berührungsstelle aus.
@@ -246,7 +246,7 @@ Gute Idee, wenn jede Fähigkeit eindeutig, ohne Zufall und am Glas sofort erkenn
 | Gieß-Effekt | Ohne, Funken, Dampf, Notenblätter |
 | Siegeffekt | Konfetti, Feuerwerk, Farbregen |
 | Hintergrund | Nacht, Labor, Unterwasser, Weltraum |
-| Trichter und Becken | Glas, Kupfer, Bambus, Aquarium |
+| Becken | Farbe, Lava, Aquarium, Sternenmeer |
 
 - Umkleide mit einem großen echten Glas als Vorschau, das man antippen und kippen kann. Nicht gekaufte Teile lassen sich anprobieren.
 - Fünf Speicherplätze für eigene Looks mit Namen, dazu ein Würfel-Knopf, der aus den eigenen Teilen einen Look mischt.
@@ -257,14 +257,17 @@ Gute Idee, wenn jede Fähigkeit eindeutig, ohne Zufall und am Glas sofort erkenn
 
 ## 14. Farbkreislauf im Hintergrund
 
-- **Trichter** hängen am oberen Rand. Im Startmenü sitzt über jedem Glas einer. Er saugt sich voll, strömt aus und ist danach sichtbar leer.
-- **Becken** am unteren Rand fängt alles auf, hat echte Wellen und nimmt an jeder Stelle die Farbe an, die dort hineinläuft. Der Pegel steigt durch Zufluss und sinkt, wenn sich ein Trichter füllt. Antippen macht Wellen.
+- **Strahlen** kommen direkt vom oberen Bildrand, ohne Trichter. Jeder versiegt nach einer Weile und kommt in einer anderen Farbe wieder.
+- **Über die Knöpfe:** Im Startmenü rinnt Farbe auch über die Knöpfe: Sie trifft oben auf, breitet sich aus, schlängelt sich hinunter und fällt ins Becken weiter. Die Schrift liegt immer darüber und bleibt lesbar, die Knöpfe lassen sich normal antippen.
+- **Becken** am unteren Rand fängt alles auf, hat echte Wellen und nimmt an jeder Stelle die Farbe an, die dort hineinläuft. Der Pegel steigt durch Zufluss und sinkt langsam wieder. Antippen macht Wellen und Spritzer.
+- **Kräftige Reaktion:** Je dicker der Strahl oder größer der Schwall, desto höher Wellen und Spritzer. Unter der Oberfläche breiten sich Farbwolken aus.
+- **Mischen wie beim Malen:** Treffen sich Farben im Becken, mischen sie sich mit Rot, Gelb und Blau als Grundlage. Blau und Gelb ergeben Grün, nicht Grau.
 - **Volle Gläser** im Startmenü tun etwas, das Sinn ergibt, immer nur eines gleichzeitig:
   - **Umkippen:** wackelt, kippt, gießt Schicht für Schicht mit der echten Kipp-Physik ins Becken und richtet sich auf.
-  - **Überlaufen:** Der Trichter gibt zu viel, die Farbe läuft außen an beiden Seiten herunter.
+  - **Überlaufen:** Der Strahl gibt zu viel, die Farbe läuft außen an beiden Seiten herunter.
   - **Zerspringen:** Risse wachsen, das Glas platzt, Farbe und Scherben fallen ins Becken, ein neues Glas kommt von oben.
 - Antippen löst sofort etwas aus. Geräusche gibt es nur dann, nicht von allein.
-- In den anderen Bildschirmen laufen Trichter und Becken blasser mit. „Weniger Bewegung“ hält alles an, „Effekte aus“ blendet es aus.
+- In den anderen Bildschirmen laufen Strahlen und Becken blasser mit. „Weniger Bewegung“ hält alles an, „Effekte aus“ blendet es aus.
 - Mit den eigentlichen Spielgläsern hat das nichts zu tun: Im Level kippt, überläuft oder zerbricht nie etwas von selbst.
 
 ## 15. Wege aus dem Level
@@ -272,3 +275,27 @@ Gute Idee, wenn jede Fähigkeit eindeutig, ohne Zufall und am Glas sofort erkenn
 - Oben links im Level steht ein Pfeil nach links. Er führt zum letzten Bildschirm zurück, also zum Startmenü oder zur Levelübersicht.
 - Die Levelübersicht ist aus jedem Level direkt erreichbar: im Pausenmenü und im Gewinnfenster. Das angefangene Level bleibt gespeichert, anders als bei „Aufgeben“.
 - Nach dem Gewinnen führt jeder Weg zurück ins Spiel zum nächsten Level.
+
+## 16. Mischmodus „Mischlabor“
+
+- Eigener Modus im Startmenü mit unendlich vielen Leveln. In den normalen Leveln bleibt das Mischen aus, damit deren Regeln gleich bleiben.
+- Am Anfang gibt es nur Grundfarben: Rot, Gelb, Blau, später Weiß.
+- **Mischen:** Gießt man eine Grundfarbe auf eine passende andere, verbinden sich gleich viele Einheiten. Aus 1 Rot und 1 Gelb werden 2 Orange.
+
+| Mischung | Ergebnis |
+|---|---|
+| Rot + Gelb | Orange |
+| Gelb + Blau | Grün |
+| Rot + Blau | Violett |
+| Rot + Weiß | Pink |
+| Blau + Weiß | Taubenblau |
+
+- **Aufträge:** Oben stehen die gesuchten Farben. Gewonnen ist, wenn jede davon ein volles Glas hat. Gemischte Farben lassen sich nicht weiter mischen.
+- Die Einheiten gehen immer genau auf. Jedes Level wird vorher gelöst, und wer sich vermischt hat, kann rückgängig machen.
+- Eine Tafel mit den Mischungen ist jederzeit erreichbar. Tipp, Rückgängig, Neustart, Extra-Glas, Sterne, Speichern und API funktionieren wie sonst.
+
+## 17. Spezialgläser erklären
+
+- Taucht eine Art zum ersten Mal auf, erklärt ein Fenster ihre Fähigkeit, einmal pro Art.
+- Danach zeigt jedes Spezialglas seine Erklärung beim Darüberfahren mit der Maus, am Handy durch langes Drücken. Die Erklärung passt zum Zustand: wie viele Gläser dem Schloss fehlen, welche Farbe der Filter nimmt, ob die Zentrifuge schon benutzt ist.
+- Langes Drücken löst keinen Zug aus.

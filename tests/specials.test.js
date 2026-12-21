@@ -90,3 +90,15 @@ test('Vorrat: immer 100 Level voraus, übersteht Neuladen, Kaputtes wird neu ber
   for (const l of [5, 6, 7, 36, 104]) assert.deepEqual(g.T.Levels.get(l), (({ tubes, par, boss }) => ({ tubes, par, boss }))(g.T.buildLevel(l, 4)));
   const old = start({ storage: { [Levels.KEY]: JSON.stringify({ formula: 3, levels: { 5: ['4:0011/1100/', 2] } }) } }); old.stop(); assert.equal(old.T.Levels.stock.size, 0);
 });
+
+test('Erklärung beim Darüberfahren und langem Drücken passt zum Zustand', async t => {
+  const g = start(), { Special, Game } = g.T, info = g.el('info'); t.after(() => g.stop());
+  g.WS.loadPosition('4:0001/L11110/Z2322/3233/V/F0//');
+  Special.hover(0); await wait(330); assert.ok(!info.classList.contains('on'), 'normales Glas');
+  Special.hover(1); await wait(330); assert.ok(info.classList.contains('on')); assert.match(g.el('iText').textContent, /fehlt noch eines/);
+  Special.hover(5); assert.ok(!info.classList.contains('on')); await wait(330); assert.match(g.el('iText').textContent, /nur Cyan/);
+  Special.hover(-1); Game.tap(2); assert.equal(Game.sel, 2); Special.hold(2); await wait(530); assert.equal(Game.sel, -1); assert.equal(Game.hist.length, 0); assert.ok(info.classList.contains('on'));
+  Special.release(); assert.ok(info.classList.contains('on'), 'bleibt nach dem Loslassen lesbar'); Special.hide();
+  Special.hold(1); Special.release(); await wait(530); assert.ok(!info.classList.contains('on'), 'kurzes Tippen zeigt nichts');
+  Game.spin(2); await settle(g); assert.match(Special.describe(2), /schon benutzt/);
+});

@@ -27,6 +27,27 @@ function marksFor(count, setting) {
 }
 
 const channels = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+// Farben mischen wie beim Malen: gerechnet wird mit Rot, Gelb und Blau, damit Blau und Gelb Grün ergeben (Verfahren nach Sugita)
+const toPaint = ([r, g, b]) => {
+  const w = Math.min(r, g, b); r -= w; g -= w; b -= w;
+  const y = Math.min(r, g), p = [r - y, (g + y) / 2, (b + g - y) / 2], k = Math.max(...p) / (Math.max(r, g, b) || 1) || 1;
+  const dark = 1 - Math.max(r, g, b) - w;
+  return p.map(v => v / k + dark);
+};
+const fromPaint = ([r, y, b]) => {
+  const d = Math.min(r, y, b); r -= d; y -= d; b -= d;
+  const m = Math.min(y, b), c = [r + y - m, y + m, 2 * (b - m)], top = Math.max(r, y, b), k = Math.max(...c) / (top || 1) || 1;
+  const white = 1 - top - d;
+  return c.map(v => clamp((v / k + white) * 255, 0, 255));
+};
+// Mischt zwei Farben; ein Ausgleich verhindert, dass gemischte Farben blass werden
+const blend = (a, b, t) => {
+  const p = a.map((v, i) => lerp(v, b[i], t)), low = Math.min(...p), top = Math.max(...p);
+  if (top - low < 1e-6) return p;
+  const k = Math.max(1, (lerp(Math.max(...a), Math.max(...b), t) - low) / (top - low));
+  return p.map(v => Math.min(1, low + (v - low) * k));
+};
+const paintOf = c => toPaint(channels(COLORS[c]).map(v => v / 255));
 const luminance = hex => {
   const [r, g, b] = channels(hex).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
   return .2126 * r + .7152 * g + .0722 * b;

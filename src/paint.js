@@ -80,8 +80,8 @@ class Stream {
   }
 }
 
-/* Trichter außerhalb des Startmenüs: Farbe strömt ins Becken, bis sie leer sind. Dann füllen sie sich mit einer anderen Farbe.
-   Im Startmenü gehört stattdessen zu jedem Glas ein Trichter, siehe scene.js. */
+/* Strahlen außerhalb des Startmenüs: Jeder versiegt nach einer Weile und kommt in einer anderen Farbe wieder.
+   Im Startmenü übernimmt scene.js. */
 const Flows = {
   tanks: [], extra: [], cw: 0, ch: 0, power: 0, boost: 0, time: 0,
   fit() {
@@ -91,13 +91,13 @@ const Flows = {
     this.tanks = [];
     for (let i = 0; i < n; i++) {
       const t = { x: (i + .5) / n * view.cw + rand(-9, 9), w: rand(9, 17), c: Paint.next(), level: rand(.15, 1), drain: rand(9, 17), state: 'flow', wait: 0, stream: null };
-      if (i % 3 !== 2) { t.stream = this.source(t); t.stream.head = t.stream.y1; }
-      else { t.state = 'wait'; t.wait = rand(.5, 4); t.level = 1; }
+      if (i % 3 !== 2) { t.stream = this.source(t); t.stream.head = t.stream.y1; t.stream.wet = true; }
+      else { t.state = 'wait'; t.wait = rand(.5, 4); }
       this.tanks.push(t);
     }
   },
-  source(t) { const q = new Stream(t.x, FUNNEL_H - 2, 0, t.w, t.c); q.y1 = Pool.y(t.x) + 5; return q; },
-  land(q, dt) { q.y1 = Pool.y(q.x) + 5; if (q.landed && !q.gone) Pool.hit(q.x, q.c, q.w, dt); },
+  source(t) { const q = new Stream(t.x, SPRING, 0, t.w, t.c); q.y1 = Pool.y(t.x) + 5; return q; },
+  land(q, dt) { q.y1 = Pool.y(q.x) + 5; if (q.landed && !q.gone) Pool.hit(q, dt); },
   // zusätzlicher Strahl, z. B. wenn ein Glas fertig ist
   pour(x, c) {
     if (!Prefs.effects || Prefs.calm || this.extra.length > 24) return;
@@ -112,7 +112,7 @@ const Flows = {
     if (Prefs.calm || !Prefs.effects) return;             // ruhige Einstellung: alles steht still
     this.time += dt;
     Pool.step(dt);
-    const all = 5200;                                     // Inhalt eines Trichters als Fläche in Pixeln
+    const all = 5200;                                     // Farbe je Strahl als Fläche in Pixeln
     if (Screens.seen !== 'menu') for (const t of this.tanks) {
       if (t.stream) {
         this.land(t.stream, dt);
@@ -122,14 +122,10 @@ const Flows = {
       }
       if (t.state === 'flow') {
         t.level -= dt / t.drain; Pool.add(all * dt / t.drain);
-        if (t.level <= 0) { t.level = 0; t.stream.on = false; t.state = 'empty'; t.wait = rand(.7, 1.6); }
-      } else if (t.state === 'empty') {
-        t.wait -= dt;
-        if (t.wait <= 0 && !t.stream) { const old = t.c; while (t.c === old) t.c = Paint.next(); t.state = 'fill'; }
-      } else if (t.state === 'fill') {
-        t.level = Math.min(1, t.level + dt / 1.8); Pool.add(-all * dt / 1.8);
-        if (t.level === 1) { t.state = 'wait'; t.wait = rand(.3, 2.5); }
-      } else if ((t.wait -= dt) <= 0) { t.state = 'flow'; t.drain = rand(9, 17); t.stream = this.source(t); }
+        if (t.level <= 0) { t.level = 0; t.stream.on = false; t.state = 'wait'; t.wait = rand(1.6, 5); }
+      } else if ((t.wait -= dt) <= 0 && !t.stream) {
+        const old = t.c; while (t.c === old) t.c = Paint.next();
+        t.state = 'flow'; t.level = 1; t.drain = rand(9, 17); t.stream = this.source(t); }
     }
     for (const q of this.extra) { q.left -= dt; if (q.left <= 0) q.on = false; this.land(q, dt); q.step(dt); }
     this.extra = this.extra.filter(q => !q.gone);
@@ -139,7 +135,7 @@ const Flows = {
     c.globalAlpha = this.power;
     for (const q of this.extra) q.draw(c, this.time);
     if (Screens.seen !== 'menu') {
-      for (const t of this.tanks) { if (t.stream) t.stream.draw(c, this.time); drawFunnel(c, t.x, 1, t.w, t.level, t.c, this.time); }
+      for (const t of this.tanks) if (t.stream) t.stream.draw(c, this.time);
       Pool.draw(c, this.power);
     }
     c.globalAlpha = 1;

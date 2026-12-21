@@ -60,39 +60,42 @@ test('Hilfen kommen spät und zuerst einzeln: normal, Muster, Symbole, beides', 
   for (let n = 13; n <= 24; n++) assert.equal(kind(n, 'off'), 'M', 'ohne Zeichen bleiben Muster');
 });
 
-test('Trichter außerhalb des Menüs laufen leer und füllen sich mit anderen Farben', () => {
+test('Strahlen außerhalb des Menüs versiegen und kommen in anderen Farben wieder', () => {
   const g = start(), { Flows, Pool, Screens } = g.T; g.stop();
   Screens.go('settings'); Screens.reveal();
   g.T.advance(.01);
   const tank = Flows.tanks[0], colors = new Set([tank.c]);
-  let empty = 0, full = 0, was = tank.level;
+  let empty = 0, full = 0, was = !!tank.stream;
   for (let i = 0; i < 60 * 90; i++) {
     g.T.advance(1 / 60);
-    if (tank.level === 0 && was > 0) empty++;
-    if (tank.level === 1 && was < 1) full++;
-    was = tank.level; colors.add(tank.c);
+    if (!tank.stream && was) empty++;
+    if (tank.stream && !was) full++;
+    was = !!tank.stream; colors.add(tank.c);
     assert.ok(Flows.tanks.every(t => t.level >= 0 && t.level <= 1)); assert.ok(Pool.level > 10 && Pool.level < 812 * .2);
   }
   assert.ok(empty >= 2 && full >= 2 && colors.size >= 3, [empty, full, colors.size].join());
 });
 
 for (const [width, height] of [[375, 760], [1280, 800], [812, 375]]) test('Menügläser bei ' + width + '×' + height + ': kippen, laufen über, zerspringen, werden neu gefüllt', () => {
-  const g = start({ width, height }), { Menu, Acts, Pool, BRIM, volume } = g.T; g.stop();
-  let low = 9, high = 0, tilt = 0, gone = 0, spill = 0, seen = new Set();
+  const g = start({ width, height }), { Menu, Acts, Drips, Pool, BRIM, volume } = g.T; g.stop();
+  let low = 9, high = 0, tilt = 0, gone = 0, spill = 0, wet = 0, seen = new Set();
   for (let i = 0; i < 60 * 240; i++) {
     g.T.advance(1 / 60);
     for (const x of Menu.glasses) {
       if (x.off) continue;
       const v = volume(x);
-      assert.ok(v > -1e-9 && v <= BRIM + 1e-6, 'Volumen ' + v); assert.ok(x.layers.every(l => l.v >= 0)); assert.ok(x.f.level >= 0 && x.f.level <= 1);
+      assert.ok(v > -1e-9 && v <= BRIM + 1e-6, 'Volumen ' + v); assert.ok(x.layers.every(l => l.v >= 0));
       assert.ok(Number.isFinite(x.x + x.y + x.th + x.phi));
       low = Math.min(low, v); high = Math.max(high, v); tilt = Math.max(tilt, Math.abs(x.th)); if (x.gone) gone++; if (x.act.spill) spill++;
       x.layers.forEach(l => seen.add(l.c));
     }
     assert.ok(Menu.glasses.filter(x => !x.off && x.act.big).length <= 1, 'nur ein Ereignis gleichzeitig');
+    if (Drips.list.some(d => d.wet)) wet++;
+    assert.ok(Pool.drops.length <= 90 && Pool.clouds.length <= 44 && Acts.rain.length <= 3);
     assert.ok(Acts.streams.length + Acts.front.length < 30 && Acts.shards.length < 60);
-    assert.ok(Pool.level > 10 && Pool.level <= height * .19 + 1 && Pool.rgb.every(c => c.every(q => q >= 0 && q <= 255)) && Pool.h.every(Number.isFinite));
+    assert.ok(Pool.level > 10 && Pool.level <= height * .19 + 1 && Pool.mix.every(c => c.every(q => q > -1e-9 && q < 1 + 1e-9)) && Pool.h.every(Number.isFinite));
   }
+  assert.ok(wet > 600, 'Farbe rinnt über die Knöpfe: ' + wet);
   const n = Acts.counts; assert.ok(n.tip >= 2 && n.over >= 1 && n.break >= 1, JSON.stringify(n));
   assert.ok(low === 0 && high > 4.5 && tilt > 1.3 && gone && spill && seen.size >= 8);
   g.window.innerWidth = 700; g.window.innerHeight = 500; g.T.layout(true); Menu.layout(); for (let i = 0; i < 300; i++) g.T.advance(1 / 60);
@@ -100,7 +103,20 @@ for (const [width, height] of [[375, 760], [1280, 800], [812, 375]]) test('Menü
 
 test('Weniger Bewegung und Effekte aus halten den Farbkreislauf an', () => {
   const g = start(), { Menu, Pool, Settings, volume } = g.T; g.stop();
-  const pic = () => JSON.stringify([Menu.glasses.map(x => [volume(x), x.f.level]), Pool.level, Pool.h]);
+  const pic = () => JSON.stringify([Menu.glasses.map(x => volume(x)), Pool.level, Pool.h]);
   for (let i = 0; i < 200; i++) g.T.advance(1 / 60);
   for (const name of ['calm', 'effects']) { Settings.toggle(name); const p = pic(); for (let i = 0; i < 600; i++) g.T.advance(1 / 60); assert.equal(pic(), p, name); Settings.toggle(name); }
+});
+
+test('Farben mischen sich wie beim Malen', () => {
+  const g = start(), { toPaint, fromPaint, paintOf, blend, channels, COLORS, COLOR_NAMES } = g.T; g.stop();
+  COLORS.forEach((c, i) => fromPaint(paintOf(i)).forEach((v, k) => assert.ok(Math.abs(v - channels(c)[k]) < 1, COLOR_NAMES[i])));
+  const mix = (a, b) => fromPaint(blend(toPaint(a), toPaint(b), .5));
+  const [r, gr, b] = mix([1, 1, 0], [0, 0, 1]); assert.ok(gr > r + 40 && gr > b + 40, 'Gelb und Blau: ' + [r, gr, b]);
+  const o = mix([1, 0, 0], [1, 1, 0]); assert.ok(o[0] > 200 && o[1] > 80 && o[1] < 200 && o[2] < 60, 'Rot und Gelb: ' + o);
+});
+
+test('Dickere Strahlen wühlen das Becken stärker auf', () => {
+  const height = w => { const g = start(), { Pool, Acts, advance } = g.T; g.stop(); Pool.fit(); Acts.one = Acts.drizzle = () => {}; Pool.h.fill(0); Pool.v.fill(0); Acts.run(Acts.front, 180, 300, w, 1); let top = 0; for (let i = 0; i < 180; i++) { advance(1 / 60); top = Math.max(top, ...Pool.h.map(Math.abs)); } return top; };
+  const thin = height(5), thick = height(24); assert.ok(thin > 1 && thick > thin * 1.5 && thick > 10, thin + ' ' + thick);
 });

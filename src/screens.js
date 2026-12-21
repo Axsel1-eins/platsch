@@ -113,7 +113,7 @@ const Menu = {
       this.s = Math.max(.2, Math.min(view.cw / (n * 62 + 24), (r.height - 16) / 196));
       for (let i = 0; i < n; i++) spots.push([view.cw / 2 + (i - (n - 1) / 2) * Math.min(66 * this.s, view.cw / n), r.top + r.height / 2 - 86 * this.s + (i % 2 ? 7 : -7) * this.s]);
     }
-    this.col = wide ? rect($('menuCol')) : null; this.fk = clamp(this.s, .85, 1.5);
+    this.col = wide ? rect($('menuCol')) : null; this.rects = Drips.layout();
     Pool.fit(); Acts.reset(all);
     all.forEach((g, i) => {
       g.off = !spots[i];
@@ -137,12 +137,13 @@ const Menu = {
     const px = () => c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0), own = () => { const m = view.dpr * this.s; c.setTransform(m, 0, 0, m, 0, 0); };
     const show = this.glasses.filter(g => !g.off), moving = g => g.act.mode === 'tip' || g.act.mode === 'back', t = Flows.time;
     px();
-    if (Prefs.effects) { for (const q of Acts.streams) q.draw(c, t); for (const g of show) drawFunnel(c, g.hx * this.s, this.fk, 9 * this.s, g.f.level, g.f.c, t); }
+    if (Prefs.effects) for (const list of [Acts.rain, Acts.streams]) for (const q of list) q.draw(c, t);
     own(); for (const g of show) if (!g.gone && !moving(g)) { drawGlass(g, a, -2); Acts.drawCracks(c, g); }
     px(); for (const q of Acts.front) q.draw(c, t);
     own(); for (const g of show) if (moving(g)) drawGlass(g, a, -2);
     px(); Acts.drawShards(c);
     if (Prefs.effects) Pool.draw(c, .94);
+    Drips.draw(t);
   },
   jolt(g, v) {
     g.phiV += v * (Math.random() < .5 ? -1 : 1);
@@ -150,7 +151,7 @@ const Menu = {
   },
   tap(px, py) {
     const alive = !Prefs.calm && Prefs.effects;
-    if (alive && py > Pool.y(px) - 6) { Pool.splash(px, 260); Sound.glug(.4); return; }
+    if (alive && py > Pool.y(px) - 6) { Pool.splash(px, 480); Pool.spray(px, Paint.next(), 9, 330); Sound.glug(.4); return; }
     for (const g of this.glasses) {
       if (g.off || g.gone || Math.abs(px / this.s - g.hx) > 32 || Math.abs(py / this.s - g.hy - 80) > 110) continue;
       if (g.act.mode !== 'idle') return;

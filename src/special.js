@@ -27,6 +27,37 @@ const Special = {
       g.kind = k; g.lock = n; g.spun = k === 'Z' && !Logic.canSpin(Game.tubes, i);
     });
   },
+  /* Erklärung am Glas: mit der Maus beim Darüberfahren, am Handy durch langes Drücken */
+  over: -1, timer: 0,
+  hover(i) {
+    if (i >= 0 && !(glasses[i] && glasses[i].kind)) i = -1;
+    if (i === this.over) return;
+    this.hide(); this.over = i;
+    if (i >= 0) this.timer = setTimeout(() => this.info(i), 280);
+  },
+  hold(i) {
+    clearTimeout(this.timer);
+    if (i >= 0 && glasses[i].kind) this.timer = setTimeout(() => { if (Game.sel === i) Game.drop(); this.info(i); this.timer = setTimeout(() => this.hide(), 5000); this.held = true; }, 480);
+  },
+  release() { if (!this.held && this.over < 0) clearTimeout(this.timer); this.held = false; },
+  hide() { clearTimeout(this.timer); this.over = -1; this.held = false; $('info').classList.remove('on'); },
+  describe(i) {
+    const g = glasses[i], k = g.kind;
+    if (k[0] === 'L') return g.lock ? SPECIALS.L.text + ' Es fehl' + (g.lock === 1 ? 't noch eines.' : 'en noch ' + g.lock + '.') : 'Dieses Schloss ist offen. Das Glas ist jetzt ganz normal.';
+    if (k[0] === 'F') return 'Dieses Glas nimmt nur ' + COLOR_NAMES[Position.DIGITS.indexOf(k[1])] + ' an.';
+    if (k === 'Z' && Game.tubes.used >> i & 1) return 'Die Zentrifuge ist in diesem Level schon benutzt. Das Glas ist jetzt ganz normal.';
+    return SPECIALS[k[0]].text;
+  },
+  info(i) {
+    const g = glasses[i];
+    if (!g || !g.kind || Screens.now !== 'game') return;
+    const e = $('info'), x = g.hx * view.s, top = (g.hy - 10) * view.s, low = (g.hy + DEPTH + 18) * view.s;
+    $('iName').textContent = SPECIALS[g.kind[0]].name; $('iText').textContent = this.describe(i);
+    e.style.setProperty('--tint', this.tint(g.kind)); e.classList.add('on');
+    const r = e.getBoundingClientRect(), above = top - r.height > 70;
+    e.style.left = clamp(x - r.width / 2, 8, Math.max(8, view.cw - r.width - 8)) + 'px';
+    e.style.top = (above ? top - r.height : Math.min(low, view.ch - r.height - 8)) + 'px';
+  },
   // Beim ersten Auftauchen einer Art erklärt ein Fenster, was sie kann.
   introduce() {
     if (Screens.seen !== 'game' || Game.free === 'level' || Game.free === 'position' || !Game.start.kinds) return;
