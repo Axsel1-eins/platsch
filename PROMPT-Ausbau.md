@@ -478,9 +478,34 @@ Ersetzt das frühere einzelne Maskottchen und die alte Beschreibung des Spiels *
 - Die Kleckse gehören zum Bild. Auf Level, Münzen und Speicherstand haben sie keinen Einfluss.
 
 ### Später in den Spielen
-- **Klecks:** Kleckse zu einer gewünschten Farbe verschmelzen und den Riesen im richtigen Moment platzen lassen. Je größer und reiner, desto mehr Punkte.
+- **Klecks:** siehe Abschnitt 25.
 - **Farbfluss:** Die Kleckse sind die Figuren, die ihre Farbe trinken wollen. Tinto gibt Tipps.
 - **Farbinsel:** Beide wohnen dort. Neue Mischungen kommen ins Farbbuch.
+
+## 25. Das Spiel „Klecks“
+
+- **Ziel:** Oben steht eine Wunschfarbe. Zieh Kleckse zusammen, bis einer groß genug ist und die Farbe stimmt, und tipp ihn an. Er platzt und bringt Punkte.
+- **Punkte:** Je größer und reiner, desto mehr. Wird der Riese zu groß, zittert er: Jetzt angetippt gibt es am meisten. Wer zu lange wartet, bekommt nur die Hälfte.
+- **Nachschub:** Die Kleckse rutschen aus Rohren in Mulden. Es sind nur eine bestimmte Zahl, sie steht oben. Ihre Farben mischen sich nach Menge, eine Zutat zu viel macht die Farbe unrein.
+- **Wasser:** Unbrauchbares wirft man hinein. Es löst sich auf, der Oktopus freut sich.
+- **Wünsche:** ein bis drei je Level, erst Grundfarben, dann Mischungen eins zu eins, zwei zu eins und mit Weiß. Der nächste Wunsch ist schon zu sehen.
+- **Lösbar:** Jedes Level entsteht aus seiner Lösung. Für jeden Wunsch kommt von jeder Farbe mehr als nötig, dazu ein paar Störer. Unendlich viele Level, zehn je Welt.
+- **Sterne und Münzen** wie beim Farbfluss.
+
+## 26. Der Knopf „Spielen“ als schwimmender Körper
+
+- Am Anfang quillt etwas Farbe herein, der Knopf plumpst hinein. Von da an schwimmt er immer auf dem Becken.
+- In neun Spalten wird gerechnet, wie tief er steckt. Daraus folgen Auftrieb und Kippen. Er rutscht Wellen hinunter, treibt mit der Strömung der Farben und stößt an den Rändern an.
+- Er schiebt selbst Wasser vor sich her. Strahlen, der Farbfilm und Kleckse drücken ihn auf ihrer Seite hinunter.
+- Er kippt höchstens 20 Grad, bleibt im Bild und lässt sich immer antippen. Ist der Bildschirm voll, treibt er oben hinaus.
+- Mit „Weniger Bewegung“ liegt er still.
+
+## 27. Tutorial im ersten Level
+
+- Jedes Spiel zeigt im ersten Level, wie es geht: eine Sprechblase mit einem kurzen Satz und eine Hand, die den Griff an der richtigen Stelle vormacht.
+- Der nächste Schritt kommt, sobald man es selbst getan hat. Nur wo es nichts zu tun gibt, steht „Weiter“. „Überspringen“ geht jederzeit.
+- Beim Sortieren führt die Hand Zug für Zug zur Lösung. Wer etwas anderes tut, bekommt einen neuen Weg gezeigt.
+- Spiele mit Leveln zeigen es immer im ersten Level. Zeitrennen, Duelle, Mischlabor und Bauplatz zeigen es beim ersten Besuch. In den Einstellungen holt man es zurück.
 
 ## Stand
 
@@ -494,7 +519,8 @@ Ersetzt das frühere einzelne Maskottchen und die alte Beschreibung des Spiels *
 | Eigene Flüssigkeits-Engine, ruhiges Startmenü mit schwimmenden Blasen, Finger und Neigen | fertig |
 | Platsch: neues Startmenü mit schwimmendem Knopf, Becken aus Teilchen, Farbfluss mit unendlich vielen Leveln | fertig |
 | Kleckse und Oktopus im Startmenü | fertig |
-| Spiel *Klecks*, Kleckse und Oktopus in Farbfluss und Farbinsel, Farbbuch | offen |
+| Spiel *Klecks*, Knopf als schwimmender Körper, Tutorials in allen Spielen | fertig |
+| Farbinsel mit Farbbuch, Kleckse und Oktopus im Farbfluss | offen |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/water-sort-puzzle/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

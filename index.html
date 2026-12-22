@@ -75,6 +75,14 @@
     font-size: 15px; font-weight: 600; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
   }
   #toast.on { opacity: 1; transform: translate(-50%, 0); }
+  /* Tutorial: Sprechblase und Hand */
+  #coach { position: absolute; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); z-index: 11; width: min(92vw, 390px); transform: translateX(-50%); padding: 13px 16px 11px; border-radius: 20px; background: rgba(255, 255, 255, .97); color: #24134f; box-shadow: 0 10px 34px rgba(8, 2, 30, .5); pointer-events: none; animation: coIn .3s cubic-bezier(.2, 1.6, .4, 1); } #coach[hidden] { display: none; }
+  @keyframes coIn { from { opacity: 0; translate: 0 14px; } }
+  #coach p { margin: 0 0 9px; font-size: 17px; line-height: 1.35; font-weight: 700; } #coach div { display: flex; align-items: center; gap: 8px; } #coDots { flex: 1; font-size: 13px; font-weight: 700; color: #6d5f9c; }
+  #coach button { pointer-events: auto; min-height: 40px; padding: 0 14px; border: 0; border-radius: 13px; background: none; color: #5d4f8f; font-size: 15px; font-weight: 700; } #coach #coNext { background: #5b2bd6; color: #fff; } #coach #coNext[hidden] { display: none; }
+  #coach[data-at="game"] { bottom: auto; top: calc(76px + env(safe-area-inset-top)); } #coach[data-at="river"] { bottom: calc(10px + env(safe-area-inset-bottom)); } #coach[data-at="klecks"] { bottom: calc(10px + env(safe-area-inset-bottom)); } #coach[data-at="mixer"], #coach[data-at="edit"] { bottom: auto; top: 34%; }  #coach[data-at="build"], #coach[data-at="duel"] { bottom: calc(18px + env(safe-area-inset-bottom)); }
+  #coHand, #coRing { position: absolute; left: 0; top: 0; z-index: 13; opacity: 0; pointer-events: none; will-change: transform; } #coHand { width: 54px; height: 54px; fill: #fff; stroke: #2a1458; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 4px 7px rgba(8, 2, 30, .5)); transform-origin: 23px 7px; } #coHand .line { fill: none; stroke-width: 1.2; }
+  #coRing { width: 48px; height: 48px; border-radius: 50%; border: 4px solid #ffe08a; box-shadow: 0 0 0 3px rgba(36, 19, 79, .45); }
   .veil {
     position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px;
     background: rgba(12, 6, 36, .5); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s;
@@ -112,7 +120,7 @@
   #title { position: relative; margin: 0; transition: translate .8s cubic-bezier(.3, 1.5, .5, 1); white-space: nowrap; font-size: clamp(58px, 21vw, 92px); line-height: 1; font-weight: 900; letter-spacing: -.045em; color: #fff; text-shadow: 0 3px 26px rgba(18, 6, 46, .8); }
   #title i { display: inline-block; font-style: normal; transition: transform .45s cubic-bezier(.2, 2.2, .4, 1); }
   #title i:nth-child(2n) { translate: 0 .035em; rotate: 2deg; } #title i:nth-child(3n) { translate: 0 -.03em; rotate: -3deg; }
-  #bPlay { width: min(100%, 300px); min-height: 92px; padding: 0; border: 0; border-radius: 46px; background: none; overflow: visible; touch-action: none; }
+  #bPlay { width: min(78%, 300px); min-height: 92px; padding: 0; border: 0; border-radius: 46px; background: none; overflow: visible; touch-action: none; }
   #bPlay b { display: block; font-size: 32px; font-weight: 900; letter-spacing: -.01em; color: #fff; -webkit-text-stroke: 5px rgba(28, 10, 66, .78); paint-order: stroke fill; text-shadow: 0 3px 12px rgba(20, 4, 50, .7); will-change: transform; }
   #menuTop [hidden] { display: none; }
   .big { min-height: 54px; font-size: 17px; font-weight: 700; }
@@ -242,10 +250,15 @@
   .mode canvas { position: static; flex: none; } .mode b { display: block; font-size: 20px; font-weight: 800; } .mode small { display: block; margin: 3px 0 8px; font-size: 14.5px; line-height: 1.4; font-weight: 500; color: #d3c9f7; } .mode em { font: 750 14.5px system-ui, sans-serif; color: var(--accent); }
   .hero { width: 100%; margin-bottom: 10px; padding: 0; display: flex; align-items: stretch; text-align: left; border-radius: 22px; border: 2px solid rgba(255, 255, 255, .5); background: linear-gradient(120deg, #35217e, #6a2f9c 60%, #c2457f); box-shadow: 0 12px 34px rgba(8, 2, 30, .45); }
   .hero canvas { position: static; flex: none; width: 40%; max-width: 230px; height: auto; aspect-ratio: 440 / 500; align-self: center; margin: 4px 0; } .hero span { flex: 1; min-width: 0; padding: 18px 16px 18px 6px; align-self: center; } .hero b { display: block; font-size: clamp(23px, 6.4vw, 32px); line-height: 1.1; font-weight: 900; color: #fff; } .hero small { display: block; margin: 7px 0 9px; font-size: 14.5px; line-height: 1.38; color: #efe8ff; } .hero em { font: 800 14.5px system-ui, sans-serif; color: var(--accent); }
+  .hero.kl { background: linear-gradient(120deg, #0d5f6e, #1f8a6b 55%, #7fae2a); }
   .soon { margin: 0 6px 4px; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 9px; }
   .tile { min-height: 128px; padding: 10px 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 18px; background: rgba(28, 13, 66, .66); } .tile canvas { position: static; } .tile svg { width: 38px; height: 38px; margin: 16px 0; stroke-width: 1.6; color: #ffe08a; } .tile b { font-size: 15px; font-weight: 800; } .tile small { margin-top: 2px; font-size: 12.5px; line-height: 1.25; color: #d3c9f7; }
-  #sRiver { pointer-events: none; display: flex; flex-direction: column; } #sRiver button { pointer-events: auto; } #sRiver .grow { flex: 1; } #sRiver h2 { font-size: 19px; }
+  #sRiver, #sKlecks { pointer-events: none; display: flex; flex-direction: column; } #sRiver button, #sKlecks button { pointer-events: auto; } #sRiver .grow, #sKlecks .grow { flex: 1; } #sRiver h2, #sKlecks h2 { font-size: 19px; }
+  #klInfo { display: flex; gap: 14px; margin-top: 3px; font-size: 14px; font-weight: 700; color: #e4dcff; } #klScore { color: var(--accent); }
+  #klWish { align-self: center; display: flex; align-items: center; gap: 11px; margin: 0 14px; padding: 5px 16px 5px 13px; border-radius: 20px; background: rgba(255, 255, 255, .95); color: #24134f; box-shadow: 0 6px 20px rgba(8, 2, 30, .35); } #klWish b { display: block; font-size: 19px; line-height: 1.1; font-weight: 900; } #klWish small { font-size: 13px; font-weight: 700; color: #5d4f8f; } #klNext { display: flex; align-items: center; gap: 6px; padding-left: 11px; border-left: 2px solid #e2dcf6; } #klNext[hidden] { display: none; }
+  .drip { flex: none; width: 27px; height: 27px; margin: 5px 3px 0; border-radius: 0 50% 50% 50%; transform: rotate(45deg); box-shadow: inset -3px -3px 6px rgba(20, 4, 50, .25), 0 0 0 2px rgba(28, 15, 62, .14); } #klNextDrop { width: 15px; height: 15px; margin: 3px 1px 0; }
+  #klTools { margin-top: auto; padding: 0 14px max(12px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; } #klSay { flex: 1; margin: 0; font-size: 15px; line-height: 1.35; font-weight: 650; color: #efe8ff; text-shadow: 0 1px 6px rgba(14, 4, 40, .9); } #klSay[hidden] { display: block; visibility: hidden; } #klTools .tool { flex: 0 0 96px; }
   #rvBar { height: 11px; margin-top: 7px; border-radius: 6px; background: rgba(12, 6, 36, .7); border: 1px solid var(--line); overflow: hidden; } #rvInk { display: block; height: 100%; width: 100%; border-radius: 6px; background: linear-gradient(90deg, #a99be0, #f4f0ff); transition: width .15s; } #rvInk[data-stars="2"] { background: linear-gradient(90deg, #e2a63a, #ffd23e); } #rvInk[data-stars="1"] { background: linear-gradient(90deg, #c1304e, #ff7a8c); }
   #rvSay { margin: 2px 16px; text-align: center; font-size: 15px; line-height: 1.35; font-weight: 650; color: #e4dcff; text-shadow: 0 1px 6px rgba(14, 4, 40, .9); }
   #rvTools { margin-top: auto; padding: 0 14px max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 10px; } #rvTools .tool { flex: 0 0 96px; } #rvLevels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 14px 0 18px; } .turn { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .turn h2 { margin: 0; } .turn button { width: 46px; height: 46px; padding: 0; display: grid; place-items: center; } #rvSum { margin: 6px 0 0; }
@@ -295,7 +308,9 @@
     .tool { flex: 0 1 136px; flex-direction: row; min-height: 40px; gap: 7px; padding: 4px 8px; }
     .tool svg { width: 18px; height: 18px; }
     #toast { bottom: 56px; }
+    #coach, #coach[data-at] { left: 12px; top: auto; bottom: 10px; width: min(33vw, 280px); transform: none; padding: 10px 13px 8px; } #coach[data-at="game"] { left: 50%; top: 7px; bottom: auto; width: min(46vw, 400px); transform: translateX(-50%); } #coach p { font-size: 15px; margin-bottom: 5px; } #coach button { min-height: 34px; padding: 0 10px; }
     #sEdit .bar, #mxBar { padding-top: 6px; padding-bottom: 6px; } #sEdit { display: grid; grid-template: auto auto 1fr / 1fr min(46%, 380px); } #sEdit[hidden] { display: none; } #sEdit .bar { grid-column: span 2; } #eCheck { grid-column: 1; } #eStage { grid-column: 1; } #eDock { grid-column: 2; grid-row: 2 / 4; overflow-y: auto; }
+    #klWish { align-self: flex-start; flex-wrap: wrap; max-width: calc(50% - 142px); margin-top: 6px; } #klNext { flex-basis: 100%; padding: 4px 0 0; border: 0; border-top: 2px solid #e2dcf6; } #klTools { align-self: flex-end; flex-direction: column; align-items: flex-end; max-width: calc(50% - 128px); text-align: right; } #klTools .tool { flex: none; } #klSay { flex: none; }
     #sMixer { display: grid; grid-template: auto auto 1fr / 1fr min(44%, 380px); } #mxBar { grid-column: 1 / 3; } #mxBases { grid-column: 1; margin-bottom: 14px; } #mxBases button { min-height: 44px; } #mxBases i { width: 14px; height: 14px; } #mxStage { grid-column: 1; } #mxTools { grid-column: 2; grid-row: 2 / 4; border-radius: 18px 0 0 0; overflow-y: auto; }
     #vGlass .card { width: min(100%, 640px); } #gzShapes { grid-template-columns: repeat(8, 1fr); }
   }
@@ -360,6 +375,7 @@
         <button id="oLabel-letters" type="button" role="radio">Buchstaben</button>
       </div>
     </div>
+    <button class="opt plain" id="bTeach" type="button">Tutorials noch einmal zeigen</button>
     <h3>Spielstand</h3>
     <p class="note" id="tStock"></p>
     <button class="opt plain" id="bExport" type="button">Sichern</button>
@@ -454,7 +470,8 @@
   <div class="bar"><button class="back" id="bMoBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Spiele</h2></div>
   <div class="opts wide">
     <button class="hero" id="gaRiver" type="button"><canvas id="gaPic-river" aria-hidden="true"></canvas><span><b>Farbfluss</b><small>Mal Rampen, misch die Farben unterwegs und gib den durstigen Gläsern, was sie wollen.</small><em id="gaAt-river"></em></span></button>
-    <p class="note soon">In Arbeit: <b>Klecks</b>, wo Kleckse verschmelzen, bis der Riese platzt, und <b>Farbinsel</b>, deine eigene Insel zum Gießen.</p>
+    <button class="hero kl" id="gaKlecks" type="button"><canvas id="gaPic-klecks" aria-hidden="true"></canvas><span><b>Klecks</b><small>Zieh Kleckse zusammen, triff die Wunschfarbe und lass den Riesen im richtigen Moment platzen.</small><em id="gaAt-klecks"></em></span></button>
+    <p class="note soon">In Arbeit: <b>Farbinsel</b>, deine eigene Insel zum Gießen.</p>
     <h3>Klassiker</h3>
     <div class="tiles">
       <button class="tile" id="bClassic" type="button"><canvas id="moPic-classic" aria-hidden="true"></canvas><b>Sortieren</b><small id="moAt-classic"></small></button>
@@ -479,6 +496,12 @@
   <div id="rvTools"><button class="tool" id="rvUndo" type="button"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Zurück</button><button class="tool" id="rvTip" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.2.9 2V16h5.4v-.2c0-.8.3-1.5.9-2A6 6 0 0 0 12 3z"/></svg>Tipp</button><button class="tool" id="rvWipe" type="button"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>Alles weg</button></div>
 </main>
 
+<main class="screen" id="sKlecks" hidden>
+  <div class="bar"><button class="back" id="klBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="grow"><h2 id="klTitle"></h2><div id="klInfo"><span id="klScore"></span><span id="klLeft"></span></div></div><button class="back" id="klMap" type="button" aria-label="Welten und Level"><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg></button></div>
+  <div id="klWish" aria-live="polite"><i class="drip" id="klDrop"></i><span><b id="klName"></b><small id="klMix"></small></span><span id="klNext"><small>danach</small><i class="drip" id="klNextDrop"></i><small id="klNextName"></small></span></div>
+  <div id="klTools"><p id="klSay"></p><button class="tool" id="klAgain" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 3v5h5"/></svg>Von vorn</button></div>
+</main>
+
 <main class="screen sheet" id="sDuel" hidden>
   <div class="bar"><button class="back" id="bDuBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Duelle</h2></div>
   <div class="opts">
@@ -497,6 +520,10 @@
 </main>
 
 <div id="toast" role="status" aria-live="polite"></div>
+
+<div id="coach" role="status" aria-live="polite" hidden><p id="coText"></p><div><span id="coDots"></span><button id="coSkip" type="button">Überspringen</button><button id="coNext" type="button">Weiter</button></div></div>
+<i id="coRing" aria-hidden="true"></i>
+<svg id="coHand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14V4.800a1.700 1.700 0 0 1 3.400 0V10.500a1.600 1.600 0 0 1 3.100.300 1.500 1.500 0 0 1 2.900.700 1.400 1.400 0 0 1 2.600.900V16a6 6 0 0 1-6 6h-1.700a6.500 6.500 0 0 1-5.200-2.600L4.900 15a1.700 1.700 0 0 1 2.600-2.100z"/><path class="line" d="M12.400 10.500v2M15.500 11v1.800M18.400 11.700v1.500"/></svg>
 
 <div class="veil" id="vWin" role="dialog" aria-modal="true" aria-labelledby="wTitle">
   <div class="card">
@@ -1184,7 +1211,7 @@ const Store = {
   fresh() {
     return {
       v: 2, sound: true, settings: { effects: true, calm: null, tilt: null, labels: 'auto' },
-      current: this.begin(1), max: 1, known: [], results: {}, mix: Modes.track(null), modes: Modes.fresh(), river: River.fresh(),
+      current: this.begin(1), max: 1, known: [], taught: [], results: {}, mix: Modes.track(null), modes: Modes.fresh(), river: River.fresh(), klecks: River.fresh(),
       wallet: Wallet.fresh(), own: [], look: Look.fresh(), looks: Look.cleanSaved(null, []), wild: false, lab: Mixer.clean(null), mine: [], duel: Duel.clean(null)
     };
   },
@@ -1223,10 +1250,11 @@ const Store = {
         d.current.moves = this.moves(cur.moves);
       }
     }
+    d.taught = Array.isArray(s.taught) ? Object.keys(Coach.lessons).filter(k => s.taught.includes(k)) : [];
     d.known = Array.isArray(s.known) ? ['L', 'F', 'V', 'Z', 'M'].filter(k => s.known.includes(k)) : [];
     d.max = Math.max(this.level(s.max), d.current.level);
     d.results = this.results(s.results, d.max);
-    d.mix = Modes.track(s.mix); d.modes = Modes.clean(s.modes); d.river = River.clean(s.river);
+    d.mix = Modes.track(s.mix); d.modes = Modes.clean(s.modes); d.river = River.clean(s.river); d.klecks = River.clean(s.klecks);
     d.wallet = Wallet.clean(s.wallet, d.results);
     d.own = Look.cleanOwn(s.own); d.look = Look.clean(s.look, d.own); d.looks = Look.cleanSaved(s.looks, d.own); d.wild = s.wild === true; d.lab = Mixer.clean(s.lab); d.wallet.coins = Math.min(MAX_COINS, d.wallet.coins + Look.refund(s.own)); d.mine = Mine.clean(s.mine); d.duel = Duel.clean(s.duel);
     return d;
@@ -1733,8 +1761,10 @@ function physicsStep() {
   stepNo++;
   if (Screens.seen === 'menu') Menu.step();
   if (Screens.seen === 'river') River.step();
+  if (Screens.seen === 'klecks') Klecks.step();
   if (Screens.seen === 'mixer') Mixer.step();
   if (Screens.seen === 'edit') Editor.step();
+  Coach.tick(DT);
   Look.step(); Look.stepFx(DT);
   for (const g of glasses) { g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe; }
   for (const g of glasses) if (g.role !== 'src') stepIdle(g);
@@ -2275,7 +2305,7 @@ function render(a) {
   }
   Flows.draw(ctx);
   if (Screens.seen !== 'game') {
-    Look.draw(a); Editor.draw(a); Mixer.draw(ctx, a); River.draw(ctx);
+    Look.draw(a); Editor.draw(a); Mixer.draw(ctx, a); River.draw(ctx); Klecks.draw(ctx);
     if (Screens.seen !== 'menu') return;
     Menu.draw(ctx);
     return;
@@ -4182,6 +4212,7 @@ const Modes = {
     $('sModes').style.background = 'linear-gradient(180deg, ' + mix(bg, '#1d0f45', .42) + 'e8, ' + mix(bg, '#12082f', .8) + 'f0)';      // im Ton des Knopfes, der gerade geplatzt ist
     $('moAt-classic').textContent = 'Level ' + run.level.toLocaleString('de-DE'); this.poster($('gaPic-river'));
     $('gaAt-river').textContent = stars ? Worlds.realm(Worlds.of(v.max)).name + ' · Level ' + v.max.toLocaleString('de-DE') + ' · ' + stars + ' ★' : 'Neu: Level ohne Ende';
+    const kl = Store.data.klecks, ks = Object.values(kl.stars).reduce((a, b) => a + b, 0); Klecks.poster($('gaPic-klecks')); $('gaAt-klecks').textContent = ks ? Klecks.world((kl.max - 1) / 10 | 0).name + ' · Level ' + kl.max.toLocaleString('de-DE') + ' · ' + ks + ' ★' : 'Neu: Verschmelzen und platzen lassen';
     $('moAt-race').textContent = d.race.best ? 'Dein Rekord: ' + this.solved(d.race.best) : 'Noch kein Rekord';
     const day = Store.data.duel.daily; $('moAt-duel').textContent = day.day === Wallet.today() && day.best ? 'Tagesrätsel geschafft' : 'Das Tagesrätsel wartet';
     $('moAt-mix').textContent = 'Auftrag ' + Store.data.mix.current.level.toLocaleString('de-DE');
@@ -4672,7 +4703,7 @@ const Fluid = {
   },
   // Abstand eines Punktes von einem festen Körper (negativ = innen) und die Richtung nach außen
   gap(o, x, y, out) {
-    let dx, dy, R = o.r;
+    let dx, dy, R = o.r; if (o.a) { const c = Math.cos(o.a), s = Math.sin(o.a), px = x - o.x, py = y - o.y; const q = this.gap(Object.assign(this.flat || (this.flat = {}), { x: 0, y: 0, w: o.w, h: o.h, r: R }), px * c + py * s, py * c - px * s, out), nx = out[0]; out[0] = nx * c - out[1] * s; out[1] = nx * s + out[1] * c; return q; }      // gekippt: in seiner eigenen Lage rechnen
     if (o.bx !== undefined) { const ux = o.bx - o.ax, uy = o.by - o.ay, t = clamp(((x - o.ax) * ux + (y - o.ay) * uy) / (ux * ux + uy * uy || 1), 0, 1); dx = x - o.ax - ux * t; dy = y - o.ay - uy * t; }       // Rampe: Strecke mit runden Enden
     else if (o.w === undefined) { dx = x - o.x; dy = y - o.y; } else { dx = x - clamp(x, o.x - o.w, o.x + o.w); dy = y - clamp(y, o.y - o.h, o.y + o.h); }        // Rechteck mit runden Ecken: Kern und Radius
     const d = Math.hypot(dx, dy);
@@ -4693,7 +4724,7 @@ const Fluid = {
         const ux = (b.vx || 0) * dt, uy = (b.vy || 0) * dt, mx = x[i] - px[i] - ux, my = y[i] - py[i] - uy, along = -mx * o[1] + my * o[0], away = mx * o[0] + my * o[1];
         const t = along * slip, e = Math.max(0, away) * .2;                   // kein Trampolin: vom Aufprall bleibt nur, was die Wand entlang geht
         px[i] = x[i] - ux - (-o[1] * t + o[0] * e); py[i] = y[i] - uy - (o[0] * t + o[1] * e);
-        if (b.push) b.push(-o[1] * d, x[i]);
+        if (b.push) b.push(o[1] * d * .35, x[i]);      // der Film ist leicht
       }
       if (x[i] < s) x[i] = s; else if (x[i] > view.cw - s) x[i] = view.cw - s;
     }
@@ -4814,11 +4845,20 @@ class Tank {
     }
   }
   wall() {                                                // feste Zellen: außen herum, in Hindernissen und außerhalb der Form
-    const { W, H, C, open } = this, o = [0, 0]; open.fill(1);
+    const { W, H, C, open } = this, o = [0, 0]; open.fill(1); if (!this.skin || this.skin.length !== W * H) this.skin = new Uint8Array(W * H); else this.skin.fill(0);      // skin: Zellen eines Körpers, der sich bewegt
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
       const px = this.gx0 + (i + .5) * C, py = this.gy0 + (j + .5) * C;
-      if (!i || !j || i === W - 1 || j === H - 1 || this.shape && this.shape(px, py, o) > 0 || this.solids.some(b => Fluid.gap(b, px, py, o) < 0)) open[j * W + i] = 0;
+      if (!i || !j || i === W - 1 || j === H - 1 || this.shape && this.shape(px, py, o) > 0) open[j * W + i] = 0; else if (this.solids.some(b => Fluid.gap(b, px, py, o) < 0)) { open[j * W + i] = 0; this.skin[j * W + i] = 1; }
     }
+  }
+  /* Feld der Abstände zu Balken und Rampen: ein Nachschlagen je Teilchen, egal wie viele es sind */
+  ground(G = 3) { const W = Math.ceil(this.w / G) + 2, H = Math.ceil(this.h / G) + 2; this.land = { G, W, H, d: new Float32Array(W * H).fill(14) }; this.calm = 0; }
+  block(ax, ay, bx, by, r) {
+    const { G, W, H, d } = this.land, m = r + 14, ux = bx - ax, uy = by - ay, l = ux * ux + uy * uy || 1;
+    for (let j = Math.max(0, Math.floor((Math.min(ay, by) - m) / G)); j <= Math.min(H - 1, (Math.max(ay, by) + m) / G); j++) for (let i = Math.max(0, Math.floor((Math.min(ax, bx) - m) / G)); i <= Math.min(W - 1, (Math.max(ax, bx) + m) / G); i++) {
+      const x = i * G, y = j * G, t = clamp(((x - ax) * ux + (y - ay) * uy) / l, 0, 1), q = Math.hypot(x - ax - ux * t, y - ay - uy * t) - r; if (q < d[j * W + i]) d[j * W + i] = q;
+    }
+    this.calm = 0;
   }
   get level() { return this.n * this.area / this.w; }
   get full() { return this.n >= this.most; }
@@ -4829,6 +4869,8 @@ class Tank {
     this.x[i] = px; this.y[i] = py; this.vx[i] = vx; this.vy[i] = vy; this.r[i] = p[0]; this.ye[i] = p[1]; this.b[i] = p[2]; this.top[i] = Math.max(p[0], p[1], p[2]); this.age[i] = this.time; this.calm = 0;
     return i;
   }
+  add1(x, y, vx, vy, p) { return Tank.prototype.add.call(this, clamp(x, this.X + 2, this.X + this.w - 2), clamp(y, this.Y + 2, this.Y + this.h - 2), vx, vy, p); }
+  spray(x, y, p, n, force) { for (let i = 0; i < n; i++) { const a = rand(-2.9, -.24), v = force * rand(.35, 1); this.add1(x + Math.cos(a) * 4, y + Math.sin(a) * 4, Math.cos(a) * v, Math.sin(a) * v, p); } }
   drop(i) { const l = --this.n; if (i !== l) for (const k of ['x', 'y', 'vx', 'vy', 'r', 'ye', 'b', 'top', 'age']) this[k][i] = this[k][l]; }
   at(px, py) { const i = clamp((px - this.gx0) / this.C | 0, 0, this.W - 1), j = clamp((py - this.gy0) / this.C | 0, 0, this.H - 1); return this.den[j * this.W + i] / this.rest; }      // 0 trocken, 1 mitten im Wasser
 
@@ -4867,7 +4909,8 @@ class Tank {
       if (y[i] < t) { y[i] = t; if (vy[i] < 0) vy[i] *= -.1; } else if (y[i] > b) { y[i] = b; if (vy[i] > 0) vy[i] *= -.1; }
       for (const q of this.solids) {
         const d = Fluid.gap(q, x[i], y[i], o) - p; if (d >= 0) continue;
-        x[i] -= o[0] * d; y[i] -= o[1] * d; const m = vx[i] * o[0] + vy[i] * o[1]; if (m < 0) { vx[i] -= o[0] * m * 1.15; vy[i] -= o[1] * m * 1.15; }
+        const rx = x[i] - q.x, ry = y[i] - q.y, m = (vx[i] - (q.vx || 0) + (q.va || 0) * ry) * o[0] + (vy[i] - (q.vy || 0) - (q.va || 0) * rx) * o[1]; x[i] -= o[0] * d; y[i] -= o[1] * d; if (m < 0) { vx[i] -= o[0] * m * 1.15; vy[i] -= o[1] * m * 1.15; }
+        x[i] = clamp(x[i], l, r); y[i] = clamp(y[i], t, b);      // zwischen Körper und Wand geht der Rand vor
       }
       if (this.shape) { const d = this.shape(x[i], y[i], o) + p; if (d > 0) { x[i] -= o[0] * d; y[i] -= o[1] * d; const m = vx[i] * o[0] + vy[i] * o[1]; if (m > 0) { vx[i] -= o[0] * m; vy[i] -= o[1] * m; } } }
     }
@@ -4895,7 +4938,7 @@ class Tank {
     }
   }
   toGrid() {                                              // Schwung der Teilchen auf die Kanten der Zellen verteilen
-    const { n, x, y, vx, vy, u, v, wu, wv, den, wet, open, W, H, C, gx0, gy0 } = this, k = 1 / C, N = W * H;
+    const { n, x, y, vx, vy, u, v, wu, wv, den, wet, open, skin, W, H, C, gx0, gy0 } = this, k = 1 / C, N = W * H, B = this.solids[0] && this.solids[0].va !== undefined ? this.solids[0] : null;
     u.fill(0); v.fill(0); wu.fill(0); wv.fill(0); den.fill(0); wet.fill(0);
     for (let i = 0; i < n; i++) {
       const a = clamp((x[i] - gx0) * k, 1, W - 1.001), b = clamp((y[i] - gy0) * k, 1, H - 1.001), ia = a | 0, ib = b | 0; wet[ib * W + ia] = 1;
@@ -4908,7 +4951,8 @@ class Tank {
     }
     for (let c = 0; c < N; c++) {
       if (wu[c] > 0) u[c] /= wu[c]; if (wv[c] > 0) v[c] /= wv[c];
-      if (!open[c] || c && !open[c - 1]) u[c] = 0; if (!open[c] || c >= W && !open[c - W]) v[c] = 0;
+      if (!open[c] || c && !open[c - 1]) u[c] = B && (skin[c] || c && skin[c - 1]) ? B.vx - B.va * (gy0 + ((c / W | 0) + .5) * C - B.y) : 0;      // ein bewegter Körper schiebt das Wasser vor sich her
+      if (!open[c] || c >= W && !open[c - W]) v[c] = B && (skin[c] || c >= W && skin[c - W]) ? B.vy + B.va * (gx0 + (c % W + .5) * C - B.x) : 0;
       if (!open[c]) wet[c] = 0;
     }
     this.pu.set(u); this.pv.set(v);
@@ -4955,6 +4999,9 @@ class Tank {
     tops[0] = tops[1]; tops[W - 1] = tops[W - 2];
   }
   surface(px) { const a = clamp((px - this.gx0) / this.C - .5, 0, this.W - 1.001), i = a | 0; return lerp(this.tops[i], this.tops[i + 1], a - i); }
+  line(px, down = true) {                                 // Wasserlinie an dieser Stelle; steht das Handy auf dem Kopf, von unten gesucht
+    if (down) return this.surface(px); const { W, H, C, den, rest } = this, i = clamp((px - this.gx0) / C | 0, 1, W - 2); for (let j = H - 2; j > 0; j--) if (den[j * W + i] / rest > .5) return this.gy0 + (j + 1) * C; return this.Y;
+  }
   splash(px, force, wide = 12) {                          // etwas fällt hinein: in der Mitte hinunter, daneben hinauf
     const y0 = this.surface(px);
     for (let i = 0; i < this.n; i++) { const e = (this.x[i] - px) / wide, d = this.y[i] - y0; if (e < 3 && e > -3 && d < 30 && d > -12) { const k = force * (1 - e * e) * Math.exp(-e * e / 2) * (1 - Math.max(0, d) / 30); this.vy[i] += k > 0 ? k : k * 2.2; this.vx[i] += e * force * .3 * Math.exp(-e * e); } }
@@ -4971,6 +5018,9 @@ class Tank {
     if (Gpu.init()) { (this.dye || (this.dye = new Dye(this))).draw(c, alpha, look); return; }
     if (this.fresh || tone) this.paint(tone);
     this.copy = [this.cv, 0, 0, this.cv.width, this.cv.height]; c.save(); c.globalAlpha *= alpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(this.cv, this.X, this.Y, this.w, this.h); c.restore();
+  }
+  veil(c, alpha, spots) {                                  // dasselbe Wasser noch einmal zart über die Bewohner; nur gleich nach draw möglich
+    if (!this.copy || !spots.length) return; c.save(); c.beginPath(); for (const [x, y, r] of spots) c.rect(x - r, y - r, 2 * r, 2 * r); c.clip(); c.globalAlpha *= alpha; c.drawImage(...this.copy, this.X, this.Y, this.w, this.h); c.restore();
   }
   paint(tone) {
     if (!this.cv) { this.best = new Float32Array(this.IW * this.IH).fill(1e9); this.cv = document.createElement('canvas'); this.cv.width = this.IW; this.cv.height = this.IH; this.g2 = this.cv.getContext('2d'); this.img = this.g2.createImageData(this.IW, this.IH); this.pix = new Uint32Array(this.img.data.buffer); }
@@ -5148,13 +5198,13 @@ class Dye {
 
 /* =====================================================================
    BECKEN  –  ein Tank (tank.js) über den ganzen Bildschirm
-   Am Anfang leer. Strahlen und Tropfen bringen Farbe. Im Startmenü steigt
+   Am Anfang leer, dann quillt etwas Farbe herein, damit der Knopf schwimmen kann. Strahlen und Tropfen bringen mehr. Im Startmenü steigt
    der Pegel, bis der ganze Bildschirm voll ist und der Knopf oben hinaus
    schwimmt. Danach weichen die ältesten Farben den neuen. Auf den anderen Bildschirmen steht es niedrig: Was zu
    viel ist, läuft ab und kommt im Startmenü als Flut zurück.
    ===================================================================== */
 class Basin extends Tank {
-  constructor() { super(); Object.assign(this, { TICK: 1 / 60, wait: 0, cw: 0, ch: 0, pace: -1, key: '', depot: [], wallAt: '', drag: .9, blend: .00004, vivid: .6, part: .07 }); }
+  constructor() { super(); Object.assign(this, { TICK: 1 / 60, START: .17, wait: 0, cw: 0, ch: 0, pace: -1, key: '', depot: [], wallAt: '', drag: .9, blend: .00004, vivid: .6, part: .07 }); }
   get high() { return Screens.seen === 'menu' ? view.ch : view.ch * .17; }      // so hoch darf es stehen
 
   fit() {
@@ -5162,6 +5212,7 @@ class Basin extends Tank {
     this.cw = view.cw; this.ch = view.ch; this.pace = Pace.level; this.wallAt = '';
     const all = view.cw * view.ch, most = clamp(4200 * Math.sqrt(all / 3e5), 3400, 6600) * [1, .62, .4][Pace.level], s = Math.sqrt(all / most / .95), was = this.area;
     super.fit(0, 0, view.cw, view.ch, s, Math.floor(most), Math.min(1.5, Math.sqrt((Pace.level ? 5e5 : 1.1e6) / all)));
+    if (!was) { const c = [Paint.strong(), Paint.strong(), Paint.strong()].map(paintOf); this.depot = Array.from({ length: Math.floor(this.START * view.ch * view.cw / this.area) }, (_, i) => { const p = c[Math.random() * 3 | 0]; return [p[0], p[1], p[2], Math.max(...p)]; }); }
     if (was && was < this.area) this.depot.length = Math.floor(this.depot.length * was / this.area);
   }
   wetAt(x, y) { return this.at(x, y) > .55; }
@@ -5176,12 +5227,10 @@ class Basin extends Tank {
     for (; q.due >= 1 && this.owed >= this.area; q.due--) { this.owed -= this.area; this.add1(x + rand(-.45, .45) * w, y - rand(2, 8), rand(-20, 20), v, p); }
     if (Math.random() < dt * w * .35) this.kick(x, y, w * 1.2, 90 + w * 6);
   }
-  add1(x, y, vx, vy, p) { return super.add(clamp(x, 2, view.cw - 2), clamp(y, 2, view.ch - 2), vx, vy, p); }
   kick(x, y, r, force) {                                  // ein paar Tropfen springen hoch
     let left = 3; for (let k = 0; k < 40 && left; k++) { const i = Math.random() * this.n | 0; if (Math.abs(this.x[i] - x) < r * 2 && this.y[i] < y + 10) { this.vy[i] -= rand(.6, 1.2) * force * 1.6; this.vx[i] += rand(-.6, .6) * force; left--; } }
   }
   take(x, y, p, vx, vy) { if (Math.random() < .5 * Fluid.SIZE ** 2 / this.area) this.add1(x, y, vx * .7, vy * .7, p); else if (this.n) this.splash(x, Math.min(vy, 500) * .03, 6); }      // ein Teilchen der Strahlen taucht ein
-  spray(x, y, p, n, force) { for (let i = 0; i < n; i++) { const a = rand(-2.9, -.24), v = force * rand(.35, 1); this.add1(x + Math.cos(a) * 4, y + Math.sin(a) * 4, Math.cos(a) * v, Math.sin(a) * v, p); } }
   fill(level, colors = [0, 2, 4]) {                       // für Vorschauen und Tests: ruhiges Becken in senkrechten Streifen
     this.fit(); this.n = 0; const s = this.s, m = Math.min(this.cap, Math.floor(level * view.cw / this.area)), row = Math.floor((view.cw - s) / (s * .98)), ps = colors.map(paintOf);
     for (let i = 0; i < m; i++) { const x = s * .5 + (i % row + .5) / row * (view.cw - s), y = view.ch - s * .5 - Math.floor(i / row) * s * .97; super.add(x, y, 0, 0, ps[Math.min(ps.length - 1, x / view.cw * ps.length | 0)]); }
@@ -5191,10 +5240,11 @@ class Basin extends Tank {
     this.fit(); this.wait = Math.min(this.wait + dt, .05);
     const at = Touch.finger;
     this.finger = at && !Prefs.calm ? { x: at.x, y: at.y, vx: at.vx, vy: at.vy, r: Math.max(34, 26 + Math.hypot(at.vx, at.vy) * .03) } : null;
-    this.movers = Screens.seen === 'menu' && !Prefs.calm ? [...Tinto.movers, ...Blobs.list.filter(b => b.wet && b.loose && Math.hypot(b.vx, b.vy) > 45).map(b => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, r: b.R + 9, k: .3 }))] : null;
-    const menu = Screens.seen === 'menu', b = Jelly.solid, seat = menu && b && !Jelly.gone ? Math.round(b.x) + ' ' + Math.round(b.y) : ''; const room = menu && b && !Jelly.gone ? Jelly.sunk * clamp((Jelly.cy + Jelly.h / 2) / Jelly.h, 0, 1) : 0;
+    this.movers = Screens.seen === 'menu' && !Prefs.calm ? Blobs.movers : null;
+    const menu = Screens.seen === 'menu', b = Jelly.solid, seat = menu && b && !Jelly.gone ? Math.round(b.x) + ' ' + Math.round(b.y) + ' ' + Math.round((b.a || 0) * 120) : ''; const room = menu && b && !Jelly.gone ? Jelly.sunk * clamp((Jelly.cy + Jelly.h / 2) / Jelly.h, 0, 1) : 0;
     this.most = Math.min(this.cap, Math.floor((this.high * view.cw - (this.high > view.ch * .4 ? room : 0)) / this.area));
-    if (seat !== this.wallAt) { this.wallAt = seat; this.solids = seat ? [{ x: b.x, y: b.y, w: b.w, h: b.h, r: b.r - this.s * .8 }] : []; this.wall(); this.calm = 0; }      // im Startmenü schwimmt der Knopf darin
+    if (seat !== this.wallAt) { this.wallAt = seat; this.solids = seat ? [{ x: b.x, y: b.y, w: b.w, h: b.h, r: b.r - this.s * .8, a: b.a || 0, vx: 0, vy: 0, va: 0 }] : []; this.wall(); this.calm = 0; }      // im Startmenü schwimmt der Knopf darin
+    if (seat) { const k = v => clamp(v * .4, -90, 90); Object.assign(this.solids[0], { vx: k(b.vx), vy: k(b.vy), va: clamp(b.va * .4, -.5, .5) }); }      // nur ein Teil seines Schwungs geht ins Wasser, sonst schaukeln sich beide auf
     while (this.wait >= this.TICK) {
       this.wait -= this.TICK; this.tide(menu);
       const m = Math.hypot(Tilt.px, Tilt.py) / 1000; this.whirl(Tilt.shake);
@@ -5222,26 +5272,25 @@ class Basin extends Tank {
     g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); this.show(g, 1, look, tone); g.save(); g.globalCompositeOperation = 'source-atop'; Look.inPool(g, key); g.restore();
     this.copy = [p, 0, 0, W, H]; c.save(); c.globalAlpha *= alpha; c.drawImage(p, 0, 0, W, H); c.restore();
   }
-  veil(c, alpha, spots) {                                  // dasselbe Wasser noch einmal zart über die Bewohner; nur gleich nach draw möglich
-    if (!this.copy || !spots.length) return; c.save(); c.beginPath(); for (const [x, y, r] of spots) c.rect(x - r, y - r, 2 * r, 2 * r); c.clip(); c.globalAlpha *= alpha; c.drawImage(...this.copy, this.X, this.Y, this.w, this.h); c.restore();
-  }
 }
 const Pool = new Basin();
 
 /* =====================================================================
    GELEE  –  der Knopf „Spielen“ und das Gesicht der Bewohner
-   Der Knopf ist ein weiches Glas. Sein Rand ist eine Kette von Punkten,
+   Der Knopf ist ein weiches Glas und schwimmt wie ein Stück Holz auf
+   dem Becken: Er kippt mit den Wellen, treibt mit der Strömung und schiebt
+   selbst Wasser vor sich her. Sein Rand ist eine Kette von Punkten,
    die einzeln federn. Innen ist ein eigener Tank: Jeder Strahl, der ihn
    trifft, füllt ihn ein Stück mit seiner Farbe, und die Farben mischen
    sich dort. So bestimmt man mit den Strahlen, welche Farbe er hat.
    ===================================================================== */
 const Jelly = {
   N: 84, over: 0, gone: false, line: 1e4, lean: 0, base: [], d: new Float32Array(84), v: new Float32Array(84), f: new Float32Array(84), tank: new Tank(),
-  cx: 0, cy: 0, w: 0, h: 0, r: 0, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, ax: 0, ay: 0, wait: 0, held: false, solid: null, tone: null, home: 0, fy: 0, slope: 0, title: null,
+  cx: 0, cy: 0, w: 0, h: 0, r: 0, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, ax: 0, ay: 0, wait: 0, held: false, solid: null, tone: null, home: 0, homeX: 0, fx: 0, fy: 0, afloat: false, wet: 0, flow: [0, 0, 0], title: null,
 
   layout(rect) {
     const w = rect.width, h = rect.height, r = this.r = Math.min(w, h) * .5 * .92;
-    this.cx = rect.left + w / 2; const at = rect.top + h / 2; if (!this.gone) this.cy = this.home && at === this.home ? this.cy : at; this.home = at; this.fy = 0; this.hw = w / 2 - r; this.hh = h / 2 - r;
+    const at = rect.top + h / 2, mid = rect.left + w / 2; if (!this.gone && !(this.home && at === this.home && mid === this.homeX)) { this.cx = mid; this.cy = at; this.a = 0; } this.home = at; this.homeX = mid; this.fx = this.fy = this.va = 0; this.hw = w / 2 - r; this.hh = h / 2 - r;
     const same = this.w === w && this.h === h; this.w = w; this.h = h;
     const straight = [2 * this.hw, 2 * this.hh], arc = Math.PI / 2 * r, all = 2 * (straight[0] + straight[1]) + 4 * arc;
     this.base = Array.from({ length: this.N }, (_, i) => {                 // gleichmäßig um das runde Rechteck, dazu die Richtung nach außen
@@ -5252,33 +5301,52 @@ const Jelly = {
       }
       return [-this.hw, -this.hh - r, 0, -1];
     });
-    this.solid = Object.assign(this.solid || {}, { x: this.cx, y: this.cy, w: this.hw, h: this.hh, r, vx: 0, vy: 0, dome: 550, push: (f, x) => this.push(f, x), ink: (c, area, x) => this.fill(c, area, x) });
+    this.solid = Object.assign(this.solid || {}, { x: this.cx, y: this.cy, w: this.hw, h: this.hh, r, vx: 0, vy: 0, dome: 550, slip: true, a: this.a, va: 0, push: (f, x) => this.push(f, x), load: (area, x) => this.load(area, x), ink: (c, area, x) => this.fill(c, area, x) });
     if (!same) {
       const core = { x: 0, y: 0, w: this.hw, h: this.hh, r: r - 2 }, s = clamp(Math.sqrt(w * h * .66 / 1000), 3.4, 6);
       this.tank.core = core; this.tank.vivid = .6; this.tank.shape = (x, y, o) => Fluid.gap(core, x, y, o); this.tank.fit(-w / 2, -h / 2, w, h, s, Math.floor(w * h * .66 / (s * s * .95)), 2);
     }
   },
   get sunk() { const r = this.r; return .6 * (Math.PI * r * r + 4 * this.hw * r + 4 * this.hh * (this.hw + r)); },      // so viel Wasser verdrängt er
-  /* Er schwimmt: Erreicht ihn das Becken, trägt es ihn nach oben. Ist der ganze Bildschirm voll, treibt er oben hinaus und ist weg,
-     bis jemand die Seite neu lädt. */
+  /* Er schwimmt immer auf dem Becken. In neun Spalten wird gerechnet, wie tief er im Wasser steckt: Daraus folgen Auftrieb und Kippen.
+     Ist der ganze Bildschirm voll, treibt er oben hinaus und ist weg, bis jemand die Seite neu lädt. */
   swim(dt) {
     if (this.gone) return;
-    const n = 5; let l = 0, r = 0; for (let i = 0; i < n; i++) { l += Pool.surface(Math.max(4, this.cx - this.w / 2 - 6 - i * 7)) / n; r += Pool.surface(Math.min(view.cw - 4, this.cx + this.w / 2 + 6 + i * 7)) / n; }
-    // Wie ein Stück Holz: Je tiefer er eintaucht, desto stärker drückt ihn das Wasser hoch. Ein gutes Drittel bleibt unter Wasser.
-    const up = Tilt.gy > .55, near = Math.min(1, dt * 3), mean = view.ch - (Pool.n * Pool.area + this.sunk) / view.cw; this.line += ((l + r) / 2 - this.line) * near; this.lean += ((r - l) / (this.w + 40) - this.lean) * near;
-    const level = Math.min(mean, this.line, mean + 60) - this.over, sub = up ? clamp((this.cy + this.h / 2 - level) / this.h, 0, 1.25) : 0, wet = sub > 0;
-    this.fy += (620 - 620 * sub / .38) * dt; this.fy *= Math.exp(-(wet ? 3.4 : .4) * dt); this.fy = clamp(this.fy, -230, 420); this.cy += this.fy * dt; if (this.cy > this.home) { this.cy = this.home; this.fy = Math.min(0, this.fy); } this.cy = Math.max(this.cy, -this.h);
-    this.slope = wet ? clamp(this.lean, -.2, .2) : 0;
-    if (up && Pool.n >= Pool.cap * .97) this.over += dt * 11;
-    if (this.cy < -this.h * .62) this.leave();
-    const b = Menu.rect; if (b) { b.top = this.cy - this.h / 2; b.bottom = this.cy + this.h / 2; }
+    if (!this.afloat) { if (Pool.level < 26) return; this.afloat = true; }                                   // bis Wasser da ist, wartet er an seinem Platz
+    const { w, h, hw, hh, r } = this, G = 760, gx = Tilt.gx + Tilt.px / 2600, gy = Tilt.gy + Tilt.py / 2600, down = Tilt.gy >= 0, cos = Math.cos(this.a), sin = Math.sin(this.a), ex = Math.abs(hw * cos) + Math.abs(hh * sin) + r, ey = Math.abs(hw * sin) + Math.abs(hh * cos) + r;
+    const side = k => { let sum = 0, n = 0; for (let i = 0; i < 6; i++) { const x = this.cx + k * (ex + 5 + i * 8); if (x > 3 && x < view.cw - 3) { sum += Pool.line(x, down); n++; } } return n > 1 ? sum / n : null; };
+    let L = side(-1), R = side(1); const mass = (Pool.n * Pool.area + this.sunk) / view.cw, mean = down ? view.ch - mass : mass; if (L === null) L = R; if (R === null) R = L; if (L === null) L = R = mean; if (Math.abs(Tilt.gy) > .8) { const u = down ? 46 : 30, d = 76 - u; L = clamp(L, mean - u, mean + d); R = clamp(R, mean - u, mean + d); }      // hohe Spritzer tragen nicht
+    const near = Math.min(1, dt * 7); this.line = this.line > 9e3 ? (L + R) / 2 : this.line + ((L + R) / 2 - this.line) * near; this.lean += ((R - L) / (2 * ex + 50) - this.lean) * near;
+    const lean = clamp(this.lean, -.6, .6), level = (Tilt.gy > .8 ? Math.min(mean, this.line) : this.line) - this.over; let sub = 0, turn = 0;
+    for (let i = -4; i <= 4; i++) {
+      const t = i / 4 * (w / 2 - h * .2), px = t * cos, py = t * sin, y = this.cy + py, k = clamp((down ? y + h / 2 - level - lean * px : level + lean * px - y + h / 2) / h, 0, 1.15) / .4; sub += k / 9;
+      turn -= k * (px * gy - py * gx) / 9;                                                                   // Auftrieb wirkt gegen die Schwerkraft
+    }
+    const wet = this.wet = Math.min(1, sub), q = this.flow, K = w * w / 10;
+    this.fx += (G * gx * (1 - sub) + G * lean * wet * gy * .8) * dt; this.fy += G * gy * (1 - sub) * dt; this.va += G * turn / K * dt;
+    this.fx += (q[0] - this.fx) * (wet * 2.6 + .15) * dt; this.fy += (clamp(q[1], -120, 120) - this.fy) * (wet * 3.6 + .15) * dt; this.va += (q[2] - this.va) * (wet * 2.2 + .6) * dt; if (!wet) this.va -= this.a * 9 * dt;      // die Strömung nimmt ihn mit
+    this.fx = clamp(this.fx, -520, 520); this.fy = clamp(this.fy, -520, 620); this.va = clamp(this.va, -2.6, 2.6);
+    this.cx += this.fx * dt; this.cy += this.fy * dt; this.a += this.va * dt;
+    if (Math.abs(this.a) > .34) { this.a = clamp(this.a, -.34, .34); this.va *= -.3; }
+    const l = ex + 2, b = view.ch - ey - 2, bump = v => { if (Math.abs(v) > 90) { this.poke(this.cx + (v < 0 ? -w / 2 : w / 2), this.cy, Math.min(260, Math.abs(v)), 40); Sound.glug(.2); } };
+    if (view.cw < 2 * l) this.cx = view.cw / 2; else if (this.cx < l) { bump(this.fx); this.cx = l; this.fx = Math.abs(this.fx) * .4; } else if (this.cx > view.cw - l) { bump(this.fx); this.cx = view.cw - l; this.fx = -Math.abs(this.fx) * .4; }
+    if (this.cy > b) { this.cy = b; this.fy *= -.25; this.va -= (this.a * 60 + this.va * 6) * dt; } if (!this.over && this.cy < ey + 2) { this.cy = ey + 2; this.fy *= -.25; } this.cy = Math.max(this.cy, -h);
+    if (Tilt.gy > .55 && Pool.n >= Pool.most * .98 && Pool.n > Pool.cap * .85) this.over += dt * 11;
+    if (this.cy < -h * .62) this.leave();
+    const m = Menu.rect; if (m) { m.top = this.cy - h / 2; m.bottom = this.cy + h / 2; m.left = this.cx - w / 2; m.right = this.cx + w / 2; }
   },
+  drift() {                                               // wie schnell und in welche Drehung das Wasser rund um ihn fließt
+    const b = this.solid, o = [0, 0], X = this.w / 2 + 34, q = this.flow; let n = 0, u = 0, v = 0, z = 0, zz = 1; if (!this.afloat || this.gone) return;
+    for (let i = 0; i < Pool.n; i++) { const dx = Pool.x[i] - b.x, dy = Pool.y[i] - b.y; if (dx > X || dx < -X || dy > X || dy < -X || Fluid.gap(b, Pool.x[i], Pool.y[i], o) > 34) continue; n++; u += Pool.vx[i]; v += Pool.vy[i]; z += dx * Pool.vy[i] - dy * Pool.vx[i]; zz += dx * dx + dy * dy; }
+    const k = .3, e = n > 6 ? 1 : 0; q[0] += (e * u / Math.max(1, n) - q[0]) * k; q[1] += (e * v / Math.max(1, n) - q[1]) * k; q[2] += (e * clamp(z / zz, -2, 2) - q[2]) * k;
+  },
+  load(area, x) { const m = area * Math.PI / (this.w * this.h * .4); this.fy += 760 * m * DT; this.va += 760 * m * (x - this.cx) / (this.w * this.w / 10) * DT; },      // ein Klecks sitzt darauf und drückt ihn auf seiner Seite hinunter
   leave() {                                               // hinausgetrieben
     this.gone = true; this.held = false; this.cy = -this.h * 4; Object.assign(this.solid, { y: this.cy, vx: 0, vy: 0 }); $('bPlay').style.visibility = 'hidden'; $('title').style.translate = ''; $('title').style.opacity = '1';
     setTimeout(() => { if (Screens.seen === 'menu') toast('Weg ist er! Lade die Seite neu, dann taucht „Spielen“ wieder auf.'); }, 1600);
   },
-  still() { this.x = this.y = this.vx = this.vy = this.a = this.va = 0; this.d.fill(0); this.v.fill(0); this.words(); },
-  push(f, x) { this.vy += f * 1.4; this.va += f * clamp((x - this.cx) / (this.w / 2), -1, 1) * .012; this.poke(x, this.cy - this.h / 2, f * 5, 16); },
+  still() { this.x = this.y = this.vx = this.vy = this.fx = this.fy = this.a = this.va = 0; this.d.fill(0); this.v.fill(0); this.words(); },
+  push(f, x) { this.vy += f * 1.4; if (this.afloat) { this.fy += f * .2; this.va += f * clamp((x - this.cx) / (this.w / 2), -1, 1) * .006; } this.poke(x, this.cy - this.h / 2, f * 5, 16); },
   poke(x, y, force, wide) {                               // Druck auf den Rand: hier hinein, ringsum etwas hinaus
     for (let i = 0; i < this.N; i++) { const b = this.base[i], q = Math.hypot(b[0] + this.cx - x, b[1] + this.cy - y) / wide; if (q < 3) this.v[i] -= force * Math.exp(-q * q); }
   },
@@ -5293,11 +5361,11 @@ const Jelly = {
     if (this.gone) return;
     const p = Touch, near = p.on && !this.held ? p : null, { N, base, d, v, f } = this; let sum = 0;
     // als Ganzes: federt an seinen Platz zurück, rutscht beim Neigen ein kleines Stück
-    const goalX = Tilt.gx * 7 + clamp(Tilt.px * .004, -6, 6), goalY = (Tilt.gy - 1) * 4 + clamp(Tilt.py * .004, -6, 6) + (this.held ? 5 : 0), goalA = this.held ? clamp((p.x - this.cx) / this.w, -.5, .5) * .09 : this.slope * .8; this.swim(dt);
-    const wx = this.vx, wy = this.vy;
-    this.vx += ((goalX - this.x) * 190 - this.vx * 7) * dt; this.vy += ((goalY - this.y) * 190 - this.vy * 7) * dt; this.va += ((goalA - this.a) * 170 - this.va * 6) * dt;
-    this.x = clamp(this.x + this.vx * dt, -10, 10); this.y = clamp(this.y + this.vy * dt, -10, 10); this.a = clamp(this.a + this.va * dt, -.15, .15);
-    this.ax = lerp(this.ax, (this.vx - wx) / dt, .2); this.ay = lerp(this.ay, (this.vy - wy) / dt, .2);
+    const goalX = Tilt.gx * 7 + clamp(Tilt.px * .004, -6, 6), goalY = (Tilt.gy - 1) * 4 + clamp(Tilt.py * .004, -6, 6) + (this.held ? 5 : 0); const wx = this.vx + this.fx, wy = this.vy + this.fy; this.swim(dt); if (this.gone) return;
+    if (this.held) this.va += clamp((p.x - this.cx) / this.w, -.5, .5) * 5 * dt;
+    this.vx += ((goalX - this.x) * 190 - this.vx * 7) * dt; this.vy += ((goalY - this.y) * 190 - this.vy * 7) * dt;
+    this.x = clamp(this.x + this.vx * dt, -10, 10); this.y = clamp(this.y + this.vy * dt, -10, 10);
+    this.ax = lerp(this.ax, (this.vx + this.fx - wx) / dt, .2); this.ay = lerp(this.ay, (this.vy + this.fy - wy) / dt, .2);
     for (let i = 0; i < N; i++) {
       const b = base[i], l = d[(i + N - 1) % N], r = d[(i + 1) % N]; let e = -230 * d[i] + 2600 * (l + r - 2 * d[i]);
       if (near) { const q = Math.hypot(b[0] + this.cx + this.x - p.x, b[1] + this.cy + this.y - p.y); if (q < 74) e += (1 - q / 74) ** 2 * 2900; }       // wölbt sich dem Zeiger entgegen
@@ -5307,14 +5375,15 @@ const Jelly = {
     sum /= N; let mean = 0;
     for (let i = 0; i < N; i++) { v[i] = clamp((v[i] + (f[i] - sum) * dt) * Math.exp(-5.5 * dt), -420, 420); d[i] = clamp(d[i] + v[i] * dt, -13, 13); mean += d[i] / N; }
     for (let i = 0; i < N; i++) d[i] -= mean * .2;        // Gelee lässt sich nicht zusammendrücken
-    Object.assign(this.solid, { x: this.cx + this.x, y: this.cy + this.y, vx: this.vx, vy: this.vy });
+    Object.assign(this.solid, { x: this.cx + this.x, y: this.cy + this.y, vx: this.vx + this.fx, vy: this.vy + this.fy, a: this.a, va: this.va });
     if ((this.wait += dt) >= 1 / 60) {
       const t = this.tank, over = near && Math.abs(p.x - this.cx) < this.w / 2 && Math.abs(p.y - this.cy) < this.h / 2 && Touch.finger; this.wait = 0;
       t.finger = over ? { x: p.x - this.cx, y: p.y - this.cy, vx: p.vx, vy: p.vy, r: 24 } : null;
-      t.step(1 / 60, 800 * Tilt.gx + Tilt.px - this.ax * .8, 800 * Tilt.gy + Tilt.py - this.ay * .8, .004 + Tilt.shake * .05 + (this.held ? .03 : 0));
+      const gx = 800 * Tilt.gx + Tilt.px - clamp(this.ax, -1500, 1500) * .8, gy = 800 * Tilt.gy + Tilt.py - clamp(this.ay, -1500, 1500) * .8, cos = Math.cos(this.a), sin = Math.sin(this.a); this.drift();
+      t.step(1 / 60, gx * cos + gy * sin, gy * cos - gx * sin, .004 + Tilt.shake * .05 + (this.held ? .03 : 0));
     }
   },
-  press() { this.held = true; this.vy += 150; this.fy += 120; this.poke(Touch.x || this.cx, Touch.y || this.cy, 230, 34); Blobs.hop(330); },
+  press() { this.held = true; this.vy += 150; this.fy += 150; if (this.afloat) this.va += clamp(((Touch.x || this.cx) - this.cx) / this.w, -.5, .5) * 1.6; this.poke(Touch.x || this.cx, Touch.y || this.cy, 230, 34); Blobs.hop(330); },
   free() { if (this.held) { this.held = false; this.vy -= 120; } },
   top(x) {                                                // Oberkante an der Stelle x, für alles, was darauf sitzt
     let best = 1e9, y = -this.h / 2; for (let i = 0; i < this.N; i++) { const b = this.base[i], q = Math.abs(b[0] + this.cx - x); if (b[3] < -.2 && q < best) { best = q; y = b[1] - this.d[i]; } }
@@ -5343,11 +5412,12 @@ const Jelly = {
   },
   words() {                                               // die Schrift ist immer weiß und wackelt mit; ihr dunkler Rand hält sie auf jeder Farbe lesbar
     const s = $('plText').style;
-    if (Math.abs(this.cy - (this.shown || 0)) > .2) {     // die echte Taste wandert mit, der Titel macht Platz
-      this.shown = this.cy; $('bPlay').style.transform = 'translateY(' + (this.cy - this.home).toFixed(1) + 'px)';
+    if (this.gone) return; const at = this.cx - this.homeX + ' ' + this.cy + ' ' + this.a;
+    if (at !== this.shown) {     // die echte Taste wandert mit, der Titel macht Platz
+      this.shown = at; $('bPlay').style.transform = 'translate(' + (this.cx - this.homeX).toFixed(1) + 'px,' + (this.cy - this.home).toFixed(1) + 'px) rotate(' + this.a.toFixed(4) + 'rad)';
       const q = this.title; if (q) { const free = Math.max(this.cy - this.h / 2 - q.bottom, q.top + 44 - this.cy - this.h / 2); $('title').style.opacity = clamp(.05 + free / 26, .05, 1).toFixed(2); $('title').style.translate = this.cy < q.top + 8 ? '0 44px' : ''; }
     }
-    s.transform = 'translate(' + this.x.toFixed(1) + 'px,' + (this.y - this.d[0] * .3).toFixed(1) + 'px) rotate(' + this.a.toFixed(4) + 'rad) scale(' + (1 - clamp(this.vy, -200, 200) * .0003).toFixed(3) + ')';
+    s.transform = 'translate(' + this.x.toFixed(1) + 'px,' + (this.y - this.d[0] * .3).toFixed(1) + 'px) scale(' + (1 - clamp(this.vy, -200, 200) * .0003).toFixed(3) + ')';
   }
 };
 
@@ -5361,7 +5431,7 @@ class Drop {
     this.time += dt; this.awake += dt; this.fear = Math.max(0, this.fear - dt); this.joy = Math.max(0, this.joy - dt);
     this.v -= 1500 * dt; this.lift += this.v * dt; if (this.lift <= 0) { if (this.v < -90) this.sv += Math.min(9, -this.v * .018); this.lift = 0; this.v = 0; }
     this.sv += (-this.s * 260 - this.sv * 9) * dt; this.s = clamp(this.s + this.sv * dt, -.4, .5);          // 0 rund, positiv breit gedrückt
-    const p = Touch, dx = p.x - this.x, dy = p.y - (this.y - this.r - this.lift), l = Math.hypot(dx, dy) || 1, k = Math.min(1, dt * 9);
+    const p = this.eye || Touch, dx = p.x - this.x, dy = p.y - (this.y - this.r - this.lift), l = Math.hypot(dx, dy) || 1, k = Math.min(1, dt * 9);
     const goal = p.on ? [dx / l * Math.min(1, l / 60), dy / l * Math.min(1, l / 60)] : [Math.sin(this.time * .7) * .6, .2 + .3 * Math.sin(this.time * .43)];
     this.look[0] += (goal[0] - this.look[0]) * k; this.look[1] += (goal[1] - this.look[1]) * k;
     if (p.on && p.still < .1) { if (this.asleep) this.fear = .7; this.awake = 0; if (l < 60 && Math.hypot(p.vx, p.vy) > 700 && !this.lift) this.hop(260); }
@@ -5517,34 +5587,37 @@ const Gift = {
 };
 
 /* =====================================================================
-   KLECKSE  –  lebendige Farbtropfen im Startmenü
+   KLECKSE  –  lebendige Farbtropfen im Startmenü und in den Spielen
    Sie rutschen als Beule einen Strahl herunter, lösen sich unten ab und
    hüpfen los. Ein Strahl färbt sie um. Berühren sich zwei, verschmelzen
    sie zu einem größeren in der Mischfarbe. Ist einer riesig, zittert er
    und platzt: Farbe spritzt über den Bildschirm, eine Welle läuft durchs
    Becken, und ein paar winzige bleiben übrig. Im Becken schwimmen sie,
    tauschen Farbe mit dem Wasser und lösen sich mit der Zeit darin auf.
+   Jeder lebt in einer Welt (den): Sie kennt Raum, Wasser, Wände und Finger.
    ===================================================================== */
 class Blob extends Drop {
   constructor(x, y, r, p, far) {
-    super(r); this.x = x; this.y = y; this.vx = this.vy = 0; this.a = 0; this.p = p.slice(); this.area = r * r; this.depth = far ? 1 : 0; this.coming = false;
-    this.on = null; this.age = 0; this.think = far ? rand(5, 9) : rand(1.2, 3); this.wet = false; this.dip = 0; this.ground = false; this.crumb = false; this.held = null;
+    super(r); this.x = x; this.y = y; this.vx = this.vy = 0; this.a = 0; this.p = p.slice(); this.top = Math.max(...p); this.area = r * r; this.depth = far ? 1 : 0; this.coming = false;
+    this.den = Blobs; this.on = null; this.age = 0; this.think = far ? rand(5, 9) : rand(1.2, 3); this.wet = false; this.dip = 0; this.ground = false; this.crumb = false; this.held = null;
     this.oval = 0; this.ov = 0; this.sit = 0; this.tri = 0; this.tv = 0; this.lean = 0; this.meals = []; this.swell = 0; this.owed = 0; this.wait = 0; this.water = null; this.rgb = [0, 0, 0];
     this.solid = { x, y, r, vx: 0, vy: 0, ink: (c, area) => this.drink(c, area), push: f => { this.vy += f * .5; this.ov -= f * .002; } };
     this.tone();
   }
   get loose() { return !this.on && this.depth < .25; }     // greifbar: gelöst und vorne
   get R() { return this.r * (1 - .42 * this.depth); }
-  tone() { const p = this.p; paintRgb(p[0], p[1], p[2], Math.max(p[0], p[1], p[2]), this.rgb); vividRgb(this.rgb, .85); this.c = this.rgb.map((v, i) => lerp(v, [38, 22, 84][i], .55 * this.depth)); }
-  mixIn(p, k) {                                           // aus vielen Farben würde Braun: ein Klecks behält nur den reinen Farbton, auch wenn er ihn später ans Becken abgibt
-    const q = blend(this.p, p, clamp(k, 0, 1)), lo = Math.min(...q) * .9, hi = Math.max(...q); this.p = hi - lo < .12 ? q : q.map(v => (v - lo) * hi / (hi - lo)); this.tone();
+  tone() { const p = this.p; paintRgb(p[0], p[1], p[2], this.top, this.rgb); if (!this.den || !this.den.exact) vividRgb(this.rgb, .85); this.c = this.rgb.map((v, i) => lerp(v, [38, 22, 84][i], .55 * this.depth)); }
+  get dye() { const p = this.p; if (!this.den.exact) return p; const lo = Math.min(...p), hi = Math.max(...p), up = hi - lo < 1e-5 ? 1 : Math.max(1, (this.top - lo) / (hi - lo)); return p.map(v => (v - lo) * up); }      // damit seine Tropfen genauso leuchten wie er
+  mixIn(p, k, top = Math.max(...p)) {                                           // aus vielen Farben würde Braun: ein Klecks behält nur den reinen Farbton, auch wenn er ihn später ans Becken abgibt
+    k = clamp(k, 0, 1); if (this.den.exact) { this.p = this.p.map((v, i) => lerp(v, p[i], k)); this.top = lerp(this.top, top, k); this.tone(); return; }      // im Spiel zählt die echte Mischung
+    const q = blend(this.p, p, k), lo = Math.min(...q) * .9, hi = Math.max(...q); this.p = hi - lo < .12 ? q : q.map(v => (v - lo) * hi / (hi - lo)); this.top = Math.max(...this.p); this.tone();
   }
   drink(c, area) { this.mixIn(paintOf(c), area * 1.5 / (Math.PI * this.r * this.r)); this.area += area * .1; this.joy = .25; this.ov += area * .0015; }      // Dusche: nimmt die Farbe des Strahls an und wächst ein wenig
-  hop(v) { if (this.on || this.held || this === Blobs.grip) return; const l = Math.hypot(Tilt.gx, Tilt.gy) || 1, k = v / (1 + Math.max(0, this.r - 18) / 45); this.vx += -Tilt.gx / l * k + rand(-60, 60); this.vy += -Tilt.gy / l * k; this.ov += 3; this.awake = 0; }
+  hop(v) { if (this.on || this.held || this === this.den.grip) return; const l = Math.hypot(Tilt.gx, Tilt.gy) || 1, k = v / (1 + Math.max(0, this.r - 18) / 45); this.vx += -Tilt.gx / l * k + rand(-60, 60); this.vy += -Tilt.gy / l * k; this.ov += 3; this.awake = 0; }
   scare(v) { this.hop(v); this.fear = .6; }
 
   free() {                                                // löst sich vom Strahl, macht die Augen auf und hüpft los
-    this.on = null; this.age = 0; this.blink = 2; this.joy = .8; const s = this.x < 40 ? 1 : this.x > view.cw - 40 ? -1 : Math.random() < .5 ? -1 : 1; this.vx = s * rand(60, 130); this.vy = -rand(150, 260); this.ov = 4; Sound.glug(.75); Blobs.sync();
+    this.on = null; this.age = 0; this.blink = 2; this.joy = .8; const s = this.x < 40 ? 1 : this.x > this.den.w - 40 ? -1 : Math.random() < .5 ? -1 : 1; const k = this.den.leap; this.vx = s * rand(60, 130) * k; this.vy = -rand(150, 260) * k; this.ov = 4; Sound.glug(.75); this.den.sync();
   }
   ride(dt) {                                              // als Beule im Strahl
     const q = this.on, end = q.y1 - this.R * .8; this.age += dt; this.y += (120 + 90 * Math.min(1, this.age)) * dt; this.x = q.at(clamp(this.y, q.y0, q.y1)); this.blink = -.05; this.r = Math.sqrt(this.area) * clamp(.45 + this.age * .5, .45, 1);
@@ -5552,20 +5625,20 @@ class Blob extends Drop {
   }
 
   live(dt) {
-    super.step(dt); this.lift = 0; this.v = 0; this.s = 0; if (this.on) { this.ride(dt); return; }
-    this.age += dt; const p = Touch, out = [0, 0], big = Blobs.most;
-    this.r += (Math.sqrt(this.area) * (1 + .16 * Math.min(1, this.swell / 1.7)) - this.r) * Math.min(1, dt * 9); const R = this.R;
+    const D = this.den, W = D.water; this.eye = D.touch; super.step(dt); this.lift = 0; this.v = 0; this.s = 0; if (this.on) { this.ride(dt); return; }
+    this.age += dt; const p = D.touch, out = [0, 0], big = D.most;
+    this.r += (Math.sqrt(this.area) * (1 + .16 * Math.min(1, this.swell / D.nerve)) - this.r) * Math.min(1, dt * 9); const R = this.R;
     this.ov += (-this.oval * 190 - this.ov * 5.5) * dt * (30 / (14 + this.r)); this.oval = clamp(this.oval + this.ov * dt, -.3, .34); this.tv += (-this.tri * 260 - this.tv * 6) * dt * (30 / (14 + this.r)); this.tri = clamp(this.tri + this.tv * dt, -.16, .16);
     for (const m of this.meals) m.t += dt * 3.2; if (this.meals.length) this.meals = this.meals.filter(m => m.t < 1);
-    if (this.coming) { this.depth = Math.max(0, this.depth - dt * 1.5); this.tone(); if (!this.depth) { this.coming = false; Blobs.sync(); } }
+    if (this.coming) { this.depth = Math.max(0, this.depth - dt * 1.5); this.tone(); if (!this.depth) { this.coming = false; D.sync(); } }
 
-    this.dip = (Pool.at(this.x, this.y - R * .5) + Pool.at(this.x, this.y) + Pool.at(this.x, this.y + R * .6)) / 3; const wet = Math.min(1, this.dip), gx = 1000 * Tilt.gx + Tilt.px, gy = 1000 * Tilt.gy + Tilt.py;
-    if (wet > .35 && !this.wet) { if (Math.hypot(this.vx, this.vy) > 170 && this.depth < .5) { Pool.splash(this.x, Math.min(420, Math.abs(this.vy) * .7), R); Pool.spray(this.x, Pool.surface(this.x) - 3, this.p, 4, 210); Sound.glug(clamp(.7 - this.r / 90, 0, 1)); this.ov -= 3; } this.wet = true; } else if (wet < .12) this.wet = false;
+    this.dip = (D.dip(this.x, this.y - R * .5) + D.dip(this.x, this.y) + D.dip(this.x, this.y + R * .6)) / 3; const wet = Math.min(1, this.dip), gx = 1000 * Tilt.gx + Tilt.px, gy = 1000 * Tilt.gy + Tilt.py;
+    if (wet > .35 && !this.wet) { if (Math.hypot(this.vx, this.vy) > 170 && this.depth < .5) { W.splash(this.x, Math.min(420, Math.abs(this.vy) * .7), R); W.spray(this.x, W.surface(this.x) - 3, this.dye, 4, 210); Sound.glug(clamp(.7 - this.r / 90, 0, 1)); this.ov -= 3; } this.wet = true; } else if (wet < .12) this.wet = false;
 
-    if (this === Blobs.grip) {
+    if (this === D.grip) {
       this.fear = Math.max(this.fear, .1); const k = Math.min(1, dt * 22 * 20 / (10 + this.r * .55)), dx = p.x - this.x, dy = p.y - this.y;
-      this.vx = lerp(this.vx, clamp(dx * 22, -1500, 1500), .4); this.vy = lerp(this.vy, clamp(dy * 22, -1500, 1500), .4); this.x += dx * k; this.y += dy * k; this.a = lerp(this.a, clamp(this.vx * .0009, -.7, .7), .2); this.ov += Math.hypot(this.vx, this.vy) * dt * .006;
-      if (!p.down) Blobs.grip = null;
+      this.vx = lerp(this.vx, clamp(dx * 22, -1500, 1500), .4); this.vy = lerp(this.vy, clamp(dy * 22, -1500, 1500), .4); const far = Math.max(1, Math.hypot(dx, dy) * k / D.stride); this.x += dx * k / far; this.y += dy * k / far; this.a = lerp(this.a, clamp(this.vx * .0009, -.7, .7), .2); this.ov += Math.hypot(this.vx, this.vy) * dt * .006;
+      if (!p.down) D.grip = null;
     } else if (this.held) { this.vx = lerp(this.vx, (this.held[0] - this.x) * 14, .3); this.vy = lerp(this.vy, (this.held[1] - this.y) * 14, .3); this.x += this.vx * dt; this.y += this.vy * dt; }
     else {
       this.vx += (gx - gx * 2 * wet) * dt; this.vy += (gy - gy * 2 * wet) * dt;                      // Auftrieb: die Hälfte schaut heraus
@@ -5577,33 +5650,32 @@ class Blob extends Drop {
       this.x += nx * d; this.y += ny * d; if (ny * Tilt.gy + nx * Tilt.gx < -.4) this.ground = true; const m = (this.vx - mvx) * nx + (this.vy - mvy) * ny; if (m >= 0) return 0;
       const tx = this.vx - mvx - nx * m, ty = this.vy - mvy - ny * m, rub = Math.exp(-6 * dt), e = m < -90 ? -.36 * m : 0; this.vx = mvx + tx * rub + nx * e; this.vy = mvy + ty * rub + ny * e; if (m < -60) { this.ov += clamp(m * .012, -7, 0) * (Math.abs(ny) > .5 ? 1 : -1); this.tv += rand(-1, 1) * m * .004; } return -m;
     };
-    if (this.depth < .1) for (const b of Fluid.solids) {
-      if (b === this.solid || b.ink && b !== Jelly.solid || b === Jelly.solid && Jelly.gone) continue;
-      const d = Fluid.gap(b, this.x, this.y, out) - flat; if (d >= 0) continue; const bang = hit(out[0], out[1], -d, b.vx || 0, b.vy || 0); if (b === Jelly.solid && this.ground && this.area < 1600) this.vx += (this.x < b.x ? -1 : 1) * 330 * dt;      // rutscht zur Kante, damit sich die Farbe nicht hinter ihm staut
+    if (this.depth < .1) for (const b of D.walls) {
+      const d = Fluid.gap(b, this.x, this.y, out) - flat; if (d >= 0) continue; const bang = hit(out[0], out[1], -d, b.vx || 0, b.vy || 0); if (b.load && out[1] < -.3 && this !== D.grip) b.load(this.area, this.x); if (b.slip && this.ground && this.area < 1600) this.vx += (this.x < b.x ? -1 : 1) * 330 * dt;      // rutscht zur Kante, damit sich die Farbe nicht hinter ihm staut
       if (bang > 60 && b.push) b.push(Math.min(60, bang * .1) * -out[1] * Math.min(2, R / 20), this.x);
     }
-    if (this.x < flat) hit(1, 0, flat - this.x, 0, 0); else if (this.x > view.cw - flat) hit(-1, 0, this.x - view.cw + flat, 0, 0);
-    if (this.y > view.ch - flat) hit(0, -1, this.y - view.ch + flat, 0, 0); else if (this.y < R + 2 && (Tilt.gy < 0 || this.wet || this.vy < -900)) hit(0, 1, R + 2 - this.y, 0, 0);
-    if (this === Blobs.grip) this.ground = false; this.sit += ((this.ground ? 1 : 0) - this.sit) * Math.min(1, dt * 14);
+    if (this.x < flat) hit(1, 0, flat - this.x, 0, 0); else if (this.x > D.w - flat) hit(-1, 0, this.x - D.w + flat, 0, 0);
+    if (this.y > D.h - flat) hit(0, -1, this.y - D.h + flat, 0, 0); else if (this.y < R + 2 && (Tilt.gy < 0 || this.wet || this.vy < -900)) hit(0, 1, R + 2 - this.y, 0, 0);
+    if (this === D.grip) this.ground = false; this.sit += ((this.ground ? 1 : 0) - this.sit) * Math.min(1, dt * 14);
     let turn = Math.atan2(-Tilt.gx, Tilt.gy) + clamp(this.vx * .0006, -.5, .5) - this.a; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); this.a += turn * Math.min(1, dt * 7); this.lean += (clamp(-this.vx * .0012, -.6, .6) - this.lean) * Math.min(1, dt * 6);
     Object.assign(this.solid, { x: this.x, y: this.y, r: R * .92, vx: this.vx, vy: this.vy });
-    if (this.area >= big * big || this.swell) { if (!this.swell) Sound.tone(90, 210, 1.6, .1, 'triangle'); this.swell += dt; this.fear = Math.max(this.fear, .2); this.ov += rand(-1, 1) * this.swell * 60 * dt; if (this.swell > 1.7) Blobs.boom(this); }
-    else if (this.crumb && this.age > 12) { if (Blobs.list.length > Blobs.MOST) Blobs.melt(this); else this.crumb = false; }
+    if (this.area >= big * big || this.swell) { if (!this.swell) Sound.tone(90, 210, 1.6, .1, 'triangle'); this.swell += dt; this.fear = Math.max(this.fear, .2); this.ov += rand(-1, 1) * this.swell * 60 * dt; if (this.swell > D.nerve) D.boom(this); }
+    else if (this.crumb && this.age > 12) { if (D.list.length > D.MOST) D.melt(this); else this.crumb = false; }
   }
 
   mind(dt) {                                              // hüpft herum, am liebsten zu einem anderen
-    if ((this.think -= dt) > 0 || this.swell) return; this.think = rand(2.4, 5.5) * (1 + this.r / 70);
+    if ((this.think -= dt * this.den.mood) > 0 || this.swell) return; this.think = rand(2.4, 5.5) * (1 + this.r / 70);
     if (this.depth > .5) { this.coming = true; this.vy = -430; this.ov = 3; this.joy = 1; Sound.glug(.9); return; }      // aus dem Hintergrund nach vorn
-    const q = Blobs.near(this), k = q && Math.random() < .75 ? Math.sign(q.x - this.x) || 1 : Math.random() < .5 ? -1 : 1, heavy = 1 + Math.max(0, this.r - 16) / 40;
+    const q = this.den.near(this), k = q && Math.random() < .75 ? Math.sign(q.x - this.x) || 1 : Math.random() < .5 ? -1 : 1, heavy = (1 + Math.max(0, this.r - 16) / 40) / this.den.leap;
     if (this.ground) { this.vx += k * rand(60, 150) / heavy; this.vy -= rand(180, 330) / heavy; this.ov = 3.4; if (this.r < 22) Sound.glug(.85); } else if (this.wet) { this.vx += k * rand(60, 120) / heavy; this.vy -= 50; this.ov += 1.5; }
   }
   soak(dt, wet) {                                         // im Wasser: Farbe hin und her, und langsam löst er sich auf
-    if (wet < .2 || this.depth > .5) return;
-    if ((this.wait -= dt) <= 0) { this.wait = .35; this.water = Blobs.water(this.x, this.y + this.r * .5, this.r + 16); }
+    const D = this.den, W = D.water; if (wet < .2 || this.depth > .5) return;
+    if ((this.wait -= dt) <= 0) { this.wait = .35; this.water = D.taste(this.x, this.y + this.r * .5, this.r + 16); }
     if (this.water) this.mixIn(this.water, dt * .012 * wet);
-    const lost = (3.4 + this.area * .0028) * wet * dt; this.area -= lost; this.owed += lost * Math.PI;
-    for (; this.owed >= Pool.area; this.owed -= Pool.area) Pool.add1(this.x + rand(-.6, .6) * this.r, this.y + this.r * rand(.3, .9), this.vx * .4 + rand(-14, 14), rand(5, 50), this.p);
-    if (this.area < 38) Blobs.melt(this);
+    const lost = (3.4 + this.area * .0028) * wet * dt * D.melts; this.area -= lost; this.owed += lost * Math.PI;
+    for (; this.owed >= W.area; this.owed -= W.area) W.add1(this.x + rand(-.6, .6) * this.r, this.y + this.r * rand(.3, .9), this.vx * .4 + rand(-14, 14), rand(5, 50), this.dye);
+    if (this.area < 38) D.melt(this);
   }
 
   /* ---- Bild ---- */
@@ -5615,7 +5687,7 @@ class Blob extends Drop {
     c.beginPath(); let p = at(0), q = at(N - 1); c.moveTo((p[0] + q[0]) / 2, (p[1] + q[1]) / 2); for (let i = 0; i < N; i++) { const n = at(i + 1); c.quadraticCurveTo(p[0], p[1], (p[0] + n[0]) / 2, (p[1] + n[1]) / 2); p = n; } c.closePath();
   }
   show(c) {
-    const r = this.R, css = q => 'rgb(' + q.map(Math.round).join() + ')', j = Math.min(1, this.swell / 1.7) * r * .06;
+    const r = this.R, css = q => 'rgb(' + q.map(Math.round).join() + ')', j = Prefs.calm ? 0 : Math.min(1, this.swell / this.den.nerve) * r * .06;
     c.save(); c.translate(this.x + rand(-j, j), this.y + rand(-j, j));
     for (const m of this.meals) {                         // was er gerade schluckt, hängt noch an ihm
       const k = m.t * m.t, x = m.x * (1 - k), y = m.y * (1 - k), q = m.r * (1 - k * .6), l = Math.hypot(x, y) || 1, nx = -y / l, ny = x / l, a = Math.min(r, q) * (.55 + .4 * m.t), g = c.createLinearGradient(0, 0, x, y); g.addColorStop(.3, css(this.c)); g.addColorStop(1, css(m.c)); c.fillStyle = g;
@@ -5629,62 +5701,65 @@ class Blob extends Drop {
   }
 }
 
-const Blobs = {
-  MOST: 3, list: [], grip: null, next: 2.2, splats: [], ring: null,
-  get most() { return clamp(Math.min(view.cw, view.ch) * .125, 40, 60); },              // so groß wird der Riese, bevor er platzt
-  reset() { for (const b of this.list) if (b.on) { b.on = null; b.age = 0; b.r = Math.sqrt(b.area); } for (const b of this.list) { b.x = clamp(b.x, b.r, view.cw - b.r); b.y = Math.min(b.y, view.ch - b.r); } this.grip = null; this.sync(); },
-  still() {                                               // „Weniger Bewegung“: einer sitzt ruhig auf dem Knopf
-    const b = new Blob(Jelly.cx + Jelly.w * .27, 0, 17, paintOf(2)); b.y = Jelly.top(b.x) - 15; b.ground = true; this.list = [b]; this.splats = []; this.ring = null; this.grip = null; this.sync();
-  },
-  sync() { Ramps.sync(); },
-  get solids() { return this.list.filter(b => b.loose).map(b => b.solid); },
-  add(b) { this.list.push(b); this.sync(); return b; },
-  remove(b) { this.list = this.list.filter(q => q !== b); if (this.grip === b) this.grip = null; this.sync(); },
-  at(x, y) { let best = null, near = 1e9; for (const b of this.list) if (b.loose) { const d = Math.hypot(x - b.x, y - b.y) - b.R; if (d < 14 && d < near) { near = d; best = b; } } return best; },
-  near(b) { let best = null, l = 1e9; for (const q of this.list) if (q !== b && q.loose) { const d = Math.hypot(q.x - b.x, q.y - b.y); if (d < l) { l = d; best = q; } } return best; },
-  hop(v) { for (const b of this.list) if (b.loose && !b.wet) b.scare(v); },
-  water(x, y, R) { let n = 0, a = 0, e = 0, d = 0; for (let i = 0; i < Pool.n; i++) { const dx = Pool.x[i] - x, dy = Pool.y[i] - y; if (dx * dx + dy * dy < R * R) { a += Pool.r[i]; e += Pool.ye[i]; d += Pool.b[i]; n++; } } return n > 3 ? [a / n, e / n, d / n] : null; },      // Farbe des Wassers an dieser Stelle
+/* Eine Welt voller Kleckse. Die Maße gelten in ihren eigenen Einheiten. */
+class Flock {
+  constructor() { this.MOST = 3; this.nerve = 1.7; this.stride = 1e9; this.mood = 1; this.leap = 1; this.push = 1; this.exact = false; this.melts = 1; this.list = []; this.grip = null; this.splats = []; this.ring = null; this.octo = null; }
+  // was eine Welt wissen muss: w, h, water (Tank), walls, touch, most (so groß wird der Riese), dazu für den Oktopus seat, jets, held
+  get seat() { return null; }
+  get jets() { return []; }
+  get held() { return null; }
+  sync() {}
+  dip(x, y) { return this.water.at(x, y); }               // wie nass ist es hier
+  spill(x, y, vx, vy, p) { this.water.add1(x, y, vx, vy, p); }      // ein Tropfen fliegt durch die Luft
+  get room() { return 150; }                              // so viele Tropfen passen noch in die Luft
+  add(b) { b.den = this; b.tone(); this.list.push(b); this.sync(); return b; }
+  remove(b) { this.list = this.list.filter(q => q !== b); if (this.grip === b) this.grip = null; this.sync(); }
+  at(x, y) { let best = null, near = 1e9; for (const b of this.list) if (b.loose) { const d = Math.hypot(x - b.x, y - b.y) - b.R; if (d < 14 && d < near) { near = d; best = b; } } return best; }
+  near(b) { let best = null, l = 1e9; for (const q of this.list) if (q !== b && q.loose) { const d = Math.hypot(q.x - b.x, q.y - b.y); if (d < l) { l = d; best = q; } } return best; }
+  hop(v) { for (const b of this.list) if (b.loose && !b.wet) b.scare(v); }
+  taste(x, y, R) { const W = this.water; let n = 0, a = 0, e = 0, d = 0; for (let i = 0; i < W.n; i++) { const dx = W.x[i] - x, dy = W.y[i] - y; if (dx * dx + dy * dy < R * R) { a += W.r[i]; e += W.ye[i]; d += W.b[i]; n++; } } return n > 3 ? [a / n, e / n, d / n] : null; }      // Farbe des Wassers an dieser Stelle
+  get movers() { return [...(this.octo ? this.octo.movers : []), ...this.list.filter(b => b.wet && b.loose && Math.hypot(b.vx, b.vy) > 45).map(b => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, r: b.R + 9, k: .3 }))]; }      // nehmen Wasser mit
 
-  birth() {
-    const far = Math.random() < .35, list = (far ? Acts.back : [...Acts.rain, ...Acts.front]).filter(q => q.on && q.landed && (q.left === undefined || q.left > 1) && !this.list.some(b => b.on === q)); if (!list.length) return false;
-    const q = list[Math.random() * list.length | 0], b = new Blob(q.x, q.y0, rand(17, 23), paintOf(q.c), far); b.on = q; if (q.left !== undefined) q.left = Math.max(q.left, 3); this.add(b); return true;
-  },
   step(dt) {
-    if (this.list.filter(b => !b.crumb).length < this.MOST && (this.next -= dt) <= 0) this.next = this.birth() ? rand(7, 14) : .6;
     for (const b of this.list.slice()) b.live(dt);
     for (const a of this.list) if (a.loose && a.age > (a.crumb ? 1.6 : .45)) for (const b of this.list) if (b !== a && b.loose && b.age > (b.crumb ? 1.6 : .45) && a.area >= b.area && Math.hypot(a.x - b.x, a.y - b.y) < (a.r + b.r) * .95) { this.fuse(a, b); return; }
+  }
+  fade(dt) {
     for (const s of this.splats) { s.t += dt; s.y += (6 + s.r * .5) * dt * clamp(s.t - .3, 0, 1); } if (this.splats.length) this.splats = this.splats.filter(s => s.t < s.life);
     if (this.ring && (this.ring.t += dt) > .5) this.ring = null;
-  },
+  }
   fuse(a, b) {                                            // der größere schluckt den kleineren
-    const k = b.area / (a.area + b.area); a.meals.push({ x: b.x - a.x, y: b.y - a.y, r: b.r, c: b.c.slice(), t: 0 }); a.mixIn(b.p, k); a.area += b.area; a.vx = lerp(a.vx, b.vx, k); a.vy = lerp(a.vy, b.vy, k); a.ov += Math.abs(b.y - a.y) > Math.abs(b.x - a.x) ? 4 : -4; a.tv += 2; a.joy = 1.1; a.crumb = a.crumb && b.crumb; a.awake = 0;
+    const k = b.area / (a.area + b.area); a.meals.push({ x: b.x - a.x, y: b.y - a.y, r: b.r, c: b.c.slice(), t: 0 }); a.mixIn(b.p, k, b.top); a.area += b.area; a.vx = lerp(a.vx, b.vx, k); a.vy = lerp(a.vy, b.vy, k); a.ov += Math.abs(b.y - a.y) > Math.abs(b.x - a.x) ? 4 : -4; a.tv += 2; a.joy = 1.1; a.crumb = a.crumb && b.crumb; a.awake = 0;
     if (this.grip === b) this.grip = a; this.remove(b); Sound.glug(clamp(.55 - a.r / 100, 0, 1)); Sound.tone(300, 620, .16, .1);
-  },
+  }
   melt(b) {                                               // geht im Becken auf oder zerfällt zu Tropfen
-    const n = Math.max(2, Math.round(b.area * Math.PI / Pool.area)); for (let i = 0; i < n; i++) if (b.wet) Pool.add1(b.x + rand(-1, 1) * b.r, b.y + rand(-1, 1) * b.r, rand(-30, 30), rand(-20, 40), b.p); else Fluid.add(b.x + rand(-1, 1) * b.r, b.y + rand(-1, 1) * b.r, rand(-60, 60), rand(-120, 0), b.p);
-    this.remove(b); Sound.glug(1);
-  },
+    const n = Math.max(2, Math.round(b.area * Math.PI / this.water.area)); for (let i = 0; i < n; i++) if (b.wet) this.water.add1(b.x + rand(-1, 1) * b.r, b.y + rand(-1, 1) * b.r, rand(-30, 30), rand(-20, 40), b.dye); else this.spill(b.x + rand(-1, 1) * b.r, b.y + rand(-1, 1) * b.r, rand(-60, 60), rand(-120, 0), b.dye);
+    this.remove(b); Sound.glug(1); if (this.octo && b.wet) this.octo.joy = 1.2;
+  }
   rim() {                                                 // Umriss eines Farbkleckses: runde Mitte, verschieden lange Arme mit dicken Enden
-    const arms = Array.from({ length: 7 + Math.random() * 4 | 0 }, (_, i, a) => [(i + rand(-.3, .3)) / 9 * Math.PI * 2, rand(.08, .75) * (Math.random() < .5 ? .5 : 1), rand(.13, .2)]);
+    const arms = Array.from({ length: 7 + Math.random() * 4 | 0 }, (_, i) => [(i + rand(-.3, .3)) / 9 * Math.PI * 2, rand(.08, .75) * (Math.random() < .5 ? .5 : 1), rand(.13, .2)]);
     return { pts: Array.from({ length: 60 }, (_, i) => { const t = i / 60 * Math.PI * 2; let k = .8; for (const [at, long, wide] of arms) { const d = Math.atan2(Math.sin(t - at), Math.cos(t - at)); k += long * Math.exp(-((d / wide) ** 2)); } return [Math.cos(t) * k, Math.sin(t) * k]; }), drops: arms.filter(a => a[1] > .3).map(([t, long]) => [Math.cos(t) * (.8 + long * .93), Math.sin(t) * (.8 + long * .93), rand(.12, .19)]) };
-  },
-  boom(b) {
-    this.remove(b); const { x, y, p } = b, R = b.r, all = Math.PI * b.area, wet = b.wet; Sound.boom();
-    const n = Math.min(150, Fluid.cap - Fluid.n); for (let i = 0; i < n; i++) { const a = i * 2.4, d = R * Math.sqrt(i / n), v = rand(.35, 1) * 760; Fluid.add(x + Math.cos(a) * d, y + Math.sin(a) * d, Math.cos(a) * v, Math.sin(a) * v - 180, p); }
-    if (wet) for (let i = 0, m = all * .6 / Pool.area; i < m; i++) { const a = rand(0, 6.3), d = R * Math.sqrt(Math.random()); Pool.add1(x + Math.cos(a) * d, y + Math.sin(a) * d, Math.cos(a) * 500, Math.sin(a) * 500, p); }
-    for (let i = 0; i < Pool.n; i++) { const dx = Pool.x[i] - x, dy = Pool.y[i] - y, d = Math.hypot(dx, dy) + 1, k = 620 * Math.exp(-((d / (R * 3.2)) ** 2)); if (k > 5) { Pool.vx[i] += dx / d * k; Pool.vy[i] += dy / d * k; if (wet && d < R * 2) { Pool.r[i] = lerp(Pool.r[i], p[0], .7); Pool.ye[i] = lerp(Pool.ye[i], p[1], .7); Pool.b[i] = lerp(Pool.b[i], p[2], .7); } } } Pool.calm = 0; Pool.splash(x, 520, R * 1.6);
-    for (let i = 0; i < 9; i++) { const a = i * .7 + rand(-.3, .3), d = i < 2 ? rand(0, R) : rand(R, Math.min(view.cw, view.ch) * .48), r = rand(9, i < 3 ? 34 : 22); this.splats.push({ x: clamp(x + Math.cos(a) * d, 0, view.cw), y: clamp(y + Math.sin(a) * d - 20, 0, view.ch), r, c: b.c.slice(), t: -d / 1500, life: rand(2.6, 4.4), rim: this.rim() }); }
-    this.ring = { x, y, r: R, c: b.c.slice(), t: 0 };
-    for (const q of this.list) if (q.loose) { const dx = q.x - x, dy = q.y - y, d = Math.hypot(dx, dy) + 1, k = 520 * Math.exp(-d / 220); q.vx += dx / d * k; q.vy += dy / d * k - k * .5; q.fear = 1.4; }
-    if (Jelly.solid && !Jelly.gone) { const d = Math.hypot(Jelly.cx - x, Jelly.cy - y), k = Math.exp(-d / 260); Jelly.vx += Math.sign(Jelly.cx - x || 1) * 300 * k; Jelly.fy += 200 * k * Math.sign(Jelly.cy - y || 1); Jelly.poke(clamp(x, Jelly.cx - Jelly.w / 2, Jelly.cx + Jelly.w / 2), y < Jelly.cy ? Jelly.cy - Jelly.h / 2 : Jelly.cy + Jelly.h / 2, 380 * k, 40); }
-    for (let i = 0; i < 3; i++) { const q = new Blob(x + (i - 1) * 14, y - 6, rand(7, 9), p); q.crumb = true; q.vx = (i - 1) * rand(160, 280); q.vy = -rand(330, 520); q.fear = .8; q.think = rand(2, 5); this.add(q); }
-    this.next = Math.max(this.next, 6); Tinto.fright(x, y);
-  },
+  }
+  boom(b, crumbs = 3) {
+    this.remove(b); const { x, y } = b, p = b.dye, R = b.r, all = Math.PI * b.area, wet = b.wet, W = this.water; Sound.boom();
+    const n = Math.min(150, this.room); for (let i = 0; i < n; i++) { const a = i * 2.4, d = R * Math.sqrt(i / n), v = rand(.35, 1) * 760; this.spill(x + Math.cos(a) * d, y + Math.sin(a) * d, Math.cos(a) * v, Math.sin(a) * v - 180, p); }
+    if (wet) for (let i = 0, m = all * .6 / W.area; i < m; i++) { const a = rand(0, 6.3), d = R * Math.sqrt(Math.random()); W.add1(x + Math.cos(a) * d, y + Math.sin(a) * d, Math.cos(a) * 500, Math.sin(a) * 500, p); }
+    for (let i = 0; i < W.n; i++) { const dx = W.x[i] - x, dy = W.y[i] - y, d = Math.hypot(dx, dy) + 1, k = 620 * Math.exp(-((d / (R * 3.2)) ** 2)); if (k > 5) { W.vx[i] += dx / d * k; W.vy[i] += dy / d * k; if (wet && d < R * 2) { W.r[i] = lerp(W.r[i], p[0], .7); W.ye[i] = lerp(W.ye[i], p[1], .7); W.b[i] = lerp(W.b[i], p[2], .7); } } } W.calm = 0; W.splash(x, 520, R * 1.6);
+    if (!Prefs.calm) for (let i = 0; i < 9; i++) { const a = i * .7 + rand(-.3, .3), d = i < 2 ? rand(0, R) : rand(R, Math.min(this.w, this.h) * .48), r = rand(9, i < 3 ? 34 : 22); this.splats.push({ x: clamp(x + Math.cos(a) * d, 0, this.w), y: clamp(y + Math.sin(a) * d - 20, 0, this.h), r, c: b.c.slice(), t: -d / 1500, life: rand(2.6, 4.4), rim: this.rim() }); }
+    if (!Prefs.calm) this.ring = { x, y, r: R, c: b.c.slice(), t: 0 };
+    for (const q of this.list) if (q.loose) { const dx = q.x - x, dy = q.y - y, d = Math.hypot(dx, dy) + 1, k = 520 * this.push * Math.exp(-d / 220); q.vx += dx / d * k; q.vy += dy / d * k - k * .5; q.fear = 1.4; }
+    const J = this.seat; if (J) { const d = Math.hypot(J.cx - x, J.cy - y), k = Math.exp(-d / 260); J.vx += Math.sign(J.cx - x || 1) * 300 * k; J.fy += 200 * k * Math.sign(J.cy - y || 1); J.poke(clamp(x, J.cx - J.w / 2, J.cx + J.w / 2), y < J.cy ? J.cy - J.h / 2 : J.cy + J.h / 2, 380 * k, 40); }
+    for (let i = 0; i < crumbs; i++) { const q = new Blob(x + (i - 1) * 14, y - 6, rand(7, 9), b.p); q.top = b.top; q.tone(); q.crumb = true; q.vx = (i - 1) * rand(160, 280); q.vy = -rand(330, 520); q.fear = .8; q.think = rand(2, 5); this.add(q); }
+    if (this.octo) this.octo.fright(x, y);
+  }
 
-  far(c) { for (const b of this.list) if (b.depth > .3 && !b.on) b.show(c); },
-  under(c) { for (const b of this.list) if (b.wet && b.depth <= .3 && !b.on) b.show(c); },
-  over(c) { for (const b of this.list) if (b.on ? b.depth < .5 : !b.wet && b.depth <= .3) b.show(c); },
-  riders(c) { for (const b of this.list) if (b.on && b.depth >= .5) b.show(c); },
+  far(c) { for (const b of this.list) if (b.depth > .3 && !b.on) b.show(c); }
+  under(c) { for (const b of this.list) if (b.wet && b.depth <= .3 && !b.on) b.show(c); }
+  over(c) { for (const b of this.list) if (b.on ? b.depth < .5 : !b.wet && b.depth <= .3) b.show(c); }
+  riders(c) { for (const b of this.list) if (b.on && b.depth >= .5) b.show(c); }
+  bathe(c, look) {                                        // Oktopus und Kleckse im Wasser, darüber ein dünner Schleier davon
+    if (this.octo) this.octo.show(c); this.under(c); this.water.veil(c, .24, [...(this.octo ? this.octo.spot() : []), ...this.list.filter(b => b.wet && !b.on && b.depth <= .3).map(b => [b.x, b.y, b.r * 1.6])]);
+  }
   mess(c) {                                               // Druckwelle und Kleckse auf der Scheibe
     const q = this.ring, css = (k, a) => 'rgba(' + k.map(Math.round).join() + ',' + a.toFixed(3) + ')'; if (q) { const k = q.t / .5; c.strokeStyle = 'rgba(255,255,255,' + (.7 * (1 - k)).toFixed(3) + ')'; c.lineWidth = 14 * (1 - k) + 1; c.beginPath(); c.arc(q.x, q.y, q.r + 210 * (1 - (1 - k) ** 3), 0, 7); c.stroke(); }
     for (const s of this.splats) {
@@ -5694,89 +5769,120 @@ const Blobs = {
       c.fillStyle = css([255, 255, 255], .5 * fade); c.beginPath(); c.ellipse(-r * .28, -r * .3, r * .2, r * .11, -.7, 0, 7); c.fill(); c.restore();
     }
   }
-};
+}
+
+/* Die Kleckse im Startmenü: Sie kommen aus den Strahlen und schwimmen im Becken. */
+const Blobs = new (class extends Flock {
+  constructor() { super(); this.next = 2.2; }
+  get w() { return view.cw; }
+  get h() { return view.ch; }
+  get water() { return Pool; }
+  get touch() { return Touch; }
+  get walls() { return Fluid.solids.filter(b => b === Jelly.solid ? !Jelly.gone : !b.ink); }
+  get seat() { return Jelly.solid && !Jelly.gone ? Jelly : null; }
+  get jets() { return [...Acts.back, ...Acts.rain]; }
+  get held() { return Menu.held; }
+  get room() { return Fluid.cap - Fluid.n; }
+  get deep() { return Pool.level > 84; }
+  get most() { return clamp(Math.min(view.cw, view.ch) * .125, 40, 60); }              // so groß wird der Riese, bevor er platzt
+  get solids() { return this.list.filter(b => b.loose).map(b => b.solid); }
+  spill(x, y, vx, vy, p) { Fluid.add(x, y, vx, vy, p); }
+  sync() { Ramps.sync(); }
+  reset() { for (const b of this.list) if (b.on) { b.on = null; b.age = 0; b.r = Math.sqrt(b.area); } for (const b of this.list) { b.x = clamp(b.x, b.r, view.cw - b.r); b.y = Math.min(b.y, view.ch - b.r); } this.grip = null; this.sync(); }
+  still() {                                               // „Weniger Bewegung“: einer sitzt ruhig auf dem Knopf
+    const b = new Blob(Jelly.cx + Jelly.w * .27, 0, 17, paintOf(2)); b.y = Jelly.top(b.x) - 15; b.ground = true; this.list = []; this.splats = []; this.ring = null; this.grip = null; this.add(b);
+  }
+  birth() {
+    const far = Math.random() < .35, list = (far ? Acts.back : [...Acts.rain, ...Acts.front]).filter(q => q.on && q.landed && (q.left === undefined || q.left > 1) && !this.list.some(b => b.on === q)); if (!list.length) return false;
+    const q = list[Math.random() * list.length | 0], b = new Blob(q.x, q.y0, rand(17, 23), paintOf(q.c), far); b.on = q; if (q.left !== undefined) q.left = Math.max(q.left, 3); this.add(b); return true;
+  }
+  step(dt) {
+    if (this.list.filter(b => !b.crumb).length < this.MOST && (this.next -= dt) <= 0) this.next = this.birth() ? rand(7, 14) : .6;
+    super.step(dt); this.fade(dt);
+  }
+  boom(b, crumbs) { super.boom(b, crumbs); this.next = Math.max(this.next, 6); }
+})();
 
 /* =====================================================================
-   TINTO  –  der Oktopus im Becken
+   OKTOPUS  –  er wohnt im Wasser. Der im Startmenü heißt Tinto.
    Meistens schauen nur seine Augen aus dem Wasser. Er nimmt langsam
    dessen Farbe an, greift nach Strahlen, rührt um, hält sich am Knopf
    fest und wirft Kleckse einander zu. Zittert ein Riese, taucht er weg.
-   Erschrickt er, spritzt er Tinte in seiner Farbe.
+   Erschrickt er, spritzt er Tinte in seiner Farbe. Seine Welt (den) ist dieselbe wie die der Kleckse (blobs.js).
    ===================================================================== */
-const Tinto = Object.assign(new Drop(28), {
-  LEGS: 6, JOINTS: 8, home: false, p: null, rgb: [155, 92, 255], vx: 0, vy: 0, a: 0, gx: 0, gy: 0, act: 'peek', left: 3, prey: null, jet: null, clock: 0, arms: [], movers: [], sample: 0, inked: 0, puff: 0,
+class Octo extends Drop {
+  constructor(den) { super(28); Object.assign(this, { LEGS: 6, JOINTS: 8, den, home: false, p: null, rgb: [155, 92, 255], vx: 0, vy: 0, a: 0, gx: 0, gy: 0, act: 'peek', left: 3, prey: null, jet: null, clock: 0, arms: [], movers: [], sample: 0, inked: 0 }); den.octo = this; }
 
-  hop(v) { if (this.home && this.act !== 'hide') this.vy -= v * .3; },
-  over(x, y) { return this.home && Math.hypot(x - this.x, y - this.y) < this.r * 1.35; },
-  deep() { return Pool.level > 84; },
+  hop(v) { if (this.home && this.act !== 'hide') this.vy -= v * .3; }
+  over(x, y) { return this.home && Math.hypot(x - this.x, y - this.y) < this.r * 1.35; }
   enter() {                                               // taucht auf, sobald genug Wasser da ist
-    this.r = clamp(Math.min(view.cw, view.ch) * .075, 23, 34); this.home = true; this.x = rand(.2, .8) * view.cw; this.y = view.ch + this.r * 3; this.vx = this.vy = 0; this.act = 'peek'; this.left = 4; this.gx = this.x; if (!this.p) this.p = paintOf('#9b5cff');
+    this.r = clamp(Math.min(this.den.w, this.den.h) * .075, 23, 34); this.home = true; this.x = rand(.2, .8) * this.den.w; this.y = this.den.h + this.r * 3; this.vx = this.vy = 0; this.act = 'peek'; this.left = 4; this.gx = this.x; if (!this.p) this.p = paintOf('#9b5cff');
     this.arms = Array.from({ length: this.LEGS }, (_, i) => ({ side: (i - (this.LEGS - 1) / 2) / (this.LEGS / 2), goal: null, pts: Array.from({ length: this.JOINTS }, (_, k) => [this.x, this.y + k * 4, this.x, this.y + k * 4]) }));
-  },
+  }
   still() {                                               // „Weniger Bewegung“: er sitzt ruhig im Wasser und schaut heraus
-    this.leave(); if (!this.deep() || Tilt.gy < .5) return; this.enter(); this.x = view.cw * .2; this.y = Pool.surface(this.x) + this.r * .2; this.fear = this.joy = 0; this.look = [.3, 0]; this.blink = 2; this.tone(); for (const a of this.arms) a.pts = a.pts.map((_, k) => { const x = this.x + a.side * this.r * (.74 + k * .16), y = this.y + this.r * (.6 + k * .3); return [x, y, x, y]; }); for (let i = 0; i < 40; i++) this.swimArms(1 / 60, this.y);
-  },
-  drop() { if (this.prey) this.prey.held = null; this.prey = null; this.jet = null; for (const a of this.arms) a.goal = null; },
-  leave() { this.drop(); this.home = false; this.movers = []; },
+    this.leave(); if (!this.den.deep || Tilt.gy < .5) return; this.enter(); this.x = this.den.w * .2; this.y = this.den.water.surface(this.x) + this.r * .2; this.fear = this.joy = 0; this.look = [.3, 0]; this.blink = 2; this.tone(); for (const a of this.arms) a.pts = a.pts.map((_, k) => { const x = this.x + a.side * this.r * (.74 + k * .16), y = this.y + this.r * (.6 + k * .3); return [x, y, x, y]; }); for (let i = 0; i < 40; i++) this.swimArms(1 / 60, this.y);
+  }
+  drop() { if (this.prey) this.prey.held = null; this.prey = null; this.jet = null; for (const a of this.arms) a.goal = null; }
+  leave() { this.drop(); this.home = false; this.movers = []; }
   fright(x, y) {                                          // Schreck: Tinte und weg
-    if (!this.home) return; const d = Math.hypot(this.x - x, this.y - y); this.drop(); this.fear = 1.8; if (d < 330) this.ink(); this.vx += Math.sign(this.x - x || 1) * 260; this.act = 'dive'; this.left = rand(2.5, 4); this.gx = clamp(this.x + Math.sign(this.x - x || 1) * 160, this.r, view.cw - this.r);
-  },
-  poke() { Sound.glug(.2); this.fright(this.x + rand(-1, 1), this.y - 30); },
+    if (!this.home) return; const d = Math.hypot(this.x - x, this.y - y); this.drop(); this.fear = 1.8; if (d < 330) this.ink(); this.vx += Math.sign(this.x - x || 1) * 260; this.act = 'dive'; this.left = rand(2.5, 4); this.gx = clamp(this.x + Math.sign(this.x - x || 1) * 160, this.r, this.den.w - this.r);
+  }
+  poke() { Sound.glug(.2); this.fright(this.x + rand(-1, 1), this.y - 30); }
   ink() {
     if (this.inked > 0) return; this.inked = 1.6; const p = this.p, dark = p.map(v => Math.min(1, v * .9 + .1));
-    for (let i = 0; i < 26; i++) { const a = rand(0, 6.3), v = rand(40, 260); Pool.add1(this.x + Math.cos(a) * this.r * .7, Math.max(this.y, Pool.surface(this.x) + 4) + Math.sin(a) * this.r * .7, Math.cos(a) * v, Math.sin(a) * v, i % 3 ? p : dark); } Sound.tone(260, 90, .22, .14);
-  },
+    for (let i = 0; i < 26; i++) { const a = rand(0, 6.3), v = rand(40, 260); this.den.water.add1(this.x + Math.cos(a) * this.r * .7, Math.max(this.y, this.den.water.surface(this.x) + 4) + Math.sin(a) * this.r * .7, Math.cos(a) * v, Math.sin(a) * v, i % 3 ? p : dark); } Sound.tone(260, 90, .22, .14);
+  }
 
   choose() {                                              // was als Nächstes?
-    this.drop(); const s = Pool.surface(this.x), r = this.r, b = Jelly, dice = Math.random(), reach = r * 6;
-    const jets = [...Acts.back, ...Acts.rain].filter(q => q.on && !q.solid && q.landed && q !== Menu.held && (q.left === undefined || q.left > 1.5) && Math.abs(q.foot - this.x) < reach * 1.6), prey = Blobs.list.filter(q => q.loose && !q.held && q !== Blobs.grip && !q.swell && Math.abs(q.x - this.x) < reach && Math.abs(q.y - s) < r * 3.4 && q.r < r * 1.3);
+    this.drop(); const D = this.den, s = D.water.surface(this.x), r = this.r, b = D.seat, dice = Math.random(), reach = r * 6;
+    const jets = D.jets.filter(q => q.on && !q.solid && q.landed && q !== D.held && (q.left === undefined || q.left > 1.5) && Math.abs(q.foot - this.x) < reach * 1.6), prey = this.den.list.filter(q => q.loose && !q.held && q !== this.den.grip && !q.swell && Math.abs(q.x - this.x) < reach && Math.abs(q.y - s) < r * 3.4 && q.r < r * 1.3);
     if (prey.length && dice < .5) { this.act = 'throw'; this.left = 3.4; this.prey = prey[Math.random() * prey.length | 0]; return; }
     if (jets.length && dice < .75) { this.act = 'grab'; this.left = rand(3, 4.5); this.jet = jets[Math.random() * jets.length | 0]; this.dir = Math.random() < .5 ? -1 : 1; return; }
-    if (!b.gone && b.solid && b.cy + b.h / 2 > s - 12 && b.cy < s + b.h && dice < .87) { this.act = 'hold'; this.left = rand(3.5, 6); this.gx = this.x < b.cx ? b.cx - b.w * .36 : b.cx + b.w * .36; return; }
+    if (b && b.cy + b.h / 2 > s - 12 && b.cy < s + b.h && dice < .87) { this.act = 'hold'; this.left = rand(3.5, 6); this.gx = this.x < b.cx ? b.cx - b.w * .36 : b.cx + b.w * .36; return; }
     if (dice < .6) { this.act = 'stir'; this.left = 2.6; Sound.glug(.15); return; }
-    this.act = dice < .8 ? 'peek' : dice < .9 ? 'up' : 'dive'; this.left = this.act === 'dive' ? rand(1.6, 3) : rand(3, 6.5); this.gx = clamp(this.x + rand(-1, 1) * view.cw * .4, r * 1.3, view.cw - r * 1.3);
-  },
+    this.act = dice < .8 ? 'peek' : dice < .9 ? 'up' : 'dive'; this.left = this.act === 'dive' ? rand(1.6, 3) : rand(3, 6.5); this.gx = clamp(this.x + rand(-1, 1) * this.den.w * .4, r * 1.3, this.den.w - r * 1.3);
+  }
   live(dt) {
-    if (!this.home) { if (this.deep()) this.enter(); return; }
+    if (!this.home) { if (this.den.deep) this.enter(); return; }
     for (this.clock = Math.min(.05, this.clock + dt); this.clock >= 1 / 60; this.clock -= 1 / 60) this.tick(1 / 60);
-  },
+  }
   tick(dt) {
-    Drop.prototype.step.call(this, dt); this.lift = this.v = this.s = 0; this.inked -= dt; const r = this.r, s = Pool.surface(clamp(this.x, 4, view.cw - 4)), giant = Blobs.list.find(b => b.swell), upright = Tilt.gy > .5 && Math.abs(Tilt.gx) < .55;
-    if (!this.deep() && this.act !== 'gone') { this.drop(); this.act = 'gone'; this.left = 9; } else if (this.act === 'gone' && this.deep()) this.left = 0;
+    this.eye = this.den.touch; super.step(dt); this.lift = this.v = this.s = 0; this.inked -= dt; const r = this.r, s = this.den.water.surface(clamp(this.x, 4, this.den.w - 4)), giant = this.den.list.find(b => b.swell), upright = Tilt.gy > .5 && Math.abs(Tilt.gx) < .55;
+    if (!this.den.deep && this.act !== 'gone') { this.drop(); this.act = 'gone'; this.left = 9; } else if (this.act === 'gone' && this.den.deep) this.left = 0;
     if (giant && this.act !== 'hide') { this.drop(); this.act = 'hide'; this.left = 3; } if (giant) this.fear = .4;
-    if (this.prey && (!Blobs.list.includes(this.prey) || this.prey === Blobs.grip || this.prey.swell) || this.jet && (this.jet.gone || !this.jet.on || this.jet.solid || Menu.held === this.jet)) this.left = 0;
+    if (this.prey && (!this.den.list.includes(this.prey) || this.prey === this.den.grip || this.prey.swell) || this.jet && (this.jet.gone || !this.jet.on || this.jet.solid || this.den.held === this.jet)) this.left = 0;
     if ((this.left -= dt) <= 0) { if (this.act === 'gone') { this.leave(); return; } this.choose(); }
     // Wohin? Mittelpunkt des Kopfs, bezogen auf den Wasserspiegel
-    let gy = s + r * .2; if (this.act === 'up' || this.act === 'throw' || this.act === 'grab') gy = s - r * .3; else if (this.act === 'dive') gy = Math.min(view.ch - r, s + r * 3.4); else if (this.act === 'hide') { gy = Math.min(view.ch - r, s + r * 5); if (giant) this.gx = giant.x < view.cw / 2 ? view.cw - r * 1.4 : r * 1.4; } else if (this.act === 'gone') gy = view.ch + r * 4;
+    let gy = s + r * .2; if (this.act === 'up' || this.act === 'throw' || this.act === 'grab') gy = s - r * .3; else if (this.act === 'dive') gy = Math.min(this.den.h - r, s + r * 3.4); else if (this.act === 'hide') { gy = Math.min(this.den.h - r, s + r * 5); if (giant) this.gx = giant.x < this.den.w / 2 ? this.den.w - r * 1.4 : r * 1.4; } else if (this.act === 'gone') gy = this.den.h + r * 4;
     if (this.act === 'grab' && this.jet) this.gx = this.jet.foot - this.dir * r * 2.1; if (this.act === 'throw' && this.prey) this.gx = this.prey.x + (this.prey.x < this.x ? 1 : -1) * r * 1.9;
-    let gx = clamp(this.gx, r * 1.1, view.cw - r * 1.1); if (this.act !== 'gone') gy = Math.max(gy, r * 2);
-    if (!upright) { let x = 0, y = 0; for (let i = 0; i < 24; i++) { const k = Math.random() * Pool.n | 0; x += Pool.x[k] / 24; y += Pool.y[k] / 24; } gx = x; gy = y; }      // Handy gekippt: dorthin, wo das Wasser ist
-    const wet = this.y + r * .4 > view.ch - 6 ? 1 : Math.min(1, Pool.at(this.x, this.y + r * .4)), swim = Math.sin(this.time * 2.2), k = this.fear > .3 ? 2.6 : 1, over = !this.jelly(gx, gy);
+    let gx = clamp(this.gx, r * 1.1, this.den.w - r * 1.1); if (this.act !== 'gone') gy = Math.max(gy, r * 2);
+    if (!upright) { let x = 0, y = 0; for (let i = 0; i < 24; i++) { const k = Math.random() * this.den.water.n | 0; x += this.den.water.x[k] / 24; y += this.den.water.y[k] / 24; } gx = x; gy = y; }      // Handy gekippt: dorthin, wo das Wasser ist
+    const wet = this.y + r * .4 > this.den.h - 6 ? 1 : Math.min(1, this.den.water.at(this.x, this.y + r * .4)), swim = Math.sin(this.time * 2.2), k = this.fear > .3 ? 2.6 : 1, over = !this.jelly(gx, gy);
     this.vx += (clamp((gx - this.x) * 5, -170, 170) * k * wet - this.vx * 2.4 * wet + Tilt.px * .5) * dt; this.vy += (clamp((gy - this.y) * 9, -300, 300) * k * wet - this.vy * 3 * wet + (1 - wet) * 900 + swim * 26 * wet + Tilt.py * .5) * dt;
-    this.vx = clamp(this.vx, -900, 900); this.vy = clamp(this.vy, -900, 900); this.x += this.vx * dt; this.y += this.vy * dt; this.x = clamp(this.x, r, view.cw - r); if (this.act !== 'gone') this.y = Math.min(Math.max(this.y, r * 1.5), view.ch + r * 3);
-    if (over && !Jelly.gone && Jelly.solid) { const o = [0, 0], d = Fluid.gap(Jelly.solid, this.x, this.y, o) - r * 1.05; if (d < 0) { this.x -= o[0] * d; this.y -= o[1] * d; const m = this.vx * o[0] + this.vy * o[1]; if (m < 0) { this.vx -= m * o[0]; this.vy -= m * o[1]; } } }
+    this.vx = clamp(this.vx, -900, 900); this.vy = clamp(this.vy, -900, 900); this.x += this.vx * dt; this.y += this.vy * dt; this.x = clamp(this.x, r, this.den.w - r); if (this.act !== 'gone') this.y = Math.min(Math.max(this.y, r * 1.5), this.den.h + r * 3);
+    if (over) { const o = [0, 0], d = Fluid.gap(this.den.seat.solid, this.x, this.y, o) - r * 1.05; if (d < 0) { this.x -= o[0] * d; this.y -= o[1] * d; const m = this.vx * o[0] + this.vy * o[1]; if (m < 0) { this.vx -= m * o[0]; this.vy -= m * o[1]; } } }
     this.a += (clamp(this.vx * .0022, -.4, .4) - this.a) * Math.min(1, dt * 5);
-    if ((this.sample -= dt) <= 0) { this.sample = .4; const q = Blobs.water(this.x, this.y + r * .5, r + 22); if (q) { this.p = blend(this.p, q, .05); } this.tone(); }
-    const q = this.prey || giant || Blobs.near(this); if (!Touch.on && q) { const dx = q.x - this.x, dy = q.y - this.y, l = Math.hypot(dx, dy) || 1; this.look[0] += (dx / l - this.look[0]) * dt * 8; this.look[1] += (dy / l - this.look[1]) * dt * 8; } this.awake = 0;
+    if ((this.sample -= dt) <= 0) { this.sample = .4; const q = this.den.taste(this.x, this.y + r * .5, r + 22); if (q) { this.p = blend(this.p, q, .05); } this.tone(); }
+    const q = this.prey || giant || this.den.near(this); if (!this.eye.on && q) { const dx = q.x - this.x, dy = q.y - this.y, l = Math.hypot(dx, dy) || 1; this.look[0] += (dx / l - this.look[0]) * dt * 8; this.look[1] += (dy / l - this.look[1]) * dt * 8; } this.awake = 0;
     this.work(dt, s); this.swimArms(dt, s);
-  },
-  jelly(x, y) { const b = Jelly.solid; return !b || Jelly.gone || Math.abs(x - b.x) > b.w + b.r + this.r * 3 && Math.abs(y - b.y) > 200; },
-  tone() { const p = this.p; paintRgb(p[0], p[1], p[2], Math.max(p[0], p[1], p[2]), this.rgb); vividRgb(this.rgb, .92); this.c = this.rgb.map(v => lerp(v, 255, .14)); },
+  }
+  jelly(x, y) { const q = this.den.seat, b = q && q.solid; return !b || Math.abs(x - b.x) > b.w + b.r + this.r * 3 && Math.abs(y - b.y) > 200; }
+  tone() { const p = this.p; paintRgb(p[0], p[1], p[2], Math.max(p[0], p[1], p[2]), this.rgb); vividRgb(this.rgb, .92); this.c = this.rgb.map(v => lerp(v, 255, .14)); }
   work(dt, s) {                                           // die Arme bekommen zu tun
     const r = this.r, A = this.arms, tip = a => a.pts[this.JOINTS - 1], near = x => A.reduce((b, a) => Math.abs(this.x + a.side * r - x) < Math.abs(this.x + b.side * r - x) ? a : b, A[0]); for (const a of A) a.goal = null; this.movers = [];
     if (this.act === 'grab' && this.jet) {
       const q = this.jet, y = Math.max(q.y0 + 20, s - r * 1.7), a = near(q.at(y)), e = tip(a), x = q.at(y); a.goal = [x, y]; this.joy = .2;
-      if (Math.hypot(e[0] - x, e[1] - y) < 24) { q.goal = clamp(x + this.dir * 70 * dt * 9 + Math.sin(this.time * 3) * 3, 6, view.cw - 6); q.left = Math.max(q.left || 0, .5); }
+      if (Math.hypot(e[0] - x, e[1] - y) < 24) { q.goal = clamp(x + this.dir * 70 * dt * 9 + Math.sin(this.time * 3) * 3, 6, this.den.w - 6); q.left = Math.max(q.left || 0, .5); }
     } else if (this.act === 'stir') {
       for (const [i, k] of [[1, 1], [this.LEGS - 2, -1]]) { const t = this.time * 8 * k; A[i].goal = [this.x + k * -r * 1.9 + Math.cos(t) * r * .9, this.y + r * 1.5 + Math.sin(t) * r * .8]; const e = tip(A[i]); this.movers.push({ x: e[0], y: e[1], vx: -Math.sin(t) * 260 * k, vy: Math.cos(t) * 260 * k, r: 30, k: .5 }); }
-    } else if (this.act === 'hold' && !Jelly.gone) {
-      const b = Jelly, side = this.x < b.cx ? -1 : 1; A[1].goal = [clamp(this.x - r * 1.1, b.cx - b.w * .42, b.cx + b.w * .42), b.cy + b.h / 2 - 5]; A[this.LEGS - 2].goal = [clamp(this.x + r * 1.1, b.cx - b.w * .42, b.cx + b.w * .42), b.cy + b.h / 2 - 5]; b.fy += 26 * dt; b.va += side * .05 * dt;
+    } else if (this.act === 'hold' && this.den.seat) {
+      const b = this.den.seat, side = this.x < b.cx ? -1 : 1; A[1].goal = [clamp(this.x - r * 1.1, b.cx - b.w * .42, b.cx + b.w * .42), b.cy + b.h / 2 - 5]; A[this.LEGS - 2].goal = [clamp(this.x + r * 1.1, b.cx - b.w * .42, b.cx + b.w * .42), b.cy + b.h / 2 - 5]; b.fy += 26 * dt; b.va += side * .05 * dt;
     } else if (this.act === 'throw' && this.prey) {
       const q = this.prey, a = near(q.x), e = tip(a); if (!q.held) { a.goal = [q.x, q.y + q.r * .4]; if (Math.hypot(e[0] - q.x, e[1] - q.y) < q.r + 16) { q.held = [q.x, q.y]; q.fear = .5; this.left = 1; Sound.glug(.6); } }
-      else { const back = 1 - clamp(this.left - .35, 0, .65) / .65, pal = Blobs.near(q), way = pal ? Math.sign(pal.x - q.x) || 1 : this.x > view.cw / 2 ? -1 : 1; q.held = [this.x - way * r * 1.7 * back + way * r * .5 * (1 - back), s - r * (1.5 + back * .7)]; a.goal = [q.x, q.y + q.r * .5];
+      else { const back = 1 - clamp(this.left - .35, 0, .65) / .65, pal = this.den.near(q), way = pal ? Math.sign(pal.x - q.x) || 1 : this.x > this.den.w / 2 ? -1 : 1; q.held = [this.x - way * r * 1.7 * back + way * r * .5 * (1 - back), s - r * (1.5 + back * .7)]; a.goal = [q.x, q.y + q.r * .5];
         if (this.left < .12) { q.held = null; const far = pal ? clamp(Math.abs(pal.x - q.x), 60, 420) : rand(120, 260), up = 420, t = 2 * up / 1000; q.vx = way * far / t; q.vy = -up; q.joy = 1.2; q.ov = 4; q.think = 2.5; this.prey = null; this.joy = 1.4; this.act = 'peek'; this.left = rand(2.5, 5); Sound.tone(260, 560, .14, .12); } }
     }
-  },
+  }
   swimArms(dt, s) {
     const r = this.r, n = this.JOINTS, L = r * .36, cos = Math.cos(this.a), sin = Math.sin(this.a);
     this.arms.forEach((a, i) => {
@@ -5789,9 +5895,9 @@ const Tinto = Object.assign(new Drop(28), {
       if (a.goal) { const e = P[n - 1]; e[0] += (a.goal[0] - e[0]) * .22; e[1] += (a.goal[1] - e[1]) * .22; }
       for (let m = 0; m < 5; m++) for (let k = 1; k < n; k++) { const p = P[k - 1], q = P[k], dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy) || 1, e = (d - len) / d; if (k === 1) { q[0] -= dx * e; q[1] -= dy * e; } else { const w = a.goal && k === n - 1 ? .12 : .5; p[0] += dx * e * (1 - w); p[1] += dy * e * (1 - w); q[0] -= dx * e * w; q[1] -= dy * e * w; } }
     });
-  },
+  }
 
-  spot() { let R = 0; if (this.home) for (const a of this.arms) for (const p of a.pts) R = Math.max(R, Math.abs(p[0] - this.x), Math.abs(p[1] - this.y)); return this.home ? [[this.x, this.y, Math.max(R, this.r * 1.5) + 14]] : []; },
+  spot() { let R = 0; if (this.home) for (const a of this.arms) for (const p of a.pts) R = Math.max(R, Math.abs(p[0] - this.x), Math.abs(p[1] - this.y)); return this.home ? [[this.x, this.y, Math.max(R, this.r * 1.5) + 14]] : []; }
   show(c) {
     if (!this.home) return; const r = this.r, css = (q, k) => 'rgb(' + q.map(v => Math.round(lerp(v, k < 0 ? 18 : 255, Math.abs(k)))).join() + ')', n = this.JOINTS, col = css(this.c, 0), dark = css(this.c, -.42), light = css(this.c, .45);
     c.save(); c.lineCap = c.lineJoin = 'round';
@@ -5806,7 +5912,8 @@ const Tinto = Object.assign(new Drop(28), {
     c.fillStyle = light; c.globalAlpha *= .55; for (const [x, y, q] of [[.42, -.98, .13], [.68, -.68, .09], [.2, -1.18, .07], [-.72, -.5, .07]]) { c.beginPath(); c.arc(x * r, y * r, q * r, 0, 7); c.fill(); } c.globalAlpha /= .55;
     c.translate(0, r * .74); this.face(c); c.restore();
   }
-});
+}
+const Tinto = new Octo(Blobs);
 
 /* =====================================================================
    STARTMENÜ  –  wenig Elemente, viel Flüssigkeit.
@@ -5894,6 +6001,12 @@ const Ledges = {
       const [x0, y0, x1, y1] = o.ax < o.bx ? [o.ax, o.ay, o.bx, o.by] : [o.bx, o.by, o.ax, o.ay]; if (x < x0 - o.r * .8 || x > x1 + o.r * .8) return null;
       const k = clamp((x - x0) / (x1 - x0 || 1), 0, 1), long = Math.hypot(x1 - x0, y1 - y0) || 1; return lerp(y0, y1, k) - o.r * Math.min(2, long / Math.max(1, x1 - x0));
     }
+    if (o.a) {                                            // gekipptes Rechteck: zwei runde Ecken und die Kante dazwischen
+      const c = Math.cos(o.a), s = Math.sin(o.a), at = [-1, 1].map(e => [o.x + e * o.w * c + o.h * s, o.y + e * o.w * s - o.h * c]); let best = null;
+      for (const [px, py] of at) { const d = Math.abs(x - px); if (d < o.r) best = Math.min(best === null ? 1e9 : best, py - Math.sqrt(o.r * o.r - d * d)); }
+      const x0 = at[0][0] + o.r * s, x1 = at[1][0] + o.r * s; if (x >= x0 && x <= x1) best = Math.min(best === null ? 1e9 : best, lerp(at[0][1], at[1][1], (x - x0) / (x1 - x0 || 1)) - o.r * c);
+      return best;
+    }
     const w = o.w || 0, d = Math.max(0, Math.abs(x - o.x) - w);
     return d < o.r ? o.y - (o.h || 0) - Math.sqrt(o.r * o.r - d * d) : null;
   },
@@ -5939,7 +6052,7 @@ const Menu = {
   show() { Pool.back(); this.layout(); },
   layout() {
     $('sMenu').classList.toggle('wide', view.cw >= 700);
-    $('bPlay').style.transform = ''; Jelly.shown = 0; const q = $('bPlay').getBoundingClientRect(), b = this.rect = { left: q.left, right: q.right, top: q.top, bottom: q.bottom, width: q.width, height: q.height }; Jelly.title = $('title').getBoundingClientRect();
+    $('bPlay').style.transform = ''; Jelly.shown = ''; const q = $('bPlay').getBoundingClientRect(), b = this.rect = { left: q.left, right: q.right, top: q.top, bottom: q.bottom, width: q.width, height: q.height }; Jelly.title = $('title').getBoundingClientRect();
     Pool.fit(); Ledges.layout(); Jelly.layout(b); this.lift(); Ramps.clear(); Acts.reset();
     if (Prefs.calm || !Prefs.effects) { Jelly.still(); Blobs.still(); Tinto.still(); }
   },
@@ -5956,7 +6069,7 @@ const Menu = {
     if (!Prefs.effects) { Jelly.draw(c); return; }
     const all = [...Acts.back, ...Acts.rest, ...Acts.rain, ...Acts.front], free = q => !q.solid || !q.landed; for (const q of all) if (free(q)) q.draw(c, Flows.time);
     Blobs.riders(c); Blobs.far(c); Pool.draw(c, .97);
-    Tinto.show(c); Blobs.under(c); Pool.veil(c, .24, [...Tinto.spot(), ...Blobs.list.filter(b => b.wet && !b.on && b.depth <= .3).map(b => [b.x, b.y, b.r * 1.6])]);      // das Wasser liegt als dünner Schleier darüber
+    Blobs.bathe(c);
     Jelly.draw(c); Ramps.draw(c); Fluid.draw(c);
     for (const q of all) if (!free(q)) q.draw(c, Flows.time);                 // über der Haut: der Strahl schlägt durch den Film bis auf die Taste
     Blobs.over(c); Blobs.mess(c);
@@ -6014,6 +6127,11 @@ const HAND = [
   { name: 'Alle haben Durst', pipes: [[50, 'rot'], [135, 'blau'], [225, 'blau'], [310, 'gelb']], drinks: [[92, 470, ['rot', 'blau']], [268, 470, ['blau', 'gelb']]], walls: [[180, 120, 180, 400]], ink: 900, say: 'Lila für links, Grün für rechts.', way: [[[20, 226], [79, 300]], [[165, 226], [105, 300]], [[195, 226], [255, 300]], [[340, 226], [281, 300]]] }
 ];
 const BLENDS = { 'blau+gelb': 'Grün', 'gelb+rot': 'Orange', 'blau+rot': 'Lila', 'rot+weiß': 'Rosa', 'blau+weiß': 'Himmelblau', 'gelb+weiß': 'Vanille', 'blau+gelb+gelb': 'Limette', 'blau+blau+gelb': 'Tanne', 'gelb+gelb+rot': 'Mandarine', 'gelb+rot+rot': 'Koralle', 'blau+blau+rot': 'Veilchen', 'blau+rot+rot': 'Himbeere' };
+/* Was beim Mischen herauskommt: gesuchte Malfarbe, ihr Höchstwert und das Bild davon */
+function mixture(mix) {
+  const parts = mix.map(c => paintOf(TINTS[c])), want = [0, 1, 2].map(i => parts.reduce((n, p) => n + p[i], 0) / parts.length), top = parts.reduce((n, p) => n + Math.max(...p), 0) / parts.length, o = [0, 0, 0];
+  paintRgb(want[0], want[1], want[2], top, o); return { parts, want, top, rgb: o.map(Math.round) };
+}
 const REALMS = [
   { name: 'Quelltal', hue: 262, gift: '', say: '' },
   { name: 'Windtal', hue: 200, gift: 'fan', say: 'Neu: Ventilatoren pusten die Farbe zur Seite.' },
@@ -6191,15 +6309,17 @@ const River = {
   get data() { return Store.data.river; },
   get map() { return this.demo || Worlds.get(this.level); },
 
+  runs: 0,
   start(level) {
+    this.runs++;
     this.level = clamp(level, 1, this.MOST); const m = this.map, t = this.tank;
     if (!t.cap) { t.fit(0, 0, RIVER_W, RIVER_H, 4, 3000, 2); t.vmax = 470; t.loose = true; }
     t.n = 0; t.fresh = true; this.strokes = []; this.cur = null; this.won = false; this.used = 0; this.time = 0; this.wait = 0; this.tips = 0; clearTimeout(this.timer);
     this.pipes = m.pipes.map(([x, c]) => ({ x, hex: TINTS[c], p: paintOf(TINTS[c]), due: 0 }));
     this.drinks = m.drinks.map(([x, y, mix]) => {
-      const parts = mix.map(c => paintOf(TINTS[c])), want = [0, 1, 2].map(i => parts.reduce((n, p) => n + p[i], 0) / parts.length), top = parts.reduce((n, p) => n + Math.max(...p), 0) / parts.length, o = [0, 0, 0], far = Math.min(...parts.map(p => Math.abs(p[0] - want[0]) + Math.abs(p[1] - want[1]) + Math.abs(p[2] - want[2])));
-      paintRgb(want[0], want[1], want[2], top, o); const q = new Drop(20);
-      return Object.assign(q, { x, y: y + 74, top: y, want, near: far > .05 ? Math.min(.5, far * .62) : .45, need: this.NEED * Math.min(2, mix.length), of: [...new Set(mix)].map(c => TINTS[c]), rgb: o.map(Math.round), c: o.slice(), got: 0, yuck: 0, sip: 0 });
+      const { parts, want, rgb } = mixture(mix), far = Math.min(...parts.map(p => Math.abs(p[0] - want[0]) + Math.abs(p[1] - want[1]) + Math.abs(p[2] - want[2])));
+      const q = new Drop(20);
+      return Object.assign(q, { x, y: y + 74, top: y, want, near: far > .05 ? Math.min(.5, far * .62) : .45, need: this.NEED * Math.min(2, mix.length), of: [...new Set(mix)].map(c => TINTS[c]), rgb, c: rgb.slice(), got: 0, yuck: 0, sip: 0 });
     });
     this.lay(); this.layout(); this.show();
   },
@@ -6209,20 +6329,14 @@ const River = {
   },
   /* Feld der Abstände zu allem Festen: ein Nachschlagen je Teilchen, egal wie viel gemalt ist */
   lay() {
-    const G = this.GRID, W = Math.ceil(RIVER_W / G) + 2, H = Math.ceil(RIVER_H / G) + 2; this.tank.land = { G, W, H, d: new Float32Array(W * H).fill(14) };
+    this.tank.ground(this.GRID);
     for (const [a, b, c, d] of this.map.walls) this.block(a, b, c, d, 6);
     for (const f of this.map.fans) this.block(f[0] - f[2] * 7, f[1] - 24, f[0] - f[2] * 7, f[1] + 24, 6);
     const t = this.tank, j = this.map.jumps; t.fly = j.length ? Uint8Array.from({ length: t.W * t.H }, (_, c) => j.some(q => Worlds.near(t.gx0 + (c % t.W + .5) * t.C, t.gy0 + ((c / t.W | 0) + .5) * t.C, ...q) < 46) ? 1 : 0) : null;
     for (const q of this.drinks) { this.block(q.x - 25, q.top, q.x - 20, q.top + 74, 3); this.block(q.x + 25, q.top, q.x + 20, q.top + 74, 3); }
     for (const s of this.strokes) for (let i = 1; i < s.length; i++) this.block(...s[i - 1], ...s[i], this.R);
   },
-  block(ax, ay, bx, by, r) {
-    const { G, W, H, d } = this.tank.land, m = r + 14, ux = bx - ax, uy = by - ay, l = ux * ux + uy * uy || 1;
-    for (let j = Math.max(0, Math.floor((Math.min(ay, by) - m) / G)); j <= Math.min(H - 1, (Math.max(ay, by) + m) / G); j++) for (let i = Math.max(0, Math.floor((Math.min(ax, bx) - m) / G)); i <= Math.min(W - 1, (Math.max(ax, bx) + m) / G); i++) {
-      const x = i * G, y = j * G, t = clamp(((x - ax) * ux + (y - ay) * uy) / l, 0, 1), q = Math.hypot(x - ax - ux * t, y - ay - uy * t) - r; if (q < d[j * W + i]) d[j * W + i] = q;
-    }
-    this.tank.calm = 0;
-  },
+  block(...a) { this.tank.block(...a); },
 
   /* ---- Malen ---- */
   at(e) { return [(e.clientX - this.ox) / this.k, (e.clientY - this.oy) / this.k]; },
@@ -6289,21 +6403,15 @@ const River = {
     d.stars[this.level] = Math.max(old, n); d.max = Math.max(d.max, Math.min(this.level + 1, this.MOST)); if (coins) Wallet.earn(coins); else Store.flush();
     this.timer = setTimeout(() => {
       if (Screens.seen !== 'river') return;
-      $('rvStars').textContent = '★'.repeat(n) + '☆'.repeat(3 - n); $('rvStars').setAttribute('aria-label', n + ' von 3 Sternen'); $('rvText').textContent = fresh ? 'Welt geschafft! Als Nächstes: ' + Worlds.realm(Worlds.of(this.level) + 1).name + '.' : n === 3 ? 'Alle sind satt, und du hast wenig gemalt.' : 'Alle sind satt. Mit weniger Rampen gibt es mehr Sterne.';
-      $('rvCoins').textContent = coins ? '+' + coins + ' ●' : ''; $('rvNext').textContent = fresh ? 'Zur neuen Welt' : 'Nächstes Level';
-      $('vRiver').classList.add('on'); $('rvNext').focus({ preventScroll: true }); Sound.win(); burstConfetti();
+      const text = fresh ? 'Welt geschafft! Als Nächstes: ' + Worlds.realm(Worlds.of(this.level) + 1).name + '.' : n === 3 ? 'Alle sind satt, und du hast wenig gemalt.' : 'Alle sind satt. Mit weniger Rampen gibt es mehr Sterne.'; Finish.show(this, { title: 'Alle sind satt!', stars: n, text, coins, next: fresh ? 'Zur neuen Welt' : 'Nächstes Level' });
     }, 900);
   },
-  next() { $('vRiver').classList.remove('on'); this.start(this.level + 1); },
+  next() { this.start(this.level + 1); },
   tip() {                                                 // zeigt die Rampen der Lösung, bei jedem Tippen eine mehr
     if (this.won) return; const n = this.map.way.length; if (this.tips >= n) { toast('Mehr Rampen braucht es nicht.'); return; } this.tips++; Sound.pick(); this.show();
   },
-  book(page) {                                            // die Weltkarte: zehn Level je Welt, und danach kommt immer noch eine
-    const n = Worlds.SIZE, d = this.data; this.page = clamp(page === undefined ? Worlds.of(this.level) : page, 0, Worlds.of(d.max) + 1); const w = this.page, q = Worlds.realm(w), first = w * n + 1; let sum = 0;
-    for (let i = 0; i < n; i++) { const l = first + i, b = $('rvLv' + (i + 1)), s = d.stars[l] || 0; sum += s; b.disabled = l > d.max; b.textContent = l.toLocaleString('de-DE'); b.dataset.stars = String(s); b.setAttribute('aria-current', String(l === this.level)); b.setAttribute('aria-label', 'Level ' + l + (s ? ', ' + s + ' von 3 Sternen' : l > d.max ? ', gesperrt' : '')); b.onclick = () => { if (l <= this.data.max) { $('vMap').classList.remove('on'); this.start(l); } }; }
-    $('rvWorld').textContent = q.name; $('rvWorld').style.color = 'hsl(' + q.hue + ' 100% 84%)'; $('rvSum').textContent = first > d.max ? 'Noch verschlossen. Schaff erst Level ' + (first - 1).toLocaleString('de-DE') + '.' : sum + ' von ' + 3 * n + ' Sternen'; $('rvPrev').disabled = w === 0; $('rvMore').disabled = w > Worlds.of(d.max); $('vMap').classList.add('on');
-  },
-  again() { $('vRiver').classList.remove('on'); this.start(this.level); },
+  again() { this.start(this.level); },
+  world(w) { return Worlds.realm(w); },
   show() {
     const m = this.map; $('rvName').textContent = this.level + '. ' + m.name; $('rvSay').textContent = m.say;
     $('rvInk').style.width = Math.max(0, 100 - this.used / m.ink * 100).toFixed(1) + '%'; $('rvInk').dataset.stars = String(this.stars);
@@ -6364,17 +6472,310 @@ const River = {
     t.show(c, 1, { shade: 0, gx: 0, gy: 1, fine: 2, cut: 1.25 }, null);
     for (const s of this.strokes) if (s.length > 1) this.tube(c, s, this.R, '#f4f0ff', '#a99be0');
     if (this.tips && !this.won) { c.setLineDash([2, 12]); c.lineWidth = 6; c.strokeStyle = 'rgba(255,225,120,' + (.6 + .25 * Math.sin(this.time * 5)).toFixed(2) + ')'; for (const v of this.map.way.slice(0, this.tips)) { c.beginPath(); v.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke(); } c.setLineDash([]); }
-    const h = c.createLinearGradient(0, -13, 0, 5); h.addColorStop(0, '#4b5178'); h.addColorStop(.35, '#dfe4ff'); h.addColorStop(1, '#3c4166'); c.fillStyle = h; const from = Math.min(...this.pipes.map(p => p.x)) - 22, to = Math.max(...this.pipes.map(p => p.x)) + 22; c.beginPath(); c.roundRect(from, -13, to - from, 18, 9); c.fill();
-    for (const p of this.pipes) {                         // Rohr mit farbigem Ring
-      const g = c.createLinearGradient(p.x - 12, 0, p.x + 12, 0); g.addColorStop(0, '#4b5178'); g.addColorStop(.35, '#dfe4ff'); g.addColorStop(1, '#3c4166'); c.fillStyle = g; c.fillRect(p.x - 10, 2, 20, 24); c.fillRect(p.x - 13, 22, 26, 11); c.fillStyle = p.hex; c.fillRect(p.x - 10, 12, 20, 7);
-    }
+    this.taps(c, this.pipes);
     for (const q of this.drinks) this.figure(c, q);
     c.restore();
   },
+  taps(c, pipes) {                                        // Querrohr und Rohre mit farbigem Ring
+    if (!pipes.length) return; const h = c.createLinearGradient(0, -13, 0, 5); h.addColorStop(0, '#4b5178'); h.addColorStop(.35, '#dfe4ff'); h.addColorStop(1, '#3c4166'); c.fillStyle = h; const from = Math.min(...pipes.map(p => p.x)) - 22, to = Math.max(...pipes.map(p => p.x)) + 22; c.beginPath(); c.roundRect(from, -13, to - from, 18, 9); c.fill();
+    for (const p of pipes) {
+      const g = c.createLinearGradient(p.x - 12, 0, p.x + 12, 0); g.addColorStop(0, '#4b5178'); g.addColorStop(.35, '#dfe4ff'); g.addColorStop(1, '#3c4166'); c.fillStyle = g; c.fillRect(p.x - 10, 2, 20, 24); c.fillRect(p.x - 13, 22, 26, 11); c.fillStyle = p.hex; c.fillRect(p.x - 10, 12, 20, 7);
+    }
+  },
+  sky(c, hue) {                                           // jede Welt hat ihr eigenes Licht
+    const sky = c.createLinearGradient(0, 0, 0, view.ch); sky.addColorStop(0, 'hsl(' + hue + ' 56% 27%)'); sky.addColorStop(1, 'hsl(' + (hue + 24) + ' 62% 11%)'); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0); c.globalAlpha = .62; c.fillStyle = sky; c.fillRect(0, 0, view.cw, view.ch); c.globalAlpha = 1;
+  },
   draw(c) {
     if (Screens.seen !== 'river' || !this.tank.cap) return;
-    const hue = Worlds.realm(Worlds.of(this.level)).hue, sky = c.createLinearGradient(0, 0, 0, view.ch); sky.addColorStop(0, 'hsl(' + hue + ' 56% 27%)'); sky.addColorStop(1, 'hsl(' + (hue + 24) + ' 62% 11%)'); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0); c.globalAlpha = .62; c.fillStyle = sky; c.fillRect(0, 0, view.cw, view.ch); c.globalAlpha = 1;      // jede Welt hat ihr eigenes Licht
+    this.sky(c, Worlds.realm(Worlds.of(this.level)).hue);
     const d = view.dpr * this.k; c.setTransform(d, 0, 0, d, this.ox * view.dpr, this.oy * view.dpr); this.scene(c); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  }
+};
+
+/* Siegesfenster und Levelkarte, gemeinsam für Farbfluss und Klecks */
+const Finish = {
+  game: null,
+  show(game, q) {
+    this.game = game; const n = q.stars; $('rvTitle').textContent = q.title; $('rvStars').hidden = !n; $('rvStars').textContent = '★'.repeat(n) + '☆'.repeat(3 - n); $('rvStars').setAttribute('aria-label', n + ' von 3 Sternen'); $('rvText').textContent = q.text; $('rvCoins').textContent = q.coins ? '+' + q.coins + ' ●' : '';
+    $('rvNext').hidden = !q.next; $('rvNext').textContent = q.next; $('rvAgain').classList.toggle('main', !q.next); $('vRiver').classList.add('on'); $(q.next ? 'rvNext' : 'rvAgain').focus({ preventScroll: true }); if (n) { Sound.win(); burstConfetti(); }
+  },
+  press(k) { if (!$('vRiver').classList.contains('on')) return; $('vRiver').classList.remove('on'); this.game[k](); }
+};
+const Atlas = {                                          // zehn Level je Welt, und danach kommt immer noch eine
+  game: null, page: 0,
+  of(n) { return Math.floor((n - 1) / 10); },
+  show(game, page) {
+    if (game) this.game = game; const G = this.game, n = 10, d = G.data; this.page = clamp(page === undefined ? this.of(G.level) : page, 0, this.of(d.max) + 1); const w = this.page, q = G.world(w), first = w * n + 1; let sum = 0;
+    for (let i = 0; i < n; i++) { const l = first + i, b = $('rvLv' + (i + 1)), s = d.stars[l] || 0; sum += s; b.disabled = l > d.max; b.textContent = l.toLocaleString('de-DE'); b.dataset.stars = String(s); b.setAttribute('aria-current', String(l === G.level)); b.setAttribute('aria-label', 'Level ' + l + (s ? ', ' + s + ' von 3 Sternen' : l > d.max ? ', gesperrt' : '')); b.onclick = () => { if (l <= G.data.max) { $('vMap').classList.remove('on'); G.start(l); } }; }
+    $('rvWorld').textContent = q.name; $('rvWorld').style.color = 'hsl(' + q.hue + ' 100% 84%)'; $('rvSum').textContent = first > d.max ? 'Noch verschlossen. Schaff erst Level ' + (first - 1).toLocaleString('de-DE') + '.' : sum + ' von ' + 3 * n + ' Sternen'; $('rvPrev').disabled = w === 0; $('rvMore').disabled = w > this.of(d.max); $('vMap').classList.add('on');
+  }
+};
+
+/* =====================================================================
+   KLECKS  –  das Spiel mit den Klecksen
+   Aus Rohren rutschen Kleckse. Berühren sie sich, verschmelzen sie. Man
+   zieht sie mit dem Finger zusammen, bis einer groß genug ist und die
+   Wunschfarbe hat, und tippt ihn an: Er platzt. Je größer und reiner,
+   desto mehr Punkte. Der Riese zittert, dann ist der beste Moment. Wer zu
+   lange wartet, bekommt nur die Hälfte. Was man nicht braucht, frisst der
+   Oktopus im Wasser.
+   Jedes Level entsteht aus seiner Lösung: Für jeden Wunsch rutschen genau
+   die passenden Kleckse herunter, dazu ein paar überzählige und Störer.
+   ===================================================================== */
+const WISHES = [
+  [['gelb'], ['blau'], ['rot'], ['blau', 'gelb'], ['gelb', 'rot'], ['blau', 'rot']],
+  [['blau', 'gelb', 'gelb'], ['blau', 'blau', 'gelb'], ['gelb', 'gelb', 'rot'], ['gelb', 'rot', 'rot'], ['blau', 'blau', 'rot'], ['blau', 'rot', 'rot']],
+  [['rot', 'weiß'], ['blau', 'weiß'], ['gelb', 'weiß']]
+];
+const FIRST = [                                           // die ersten Level von Hand: Wünsche, Störer, Text
+  { wishes: [['gelb']], extra: [], twice: true, say: '' },
+  { wishes: [['blau', 'gelb']], extra: [], say: 'Blau und Gelb ergeben Grün. Nimm von beiden gleich viel.' },
+  { wishes: [['gelb', 'rot']], extra: ['blau', 'blau'], say: 'Blau stört hier. Wirf es ins Wasser, der Oktopus freut sich.' },
+  { wishes: [['blau', 'rot'], ['gelb']], extra: ['gelb'], say: 'Zwei Wünsche hintereinander. Der nächste steht oben rechts.' },
+  { wishes: [['blau', 'gelb'], ['gelb', 'rot'], ['blau', 'rot']], extra: ['rot', 'blau'], say: 'Grün, Orange, Lila. Teil dir die Farben gut ein.' }
+];
+
+const Klecks = new (class extends Flock {
+  constructor() {
+    super();
+    Object.assign(this, { MOST: 9, nerve: 2.6, stride: 9, melts: 55, exact: true, leap: .4, push: .3, MIN: 1290, BIG: 2560, SIZE: 21, SEA: 440, level: 1, tank: new Tank(), bars: [], pipes: [], jetsOn: [], queue: [], wishes: [], at0: 0, sum: 0, hits: [], notes: [], time: 0, due: 0, wait: 0, won: false, lost: false, k: 1, ox: 0, oy: 0, page: 0, runs: 0, from: null });
+    this.hand = { on: false, x: 0, y: 0, vx: 0, vy: 0, down: false, still: 1, finger: null }; new Octo(this);
+  }
+  get w() { return RIVER_W; }
+  get h() { return RIVER_H; }
+  get water() { return this.tank; }
+  get walls() { return this.bars; }
+  get touch() { return this.hand; }
+  get most() { return Math.sqrt(this.BIG); }
+  get deep() { return this.tank.level > 40; }
+  get data() { return Store.data.klecks; }
+  get wish() { return this.wishes[this.at0]; }
+  get left() { return this.queue.length; }
+  dip(x, y) { return y < this.SEA ? 0 : this.tank.at(x, y); }      // nur unten im Wasser lösen sich Kleckse auf, nicht in den Mulden
+
+  /* ---- Level ---- */
+  plan(n) {
+    const R = rng(n * 6007 + 13), pick = a => a[R() * a.length | 0], first = FIRST[n - 1]; let list = [], extra = [];
+    if (first) { list = first.wishes; extra = first.extra.slice(); } else {
+      const pool = [...WISHES[0], ...(n >= 8 ? WISHES[1] : []), ...(n >= 13 ? WISHES[2] : [])], many = n < 8 ? 2 : 2 + (R() < .75 ? 1 : 0);
+      while (list.length < many) { const q = pick(pool); if (!list.includes(q) && new Set([...list.flat(), ...q]).size <= 4) list.push(q); }
+    }
+    const colors = [...new Set([...list.flat(), ...extra])], spare = q => { const c = [...new Set(q)]; return c.length > 1 ? c : [c[0]]; };
+    if (!first) { if (colors.length < 2) colors.push(pick(['gelb', 'blau', 'rot'].filter(c => !colors.includes(c)))); const k = Math.min(6, 1 + (n / 4 | 0)); for (let i = 0; i < k; i++) extra.push(pick(colors)); }
+    const queue = [], shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    list.forEach((q, i) => { const own = [...Array(6 / q.length).fill(q).flat(), ...spare(q)]; for (let k = Math.ceil((extra.length) / (list.length - i)); k > 0; k--) own.push(extra.pop()); queue.push(...shuffle(own)); });
+    const order = shuffle(first && first.twice ? [...colors, ...colors] : colors.slice()), k = order.length, side = R() < .5 ? 0 : 1, gap = 52, bw = (RIVER_W - gap) / k, x0 = side ? 0 : gap, step = n < 4 ? 0 : R() * 3 | 0, bars = [], pipes = [];
+    order.forEach((c, i) => {                             // unter jedem Rohr eine Mulde, an einer Seite eine Lücke zum Wasser
+      const y = 398 - (step === 1 ? (i % 2) * 40 : step === 2 ? i * 22 : 0), x = x0 + i * bw, a = Math.min(26, bw * .24); pipes.push([Math.round(x + bw / 2), c]);
+      bars.push([x + 5, y - 28, x + a, y], [x + a, y, x + bw - a, y], [x + bw - a, y, x + bw - 5, y - 28]);
+    });
+    return { n, wishes: list.map(q => ({ mix: q, name: this.title(q), ...mixture(q) })), queue, pipes, bars, every: Math.max(1.5, 2.5 - n * .03), mood: Math.min(1.5, .5 + n * .05), leap: n < 6 ? .4 : Math.min(1, .45 + n * .02), say: first ? first.say : '' };
+  }
+  title(q) { return BLENDS[q.slice().sort().join('+')] || q[0][0].toUpperCase() + q[0].slice(1); }
+  recipe(q) { const c = {}; q.mix.forEach(k => { c[k] = (c[k] || 0) + 1; }); const l = Object.keys(c).sort((a, b) => c[b] - c[a]); return l.length < 2 ? 'nur ' + l[0][0].toUpperCase() + l[0].slice(1) : l.map(k => (c[k] > 1 ? c[k] + ' × ' : '') + k[0].toUpperCase() + k.slice(1)).join(' + '); }
+
+  start(n) {
+    this.level = clamp(n, 1, River.MOST); const m = this.map = this.plan(this.level), t = this.tank; clearTimeout(this.timer); this.runs++; this.nerve = this.level === 1 ? 6 : 2.6;      // im ersten Level lässt er sich Zeit
+    if (!t.cap) { t.fit(0, 0, RIVER_W, RIVER_H, 4.6, 2300, 2); Object.assign(t, { drag: .9, blend: .00004, vivid: .6, part: .07 }); }
+    t.ground(); this.bars = m.bars.map(([ax, ay, bx, by]) => { t.block(ax, ay, bx, by, 6); return { ax, ay, bx, by, x: (ax + bx) / 2, y: (ay + by) / 2, r: 6, vx: 0, vy: 0 }; });
+    this.pipes = m.pipes.map(([x, c]) => ({ x, c, hex: TINTS[c], p: paintOf(TINTS[c]) })); this.flood(92, this.pipes.map(p => p.p));
+    Object.assign(this, { list: [], grip: null, splats: [], ring: null, jetsOn: [], notes: [], queue: m.queue.slice(), wishes: m.wishes, at0: 0, sum: 0, hits: [], time: 0, due: .5, wait: 0, won: false, lost: false, dry: 0, mood: m.mood, leap: m.leap, from: null });
+    this.octo.leave(); this.layout(); this.show();
+  }
+  flood(level, ps) {                                      // ruhiges Wasser in senkrechten Streifen
+    const t = this.tank, s = t.s, m = Math.min(t.cap, Math.floor(level * t.w / t.area)), row = Math.floor((t.w - s) / (s * .98)); t.n = 0; t.fresh = true; t.most = m;
+    for (let i = 0; i < m; i++) { const x = s * .5 + (i % row + .5) / row * (t.w - s); t.add(x, t.h - s * .5 - Math.floor(i / row) * s * .97, 0, 0, ps[Math.min(ps.length - 1, x / t.w * ps.length | 0)]); } t.most = t.cap; this.full = m; t.tops.fill(t.h - level);
+  }
+  layout() {                                              // quer steht der Wunsch links neben dem Feld, hochkant darüber
+    const short = view.ch < 480, top = short ? 20 : 148, h = view.ch - top - (short ? 9 : 84); this.k = Math.min(view.cw / RIVER_W, h / RIVER_H); this.ox = (view.cw - RIVER_W * this.k) / 2; this.oy = top + (h - RIVER_H * this.k) / 2;
+  }
+
+  /* ---- Ablauf ---- */
+  step() {
+    if ($('vRiver').classList.contains('on') || $('vMap').classList.contains('on')) return;
+    this.time += DT; const t = Touch, h = this.hand, k = this.k; Object.assign(h, { on: t.on, down: t.down, still: t.still, x: (t.x - this.ox) / k, y: (t.y - this.oy) / k, vx: t.vx / k, vy: t.vy / k });
+    if (!this.won && !this.lost && this.queue.length && this.list.filter(b => !b.crumb).length < this.MOST && (this.due -= DT) <= 0) { this.birth(); this.due = this.time < 4 ? 1 : this.map.every; }
+    for (const q of this.jetsOn) { q.y1 = this.floor(q.x); q.step(DT); if (!this.list.some(b => b.on === q)) q.on = false; else if (q.landed && (q.due = (q.due || 0) + DT * 14) >= 1) { q.due = 0; this.tank.add1(q.x + rand(-4, 4), q.y1 - 3, rand(-70, 70), -rand(20, 90), paintOf(q.c)); } } this.jetsOn = this.jetsOn.filter(q => !q.gone);
+    super.step(DT); this.fade(DT); this.octo.live(DT);
+    for (const q of this.notes) { q.t += DT; q.y -= 26 * DT; } if (this.notes.length) this.notes = this.notes.filter(q => q.t < 1.5);
+    if ((this.wait += DT) >= 1 / 60) { this.wait = 0; const w = this.tank; w.movers = this.movers; for (let i = 0; i < 12 && w.n > this.full; i++) { let q = Math.random() * w.n | 0; for (let m = 0; m < 5; m++) { const j = Math.random() * w.n | 0; if (w.y[j] > w.y[q]) q = j; } w.drop(q); } this.seep(); w.step(1 / 60, 1000 * Tilt.gx + Tilt.px, 1000 * Tilt.gy + Tilt.py, Math.min(.01, Tilt.shake * .008)); }
+    if (!this.won && !this.lost && !this.queue.length) this.check();
+  }
+  seep() {                                                // was in den Mulden liegen bleibt, versickert
+    const w = this.tank; for (let i = 0; i < 12 && w.n; i++) { const q = Math.random() * w.n | 0; if (w.y[q] < this.SEA - 20 && Math.abs(w.vx[q]) + Math.abs(w.vy[q]) < 60) w.drop(q); }
+  }
+  floor(x) {                                              // worauf ein Strahl an dieser Stelle trifft
+    let y = Math.min(RIVER_H - 4, this.tank.surface(x)); for (const b of this.bars) { const t = Ledges.height(b, x); if (t !== null && t < y) y = t; } for (const b of this.list) if (b.loose && Math.abs(b.x - x) < b.R * .8 && b.y > 60) y = Math.min(y, b.y - b.R * .7); return Math.max(60, y);
+  }
+  birth() {
+    const c = this.queue.shift(), same = this.pipes.filter(q => q.c === c), p = same[this.queue.length % same.length], q = new Stream(p.x, 33, this.floor(p.x), 8, p.hex), b = new Blob(p.x, 34, this.SIZE, p.p); q.left = 9; b.on = q; b.crumb = false; this.jetsOn.push(q); this.add(b); this.show(); return b;
+  }
+  check() {                                               // reicht, was noch da ist, für die übrigen Wünsche?
+    const all = this.list, sum = all.reduce((a, b) => a + b.area, 0), need = (this.wishes.length - this.at0) * this.MIN, hope = all.length > 1 || all.length && this.worth(all[0]) >= 30;
+    this.dry = sum >= need && hope || all.some(b => b.on || b.swell) ? 0 : this.dry + DT; if (this.dry > 1.6) this.fail();
+  }
+
+  /* ---- Platzen und Punkte ---- */
+  pure(b) { const w = this.wish; return w ? clamp(1.1 - (Math.abs(b.p[0] - w.want[0]) + Math.abs(b.p[1] - w.want[1]) + Math.abs(b.p[2] - w.want[2])) * 2, 0, 1) : 0; }
+  ready(b) { return b.area >= this.MIN * .98; }
+  worth(b) { return this.ready(b) ? Math.round(this.pure(b) * (40 + 60 * clamp((b.area - this.MIN) / (this.BIG - this.MIN), 0, 1))) : 0; }
+  boom(b) { this.pop(b, true); }                          // zu lange gewartet, er platzt von selbst
+  pop(b, late) {
+    const hot = !late && b.swell > 0, base = this.worth(b), points = late ? Math.round(base / 2) : base && hot ? base + 20 : base, good = !this.won && !this.lost && points >= 30, say = (t, y, big) => this.notes.push({ x: clamp(b.x, 60, RIVER_W - 60), y: b.y + y, text: t, t: 0, big });
+    super.boom(b, good ? 0 : 2); if (this.won || this.lost) return;
+    if (good) { this.sum += points; this.hits.push(points); this.at0++; say('+' + points, -8, true); if (hot) say('Volltreffer!', -40); else if (late) say('Zu spät!', -40); Sound.cling(); if (this.at0 >= this.wishes.length) this.win(); }
+    else { say(base ? 'Zu spät!' : 'Falsche Farbe', -8); Sound.bad(); }
+    this.show();
+  }
+  get stars() { const a = this.sum / Math.max(1, this.wishes.length); return a >= 88 ? 3 : a >= 62 ? 2 : 1; }
+  win() {
+    this.won = true; this.octo.joy = 9; for (const b of this.list) b.joy = 9; const n = this.stars, d = this.data, old = d.stars[this.level] || 0, fresh = this.level % 10 === 0 && !old, coins = old ? Math.max(0, n - old) * 10 : 20 + 10 * n + (fresh ? 50 : 0), sum = this.sum;
+    d.stars[this.level] = Math.max(old, n); d.max = Math.max(d.max, Math.min(this.level + 1, River.MOST)); if (coins) Wallet.earn(coins); else Store.flush();
+    this.timer = setTimeout(() => { if (Screens.seen === 'klecks') Finish.show(this, { title: 'Platsch!', stars: n, text: sum + ' Punkte. ' + (n === 3 ? 'Große, reine Riesen, genau im richtigen Moment!' : 'Größer, reiner und beim Zittern antippen bringt mehr.'), coins, next: 'Nächstes Level' }); }, 1500);
+  }
+  fail() { this.lost = true; this.timer = setTimeout(() => { if (Screens.seen === 'klecks') Finish.show(this, { title: 'Keine Kleckse mehr', stars: 0, text: 'Für „' + this.wish.name + '“ hat es nicht gereicht. Versuch es gleich noch einmal!', coins: 0, next: '' }); }, 500); }
+  next() { this.start(this.level + 1); }
+  again() { this.start(this.level); }
+  world(w) { const q = ['Tropfental', 'Blubberbucht', 'Klecksheim', 'Glibbergrund', 'Schmatzwald', 'Quatschquelle', 'Wabbelwiese', 'Prustpfuhl']; return { name: q[w % q.length] + (w >= q.length ? ' ' + (1 + (w / q.length | 0)) : ''), hue: (250 + w * 47) % 360 }; }
+
+  /* ---- Finger ---- */
+  spot(e) { return [(e.clientX - this.ox) / this.k, (e.clientY - this.oy) / this.k]; }
+  down(e) {
+    const [x, y] = this.spot(e), b = this.at(x, y); this.from = [x, y, Touch.now()];
+    if (b) { this.grip = b; b.awake = 0; Sound.pick(); } else if (this.octo.over(x, y)) this.octo.poke();
+  }
+  up(e) {
+    const f = this.from, b = this.grip; this.from = null; this.grip = null; if (!f || !b) return; const [x, y] = this.spot(e);
+    if (Math.hypot(x - f[0], y - f[1]) < 10 && Touch.now() - f[2] < 350) { if (this.ready(b)) this.pop(b); else { b.joy = 1; b.hop(200); Sound.glug(.8); } }
+  }
+  show() {
+    const w = this.wish, n = this.wishes[this.at0 + 1], css = q => 'rgb(' + q.rgb.join() + ')'; $('klTitle').textContent = this.level.toLocaleString('de-DE') + '. ' + this.world((this.level - 1) / 10 | 0).name; $('klScore').textContent = this.sum + ' Punkte';
+    $('klName').textContent = w ? w.name : 'Geschafft!'; $('klMix').textContent = w ? this.recipe(w) : ''; $('klDrop').style.background = w ? css(w) : '#fff'; $('klNext').hidden = !n; if (n) { $('klNextDrop').style.background = css(n); $('klNextName').textContent = n.name; }
+    $('klSay').textContent = this.map.say; $('klSay').hidden = !this.map.say; $('klLeft').textContent = this.left ? 'Noch ' + this.left + (this.left === 1 ? ' Klecks' : ' Kleckse') : 'Keine mehr im Rohr';
+  }
+
+  /* ---- Bild ---- */
+  marks(c) {                                              // was reif ist, bekommt einen Ring und zeigt seine Punkte
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; const w = this.wish, text = (t, x, y, size, col) => { c.font = '900 ' + size + 'px system-ui, sans-serif'; c.lineWidth = size * .28; c.strokeStyle = 'rgba(24,8,58,.85)'; c.strokeText(t, x, y); c.fillStyle = col; c.fillText(t, x, y); };
+    if (w && !this.won) for (const b of this.list) {
+      if (b.on || !this.ready(b)) continue; const v = this.worth(b), hot = b.swell > 0, R = b.R + 9 + 2 * Math.sin(this.time * (hot ? 16 : 5)), col = v >= 88 ? '#7dffb0' : v >= 30 ? '#ffe08a' : '#ff9dae';
+      c.lineWidth = 3.5; c.strokeStyle = 'rgba(255,255,255,.22)'; c.beginPath(); c.arc(b.x, b.y, R, 0, 7); c.stroke(); c.strokeStyle = col; c.beginPath(); c.arc(b.x, b.y, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (hot ? Math.max(.001, 1 - b.swell / this.nerve) : clamp(b.area / this.BIG, .05, 1))); c.stroke();
+      text(v >= 30 ? (hot ? 'Jetzt!' : String(v)) : 'falsch', b.x, Math.max(48, b.y - R - 15), v >= 30 ? 19 : 14, col);
+    }
+    for (const q of this.notes) { c.globalAlpha = clamp((1.5 - q.t) / .4, 0, 1); text(q.text, q.x, Math.max(50, q.y), q.big ? 30 : 19, q.big ? '#ffffff' : '#ffe08a'); c.globalAlpha = 1; }
+  }
+  scene(c) {
+    c.save(); c.lineCap = c.lineJoin = 'round';
+    for (const q of this.jetsOn) q.draw(c, this.time);
+    this.tank.show(c, .97, { shade: .4, gx: Tilt.gx, gy: Tilt.gy, fine: 2 }, null); this.bathe(c);
+    for (const b of this.bars) River.tube(c, [[b.ax, b.ay], [b.bx, b.by]], 6, '#4b3f8f', '#8477cf');
+    this.over(c); River.taps(c, this.pipes); this.mess(c); this.marks(c); c.restore();
+  }
+  draw(c) {
+    if (Screens.seen !== 'klecks' || !this.tank.cap) return; const hue = this.world((this.level - 1) / 10 | 0).hue; River.sky(c, hue);
+    const d = view.dpr * this.k; c.setTransform(d, 0, 0, d, this.ox * view.dpr, this.oy * view.dpr);
+    c.save(); c.beginPath(); c.roundRect(-3, -14, RIVER_W + 6, RIVER_H + 17, 18); c.clip(); this.scene(c); c.restore();
+    c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.roundRect(-3, -14, RIVER_W + 6, RIVER_H + 17, 18); c.stroke(); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  }
+  poster(cv) {                                            // Bild für die Spielauswahl, einmal gezeichnet
+    if (cv.width === 440 || !cv.getContext) return; const c = cv.getContext('2d'), keep = Sound.on, level = this.level; cv.width = 440; cv.height = 500; Sound.on = false; this.start(2); this.pipes = []; this.bars = [];
+    for (let i = 0; i < 80; i++) this.tank.step(1 / 60, 0, 1000); const put = (x, y, r, p, more) => Object.assign(this.add(new Blob(x, y, r, p)), { blink: 1, look: [.2, -.1], awake: 0 }, more);
+    const g = put(190, 372, 62, this.wish.want, { joy: 9, top: this.wish.top }), b = put(276, 330, 27, [0, 0, 1], { joy: 9 }), y = put(92, 418, 24, [0, 1, 0], { wet: true }); g.tone(); g.meals = [{ x: 82, y: -40, r: 24, c: b.c.slice(), t: .12 }]; b.x = 282; b.y = 322; y.y = this.tank.surface(92) - 4;
+    const o = this.octo; o.den.tank.tops.fill(RIVER_H - 92); o.enter(); o.x = 292; o.y = RIVER_H - 100; o.look = [-.6, -.5]; o.blink = 1; o.joy = 0; o.fear = 0; for (const a of o.arms) a.pts = a.pts.map((_, i) => { const x = o.x + a.side * o.r * (.74 + i * .2), y = o.y + o.r * (.6 + i * .28); return [x, y, x, y]; }); for (let i = 0; i < 30; i++) o.swimArms(1 / 60, o.y); o.tone();
+    c.setTransform(1.72, 0, 0, 1.72, 220 - 195 * 1.72, 500 - 566 * 1.72); this.scene(c); c.setTransform(1, 0, 0, 1, 0, 0); this.list = []; this.tank.n = 0; this.tank.fresh = true; o.leave(); this.level = level; Sound.on = keep;
+  }
+})();
+
+/* =====================================================================
+   TUTORIAL  –  im ersten Level jedes Spiels
+   Eine Sprechblase sagt, was zu tun ist, und eine Hand macht es an der
+   richtigen Stelle vor. Der nächste Schritt kommt, sobald man es selbst
+   getan hat. Spiele mit Leveln zeigen es immer im ersten Level, Zeitrennen,
+   Duell und Labor beim ersten Besuch.
+   Ein Schritt: say (Text), hand() (null, { tap: [x, y] } oder { drag: [[x, y], …] }),
+   done() (geschafft?) oder ohne done ein Knopf „Weiter“.
+   ===================================================================== */
+const Coach = {
+  id: '', i: 0, t: 0, wait: 0, off: '', text: null, plan: { key: '', n: 0, way: [] },
+  VEILS: ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass', 'vRace', 'vRiver', 'vMap'],
+
+  /* ---- Hilfen für die Klassiker: der nächste gute Zug ---- */
+  at(i) { const g = glasses[i]; return g ? [g.hx * view.s, (g.hy + DEPTH * .5) * view.s] : null; },
+  move() {                                                // wer der Hand folgt, bleibt auf demselben Weg; sonst wird neu gerechnet
+    const key = Game.key(), q = this.plan, n = Game.hist.length, l = Game.hist[n - 1]; if (q.key === key) return q.way[0] || null;
+    const m = q.way[0], same = m && l && n === q.n + 1 && l.a === m.a && l.b === m.b && key.startsWith(Game.session + '/') && q.key.startsWith(Game.session + '/');
+    this.plan = { key, n, way: same ? q.way.slice(1) : Logic.won(Game.tubes) ? [] : solve(Game.tubes, 20000).path || [] }; return this.plan.way[0] || null;
+  },
+  show(kind) {                                            // Hand auf dem Glas, das als nächstes dran ist
+    if (pours.length || Game.won) return null; const m = this.move(), a = Game.sel; if (!m) return null;
+    const p = this.at(a < 0 ? m.a : a === m.a ? m.b : a); return p && { tap: p };      // falsches Glas gewählt: zurückstellen
+  },
+  sort(first, second, third) {
+    const hand = () => this.show();
+    return [{ say: first, hand, done: () => Game.sel >= 0 || Game.hist.length > 0 }, { say: second, hand, done: () => Game.hist.length > 0 && !pours.length }, { say: third, hand, done: () => Game.won }];
+  },
+  track(free) { return Screens.seen === 'game' && Game.level === 1 && !Runner.cur && (free ? Game.free === free : ['', 'replay'].includes(Game.free)); },
+
+  get lessons() {
+    if (this.all) return this.all; const R = p => [River.ox + p[0] * River.k, River.oy + p[1] * River.k], K = b => [Klecks.ox + b.x * Klecks.k, Klecks.oy + b.y * Klecks.k], mid = id => { const r = $(id).getBoundingClientRect(); return [(r.left + r.right) / 2, (r.top + r.bottom) / 2]; };
+    const free = () => Klecks.list.filter(b => b.loose && !b.crumb && b.age > .4 && b !== Klecks.grip).sort((a, b) => a.area - b.area), hot = () => Klecks.list.find(b => b.swell > 0);
+    return this.all = {
+      sort: { on: () => this.track(''), steps: this.sort('Tippe dieses Glas an. Du nimmst damit seine oberste Farbe.', 'Jetzt tippe hierhin. Farbe darf auf dieselbe Farbe oder in ein leeres Glas.', 'Genau so! Weiter, bis in jedem Glas nur noch eine Farbe ist. Verklickt? Unten ist Rückgängig.') },
+      mix: { on: () => this.track('mix'), steps: this.sort('Hier mischst du. Tippe zuerst dieses Glas an.', 'Und jetzt dieses. Zwei Grundfarben ergeben zusammen eine neue.', 'Super! Misch weiter, bis jedes Glas voll mit einer einzigen Farbe ist.') },
+      blind: { on: () => this.track('blind'), steps: [{ say: 'Hier siehst du nur die oberste Farbe. Was darunter liegt, ist verdeckt.' }, { say: 'Gieß die oberste Farbe um, dann zeigt sich die nächste.', hand: () => this.show(), done: () => Game.hist.length > 0 && !pours.length }, { say: 'Merk dir, was du gesehen hast. Und jetzt sortiere alles!' }] },
+      few: { on: () => this.track('few'), steps: [{ say: 'Hier zählt jeder Zug! Oben steht, wie viele du noch hast.' }, { say: 'Überleg vorher, welche Farbe wohin muss. Fang zum Beispiel so an.', hand: () => this.show(), done: () => Game.hist.length > 0 && !pours.length }] },
+      race: { once: true, on: () => Screens.seen === 'game' && Game.free === 'race', steps: [{ say: 'Löse so viele Rätsel, wie du schaffst. Jedes gelöste bringt neue Sekunden.' }, { say: 'Die Uhr läuft ab deinem ersten Zug. Los!', hand: () => this.show(), done: () => Game.hist.length > 0 }] },
+      river: { on: () => Screens.seen === 'river' && River.level === 1, steps: [
+        { say: 'Das Glas hat Durst! Zieh mit dem Finger eine Rampe, damit die Farbe hineinläuft.', hand: () => ({ drag: River.map.way[0].map(R) }), done: () => River.strokes.length > 0 },
+        { say: 'Die Farbe rutscht über deine Rampe. Geht etwas daneben? Mal einfach noch eine Linie dazu.', done: () => River.won }] },
+      klecks: { on: () => Screens.seen === 'klecks' && Klecks.level === 1, steps: [
+        { say: 'Das sind Kleckse. Zieh einen mit dem Finger zum anderen, dann verschmelzen sie!', hand: () => { const l = free(); return l.length > 1 && !Klecks.grip ? { drag: [K(l[0]), [K(l[0])[0], K(l[0])[1] - 90 * Klecks.k], K(l[l.length - 1])] } : null; }, done: () => Klecks.list.some(b => b.area > Klecks.SIZE ** 2 * 1.6 && b.loose) },
+        { say: 'Noch mehr! Je größer der Klecks, desto mehr Punkte.', hand: () => { const l = free(); return l.length > 1 && !Klecks.grip ? { drag: [K(l[0]), [K(l[0])[0], K(l[0])[1] - 90 * Klecks.k], K(l[l.length - 1])] } : null; }, done: () => !!hot() || Klecks.at0 > 0 },
+        { say: 'Er zittert! Tipp ihn jetzt an, dann platzt er und bringt am meisten Punkte.', hand: () => { const b = hot(); return b ? { tap: K(b) } : null; }, done: () => Klecks.at0 > 0 }] },
+      duel: { once: true, on: () => Screens.seen === 'duel', steps: [{ say: 'Hier trittst du gegen andere an. Alle bekommen genau dasselbe Rätsel.' }, { say: 'Löse es, schick den Link weiter und schau, wer besser ist. Zum Üben gibt es jeden Tag das Tagesrätsel.' }] },
+      mixer: { once: true, on: () => Screens.seen === 'mixer' && !!Mixer.glass, steps: [
+        { say: 'Such dir oben eine Farbe für das Rohr aus.', hand: () => ({ tap: mid('mxBase1') }), done: () => Mixer.base !== this.was || Mixer.units > .05 },
+        { say: 'Halt diesen Knopf gedrückt, dann läuft sie ins Glas.', hand: () => ({ tap: mid('mxRun') }), done: () => Mixer.units > .3 && !Mixer.open },
+        { say: 'Jetzt nimm eine zweite Farbe dazu, die beiden mischen sich.', hand: () => ({ tap: mid('mxBase' + (Mixer.glass.parts[2] > 0 ? 0 : 2)) }), done: () => Mixer.glass.parts.filter(v => v > 0).length > 1 },
+        { say: 'Zu viel drin? Mit dem Regler kippst du das Glas und gießt etwas aus.', hand: () => { const r = $('mxTilt').getBoundingClientRect(), y = (r.top + r.bottom) / 2; return { drag: [[(r.left + r.right) / 2, y], [r.left + (r.right - r.left) * .85, y]] }; } }] },
+      build: { once: true, on: () => Screens.seen === 'build', steps: [{ say: 'Hier entstehen eigene Level. Bau selbst eines, oder stell Farben und Gläser ein und lass es dir erstellen.' }] },
+      edit: { once: true, on: () => Screens.seen === 'edit', steps: [{ say: 'Wähl unten eine Farbe oder „Glas“ und tippe ins Raster. Ziehen verschiebt.' }, { say: 'Oben steht immer, ob dein Level lösbar ist. Wenn nicht, hilft „Korrigieren“.' }] }
+    };
+  },
+
+  covered() { return Screens.now !== Screens.seen || !!Ask.cancel || this.VEILS.some(id => $(id).classList.contains('on')); },
+  taught(id) { return Store.data.taught.includes(id); },
+  find() { for (const [id, l] of Object.entries(this.lessons)) if (l.on() && !(l.once && this.taught(id))) return id; return ''; },
+
+  tick(dt) {
+    this.t += dt; if ((this.wait += dt) < 1 / 60) return; this.wait = 0;
+    const id = this.find(); if (id !== this.id) { this.id = id; this.i = 0; this.t = 0; this.off = ''; this.was = Mixer.base; this.key = ''; }
+    const l = this.lessons[id], fresh = id && this.stamp(id); if (id && fresh !== this.key) { this.key = fresh; this.i = 0; this.off = ''; }      // Level neu begonnen: wieder von vorn
+    if (!id || this.off === id || this.covered()) { this.hide(); return; }
+    let s = l.steps[this.i]; while (s && s.done && s.done()) { this.step(); s = l.steps[this.i]; }
+    if (!s) { this.end(); return; }
+    if (this.text !== s) { this.text = s; this.t = 0; $('coText').textContent = s.say; $('coNext').hidden = !!s.done; $('coNext').textContent = this.i === l.steps.length - 1 ? 'Los!' : 'Weiter'; $('coDots').textContent = l.steps.length > 1 ? (this.i + 1) + ' von ' + l.steps.length : ''; $('coach').dataset.at = Screens.seen; $('coach').hidden = false; }
+    this.point(s.hand ? s.hand() : null);
+  },
+  stamp(id) { return id === 'river' ? 'r' + River.runs : id === 'klecks' ? 'k' + Klecks.runs : ['sort', 'mix', 'blind', 'few'].includes(id) ? 's' + Game.session : id; },
+  step() { this.i++; this.t = 0; Sound.tone(520, 780, .12, .08); },
+  next() { this.step(); Sound.pick(); },
+  end() { const id = this.id; this.off = id; if (this.lessons[id].once && !this.taught(id)) { Store.data.taught.push(id); Store.flush(); } this.hide(); },
+  skip() { if (this.id) this.end(); Sound.pick(); },
+  hide() { if (this.text) { this.text = null; $('coach').hidden = true; } this.point(null); },
+  again() { Store.data.taught = []; Store.flush(); this.off = ''; this.id = ''; Sound.pick(); toast('Die Tutorials kommen wieder, sobald du ein Spiel öffnest.'); },
+
+  /* Die Hand: tippt oder zieht. Ring: hier drückt sie. */
+  point(h) {
+    const hand = $('coHand'), ring = $('coRing'); if (!h) { if (this.seen) { this.seen = false; hand.style.opacity = ring.style.opacity = '0'; } return; }
+    this.seen = true; let x, y, press = 0, show = 1; const still = Prefs.calm;
+    if (h.tap) { [x, y] = h.tap; const k = this.t % 1.3 / 1.3; press = still ? .5 : k > .35 && k < .62 ? Math.sin((k - .35) / .27 * Math.PI) : 0; }
+    else {
+      const q = h.drag, part = q.slice(1).map((p, i) => Math.hypot(p[0] - q[i][0], p[1] - q[i][1])), all = part.reduce((a, b) => a + b, 0) || 1, k = still ? .5 : this.t % 2.4 / 2.4, e = clamp((k - .16) / .62, 0, 1); let d = all * e * e * (3 - 2 * e), i = 0;
+      while (i < part.length - 1 && d > part[i]) d -= part[i++]; const f = part[i] ? Math.min(1, d / part[i]) : 0; x = lerp(q[i][0], q[i + 1][0], f); y = lerp(q[i][1], q[i + 1][1], f); press = clamp(k / .12, 0, 1) * clamp((.9 - k) / .1, 0, 1); show = still ? 1 : clamp(k / .08, 0, 1) * clamp((1 - k) / .08, 0, 1);
+    }
+    const lift = (1 - press) * 12; hand.style.opacity = show.toFixed(2); hand.style.transform = 'translate(' + (x - 23 + lift * .5).toFixed(1) + 'px,' + (y - 7 + lift).toFixed(1) + 'px) scale(' + (1 - press * .1).toFixed(3) + ')';
+    ring.style.opacity = (press * .9 * show).toFixed(2); ring.style.transform = 'translate(' + (x - 24).toFixed(1) + 'px,' + (y - 24).toFixed(1) + 'px) scale(' + (.55 + press * .45).toFixed(3) + ')';
   }
 };
 
@@ -6384,7 +6785,7 @@ const River = {
    von Browser und Handy zum vorherigen Bildschirm führt.
    ===================================================================== */
 const Screens = {
-  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit', 'duel', 'mixer', 'modes', 'river'], stack: ['menu'],
+  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit', 'duel', 'mixer', 'modes', 'river', 'klecks'], stack: ['menu'],
   seen: 'menu', timer: 0,                                 // seen: was gerade zu sehen ist, hinkt beim Wechsel kurz hinterher
   get now() { return this.stack[this.stack.length - 1]; },
 
@@ -6436,7 +6837,7 @@ const Screens = {
     clearTimeout(this.timer); this.timer = 0;
     document.body.classList.remove('turning');
     document.body.dataset.screen = s;
-    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit'], ['sDuel', 'duel'], ['sMixer', 'mixer'], ['sModes', 'modes'], ['sRiver', 'river']]) $(id).hidden = s !== name;
+    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit'], ['sDuel', 'duel'], ['sMixer', 'mixer'], ['sModes', 'modes'], ['sRiver', 'river'], ['sKlecks', 'klecks']]) $(id).hidden = s !== name;
     Paint.buttons();
     if (s === 'menu') Menu.show(); else Menu.lift();
     if (s === 'levels') Overview.show();
@@ -6448,6 +6849,7 @@ const Screens = {
     if (s === 'mixer') Mixer.show();
     if (s === 'modes') Modes.show();
     if (s === 'river') River.start(River.level);
+    if (s === 'klecks') Klecks.start(Klecks.level);
     if (s === 'shop') Wallet.skins = '';
     Wallet.show();
     Curtain.open();
@@ -7245,7 +7647,7 @@ canvas.addEventListener('pointerleave', () => { Special.hover(-1); Brush.at = nu
 // Zeiger und Finger wirken auf jedem Bildschirm auf Becken, Strahlen und Tasten
 window.addEventListener('pointerdown', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Touch.down = true; }, { capture: true, passive: true });
 window.addEventListener('pointermove', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Reach.move(e); if (Screens.now === 'menu') Menu.move(e.clientX, e.clientY); if (Screens.now === 'river') River.move(e); }, { passive: true });
-for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { Touch.down = false; Jelly.free(); River.up(); Menu.lift(ev === 'pointerup' && e.target === canvas ? e.clientX : undefined, e.clientY); if (e.pointerType !== 'mouse') { Touch.lift(); Reach.leave(); Brush.at = null; } });
+for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { Touch.down = false; Jelly.free(); River.up(); Klecks.up(e); Menu.lift(ev === 'pointerup' && e.target === canvas ? e.clientX : undefined, e.clientY); if (e.pointerType !== 'mouse') { Touch.lift(); Reach.leave(); Brush.at = null; } });
 document.addEventListener('pointerleave', () => { Touch.lift(); Reach.leave(); });
 $('bPlay').addEventListener('pointerdown', () => { if (!Prefs.calm && Prefs.effects) { Jelly.press(); Sound.pick(); } });
 for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => Special.release());
@@ -7255,6 +7657,7 @@ canvas.addEventListener('pointerdown', e => {
   if (Screens.timer) return;
   if (Screens.now === 'menu') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Menu.down(e.clientX, e.clientY); return; }
   if (Screens.now === 'river') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } River.down(e); return; }
+  if (Screens.now === 'klecks') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Klecks.down(e); return; }
   if (Screens.now === 'mixer') { Mixer.down(e.clientX); return; }
   if (Screens.now !== 'game') return;
   Special.hide();
@@ -7290,14 +7693,14 @@ window.addEventListener('keydown', e => {
   else if ($('vCode').classList.contains('on')) $('vCode').classList.remove('on');
   else if ($('vDuel').classList.contains('on')) $('bDEnd').onclick();
   else if ($('vRace').classList.contains('on')) Race.done();
-  else if ($('vRiver').classList.contains('on')) River.again();
+  else if ($('vRiver').classList.contains('on')) Finish.press('again');
   else if ($('vMap').classList.contains('on')) $('vMap').classList.remove('on');
   else if (Duel.waiting) Duel.quit();
   else if (['vRecipes', 'vDaily', 'vLook', 'vGlass'].some(id => $(id).classList.contains('on'))) { for (const id of ['vRecipes', 'vDaily', 'vLook', 'vGlass']) $(id).classList.remove('on'); }
   else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
   else Screens.back();
 });
-window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'levels') Overview.show(); });
+window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'klecks') Klecks.layout(); if (Screens.seen === 'levels') Overview.show(); });
 
 $('bPlay').onclick = () => Menu.play();
 $('bClassic').onclick = () => Screens.play();
@@ -7317,6 +7720,7 @@ BASES.forEach((b, k) => { $('mxBase' + k).onclick = () => Mixer.choose(k); });
   tilt.addEventListener('input', () => { const v = +tilt.value; Mixer.tilt(Math.abs(v) < 5 ? 0 : v / 100); });
   for (const ev of ['pointerup', 'pointercancel', 'blur']) tilt.addEventListener(ev, rest);      // loslassen stellt das Glas wieder auf
 }
+$('coNext').onclick = () => Coach.next(); $('coSkip').onclick = () => Coach.skip(); $('bTeach').onclick = () => Coach.again();
 $('mxPour').onclick = () => Mixer.pour(); $('mxSwap').onclick = () => Mixer.ask(); $('mxUndo').onclick = () => Mixer.undo();
 $('gzSize').oninput = () => { Mixer.draft.ml = +$('gzSize').value; $('gzMl').textContent = Mixer.draft.ml + ' ml'; };
 $('gzYes').onclick = () => Mixer.take(); $('gzNo').onclick = () => $('vGlass').classList.remove('on');
@@ -7374,8 +7778,9 @@ $('bResume').onclick = () => Screens.pause(false);
 $('bGiveUp').onclick = () => Game.giveUp();
 $('bHome').onclick = $('bWinHome').onclick = () => Screens.home();
 $('gaRiver').onclick = () => { River.level = River.data.max; Screens.go('river'); };
-$('rvBack').onclick = () => Screens.back(); $('rvUndo').onclick = () => River.undo(); $('rvWipe').onclick = () => River.wipe(); $('rvNext').onclick = () => River.next(); $('rvAgain').onclick = () => River.again(); $('rvHome').onclick = () => Screens.back();
-$('rvTip').onclick = () => River.tip(); $('rvMap').onclick = () => { Sound.pick(); River.book(); }; $('rvPrev').onclick = () => River.book(River.page - 1); $('rvMore').onclick = () => River.book(River.page + 1); $('rvShut').onclick = () => $('vMap').classList.remove('on');
+$('gaKlecks').onclick = () => { Klecks.level = Klecks.data.max; Screens.go('klecks'); }; $('klBack').onclick = () => Screens.back(); $('klAgain').onclick = () => { Sound.pick(); Klecks.again(); }; $('klMap').onclick = () => { Sound.pick(); Atlas.show(Klecks); };
+$('rvBack').onclick = () => Screens.back(); $('rvUndo').onclick = () => River.undo(); $('rvWipe').onclick = () => River.wipe(); $('rvNext').onclick = () => Finish.press('next'); $('rvAgain').onclick = () => Finish.press('again'); $('rvHome').onclick = () => Screens.back();
+$('rvTip').onclick = () => River.tip(); $('rvMap').onclick = () => { Sound.pick(); Atlas.show(River); }; $('rvPrev').onclick = () => Atlas.show(null, Atlas.page - 1); $('rvMore').onclick = () => Atlas.show(null, Atlas.page + 1); $('rvShut').onclick = () => $('vMap').classList.remove('on');
 for (const id of Object.keys(Settings.rows)) $(id).onclick = () => Settings.toggle(Settings.rows[id]);
 for (const l of Store.LABELS) $('oLabel-' + l).onclick = () => Settings.label(l);
 document.addEventListener('pointerdown', e => Paint.splash(e), { passive: true });

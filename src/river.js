@@ -20,15 +20,17 @@ const River = {
   get data() { return Store.data.river; },
   get map() { return this.demo || Worlds.get(this.level); },
 
+  runs: 0,
   start(level) {
+    this.runs++;
     this.level = clamp(level, 1, this.MOST); const m = this.map, t = this.tank;
     if (!t.cap) { t.fit(0, 0, RIVER_W, RIVER_H, 4, 3000, 2); t.vmax = 470; t.loose = true; }
     t.n = 0; t.fresh = true; this.strokes = []; this.cur = null; this.won = false; this.used = 0; this.time = 0; this.wait = 0; this.tips = 0; clearTimeout(this.timer);
     this.pipes = m.pipes.map(([x, c]) => ({ x, hex: TINTS[c], p: paintOf(TINTS[c]), due: 0 }));
     this.drinks = m.drinks.map(([x, y, mix]) => {
-      const parts = mix.map(c => paintOf(TINTS[c])), want = [0, 1, 2].map(i => parts.reduce((n, p) => n + p[i], 0) / parts.length), top = parts.reduce((n, p) => n + Math.max(...p), 0) / parts.length, o = [0, 0, 0], far = Math.min(...parts.map(p => Math.abs(p[0] - want[0]) + Math.abs(p[1] - want[1]) + Math.abs(p[2] - want[2])));
-      paintRgb(want[0], want[1], want[2], top, o); const q = new Drop(20);
-      return Object.assign(q, { x, y: y + 74, top: y, want, near: far > .05 ? Math.min(.5, far * .62) : .45, need: this.NEED * Math.min(2, mix.length), of: [...new Set(mix)].map(c => TINTS[c]), rgb: o.map(Math.round), c: o.slice(), got: 0, yuck: 0, sip: 0 });
+      const { parts, want, rgb } = mixture(mix), far = Math.min(...parts.map(p => Math.abs(p[0] - want[0]) + Math.abs(p[1] - want[1]) + Math.abs(p[2] - want[2])));
+      const q = new Drop(20);
+      return Object.assign(q, { x, y: y + 74, top: y, want, near: far > .05 ? Math.min(.5, far * .62) : .45, need: this.NEED * Math.min(2, mix.length), of: [...new Set(mix)].map(c => TINTS[c]), rgb, c: rgb.slice(), got: 0, yuck: 0, sip: 0 });
     });
     this.lay(); this.layout(); this.show();
   },
@@ -38,20 +40,14 @@ const River = {
   },
   /* Feld der Abstände zu allem Festen: ein Nachschlagen je Teilchen, egal wie viel gemalt ist */
   lay() {
-    const G = this.GRID, W = Math.ceil(RIVER_W / G) + 2, H = Math.ceil(RIVER_H / G) + 2; this.tank.land = { G, W, H, d: new Float32Array(W * H).fill(14) };
+    this.tank.ground(this.GRID);
     for (const [a, b, c, d] of this.map.walls) this.block(a, b, c, d, 6);
     for (const f of this.map.fans) this.block(f[0] - f[2] * 7, f[1] - 24, f[0] - f[2] * 7, f[1] + 24, 6);
     const t = this.tank, j = this.map.jumps; t.fly = j.length ? Uint8Array.from({ length: t.W * t.H }, (_, c) => j.some(q => Worlds.near(t.gx0 + (c % t.W + .5) * t.C, t.gy0 + ((c / t.W | 0) + .5) * t.C, ...q) < 46) ? 1 : 0) : null;
     for (const q of this.drinks) { this.block(q.x - 25, q.top, q.x - 20, q.top + 74, 3); this.block(q.x + 25, q.top, q.x + 20, q.top + 74, 3); }
     for (const s of this.strokes) for (let i = 1; i < s.length; i++) this.block(...s[i - 1], ...s[i], this.R);
   },
-  block(ax, ay, bx, by, r) {
-    const { G, W, H, d } = this.tank.land, m = r + 14, ux = bx - ax, uy = by - ay, l = ux * ux + uy * uy || 1;
-    for (let j = Math.max(0, Math.floor((Math.min(ay, by) - m) / G)); j <= Math.min(H - 1, (Math.max(ay, by) + m) / G); j++) for (let i = Math.max(0, Math.floor((Math.min(ax, bx) - m) / G)); i <= Math.min(W - 1, (Math.max(ax, bx) + m) / G); i++) {
-      const x = i * G, y = j * G, t = clamp(((x - ax) * ux + (y - ay) * uy) / l, 0, 1), q = Math.hypot(x - ax - ux * t, y - ay - uy * t) - r; if (q < d[j * W + i]) d[j * W + i] = q;
-    }
-    this.tank.calm = 0;
-  },
+  block(...a) { this.tank.block(...a); },
 
   /* ---- Malen ---- */
   at(e) { return [(e.clientX - this.ox) / this.k, (e.clientY - this.oy) / this.k]; },
@@ -118,21 +114,15 @@ const River = {
     d.stars[this.level] = Math.max(old, n); d.max = Math.max(d.max, Math.min(this.level + 1, this.MOST)); if (coins) Wallet.earn(coins); else Store.flush();
     this.timer = setTimeout(() => {
       if (Screens.seen !== 'river') return;
-      $('rvStars').textContent = '★'.repeat(n) + '☆'.repeat(3 - n); $('rvStars').setAttribute('aria-label', n + ' von 3 Sternen'); $('rvText').textContent = fresh ? 'Welt geschafft! Als Nächstes: ' + Worlds.realm(Worlds.of(this.level) + 1).name + '.' : n === 3 ? 'Alle sind satt, und du hast wenig gemalt.' : 'Alle sind satt. Mit weniger Rampen gibt es mehr Sterne.';
-      $('rvCoins').textContent = coins ? '+' + coins + ' ●' : ''; $('rvNext').textContent = fresh ? 'Zur neuen Welt' : 'Nächstes Level';
-      $('vRiver').classList.add('on'); $('rvNext').focus({ preventScroll: true }); Sound.win(); burstConfetti();
+      const text = fresh ? 'Welt geschafft! Als Nächstes: ' + Worlds.realm(Worlds.of(this.level) + 1).name + '.' : n === 3 ? 'Alle sind satt, und du hast wenig gemalt.' : 'Alle sind satt. Mit weniger Rampen gibt es mehr Sterne.'; Finish.show(this, { title: 'Alle sind satt!', stars: n, text, coins, next: fresh ? 'Zur neuen Welt' : 'Nächstes Level' });
     }, 900);
   },
-  next() { $('vRiver').classList.remove('on'); this.start(this.level + 1); },
+  next() { this.start(this.level + 1); },
   tip() {                                                 // zeigt die Rampen der Lösung, bei jedem Tippen eine mehr
     if (this.won) return; const n = this.map.way.length; if (this.tips >= n) { toast('Mehr Rampen braucht es nicht.'); return; } this.tips++; Sound.pick(); this.show();
   },
-  book(page) {                                            // die Weltkarte: zehn Level je Welt, und danach kommt immer noch eine
-    const n = Worlds.SIZE, d = this.data; this.page = clamp(page === undefined ? Worlds.of(this.level) : page, 0, Worlds.of(d.max) + 1); const w = this.page, q = Worlds.realm(w), first = w * n + 1; let sum = 0;
-    for (let i = 0; i < n; i++) { const l = first + i, b = $('rvLv' + (i + 1)), s = d.stars[l] || 0; sum += s; b.disabled = l > d.max; b.textContent = l.toLocaleString('de-DE'); b.dataset.stars = String(s); b.setAttribute('aria-current', String(l === this.level)); b.setAttribute('aria-label', 'Level ' + l + (s ? ', ' + s + ' von 3 Sternen' : l > d.max ? ', gesperrt' : '')); b.onclick = () => { if (l <= this.data.max) { $('vMap').classList.remove('on'); this.start(l); } }; }
-    $('rvWorld').textContent = q.name; $('rvWorld').style.color = 'hsl(' + q.hue + ' 100% 84%)'; $('rvSum').textContent = first > d.max ? 'Noch verschlossen. Schaff erst Level ' + (first - 1).toLocaleString('de-DE') + '.' : sum + ' von ' + 3 * n + ' Sternen'; $('rvPrev').disabled = w === 0; $('rvMore').disabled = w > Worlds.of(d.max); $('vMap').classList.add('on');
-  },
-  again() { $('vRiver').classList.remove('on'); this.start(this.level); },
+  again() { this.start(this.level); },
+  world(w) { return Worlds.realm(w); },
   show() {
     const m = this.map; $('rvName').textContent = this.level + '. ' + m.name; $('rvSay').textContent = m.say;
     $('rvInk').style.width = Math.max(0, 100 - this.used / m.ink * 100).toFixed(1) + '%'; $('rvInk').dataset.stars = String(this.stars);
@@ -193,16 +183,41 @@ const River = {
     t.show(c, 1, { shade: 0, gx: 0, gy: 1, fine: 2, cut: 1.25 }, null);
     for (const s of this.strokes) if (s.length > 1) this.tube(c, s, this.R, '#f4f0ff', '#a99be0');
     if (this.tips && !this.won) { c.setLineDash([2, 12]); c.lineWidth = 6; c.strokeStyle = 'rgba(255,225,120,' + (.6 + .25 * Math.sin(this.time * 5)).toFixed(2) + ')'; for (const v of this.map.way.slice(0, this.tips)) { c.beginPath(); v.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke(); } c.setLineDash([]); }
-    const h = c.createLinearGradient(0, -13, 0, 5); h.addColorStop(0, '#4b5178'); h.addColorStop(.35, '#dfe4ff'); h.addColorStop(1, '#3c4166'); c.fillStyle = h; const from = Math.min(...this.pipes.map(p => p.x)) - 22, to = Math.max(...this.pipes.map(p => p.x)) + 22; c.beginPath(); c.roundRect(from, -13, to - from, 18, 9); c.fill();
-    for (const p of this.pipes) {                         // Rohr mit farbigem Ring
-      const g = c.createLinearGradient(p.x - 12, 0, p.x + 12, 0); g.addColorStop(0, '#4b5178'); g.addColorStop(.35, '#dfe4ff'); g.addColorStop(1, '#3c4166'); c.fillStyle = g; c.fillRect(p.x - 10, 2, 20, 24); c.fillRect(p.x - 13, 22, 26, 11); c.fillStyle = p.hex; c.fillRect(p.x - 10, 12, 20, 7);
-    }
+    this.taps(c, this.pipes);
     for (const q of this.drinks) this.figure(c, q);
     c.restore();
   },
+  taps(c, pipes) {                                        // Querrohr und Rohre mit farbigem Ring
+    if (!pipes.length) return; const h = c.createLinearGradient(0, -13, 0, 5); h.addColorStop(0, '#4b5178'); h.addColorStop(.35, '#dfe4ff'); h.addColorStop(1, '#3c4166'); c.fillStyle = h; const from = Math.min(...pipes.map(p => p.x)) - 22, to = Math.max(...pipes.map(p => p.x)) + 22; c.beginPath(); c.roundRect(from, -13, to - from, 18, 9); c.fill();
+    for (const p of pipes) {
+      const g = c.createLinearGradient(p.x - 12, 0, p.x + 12, 0); g.addColorStop(0, '#4b5178'); g.addColorStop(.35, '#dfe4ff'); g.addColorStop(1, '#3c4166'); c.fillStyle = g; c.fillRect(p.x - 10, 2, 20, 24); c.fillRect(p.x - 13, 22, 26, 11); c.fillStyle = p.hex; c.fillRect(p.x - 10, 12, 20, 7);
+    }
+  },
+  sky(c, hue) {                                           // jede Welt hat ihr eigenes Licht
+    const sky = c.createLinearGradient(0, 0, 0, view.ch); sky.addColorStop(0, 'hsl(' + hue + ' 56% 27%)'); sky.addColorStop(1, 'hsl(' + (hue + 24) + ' 62% 11%)'); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0); c.globalAlpha = .62; c.fillStyle = sky; c.fillRect(0, 0, view.cw, view.ch); c.globalAlpha = 1;
+  },
   draw(c) {
     if (Screens.seen !== 'river' || !this.tank.cap) return;
-    const hue = Worlds.realm(Worlds.of(this.level)).hue, sky = c.createLinearGradient(0, 0, 0, view.ch); sky.addColorStop(0, 'hsl(' + hue + ' 56% 27%)'); sky.addColorStop(1, 'hsl(' + (hue + 24) + ' 62% 11%)'); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0); c.globalAlpha = .62; c.fillStyle = sky; c.fillRect(0, 0, view.cw, view.ch); c.globalAlpha = 1;      // jede Welt hat ihr eigenes Licht
+    this.sky(c, Worlds.realm(Worlds.of(this.level)).hue);
     const d = view.dpr * this.k; c.setTransform(d, 0, 0, d, this.ox * view.dpr, this.oy * view.dpr); this.scene(c); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  }
+};
+
+/* Siegesfenster und Levelkarte, gemeinsam für Farbfluss und Klecks */
+const Finish = {
+  game: null,
+  show(game, q) {
+    this.game = game; const n = q.stars; $('rvTitle').textContent = q.title; $('rvStars').hidden = !n; $('rvStars').textContent = '★'.repeat(n) + '☆'.repeat(3 - n); $('rvStars').setAttribute('aria-label', n + ' von 3 Sternen'); $('rvText').textContent = q.text; $('rvCoins').textContent = q.coins ? '+' + q.coins + ' ●' : '';
+    $('rvNext').hidden = !q.next; $('rvNext').textContent = q.next; $('rvAgain').classList.toggle('main', !q.next); $('vRiver').classList.add('on'); $(q.next ? 'rvNext' : 'rvAgain').focus({ preventScroll: true }); if (n) { Sound.win(); burstConfetti(); }
+  },
+  press(k) { if (!$('vRiver').classList.contains('on')) return; $('vRiver').classList.remove('on'); this.game[k](); }
+};
+const Atlas = {                                          // zehn Level je Welt, und danach kommt immer noch eine
+  game: null, page: 0,
+  of(n) { return Math.floor((n - 1) / 10); },
+  show(game, page) {
+    if (game) this.game = game; const G = this.game, n = 10, d = G.data; this.page = clamp(page === undefined ? this.of(G.level) : page, 0, this.of(d.max) + 1); const w = this.page, q = G.world(w), first = w * n + 1; let sum = 0;
+    for (let i = 0; i < n; i++) { const l = first + i, b = $('rvLv' + (i + 1)), s = d.stars[l] || 0; sum += s; b.disabled = l > d.max; b.textContent = l.toLocaleString('de-DE'); b.dataset.stars = String(s); b.setAttribute('aria-current', String(l === G.level)); b.setAttribute('aria-label', 'Level ' + l + (s ? ', ' + s + ' von 3 Sternen' : l > d.max ? ', gesperrt' : '')); b.onclick = () => { if (l <= G.data.max) { $('vMap').classList.remove('on'); G.start(l); } }; }
+    $('rvWorld').textContent = q.name; $('rvWorld').style.color = 'hsl(' + q.hue + ' 100% 84%)'; $('rvSum').textContent = first > d.max ? 'Noch verschlossen. Schaff erst Level ' + (first - 1).toLocaleString('de-DE') + '.' : sum + ' von ' + 3 * n + ' Sternen'; $('rvPrev').disabled = w === 0; $('rvMore').disabled = w > this.of(d.max); $('vMap').classList.add('on');
   }
 };

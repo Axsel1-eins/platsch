@@ -84,6 +84,12 @@ const Ledges = {
       const [x0, y0, x1, y1] = o.ax < o.bx ? [o.ax, o.ay, o.bx, o.by] : [o.bx, o.by, o.ax, o.ay]; if (x < x0 - o.r * .8 || x > x1 + o.r * .8) return null;
       const k = clamp((x - x0) / (x1 - x0 || 1), 0, 1), long = Math.hypot(x1 - x0, y1 - y0) || 1; return lerp(y0, y1, k) - o.r * Math.min(2, long / Math.max(1, x1 - x0));
     }
+    if (o.a) {                                            // gekipptes Rechteck: zwei runde Ecken und die Kante dazwischen
+      const c = Math.cos(o.a), s = Math.sin(o.a), at = [-1, 1].map(e => [o.x + e * o.w * c + o.h * s, o.y + e * o.w * s - o.h * c]); let best = null;
+      for (const [px, py] of at) { const d = Math.abs(x - px); if (d < o.r) best = Math.min(best === null ? 1e9 : best, py - Math.sqrt(o.r * o.r - d * d)); }
+      const x0 = at[0][0] + o.r * s, x1 = at[1][0] + o.r * s; if (x >= x0 && x <= x1) best = Math.min(best === null ? 1e9 : best, lerp(at[0][1], at[1][1], (x - x0) / (x1 - x0 || 1)) - o.r * c);
+      return best;
+    }
     const w = o.w || 0, d = Math.max(0, Math.abs(x - o.x) - w);
     return d < o.r ? o.y - (o.h || 0) - Math.sqrt(o.r * o.r - d * d) : null;
   },
@@ -129,7 +135,7 @@ const Menu = {
   show() { Pool.back(); this.layout(); },
   layout() {
     $('sMenu').classList.toggle('wide', view.cw >= 700);
-    $('bPlay').style.transform = ''; Jelly.shown = 0; const q = $('bPlay').getBoundingClientRect(), b = this.rect = { left: q.left, right: q.right, top: q.top, bottom: q.bottom, width: q.width, height: q.height }; Jelly.title = $('title').getBoundingClientRect();
+    $('bPlay').style.transform = ''; Jelly.shown = ''; const q = $('bPlay').getBoundingClientRect(), b = this.rect = { left: q.left, right: q.right, top: q.top, bottom: q.bottom, width: q.width, height: q.height }; Jelly.title = $('title').getBoundingClientRect();
     Pool.fit(); Ledges.layout(); Jelly.layout(b); this.lift(); Ramps.clear(); Acts.reset();
     if (Prefs.calm || !Prefs.effects) { Jelly.still(); Blobs.still(); Tinto.still(); }
   },
@@ -146,7 +152,7 @@ const Menu = {
     if (!Prefs.effects) { Jelly.draw(c); return; }
     const all = [...Acts.back, ...Acts.rest, ...Acts.rain, ...Acts.front], free = q => !q.solid || !q.landed; for (const q of all) if (free(q)) q.draw(c, Flows.time);
     Blobs.riders(c); Blobs.far(c); Pool.draw(c, .97);
-    Tinto.show(c); Blobs.under(c); Pool.veil(c, .24, [...Tinto.spot(), ...Blobs.list.filter(b => b.wet && !b.on && b.depth <= .3).map(b => [b.x, b.y, b.r * 1.6])]);      // das Wasser liegt als dünner Schleier darüber
+    Blobs.bathe(c);
     Jelly.draw(c); Ramps.draw(c); Fluid.draw(c);
     for (const q of all) if (!free(q)) q.draw(c, Flows.time);                 // über der Haut: der Strahl schlägt durch den Film bis auf die Taste
     Blobs.over(c); Blobs.mess(c);

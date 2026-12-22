@@ -1,17 +1,19 @@
 /* =====================================================================
    GELEE  –  der Knopf „Spielen“ und das Gesicht der Bewohner
-   Der Knopf ist ein weiches Glas. Sein Rand ist eine Kette von Punkten,
+   Der Knopf ist ein weiches Glas und schwimmt wie ein Stück Holz auf
+   dem Becken: Er kippt mit den Wellen, treibt mit der Strömung und schiebt
+   selbst Wasser vor sich her. Sein Rand ist eine Kette von Punkten,
    die einzeln federn. Innen ist ein eigener Tank: Jeder Strahl, der ihn
    trifft, füllt ihn ein Stück mit seiner Farbe, und die Farben mischen
    sich dort. So bestimmt man mit den Strahlen, welche Farbe er hat.
    ===================================================================== */
 const Jelly = {
   N: 84, over: 0, gone: false, line: 1e4, lean: 0, base: [], d: new Float32Array(84), v: new Float32Array(84), f: new Float32Array(84), tank: new Tank(),
-  cx: 0, cy: 0, w: 0, h: 0, r: 0, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, ax: 0, ay: 0, wait: 0, held: false, solid: null, tone: null, home: 0, fy: 0, slope: 0, title: null,
+  cx: 0, cy: 0, w: 0, h: 0, r: 0, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, ax: 0, ay: 0, wait: 0, held: false, solid: null, tone: null, home: 0, homeX: 0, fx: 0, fy: 0, afloat: false, wet: 0, flow: [0, 0, 0], title: null,
 
   layout(rect) {
     const w = rect.width, h = rect.height, r = this.r = Math.min(w, h) * .5 * .92;
-    this.cx = rect.left + w / 2; const at = rect.top + h / 2; if (!this.gone) this.cy = this.home && at === this.home ? this.cy : at; this.home = at; this.fy = 0; this.hw = w / 2 - r; this.hh = h / 2 - r;
+    const at = rect.top + h / 2, mid = rect.left + w / 2; if (!this.gone && !(this.home && at === this.home && mid === this.homeX)) { this.cx = mid; this.cy = at; this.a = 0; } this.home = at; this.homeX = mid; this.fx = this.fy = this.va = 0; this.hw = w / 2 - r; this.hh = h / 2 - r;
     const same = this.w === w && this.h === h; this.w = w; this.h = h;
     const straight = [2 * this.hw, 2 * this.hh], arc = Math.PI / 2 * r, all = 2 * (straight[0] + straight[1]) + 4 * arc;
     this.base = Array.from({ length: this.N }, (_, i) => {                 // gleichmäßig um das runde Rechteck, dazu die Richtung nach außen
@@ -22,33 +24,52 @@ const Jelly = {
       }
       return [-this.hw, -this.hh - r, 0, -1];
     });
-    this.solid = Object.assign(this.solid || {}, { x: this.cx, y: this.cy, w: this.hw, h: this.hh, r, vx: 0, vy: 0, dome: 550, push: (f, x) => this.push(f, x), ink: (c, area, x) => this.fill(c, area, x) });
+    this.solid = Object.assign(this.solid || {}, { x: this.cx, y: this.cy, w: this.hw, h: this.hh, r, vx: 0, vy: 0, dome: 550, slip: true, a: this.a, va: 0, push: (f, x) => this.push(f, x), load: (area, x) => this.load(area, x), ink: (c, area, x) => this.fill(c, area, x) });
     if (!same) {
       const core = { x: 0, y: 0, w: this.hw, h: this.hh, r: r - 2 }, s = clamp(Math.sqrt(w * h * .66 / 1000), 3.4, 6);
       this.tank.core = core; this.tank.vivid = .6; this.tank.shape = (x, y, o) => Fluid.gap(core, x, y, o); this.tank.fit(-w / 2, -h / 2, w, h, s, Math.floor(w * h * .66 / (s * s * .95)), 2);
     }
   },
   get sunk() { const r = this.r; return .6 * (Math.PI * r * r + 4 * this.hw * r + 4 * this.hh * (this.hw + r)); },      // so viel Wasser verdrängt er
-  /* Er schwimmt: Erreicht ihn das Becken, trägt es ihn nach oben. Ist der ganze Bildschirm voll, treibt er oben hinaus und ist weg,
-     bis jemand die Seite neu lädt. */
+  /* Er schwimmt immer auf dem Becken. In neun Spalten wird gerechnet, wie tief er im Wasser steckt: Daraus folgen Auftrieb und Kippen.
+     Ist der ganze Bildschirm voll, treibt er oben hinaus und ist weg, bis jemand die Seite neu lädt. */
   swim(dt) {
     if (this.gone) return;
-    const n = 5; let l = 0, r = 0; for (let i = 0; i < n; i++) { l += Pool.surface(Math.max(4, this.cx - this.w / 2 - 6 - i * 7)) / n; r += Pool.surface(Math.min(view.cw - 4, this.cx + this.w / 2 + 6 + i * 7)) / n; }
-    // Wie ein Stück Holz: Je tiefer er eintaucht, desto stärker drückt ihn das Wasser hoch. Ein gutes Drittel bleibt unter Wasser.
-    const up = Tilt.gy > .55, near = Math.min(1, dt * 3), mean = view.ch - (Pool.n * Pool.area + this.sunk) / view.cw; this.line += ((l + r) / 2 - this.line) * near; this.lean += ((r - l) / (this.w + 40) - this.lean) * near;
-    const level = Math.min(mean, this.line, mean + 60) - this.over, sub = up ? clamp((this.cy + this.h / 2 - level) / this.h, 0, 1.25) : 0, wet = sub > 0;
-    this.fy += (620 - 620 * sub / .38) * dt; this.fy *= Math.exp(-(wet ? 3.4 : .4) * dt); this.fy = clamp(this.fy, -230, 420); this.cy += this.fy * dt; if (this.cy > this.home) { this.cy = this.home; this.fy = Math.min(0, this.fy); } this.cy = Math.max(this.cy, -this.h);
-    this.slope = wet ? clamp(this.lean, -.2, .2) : 0;
-    if (up && Pool.n >= Pool.cap * .97) this.over += dt * 11;
-    if (this.cy < -this.h * .62) this.leave();
-    const b = Menu.rect; if (b) { b.top = this.cy - this.h / 2; b.bottom = this.cy + this.h / 2; }
+    if (!this.afloat) { if (Pool.level < 26) return; this.afloat = true; }                                   // bis Wasser da ist, wartet er an seinem Platz
+    const { w, h, hw, hh, r } = this, G = 760, gx = Tilt.gx + Tilt.px / 2600, gy = Tilt.gy + Tilt.py / 2600, down = Tilt.gy >= 0, cos = Math.cos(this.a), sin = Math.sin(this.a), ex = Math.abs(hw * cos) + Math.abs(hh * sin) + r, ey = Math.abs(hw * sin) + Math.abs(hh * cos) + r;
+    const side = k => { let sum = 0, n = 0; for (let i = 0; i < 6; i++) { const x = this.cx + k * (ex + 5 + i * 8); if (x > 3 && x < view.cw - 3) { sum += Pool.line(x, down); n++; } } return n > 1 ? sum / n : null; };
+    let L = side(-1), R = side(1); const mass = (Pool.n * Pool.area + this.sunk) / view.cw, mean = down ? view.ch - mass : mass; if (L === null) L = R; if (R === null) R = L; if (L === null) L = R = mean; if (Math.abs(Tilt.gy) > .8) { const u = down ? 46 : 30, d = 76 - u; L = clamp(L, mean - u, mean + d); R = clamp(R, mean - u, mean + d); }      // hohe Spritzer tragen nicht
+    const near = Math.min(1, dt * 7); this.line = this.line > 9e3 ? (L + R) / 2 : this.line + ((L + R) / 2 - this.line) * near; this.lean += ((R - L) / (2 * ex + 50) - this.lean) * near;
+    const lean = clamp(this.lean, -.6, .6), level = (Tilt.gy > .8 ? Math.min(mean, this.line) : this.line) - this.over; let sub = 0, turn = 0;
+    for (let i = -4; i <= 4; i++) {
+      const t = i / 4 * (w / 2 - h * .2), px = t * cos, py = t * sin, y = this.cy + py, k = clamp((down ? y + h / 2 - level - lean * px : level + lean * px - y + h / 2) / h, 0, 1.15) / .4; sub += k / 9;
+      turn -= k * (px * gy - py * gx) / 9;                                                                   // Auftrieb wirkt gegen die Schwerkraft
+    }
+    const wet = this.wet = Math.min(1, sub), q = this.flow, K = w * w / 10;
+    this.fx += (G * gx * (1 - sub) + G * lean * wet * gy * .8) * dt; this.fy += G * gy * (1 - sub) * dt; this.va += G * turn / K * dt;
+    this.fx += (q[0] - this.fx) * (wet * 2.6 + .15) * dt; this.fy += (clamp(q[1], -120, 120) - this.fy) * (wet * 3.6 + .15) * dt; this.va += (q[2] - this.va) * (wet * 2.2 + .6) * dt; if (!wet) this.va -= this.a * 9 * dt;      // die Strömung nimmt ihn mit
+    this.fx = clamp(this.fx, -520, 520); this.fy = clamp(this.fy, -520, 620); this.va = clamp(this.va, -2.6, 2.6);
+    this.cx += this.fx * dt; this.cy += this.fy * dt; this.a += this.va * dt;
+    if (Math.abs(this.a) > .34) { this.a = clamp(this.a, -.34, .34); this.va *= -.3; }
+    const l = ex + 2, b = view.ch - ey - 2, bump = v => { if (Math.abs(v) > 90) { this.poke(this.cx + (v < 0 ? -w / 2 : w / 2), this.cy, Math.min(260, Math.abs(v)), 40); Sound.glug(.2); } };
+    if (view.cw < 2 * l) this.cx = view.cw / 2; else if (this.cx < l) { bump(this.fx); this.cx = l; this.fx = Math.abs(this.fx) * .4; } else if (this.cx > view.cw - l) { bump(this.fx); this.cx = view.cw - l; this.fx = -Math.abs(this.fx) * .4; }
+    if (this.cy > b) { this.cy = b; this.fy *= -.25; this.va -= (this.a * 60 + this.va * 6) * dt; } if (!this.over && this.cy < ey + 2) { this.cy = ey + 2; this.fy *= -.25; } this.cy = Math.max(this.cy, -h);
+    if (Tilt.gy > .55 && Pool.n >= Pool.most * .98 && Pool.n > Pool.cap * .85) this.over += dt * 11;
+    if (this.cy < -h * .62) this.leave();
+    const m = Menu.rect; if (m) { m.top = this.cy - h / 2; m.bottom = this.cy + h / 2; m.left = this.cx - w / 2; m.right = this.cx + w / 2; }
   },
+  drift() {                                               // wie schnell und in welche Drehung das Wasser rund um ihn fließt
+    const b = this.solid, o = [0, 0], X = this.w / 2 + 34, q = this.flow; let n = 0, u = 0, v = 0, z = 0, zz = 1; if (!this.afloat || this.gone) return;
+    for (let i = 0; i < Pool.n; i++) { const dx = Pool.x[i] - b.x, dy = Pool.y[i] - b.y; if (dx > X || dx < -X || dy > X || dy < -X || Fluid.gap(b, Pool.x[i], Pool.y[i], o) > 34) continue; n++; u += Pool.vx[i]; v += Pool.vy[i]; z += dx * Pool.vy[i] - dy * Pool.vx[i]; zz += dx * dx + dy * dy; }
+    const k = .3, e = n > 6 ? 1 : 0; q[0] += (e * u / Math.max(1, n) - q[0]) * k; q[1] += (e * v / Math.max(1, n) - q[1]) * k; q[2] += (e * clamp(z / zz, -2, 2) - q[2]) * k;
+  },
+  load(area, x) { const m = area * Math.PI / (this.w * this.h * .4); this.fy += 760 * m * DT; this.va += 760 * m * (x - this.cx) / (this.w * this.w / 10) * DT; },      // ein Klecks sitzt darauf und drückt ihn auf seiner Seite hinunter
   leave() {                                               // hinausgetrieben
     this.gone = true; this.held = false; this.cy = -this.h * 4; Object.assign(this.solid, { y: this.cy, vx: 0, vy: 0 }); $('bPlay').style.visibility = 'hidden'; $('title').style.translate = ''; $('title').style.opacity = '1';
     setTimeout(() => { if (Screens.seen === 'menu') toast('Weg ist er! Lade die Seite neu, dann taucht „Spielen“ wieder auf.'); }, 1600);
   },
-  still() { this.x = this.y = this.vx = this.vy = this.a = this.va = 0; this.d.fill(0); this.v.fill(0); this.words(); },
-  push(f, x) { this.vy += f * 1.4; this.va += f * clamp((x - this.cx) / (this.w / 2), -1, 1) * .012; this.poke(x, this.cy - this.h / 2, f * 5, 16); },
+  still() { this.x = this.y = this.vx = this.vy = this.fx = this.fy = this.a = this.va = 0; this.d.fill(0); this.v.fill(0); this.words(); },
+  push(f, x) { this.vy += f * 1.4; if (this.afloat) { this.fy += f * .2; this.va += f * clamp((x - this.cx) / (this.w / 2), -1, 1) * .006; } this.poke(x, this.cy - this.h / 2, f * 5, 16); },
   poke(x, y, force, wide) {                               // Druck auf den Rand: hier hinein, ringsum etwas hinaus
     for (let i = 0; i < this.N; i++) { const b = this.base[i], q = Math.hypot(b[0] + this.cx - x, b[1] + this.cy - y) / wide; if (q < 3) this.v[i] -= force * Math.exp(-q * q); }
   },
@@ -63,11 +84,11 @@ const Jelly = {
     if (this.gone) return;
     const p = Touch, near = p.on && !this.held ? p : null, { N, base, d, v, f } = this; let sum = 0;
     // als Ganzes: federt an seinen Platz zurück, rutscht beim Neigen ein kleines Stück
-    const goalX = Tilt.gx * 7 + clamp(Tilt.px * .004, -6, 6), goalY = (Tilt.gy - 1) * 4 + clamp(Tilt.py * .004, -6, 6) + (this.held ? 5 : 0), goalA = this.held ? clamp((p.x - this.cx) / this.w, -.5, .5) * .09 : this.slope * .8; this.swim(dt);
-    const wx = this.vx, wy = this.vy;
-    this.vx += ((goalX - this.x) * 190 - this.vx * 7) * dt; this.vy += ((goalY - this.y) * 190 - this.vy * 7) * dt; this.va += ((goalA - this.a) * 170 - this.va * 6) * dt;
-    this.x = clamp(this.x + this.vx * dt, -10, 10); this.y = clamp(this.y + this.vy * dt, -10, 10); this.a = clamp(this.a + this.va * dt, -.15, .15);
-    this.ax = lerp(this.ax, (this.vx - wx) / dt, .2); this.ay = lerp(this.ay, (this.vy - wy) / dt, .2);
+    const goalX = Tilt.gx * 7 + clamp(Tilt.px * .004, -6, 6), goalY = (Tilt.gy - 1) * 4 + clamp(Tilt.py * .004, -6, 6) + (this.held ? 5 : 0); const wx = this.vx + this.fx, wy = this.vy + this.fy; this.swim(dt); if (this.gone) return;
+    if (this.held) this.va += clamp((p.x - this.cx) / this.w, -.5, .5) * 5 * dt;
+    this.vx += ((goalX - this.x) * 190 - this.vx * 7) * dt; this.vy += ((goalY - this.y) * 190 - this.vy * 7) * dt;
+    this.x = clamp(this.x + this.vx * dt, -10, 10); this.y = clamp(this.y + this.vy * dt, -10, 10);
+    this.ax = lerp(this.ax, (this.vx + this.fx - wx) / dt, .2); this.ay = lerp(this.ay, (this.vy + this.fy - wy) / dt, .2);
     for (let i = 0; i < N; i++) {
       const b = base[i], l = d[(i + N - 1) % N], r = d[(i + 1) % N]; let e = -230 * d[i] + 2600 * (l + r - 2 * d[i]);
       if (near) { const q = Math.hypot(b[0] + this.cx + this.x - p.x, b[1] + this.cy + this.y - p.y); if (q < 74) e += (1 - q / 74) ** 2 * 2900; }       // wölbt sich dem Zeiger entgegen
@@ -77,14 +98,15 @@ const Jelly = {
     sum /= N; let mean = 0;
     for (let i = 0; i < N; i++) { v[i] = clamp((v[i] + (f[i] - sum) * dt) * Math.exp(-5.5 * dt), -420, 420); d[i] = clamp(d[i] + v[i] * dt, -13, 13); mean += d[i] / N; }
     for (let i = 0; i < N; i++) d[i] -= mean * .2;        // Gelee lässt sich nicht zusammendrücken
-    Object.assign(this.solid, { x: this.cx + this.x, y: this.cy + this.y, vx: this.vx, vy: this.vy });
+    Object.assign(this.solid, { x: this.cx + this.x, y: this.cy + this.y, vx: this.vx + this.fx, vy: this.vy + this.fy, a: this.a, va: this.va });
     if ((this.wait += dt) >= 1 / 60) {
       const t = this.tank, over = near && Math.abs(p.x - this.cx) < this.w / 2 && Math.abs(p.y - this.cy) < this.h / 2 && Touch.finger; this.wait = 0;
       t.finger = over ? { x: p.x - this.cx, y: p.y - this.cy, vx: p.vx, vy: p.vy, r: 24 } : null;
-      t.step(1 / 60, 800 * Tilt.gx + Tilt.px - this.ax * .8, 800 * Tilt.gy + Tilt.py - this.ay * .8, .004 + Tilt.shake * .05 + (this.held ? .03 : 0));
+      const gx = 800 * Tilt.gx + Tilt.px - clamp(this.ax, -1500, 1500) * .8, gy = 800 * Tilt.gy + Tilt.py - clamp(this.ay, -1500, 1500) * .8, cos = Math.cos(this.a), sin = Math.sin(this.a); this.drift();
+      t.step(1 / 60, gx * cos + gy * sin, gy * cos - gx * sin, .004 + Tilt.shake * .05 + (this.held ? .03 : 0));
     }
   },
-  press() { this.held = true; this.vy += 150; this.fy += 120; this.poke(Touch.x || this.cx, Touch.y || this.cy, 230, 34); Blobs.hop(330); },
+  press() { this.held = true; this.vy += 150; this.fy += 150; if (this.afloat) this.va += clamp(((Touch.x || this.cx) - this.cx) / this.w, -.5, .5) * 1.6; this.poke(Touch.x || this.cx, Touch.y || this.cy, 230, 34); Blobs.hop(330); },
   free() { if (this.held) { this.held = false; this.vy -= 120; } },
   top(x) {                                                // Oberkante an der Stelle x, für alles, was darauf sitzt
     let best = 1e9, y = -this.h / 2; for (let i = 0; i < this.N; i++) { const b = this.base[i], q = Math.abs(b[0] + this.cx - x); if (b[3] < -.2 && q < best) { best = q; y = b[1] - this.d[i]; } }
@@ -113,11 +135,12 @@ const Jelly = {
   },
   words() {                                               // die Schrift ist immer weiß und wackelt mit; ihr dunkler Rand hält sie auf jeder Farbe lesbar
     const s = $('plText').style;
-    if (Math.abs(this.cy - (this.shown || 0)) > .2) {     // die echte Taste wandert mit, der Titel macht Platz
-      this.shown = this.cy; $('bPlay').style.transform = 'translateY(' + (this.cy - this.home).toFixed(1) + 'px)';
+    if (this.gone) return; const at = this.cx - this.homeX + ' ' + this.cy + ' ' + this.a;
+    if (at !== this.shown) {     // die echte Taste wandert mit, der Titel macht Platz
+      this.shown = at; $('bPlay').style.transform = 'translate(' + (this.cx - this.homeX).toFixed(1) + 'px,' + (this.cy - this.home).toFixed(1) + 'px) rotate(' + this.a.toFixed(4) + 'rad)';
       const q = this.title; if (q) { const free = Math.max(this.cy - this.h / 2 - q.bottom, q.top + 44 - this.cy - this.h / 2); $('title').style.opacity = clamp(.05 + free / 26, .05, 1).toFixed(2); $('title').style.translate = this.cy < q.top + 8 ? '0 44px' : ''; }
     }
-    s.transform = 'translate(' + this.x.toFixed(1) + 'px,' + (this.y - this.d[0] * .3).toFixed(1) + 'px) rotate(' + this.a.toFixed(4) + 'rad) scale(' + (1 - clamp(this.vy, -200, 200) * .0003).toFixed(3) + ')';
+    s.transform = 'translate(' + this.x.toFixed(1) + 'px,' + (this.y - this.d[0] * .3).toFixed(1) + 'px) scale(' + (1 - clamp(this.vy, -200, 200) * .0003).toFixed(3) + ')';
   }
 };
 
@@ -131,7 +154,7 @@ class Drop {
     this.time += dt; this.awake += dt; this.fear = Math.max(0, this.fear - dt); this.joy = Math.max(0, this.joy - dt);
     this.v -= 1500 * dt; this.lift += this.v * dt; if (this.lift <= 0) { if (this.v < -90) this.sv += Math.min(9, -this.v * .018); this.lift = 0; this.v = 0; }
     this.sv += (-this.s * 260 - this.sv * 9) * dt; this.s = clamp(this.s + this.sv * dt, -.4, .5);          // 0 rund, positiv breit gedrückt
-    const p = Touch, dx = p.x - this.x, dy = p.y - (this.y - this.r - this.lift), l = Math.hypot(dx, dy) || 1, k = Math.min(1, dt * 9);
+    const p = this.eye || Touch, dx = p.x - this.x, dy = p.y - (this.y - this.r - this.lift), l = Math.hypot(dx, dy) || 1, k = Math.min(1, dt * 9);
     const goal = p.on ? [dx / l * Math.min(1, l / 60), dy / l * Math.min(1, l / 60)] : [Math.sin(this.time * .7) * .6, .2 + .3 * Math.sin(this.time * .43)];
     this.look[0] += (goal[0] - this.look[0]) * k; this.look[1] += (goal[1] - this.look[1]) * k;
     if (p.on && p.still < .1) { if (this.asleep) this.fear = .7; this.awake = 0; if (l < 60 && Math.hypot(p.vx, p.vy) > 700 && !this.lift) this.hop(260); }

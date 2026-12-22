@@ -1,0 +1,92 @@
+/* =====================================================================
+   TUTORIAL  –  im ersten Level jedes Spiels
+   Eine Sprechblase sagt, was zu tun ist, und eine Hand macht es an der
+   richtigen Stelle vor. Der nächste Schritt kommt, sobald man es selbst
+   getan hat. Spiele mit Leveln zeigen es immer im ersten Level, Zeitrennen,
+   Duell und Labor beim ersten Besuch.
+   Ein Schritt: say (Text), hand() (null, { tap: [x, y] } oder { drag: [[x, y], …] }),
+   done() (geschafft?) oder ohne done ein Knopf „Weiter“.
+   ===================================================================== */
+const Coach = {
+  id: '', i: 0, t: 0, wait: 0, off: '', text: null, plan: { key: '', n: 0, way: [] },
+  VEILS: ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass', 'vRace', 'vRiver', 'vMap'],
+
+  /* ---- Hilfen für die Klassiker: der nächste gute Zug ---- */
+  at(i) { const g = glasses[i]; return g ? [g.hx * view.s, (g.hy + DEPTH * .5) * view.s] : null; },
+  move() {                                                // wer der Hand folgt, bleibt auf demselben Weg; sonst wird neu gerechnet
+    const key = Game.key(), q = this.plan, n = Game.hist.length, l = Game.hist[n - 1]; if (q.key === key) return q.way[0] || null;
+    const m = q.way[0], same = m && l && n === q.n + 1 && l.a === m.a && l.b === m.b && key.startsWith(Game.session + '/') && q.key.startsWith(Game.session + '/');
+    this.plan = { key, n, way: same ? q.way.slice(1) : Logic.won(Game.tubes) ? [] : solve(Game.tubes, 20000).path || [] }; return this.plan.way[0] || null;
+  },
+  show(kind) {                                            // Hand auf dem Glas, das als nächstes dran ist
+    if (pours.length || Game.won) return null; const m = this.move(), a = Game.sel; if (!m) return null;
+    const p = this.at(a < 0 ? m.a : a === m.a ? m.b : a); return p && { tap: p };      // falsches Glas gewählt: zurückstellen
+  },
+  sort(first, second, third) {
+    const hand = () => this.show();
+    return [{ say: first, hand, done: () => Game.sel >= 0 || Game.hist.length > 0 }, { say: second, hand, done: () => Game.hist.length > 0 && !pours.length }, { say: third, hand, done: () => Game.won }];
+  },
+  track(free) { return Screens.seen === 'game' && Game.level === 1 && !Runner.cur && (free ? Game.free === free : ['', 'replay'].includes(Game.free)); },
+
+  get lessons() {
+    if (this.all) return this.all; const R = p => [River.ox + p[0] * River.k, River.oy + p[1] * River.k], K = b => [Klecks.ox + b.x * Klecks.k, Klecks.oy + b.y * Klecks.k], mid = id => { const r = $(id).getBoundingClientRect(); return [(r.left + r.right) / 2, (r.top + r.bottom) / 2]; };
+    const free = () => Klecks.list.filter(b => b.loose && !b.crumb && b.age > .4 && b !== Klecks.grip).sort((a, b) => a.area - b.area), hot = () => Klecks.list.find(b => b.swell > 0);
+    return this.all = {
+      sort: { on: () => this.track(''), steps: this.sort('Tippe dieses Glas an. Du nimmst damit seine oberste Farbe.', 'Jetzt tippe hierhin. Farbe darf auf dieselbe Farbe oder in ein leeres Glas.', 'Genau so! Weiter, bis in jedem Glas nur noch eine Farbe ist. Verklickt? Unten ist Rückgängig.') },
+      mix: { on: () => this.track('mix'), steps: this.sort('Hier mischst du. Tippe zuerst dieses Glas an.', 'Und jetzt dieses. Zwei Grundfarben ergeben zusammen eine neue.', 'Super! Misch weiter, bis jedes Glas voll mit einer einzigen Farbe ist.') },
+      blind: { on: () => this.track('blind'), steps: [{ say: 'Hier siehst du nur die oberste Farbe. Was darunter liegt, ist verdeckt.' }, { say: 'Gieß die oberste Farbe um, dann zeigt sich die nächste.', hand: () => this.show(), done: () => Game.hist.length > 0 && !pours.length }, { say: 'Merk dir, was du gesehen hast. Und jetzt sortiere alles!' }] },
+      few: { on: () => this.track('few'), steps: [{ say: 'Hier zählt jeder Zug! Oben steht, wie viele du noch hast.' }, { say: 'Überleg vorher, welche Farbe wohin muss. Fang zum Beispiel so an.', hand: () => this.show(), done: () => Game.hist.length > 0 && !pours.length }] },
+      race: { once: true, on: () => Screens.seen === 'game' && Game.free === 'race', steps: [{ say: 'Löse so viele Rätsel, wie du schaffst. Jedes gelöste bringt neue Sekunden.' }, { say: 'Die Uhr läuft ab deinem ersten Zug. Los!', hand: () => this.show(), done: () => Game.hist.length > 0 }] },
+      river: { on: () => Screens.seen === 'river' && River.level === 1, steps: [
+        { say: 'Das Glas hat Durst! Zieh mit dem Finger eine Rampe, damit die Farbe hineinläuft.', hand: () => ({ drag: River.map.way[0].map(R) }), done: () => River.strokes.length > 0 },
+        { say: 'Die Farbe rutscht über deine Rampe. Geht etwas daneben? Mal einfach noch eine Linie dazu.', done: () => River.won }] },
+      klecks: { on: () => Screens.seen === 'klecks' && Klecks.level === 1, steps: [
+        { say: 'Das sind Kleckse. Zieh einen mit dem Finger zum anderen, dann verschmelzen sie!', hand: () => { const l = free(); return l.length > 1 && !Klecks.grip ? { drag: [K(l[0]), [K(l[0])[0], K(l[0])[1] - 90 * Klecks.k], K(l[l.length - 1])] } : null; }, done: () => Klecks.list.some(b => b.area > Klecks.SIZE ** 2 * 1.6 && b.loose) },
+        { say: 'Noch mehr! Je größer der Klecks, desto mehr Punkte.', hand: () => { const l = free(); return l.length > 1 && !Klecks.grip ? { drag: [K(l[0]), [K(l[0])[0], K(l[0])[1] - 90 * Klecks.k], K(l[l.length - 1])] } : null; }, done: () => !!hot() || Klecks.at0 > 0 },
+        { say: 'Er zittert! Tipp ihn jetzt an, dann platzt er und bringt am meisten Punkte.', hand: () => { const b = hot(); return b ? { tap: K(b) } : null; }, done: () => Klecks.at0 > 0 }] },
+      duel: { once: true, on: () => Screens.seen === 'duel', steps: [{ say: 'Hier trittst du gegen andere an. Alle bekommen genau dasselbe Rätsel.' }, { say: 'Löse es, schick den Link weiter und schau, wer besser ist. Zum Üben gibt es jeden Tag das Tagesrätsel.' }] },
+      mixer: { once: true, on: () => Screens.seen === 'mixer' && !!Mixer.glass, steps: [
+        { say: 'Such dir oben eine Farbe für das Rohr aus.', hand: () => ({ tap: mid('mxBase1') }), done: () => Mixer.base !== this.was || Mixer.units > .05 },
+        { say: 'Halt diesen Knopf gedrückt, dann läuft sie ins Glas.', hand: () => ({ tap: mid('mxRun') }), done: () => Mixer.units > .3 && !Mixer.open },
+        { say: 'Jetzt nimm eine zweite Farbe dazu, die beiden mischen sich.', hand: () => ({ tap: mid('mxBase' + (Mixer.glass.parts[2] > 0 ? 0 : 2)) }), done: () => Mixer.glass.parts.filter(v => v > 0).length > 1 },
+        { say: 'Zu viel drin? Mit dem Regler kippst du das Glas und gießt etwas aus.', hand: () => { const r = $('mxTilt').getBoundingClientRect(), y = (r.top + r.bottom) / 2; return { drag: [[(r.left + r.right) / 2, y], [r.left + (r.right - r.left) * .85, y]] }; } }] },
+      build: { once: true, on: () => Screens.seen === 'build', steps: [{ say: 'Hier entstehen eigene Level. Bau selbst eines, oder stell Farben und Gläser ein und lass es dir erstellen.' }] },
+      edit: { once: true, on: () => Screens.seen === 'edit', steps: [{ say: 'Wähl unten eine Farbe oder „Glas“ und tippe ins Raster. Ziehen verschiebt.' }, { say: 'Oben steht immer, ob dein Level lösbar ist. Wenn nicht, hilft „Korrigieren“.' }] }
+    };
+  },
+
+  covered() { return Screens.now !== Screens.seen || !!Ask.cancel || this.VEILS.some(id => $(id).classList.contains('on')); },
+  taught(id) { return Store.data.taught.includes(id); },
+  find() { for (const [id, l] of Object.entries(this.lessons)) if (l.on() && !(l.once && this.taught(id))) return id; return ''; },
+
+  tick(dt) {
+    this.t += dt; if ((this.wait += dt) < 1 / 60) return; this.wait = 0;
+    const id = this.find(); if (id !== this.id) { this.id = id; this.i = 0; this.t = 0; this.off = ''; this.was = Mixer.base; this.key = ''; }
+    const l = this.lessons[id], fresh = id && this.stamp(id); if (id && fresh !== this.key) { this.key = fresh; this.i = 0; this.off = ''; }      // Level neu begonnen: wieder von vorn
+    if (!id || this.off === id || this.covered()) { this.hide(); return; }
+    let s = l.steps[this.i]; while (s && s.done && s.done()) { this.step(); s = l.steps[this.i]; }
+    if (!s) { this.end(); return; }
+    if (this.text !== s) { this.text = s; this.t = 0; $('coText').textContent = s.say; $('coNext').hidden = !!s.done; $('coNext').textContent = this.i === l.steps.length - 1 ? 'Los!' : 'Weiter'; $('coDots').textContent = l.steps.length > 1 ? (this.i + 1) + ' von ' + l.steps.length : ''; $('coach').dataset.at = Screens.seen; $('coach').hidden = false; }
+    this.point(s.hand ? s.hand() : null);
+  },
+  stamp(id) { return id === 'river' ? 'r' + River.runs : id === 'klecks' ? 'k' + Klecks.runs : ['sort', 'mix', 'blind', 'few'].includes(id) ? 's' + Game.session : id; },
+  step() { this.i++; this.t = 0; Sound.tone(520, 780, .12, .08); },
+  next() { this.step(); Sound.pick(); },
+  end() { const id = this.id; this.off = id; if (this.lessons[id].once && !this.taught(id)) { Store.data.taught.push(id); Store.flush(); } this.hide(); },
+  skip() { if (this.id) this.end(); Sound.pick(); },
+  hide() { if (this.text) { this.text = null; $('coach').hidden = true; } this.point(null); },
+  again() { Store.data.taught = []; Store.flush(); this.off = ''; this.id = ''; Sound.pick(); toast('Die Tutorials kommen wieder, sobald du ein Spiel öffnest.'); },
+
+  /* Die Hand: tippt oder zieht. Ring: hier drückt sie. */
+  point(h) {
+    const hand = $('coHand'), ring = $('coRing'); if (!h) { if (this.seen) { this.seen = false; hand.style.opacity = ring.style.opacity = '0'; } return; }
+    this.seen = true; let x, y, press = 0, show = 1; const still = Prefs.calm;
+    if (h.tap) { [x, y] = h.tap; const k = this.t % 1.3 / 1.3; press = still ? .5 : k > .35 && k < .62 ? Math.sin((k - .35) / .27 * Math.PI) : 0; }
+    else {
+      const q = h.drag, part = q.slice(1).map((p, i) => Math.hypot(p[0] - q[i][0], p[1] - q[i][1])), all = part.reduce((a, b) => a + b, 0) || 1, k = still ? .5 : this.t % 2.4 / 2.4, e = clamp((k - .16) / .62, 0, 1); let d = all * e * e * (3 - 2 * e), i = 0;
+      while (i < part.length - 1 && d > part[i]) d -= part[i++]; const f = part[i] ? Math.min(1, d / part[i]) : 0; x = lerp(q[i][0], q[i + 1][0], f); y = lerp(q[i][1], q[i + 1][1], f); press = clamp(k / .12, 0, 1) * clamp((.9 - k) / .1, 0, 1); show = still ? 1 : clamp(k / .08, 0, 1) * clamp((1 - k) / .08, 0, 1);
+    }
+    const lift = (1 - press) * 12; hand.style.opacity = show.toFixed(2); hand.style.transform = 'translate(' + (x - 23 + lift * .5).toFixed(1) + 'px,' + (y - 7 + lift).toFixed(1) + 'px) scale(' + (1 - press * .1).toFixed(3) + ')';
+    ring.style.opacity = (press * .9 * show).toFixed(2); ring.style.transform = 'translate(' + (x - 24).toFixed(1) + 'px,' + (y - 24).toFixed(1) + 'px) scale(' + (.55 + press * .45).toFixed(3) + ')';
+  }
+};

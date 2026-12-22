@@ -33,11 +33,20 @@ class Tank {
     }
   }
   wall() {                                                // feste Zellen: außen herum, in Hindernissen und außerhalb der Form
-    const { W, H, C, open } = this, o = [0, 0]; open.fill(1);
+    const { W, H, C, open } = this, o = [0, 0]; open.fill(1); if (!this.skin || this.skin.length !== W * H) this.skin = new Uint8Array(W * H); else this.skin.fill(0);      // skin: Zellen eines Körpers, der sich bewegt
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
       const px = this.gx0 + (i + .5) * C, py = this.gy0 + (j + .5) * C;
-      if (!i || !j || i === W - 1 || j === H - 1 || this.shape && this.shape(px, py, o) > 0 || this.solids.some(b => Fluid.gap(b, px, py, o) < 0)) open[j * W + i] = 0;
+      if (!i || !j || i === W - 1 || j === H - 1 || this.shape && this.shape(px, py, o) > 0) open[j * W + i] = 0; else if (this.solids.some(b => Fluid.gap(b, px, py, o) < 0)) { open[j * W + i] = 0; this.skin[j * W + i] = 1; }
     }
+  }
+  /* Feld der Abstände zu Balken und Rampen: ein Nachschlagen je Teilchen, egal wie viele es sind */
+  ground(G = 3) { const W = Math.ceil(this.w / G) + 2, H = Math.ceil(this.h / G) + 2; this.land = { G, W, H, d: new Float32Array(W * H).fill(14) }; this.calm = 0; }
+  block(ax, ay, bx, by, r) {
+    const { G, W, H, d } = this.land, m = r + 14, ux = bx - ax, uy = by - ay, l = ux * ux + uy * uy || 1;
+    for (let j = Math.max(0, Math.floor((Math.min(ay, by) - m) / G)); j <= Math.min(H - 1, (Math.max(ay, by) + m) / G); j++) for (let i = Math.max(0, Math.floor((Math.min(ax, bx) - m) / G)); i <= Math.min(W - 1, (Math.max(ax, bx) + m) / G); i++) {
+      const x = i * G, y = j * G, t = clamp(((x - ax) * ux + (y - ay) * uy) / l, 0, 1), q = Math.hypot(x - ax - ux * t, y - ay - uy * t) - r; if (q < d[j * W + i]) d[j * W + i] = q;
+    }
+    this.calm = 0;
   }
   get level() { return this.n * this.area / this.w; }
   get full() { return this.n >= this.most; }
@@ -48,6 +57,8 @@ class Tank {
     this.x[i] = px; this.y[i] = py; this.vx[i] = vx; this.vy[i] = vy; this.r[i] = p[0]; this.ye[i] = p[1]; this.b[i] = p[2]; this.top[i] = Math.max(p[0], p[1], p[2]); this.age[i] = this.time; this.calm = 0;
     return i;
   }
+  add1(x, y, vx, vy, p) { return Tank.prototype.add.call(this, clamp(x, this.X + 2, this.X + this.w - 2), clamp(y, this.Y + 2, this.Y + this.h - 2), vx, vy, p); }
+  spray(x, y, p, n, force) { for (let i = 0; i < n; i++) { const a = rand(-2.9, -.24), v = force * rand(.35, 1); this.add1(x + Math.cos(a) * 4, y + Math.sin(a) * 4, Math.cos(a) * v, Math.sin(a) * v, p); } }
   drop(i) { const l = --this.n; if (i !== l) for (const k of ['x', 'y', 'vx', 'vy', 'r', 'ye', 'b', 'top', 'age']) this[k][i] = this[k][l]; }
   at(px, py) { const i = clamp((px - this.gx0) / this.C | 0, 0, this.W - 1), j = clamp((py - this.gy0) / this.C | 0, 0, this.H - 1); return this.den[j * this.W + i] / this.rest; }      // 0 trocken, 1 mitten im Wasser
 
@@ -86,7 +97,8 @@ class Tank {
       if (y[i] < t) { y[i] = t; if (vy[i] < 0) vy[i] *= -.1; } else if (y[i] > b) { y[i] = b; if (vy[i] > 0) vy[i] *= -.1; }
       for (const q of this.solids) {
         const d = Fluid.gap(q, x[i], y[i], o) - p; if (d >= 0) continue;
-        x[i] -= o[0] * d; y[i] -= o[1] * d; const m = vx[i] * o[0] + vy[i] * o[1]; if (m < 0) { vx[i] -= o[0] * m * 1.15; vy[i] -= o[1] * m * 1.15; }
+        const rx = x[i] - q.x, ry = y[i] - q.y, m = (vx[i] - (q.vx || 0) + (q.va || 0) * ry) * o[0] + (vy[i] - (q.vy || 0) - (q.va || 0) * rx) * o[1]; x[i] -= o[0] * d; y[i] -= o[1] * d; if (m < 0) { vx[i] -= o[0] * m * 1.15; vy[i] -= o[1] * m * 1.15; }
+        x[i] = clamp(x[i], l, r); y[i] = clamp(y[i], t, b);      // zwischen Körper und Wand geht der Rand vor
       }
       if (this.shape) { const d = this.shape(x[i], y[i], o) + p; if (d > 0) { x[i] -= o[0] * d; y[i] -= o[1] * d; const m = vx[i] * o[0] + vy[i] * o[1]; if (m > 0) { vx[i] -= o[0] * m; vy[i] -= o[1] * m; } } }
     }
@@ -114,7 +126,7 @@ class Tank {
     }
   }
   toGrid() {                                              // Schwung der Teilchen auf die Kanten der Zellen verteilen
-    const { n, x, y, vx, vy, u, v, wu, wv, den, wet, open, W, H, C, gx0, gy0 } = this, k = 1 / C, N = W * H;
+    const { n, x, y, vx, vy, u, v, wu, wv, den, wet, open, skin, W, H, C, gx0, gy0 } = this, k = 1 / C, N = W * H, B = this.solids[0] && this.solids[0].va !== undefined ? this.solids[0] : null;
     u.fill(0); v.fill(0); wu.fill(0); wv.fill(0); den.fill(0); wet.fill(0);
     for (let i = 0; i < n; i++) {
       const a = clamp((x[i] - gx0) * k, 1, W - 1.001), b = clamp((y[i] - gy0) * k, 1, H - 1.001), ia = a | 0, ib = b | 0; wet[ib * W + ia] = 1;
@@ -127,7 +139,8 @@ class Tank {
     }
     for (let c = 0; c < N; c++) {
       if (wu[c] > 0) u[c] /= wu[c]; if (wv[c] > 0) v[c] /= wv[c];
-      if (!open[c] || c && !open[c - 1]) u[c] = 0; if (!open[c] || c >= W && !open[c - W]) v[c] = 0;
+      if (!open[c] || c && !open[c - 1]) u[c] = B && (skin[c] || c && skin[c - 1]) ? B.vx - B.va * (gy0 + ((c / W | 0) + .5) * C - B.y) : 0;      // ein bewegter Körper schiebt das Wasser vor sich her
+      if (!open[c] || c >= W && !open[c - W]) v[c] = B && (skin[c] || c >= W && skin[c - W]) ? B.vy + B.va * (gx0 + (c % W + .5) * C - B.x) : 0;
       if (!open[c]) wet[c] = 0;
     }
     this.pu.set(u); this.pv.set(v);
@@ -174,6 +187,9 @@ class Tank {
     tops[0] = tops[1]; tops[W - 1] = tops[W - 2];
   }
   surface(px) { const a = clamp((px - this.gx0) / this.C - .5, 0, this.W - 1.001), i = a | 0; return lerp(this.tops[i], this.tops[i + 1], a - i); }
+  line(px, down = true) {                                 // Wasserlinie an dieser Stelle; steht das Handy auf dem Kopf, von unten gesucht
+    if (down) return this.surface(px); const { W, H, C, den, rest } = this, i = clamp((px - this.gx0) / C | 0, 1, W - 2); for (let j = H - 2; j > 0; j--) if (den[j * W + i] / rest > .5) return this.gy0 + (j + 1) * C; return this.Y;
+  }
   splash(px, force, wide = 12) {                          // etwas fällt hinein: in der Mitte hinunter, daneben hinauf
     const y0 = this.surface(px);
     for (let i = 0; i < this.n; i++) { const e = (this.x[i] - px) / wide, d = this.y[i] - y0; if (e < 3 && e > -3 && d < 30 && d > -12) { const k = force * (1 - e * e) * Math.exp(-e * e / 2) * (1 - Math.max(0, d) / 30); this.vy[i] += k > 0 ? k : k * 2.2; this.vx[i] += e * force * .3 * Math.exp(-e * e); } }
@@ -190,6 +206,9 @@ class Tank {
     if (Gpu.init()) { (this.dye || (this.dye = new Dye(this))).draw(c, alpha, look); return; }
     if (this.fresh || tone) this.paint(tone);
     this.copy = [this.cv, 0, 0, this.cv.width, this.cv.height]; c.save(); c.globalAlpha *= alpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(this.cv, this.X, this.Y, this.w, this.h); c.restore();
+  }
+  veil(c, alpha, spots) {                                  // dasselbe Wasser noch einmal zart über die Bewohner; nur gleich nach draw möglich
+    if (!this.copy || !spots.length) return; c.save(); c.beginPath(); for (const [x, y, r] of spots) c.rect(x - r, y - r, 2 * r, 2 * r); c.clip(); c.globalAlpha *= alpha; c.drawImage(...this.copy, this.X, this.Y, this.w, this.h); c.restore();
   }
   paint(tone) {
     if (!this.cv) { this.best = new Float32Array(this.IW * this.IH).fill(1e9); this.cv = document.createElement('canvas'); this.cv.width = this.IW; this.cv.height = this.IH; this.g2 = this.cv.getContext('2d'); this.img = this.g2.createImageData(this.IW, this.IH); this.pix = new Uint32Array(this.img.data.buffer); }

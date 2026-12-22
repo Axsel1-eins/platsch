@@ -1,12 +1,12 @@
 /* =====================================================================
    BECKEN  –  ein Tank (tank.js) über den ganzen Bildschirm
-   Am Anfang leer. Strahlen und Tropfen bringen Farbe. Im Startmenü steigt
+   Am Anfang leer, dann quillt etwas Farbe herein, damit der Knopf schwimmen kann. Strahlen und Tropfen bringen mehr. Im Startmenü steigt
    der Pegel, bis der ganze Bildschirm voll ist und der Knopf oben hinaus
    schwimmt. Danach weichen die ältesten Farben den neuen. Auf den anderen Bildschirmen steht es niedrig: Was zu
    viel ist, läuft ab und kommt im Startmenü als Flut zurück.
    ===================================================================== */
 class Basin extends Tank {
-  constructor() { super(); Object.assign(this, { TICK: 1 / 60, wait: 0, cw: 0, ch: 0, pace: -1, key: '', depot: [], wallAt: '', drag: .9, blend: .00004, vivid: .6, part: .07 }); }
+  constructor() { super(); Object.assign(this, { TICK: 1 / 60, START: .17, wait: 0, cw: 0, ch: 0, pace: -1, key: '', depot: [], wallAt: '', drag: .9, blend: .00004, vivid: .6, part: .07 }); }
   get high() { return Screens.seen === 'menu' ? view.ch : view.ch * .17; }      // so hoch darf es stehen
 
   fit() {
@@ -14,6 +14,7 @@ class Basin extends Tank {
     this.cw = view.cw; this.ch = view.ch; this.pace = Pace.level; this.wallAt = '';
     const all = view.cw * view.ch, most = clamp(4200 * Math.sqrt(all / 3e5), 3400, 6600) * [1, .62, .4][Pace.level], s = Math.sqrt(all / most / .95), was = this.area;
     super.fit(0, 0, view.cw, view.ch, s, Math.floor(most), Math.min(1.5, Math.sqrt((Pace.level ? 5e5 : 1.1e6) / all)));
+    if (!was) { const c = [Paint.strong(), Paint.strong(), Paint.strong()].map(paintOf); this.depot = Array.from({ length: Math.floor(this.START * view.ch * view.cw / this.area) }, (_, i) => { const p = c[Math.random() * 3 | 0]; return [p[0], p[1], p[2], Math.max(...p)]; }); }
     if (was && was < this.area) this.depot.length = Math.floor(this.depot.length * was / this.area);
   }
   wetAt(x, y) { return this.at(x, y) > .55; }
@@ -28,12 +29,10 @@ class Basin extends Tank {
     for (; q.due >= 1 && this.owed >= this.area; q.due--) { this.owed -= this.area; this.add1(x + rand(-.45, .45) * w, y - rand(2, 8), rand(-20, 20), v, p); }
     if (Math.random() < dt * w * .35) this.kick(x, y, w * 1.2, 90 + w * 6);
   }
-  add1(x, y, vx, vy, p) { return super.add(clamp(x, 2, view.cw - 2), clamp(y, 2, view.ch - 2), vx, vy, p); }
   kick(x, y, r, force) {                                  // ein paar Tropfen springen hoch
     let left = 3; for (let k = 0; k < 40 && left; k++) { const i = Math.random() * this.n | 0; if (Math.abs(this.x[i] - x) < r * 2 && this.y[i] < y + 10) { this.vy[i] -= rand(.6, 1.2) * force * 1.6; this.vx[i] += rand(-.6, .6) * force; left--; } }
   }
   take(x, y, p, vx, vy) { if (Math.random() < .5 * Fluid.SIZE ** 2 / this.area) this.add1(x, y, vx * .7, vy * .7, p); else if (this.n) this.splash(x, Math.min(vy, 500) * .03, 6); }      // ein Teilchen der Strahlen taucht ein
-  spray(x, y, p, n, force) { for (let i = 0; i < n; i++) { const a = rand(-2.9, -.24), v = force * rand(.35, 1); this.add1(x + Math.cos(a) * 4, y + Math.sin(a) * 4, Math.cos(a) * v, Math.sin(a) * v, p); } }
   fill(level, colors = [0, 2, 4]) {                       // für Vorschauen und Tests: ruhiges Becken in senkrechten Streifen
     this.fit(); this.n = 0; const s = this.s, m = Math.min(this.cap, Math.floor(level * view.cw / this.area)), row = Math.floor((view.cw - s) / (s * .98)), ps = colors.map(paintOf);
     for (let i = 0; i < m; i++) { const x = s * .5 + (i % row + .5) / row * (view.cw - s), y = view.ch - s * .5 - Math.floor(i / row) * s * .97; super.add(x, y, 0, 0, ps[Math.min(ps.length - 1, x / view.cw * ps.length | 0)]); }
@@ -43,10 +42,11 @@ class Basin extends Tank {
     this.fit(); this.wait = Math.min(this.wait + dt, .05);
     const at = Touch.finger;
     this.finger = at && !Prefs.calm ? { x: at.x, y: at.y, vx: at.vx, vy: at.vy, r: Math.max(34, 26 + Math.hypot(at.vx, at.vy) * .03) } : null;
-    this.movers = Screens.seen === 'menu' && !Prefs.calm ? [...Tinto.movers, ...Blobs.list.filter(b => b.wet && b.loose && Math.hypot(b.vx, b.vy) > 45).map(b => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, r: b.R + 9, k: .3 }))] : null;
-    const menu = Screens.seen === 'menu', b = Jelly.solid, seat = menu && b && !Jelly.gone ? Math.round(b.x) + ' ' + Math.round(b.y) : ''; const room = menu && b && !Jelly.gone ? Jelly.sunk * clamp((Jelly.cy + Jelly.h / 2) / Jelly.h, 0, 1) : 0;
+    this.movers = Screens.seen === 'menu' && !Prefs.calm ? Blobs.movers : null;
+    const menu = Screens.seen === 'menu', b = Jelly.solid, seat = menu && b && !Jelly.gone ? Math.round(b.x) + ' ' + Math.round(b.y) + ' ' + Math.round((b.a || 0) * 120) : ''; const room = menu && b && !Jelly.gone ? Jelly.sunk * clamp((Jelly.cy + Jelly.h / 2) / Jelly.h, 0, 1) : 0;
     this.most = Math.min(this.cap, Math.floor((this.high * view.cw - (this.high > view.ch * .4 ? room : 0)) / this.area));
-    if (seat !== this.wallAt) { this.wallAt = seat; this.solids = seat ? [{ x: b.x, y: b.y, w: b.w, h: b.h, r: b.r - this.s * .8 }] : []; this.wall(); this.calm = 0; }      // im Startmenü schwimmt der Knopf darin
+    if (seat !== this.wallAt) { this.wallAt = seat; this.solids = seat ? [{ x: b.x, y: b.y, w: b.w, h: b.h, r: b.r - this.s * .8, a: b.a || 0, vx: 0, vy: 0, va: 0 }] : []; this.wall(); this.calm = 0; }      // im Startmenü schwimmt der Knopf darin
+    if (seat) { const k = v => clamp(v * .4, -90, 90); Object.assign(this.solids[0], { vx: k(b.vx), vy: k(b.vy), va: clamp(b.va * .4, -.5, .5) }); }      // nur ein Teil seines Schwungs geht ins Wasser, sonst schaukeln sich beide auf
     while (this.wait >= this.TICK) {
       this.wait -= this.TICK; this.tide(menu);
       const m = Math.hypot(Tilt.px, Tilt.py) / 1000; this.whirl(Tilt.shake);
@@ -73,9 +73,6 @@ class Basin extends Tank {
     const p = this.sheet || (this.sheet = document.createElement('canvas')), g = p.getContext('2d'); if (p.width !== W || p.height !== H) { p.width = W; p.height = H; }      // Bewohner des Beckens nur dort, wo Wasser ist
     g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); this.show(g, 1, look, tone); g.save(); g.globalCompositeOperation = 'source-atop'; Look.inPool(g, key); g.restore();
     this.copy = [p, 0, 0, W, H]; c.save(); c.globalAlpha *= alpha; c.drawImage(p, 0, 0, W, H); c.restore();
-  }
-  veil(c, alpha, spots) {                                  // dasselbe Wasser noch einmal zart über die Bewohner; nur gleich nach draw möglich
-    if (!this.copy || !spots.length) return; c.save(); c.beginPath(); for (const [x, y, r] of spots) c.rect(x - r, y - r, 2 * r, 2 * r); c.clip(); c.globalAlpha *= alpha; c.drawImage(...this.copy, this.X, this.Y, this.w, this.h); c.restore();
   }
 }
 const Pool = new Basin();

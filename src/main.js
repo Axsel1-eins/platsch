@@ -335,7 +335,7 @@ canvas.addEventListener('pointerleave', () => { Special.hover(-1); Brush.at = nu
 // Zeiger und Finger wirken auf jedem Bildschirm auf Becken, Strahlen und Tasten
 window.addEventListener('pointerdown', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Touch.down = true; }, { capture: true, passive: true });
 window.addEventListener('pointermove', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Reach.move(e); if (Screens.now === 'menu') Menu.move(e.clientX, e.clientY); if (Screens.now === 'river') River.move(e); }, { passive: true });
-for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { Touch.down = false; Jelly.free(); River.up(); Menu.lift(ev === 'pointerup' && e.target === canvas ? e.clientX : undefined, e.clientY); if (e.pointerType !== 'mouse') { Touch.lift(); Reach.leave(); Brush.at = null; } });
+for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { Touch.down = false; Jelly.free(); River.up(); Klecks.up(e); Menu.lift(ev === 'pointerup' && e.target === canvas ? e.clientX : undefined, e.clientY); if (e.pointerType !== 'mouse') { Touch.lift(); Reach.leave(); Brush.at = null; } });
 document.addEventListener('pointerleave', () => { Touch.lift(); Reach.leave(); });
 $('bPlay').addEventListener('pointerdown', () => { if (!Prefs.calm && Prefs.effects) { Jelly.press(); Sound.pick(); } });
 for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => Special.release());
@@ -345,6 +345,7 @@ canvas.addEventListener('pointerdown', e => {
   if (Screens.timer) return;
   if (Screens.now === 'menu') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Menu.down(e.clientX, e.clientY); return; }
   if (Screens.now === 'river') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } River.down(e); return; }
+  if (Screens.now === 'klecks') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Klecks.down(e); return; }
   if (Screens.now === 'mixer') { Mixer.down(e.clientX); return; }
   if (Screens.now !== 'game') return;
   Special.hide();
@@ -380,14 +381,14 @@ window.addEventListener('keydown', e => {
   else if ($('vCode').classList.contains('on')) $('vCode').classList.remove('on');
   else if ($('vDuel').classList.contains('on')) $('bDEnd').onclick();
   else if ($('vRace').classList.contains('on')) Race.done();
-  else if ($('vRiver').classList.contains('on')) River.again();
+  else if ($('vRiver').classList.contains('on')) Finish.press('again');
   else if ($('vMap').classList.contains('on')) $('vMap').classList.remove('on');
   else if (Duel.waiting) Duel.quit();
   else if (['vRecipes', 'vDaily', 'vLook', 'vGlass'].some(id => $(id).classList.contains('on'))) { for (const id of ['vRecipes', 'vDaily', 'vLook', 'vGlass']) $(id).classList.remove('on'); }
   else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
   else Screens.back();
 });
-window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'levels') Overview.show(); });
+window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'klecks') Klecks.layout(); if (Screens.seen === 'levels') Overview.show(); });
 
 $('bPlay').onclick = () => Menu.play();
 $('bClassic').onclick = () => Screens.play();
@@ -407,6 +408,7 @@ BASES.forEach((b, k) => { $('mxBase' + k).onclick = () => Mixer.choose(k); });
   tilt.addEventListener('input', () => { const v = +tilt.value; Mixer.tilt(Math.abs(v) < 5 ? 0 : v / 100); });
   for (const ev of ['pointerup', 'pointercancel', 'blur']) tilt.addEventListener(ev, rest);      // loslassen stellt das Glas wieder auf
 }
+$('coNext').onclick = () => Coach.next(); $('coSkip').onclick = () => Coach.skip(); $('bTeach').onclick = () => Coach.again();
 $('mxPour').onclick = () => Mixer.pour(); $('mxSwap').onclick = () => Mixer.ask(); $('mxUndo').onclick = () => Mixer.undo();
 $('gzSize').oninput = () => { Mixer.draft.ml = +$('gzSize').value; $('gzMl').textContent = Mixer.draft.ml + ' ml'; };
 $('gzYes').onclick = () => Mixer.take(); $('gzNo').onclick = () => $('vGlass').classList.remove('on');
@@ -464,8 +466,9 @@ $('bResume').onclick = () => Screens.pause(false);
 $('bGiveUp').onclick = () => Game.giveUp();
 $('bHome').onclick = $('bWinHome').onclick = () => Screens.home();
 $('gaRiver').onclick = () => { River.level = River.data.max; Screens.go('river'); };
-$('rvBack').onclick = () => Screens.back(); $('rvUndo').onclick = () => River.undo(); $('rvWipe').onclick = () => River.wipe(); $('rvNext').onclick = () => River.next(); $('rvAgain').onclick = () => River.again(); $('rvHome').onclick = () => Screens.back();
-$('rvTip').onclick = () => River.tip(); $('rvMap').onclick = () => { Sound.pick(); River.book(); }; $('rvPrev').onclick = () => River.book(River.page - 1); $('rvMore').onclick = () => River.book(River.page + 1); $('rvShut').onclick = () => $('vMap').classList.remove('on');
+$('gaKlecks').onclick = () => { Klecks.level = Klecks.data.max; Screens.go('klecks'); }; $('klBack').onclick = () => Screens.back(); $('klAgain').onclick = () => { Sound.pick(); Klecks.again(); }; $('klMap').onclick = () => { Sound.pick(); Atlas.show(Klecks); };
+$('rvBack').onclick = () => Screens.back(); $('rvUndo').onclick = () => River.undo(); $('rvWipe').onclick = () => River.wipe(); $('rvNext').onclick = () => Finish.press('next'); $('rvAgain').onclick = () => Finish.press('again'); $('rvHome').onclick = () => Screens.back();
+$('rvTip').onclick = () => River.tip(); $('rvMap').onclick = () => { Sound.pick(); Atlas.show(River); }; $('rvPrev').onclick = () => Atlas.show(null, Atlas.page - 1); $('rvMore').onclick = () => Atlas.show(null, Atlas.page + 1); $('rvShut').onclick = () => $('vMap').classList.remove('on');
 for (const id of Object.keys(Settings.rows)) $(id).onclick = () => Settings.toggle(Settings.rows[id]);
 for (const l of Store.LABELS) $('oLabel-' + l).onclick = () => Settings.label(l);
 document.addEventListener('pointerdown', e => Paint.splash(e), { passive: true });

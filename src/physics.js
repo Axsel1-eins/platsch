@@ -463,8 +463,10 @@ function physicsStep() {
   stepNo++;
   if (Screens.seen === 'menu') Menu.step();
   if (Screens.seen === 'river') River.step();
+  if (Screens.seen === 'klecks') Klecks.step();
   if (Screens.seen === 'mixer') Mixer.step();
   if (Screens.seen === 'edit') Editor.step();
+  Coach.tick(DT);
   Look.step(); Look.stepFx(DT);
   for (const g of glasses) { g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe; }
   for (const g of glasses) if (g.role !== 'src') stepIdle(g);

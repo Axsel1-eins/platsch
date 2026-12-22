@@ -107,7 +107,7 @@ const Fluid = {
   },
   // Abstand eines Punktes von einem festen Körper (negativ = innen) und die Richtung nach außen
   gap(o, x, y, out) {
-    let dx, dy, R = o.r;
+    let dx, dy, R = o.r; if (o.a) { const c = Math.cos(o.a), s = Math.sin(o.a), px = x - o.x, py = y - o.y; const q = this.gap(Object.assign(this.flat || (this.flat = {}), { x: 0, y: 0, w: o.w, h: o.h, r: R }), px * c + py * s, py * c - px * s, out), nx = out[0]; out[0] = nx * c - out[1] * s; out[1] = nx * s + out[1] * c; return q; }      // gekippt: in seiner eigenen Lage rechnen
     if (o.bx !== undefined) { const ux = o.bx - o.ax, uy = o.by - o.ay, t = clamp(((x - o.ax) * ux + (y - o.ay) * uy) / (ux * ux + uy * uy || 1), 0, 1); dx = x - o.ax - ux * t; dy = y - o.ay - uy * t; }       // Rampe: Strecke mit runden Enden
     else if (o.w === undefined) { dx = x - o.x; dy = y - o.y; } else { dx = x - clamp(x, o.x - o.w, o.x + o.w); dy = y - clamp(y, o.y - o.h, o.y + o.h); }        // Rechteck mit runden Ecken: Kern und Radius
     const d = Math.hypot(dx, dy);
@@ -128,7 +128,7 @@ const Fluid = {
         const ux = (b.vx || 0) * dt, uy = (b.vy || 0) * dt, mx = x[i] - px[i] - ux, my = y[i] - py[i] - uy, along = -mx * o[1] + my * o[0], away = mx * o[0] + my * o[1];
         const t = along * slip, e = Math.max(0, away) * .2;                   // kein Trampolin: vom Aufprall bleibt nur, was die Wand entlang geht
         px[i] = x[i] - ux - (-o[1] * t + o[0] * e); py[i] = y[i] - uy - (o[0] * t + o[1] * e);
-        if (b.push) b.push(-o[1] * d, x[i]);
+        if (b.push) b.push(o[1] * d * .35, x[i]);      // der Film ist leicht
       }
       if (x[i] < s) x[i] = s; else if (x[i] > view.cw - s) x[i] = view.cw - s;
     }
