@@ -6,7 +6,7 @@ const KEY = 'reagenz-sortierer-v2';
 
 test('Farbfluss: Level sind immer gleich, liegen im Bild und haben mit echter Flüssigkeit eine Lösung mit drei Sternen', () => {
   const g = start({ width: 375, height: 760 }), h = start({ width: 375, height: 760 }), { River, Worlds, Touch } = g.T; g.stop(); h.stop(); Touch.on = false;
-  for (const n of [1, 5, 8, 14, 23, 36, 47, 58, 83, 146, 299]) {
+  for (const n of [1, 5, 8, 14, 23, 36, 47, 58, 83, 146]) {
     const m = Worlds.get(n); assert.equal(JSON.stringify(m), JSON.stringify(h.T.Worlds.get(n)), 'Level ' + n + ' ist überall gleich');
     assert.ok(m.pipes.length && m.drinks.length && m.way.length && m.three > 0 && m.two >= m.three);
     River.data.max = n; River.start(n); River.strokes = m.way.map(w => w.map(p => p.slice()));

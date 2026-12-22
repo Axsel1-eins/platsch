@@ -39,7 +39,7 @@ test('Level der Modi 1 bis 60: lösbar, Zuggrenze reicht, überall gleich, schne
   for (const mode of ['blind', 'few']) for (let L = 1; L <= 60; L++) {
     const t = performance.now(), r = Modes.level(mode, L), ms = performance.now() - t; assert.ok(ms < 1200, mode + L + ': ' + ms);
     assert.ok(!Logic.won(r.tubes)); assert.equal(Position.write(h.T.Modes.level(mode, L).tubes), Position.write(r.tubes));
-    if (mode === 'few') { const s = shortest(r.tubes, 40000); assert.equal(s.path.length, r.par); assert.ok(r.limit >= r.par + 2 && r.limit <= r.par + 5); } else { assert.equal(r.limit, 0); assert.ok(solve(r.tubes, 12000).ok); }
+    if (mode === 'few') { const s = shortest(r.tubes, 40000); assert.equal(s.path.length, r.par); assert.ok(r.limit >= r.par + (L > 25 && L % 10 === 0 ? 1 : 2) && r.limit <= r.par + 5); } else { assert.equal(r.limit, 0); assert.ok(solve(r.tubes, 12000).ok); }
   }
 });
 

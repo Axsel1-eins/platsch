@@ -14,7 +14,7 @@ const Store = {
     };
   },
   begin(level) { return { level: Math.min(level, LEVEL_MAX), formula: LEVEL_FORMULA, extra: false, moves: [], engine: false }; },
-  beginMix(level) { return { level: Math.min(level, LEVEL_MAX), extra: false, moves: [], engine: false }; },
+  beginMix(level) { return { level: Math.min(level, LEVEL_MAX), extra: false, moves: [], engine: false, form: Modes.FORM }; },
   moves(list) { return (Array.isArray(list) ? list : []).filter(m => Array.isArray(m) && Number.isInteger(m[0]) && Number.isInteger(m[1])).map(m => [m[0], m[1]]); },
   results(list, max) {
     const out = {};

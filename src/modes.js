@@ -57,9 +57,9 @@ const Modes = {
   },
   fresh() { return { blind: this.track(null), few: this.track(null), race: { best: 0, day: '', coins: 0 } }; },
   track(m) {                                              // gespeicherte Levelreihe prüfen
-    const d = { current: Store.beginMix(1), max: 1, results: {} }, c = m && m.current;
+    const d = { current: Store.beginMix(1), max: 1, results: {} }, c = m && m.current; if (c) d.current.level = Store.level(c.level);
     if (!c || typeof c !== 'object') return d;
-    d.current = Object.assign(Store.beginMix(Store.level(c.level)), { extra: !!c.extra, engine: !!c.engine, moves: Store.moves(c.moves) });
+    d.current = Object.assign(Store.beginMix(Store.level(c.level)), { extra: !!c.extra, engine: !!c.engine, moves: d.current.level > this.OLD && c.form !== this.FORM ? [] : Store.moves(c.moves) });
     d.max = Math.max(Store.level(m.max), d.current.level); d.results = Store.results(m.results, d.max);
     return d;
   },
@@ -75,17 +75,28 @@ const Modes = {
   barred(mode, k) { return mode === 'race' && (k === 'hint' || k === 'extra'); },
 
   colors(mode, n) { return mode === 'race' ? Math.min(8, 3 + Math.floor(n / 2)) : mode === 'few' ? Math.min(8, 3 + Math.floor((n - 1) / 4)) : Math.min(10, 3 + Math.floor((n - 1) / 3)); },
-  slack(n) { return n <= 5 ? 5 : n <= 12 ? 4 : n <= 25 ? 3 : 2; },            // Züge mehr als die kürzeste Lösung
-  mixed(colors, seed) {                                   // erste lösbare Mischung ab einer Startzahl
+  slack(n) { return n <= 5 ? 5 : n <= 12 ? 4 : n <= 25 ? 3 : n % 10 ? 2 : 1; },      // Züge mehr als die kürzeste Lösung, jedes zehnte Level ist eine Meisterprüfung
+  FORM: 2, OLD: 22,                                       // bis Level 22 steigt nur die Zahl der Farben, danach hat jedes Level seine eigene Form
+  shape(mode, n) {                                        // calm: Zeitrennen ohne Uhr, n zählt dort die gelösten Rätsel
+    if (n <= (mode === 'calm' ? 8 : this.OLD)) return { colors: this.colors(mode === 'calm' ? 'race' : mode, n), empty: 2, specials: [] };
+    const R = rng(Math.imul(n, 7919) + mode.charCodeAt(0) * 131), up = 1 - Math.exp(-(n - 8) / 140), k = R(), some = (a, b) => a + Math.floor(R() * (b - a + 1)), any = 'LFVZ';
+    if (k < .24 - .1 * up) return { colors: some(4, 5), empty: 1, specials: [] };                                              // wenige Farben, aber nur ein leeres Glas
+    if (mode === 'few') return { colors: Math.min(10, Math.round(lerp(5.4 + 1.6 * up, 7.6 + 2.6 * up, R()))), empty: 2, specials: [] };
+    if (k < .52) return { colors: some(5 + Math.round(2 * up), 7 + Math.round(3 * up)), empty: 2, specials: Array.from({ length: R() < .3 + .5 * up ? 2 : 1 }, () => any[some(0, 3)]) };      // mit Spezialgläsern
+    const colors = Math.round(lerp(6.4 + 2.6 * up, 10 + 6 * up, R())); return { colors, empty: colors > 12 ? 3 : 2, specials: [] };
+  },
+  mixed(q, seed) {                                        // erste lösbare Mischung ab einer Startzahl
+    if (typeof q === 'number') q = { colors: q, empty: 2, specials: [] };
     for (let i = 0; ; i++) {
-      const tubes = mixUp({ colors, glasses: colors + 2 + (i > 400 ? 1 : 0), seed }, i), r = tubes && solve(tubes, 12000);
+      const tubes = mixUp({ colors: q.colors, glasses: q.colors + q.empty + (i > 400 ? 1 : 0), seed }, i); if (tubes && q.specials.length) decorate(tubes, q, i, rng(seed * 31 + i));
+      const r = tubes && solve(tubes, 12000);
       if (r && r.ok) return { tubes, path: r.path };
     }
   },
   level(mode, n) {                                        // gleiche Nummer, gleiches Level, auf jedem Gerät
     const key = mode + n;
     if (!this.last || this.last.key !== key) {
-      const q = this.mixed(this.colors(mode, n), n * 4 + (mode === 'few' ? 1 : 2)), r = mode === 'few' && shortest(q.tubes, 40000), par = (r && r.ok ? r.path : q.path).length;
+      const q = this.mixed(this.shape(mode, n), n * 4 + (mode === 'few' ? 1 : 2)), r = mode === 'few' && shortest(q.tubes, 40000), par = (r && r.ok ? r.path : q.path).length;
       this.last = { key, tubes: q.tubes, par, limit: mode === 'few' ? par + this.slack(n) : 0 };
     }
     return { tubes: Logic.copy(this.last.tubes), par: this.last.par, limit: this.last.limit, boss: false };
@@ -133,7 +144,7 @@ const Race = {
     this.open(); Screens.go('game');
   },
   open() {
-    const q = Modes.mixed(Modes.colors('race', this.score), this.seed * 10 + this.score);
+    const q = Modes.mixed(this.calm ? Modes.shape('calm', this.score) : Modes.colors('race', this.score), this.seed * 10 + this.score);
     Game.open({ level: this.score + 1, free: 'race', tubes: q.tubes, par: q.path.length, name: MODES.race.name });
   },
   more() {                                                // nach dem Ende ohne Uhr am selben Rätsel weiter

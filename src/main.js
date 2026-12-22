@@ -24,7 +24,7 @@ const Game = {
   },
   loadTrack(mode) { this.open(Object.assign({ free: mode }, Store.track(mode).current)); },
   save() {
-    if (TRACKS.includes(this.free)) Store.track(this.free).current = this.won ? Store.beginMix(this.level + 1) : { level: this.level, extra: this.extra, moves: this.hist.map(m => [m.a, m.b]), engine: this.engine };
+    if (TRACKS.includes(this.free)) Store.track(this.free).current = this.won ? Store.beginMix(this.level + 1) : { level: this.level, extra: this.extra, moves: this.hist.map(m => [m.a, m.b]), engine: this.engine, form: Modes.FORM };
     if (!this.free) {
       Store.data.current = this.won
         ? Store.begin(this.level + 1)

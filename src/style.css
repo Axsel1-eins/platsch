@@ -24,7 +24,7 @@
   footer { bottom: 0; justify-content: center; gap: 8px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   header > *, footer > * { pointer-events: auto; }
   .level { font-size: 24px; font-weight: 800; line-height: 1.1; }
-  .moves { font-size: 15px; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .moves { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
   button {
     font: inherit; color: var(--ink); border: 1px solid var(--line); background: var(--panel);
     border-radius: 14px; cursor: pointer; touch-action: manipulation;
@@ -275,6 +275,7 @@
   #klTools { margin-top: auto; padding: 0 14px max(12px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; } #klSay { flex: 1; margin: 0; font-size: 15px; line-height: 1.35; font-weight: 650; color: #efe8ff; text-shadow: 0 1px 6px rgba(14, 4, 40, .9); } #klSay[hidden] { display: block; visibility: hidden; } #klTools .tool { flex: 0 0 78px; }
   #rvInfo { display: flex; align-items: center; gap: 12px; margin-top: 2px; } #sRiver h2 { line-height: 1.15; } #rvBar { --st: 32px; } #rvLeft { font-size: 13.5px; line-height: 1.2; font-weight: 700; color: #e4dcff; } #rvLeft[data-low="true"] { color: #ff9dab; }
   #rvSay { margin: 0 16px; text-align: center; font-size: 15px; line-height: 1.35; font-weight: 650; color: #e4dcff; text-shadow: 0 1px 6px rgba(14, 4, 40, .9); }
+  #rvSay[data-long="true"] { font-size: 13px; line-height: 1.16; margin-top: -3px; text-wrap: balance; }
   #rvTools { margin-top: auto; padding: 0 14px max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 10px; } #rvTools .tool { flex: 0 0 96px; } #rvLevels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 14px 0 18px; } .turn { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .turn h2 { margin: 0; } .turn button { width: 46px; height: 46px; padding: 0; display: grid; place-items: center; } #rvSum { margin: 6px 0 0; }
   #rvLevels button { min-width: 0; height: 52px; padding: 0 0 9px; border-radius: 13px; font-weight: 800; font-size: 16px; } #rvLevels button .tri { position: absolute; left: 50%; bottom: 6px; margin-left: calc(var(--tri) * -1.5); --tri: 13px; } #rvLevels button[aria-current="true"] .tri { background: linear-gradient(90deg, #d08a00 calc(var(--n, 0) * 33.340%), rgba(36, 19, 79, .2) 0); } #rvLevels button[aria-current="true"] { background: #f3efff; color: #24134f; }
   #rvCoins { margin: -10px 0 14px; font-size: 20px; font-weight: 800; color: var(--accent); } #rvCoins:empty { display: none; }

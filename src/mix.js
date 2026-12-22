@@ -18,7 +18,7 @@ function pigments(colors, each) {
 
 function mixSpec(L) {
   const open = [[1, 0], [3, 1], [6, 2], [12, 3], [18, 4]].filter(x => L >= x[0]).map(x => RECIPES[x[1]]);
-  return { open, orders: Math.min(10, 1 + Math.floor(1.5 * Math.log2(L + 1))), fresh: [3, 6, 12, 18].includes(L) ? open[open.length - 1] : null, picks: L < 8 ? 2 : 3 };
+  return { open, orders: Math.min(10, 1 + Math.floor(1.5 * Math.log2(L + 1))) - (L > 22 ? [0, 3, 1, 4, 0, 2, 5, 1][Math.floor(rng(L * 101 + 9)() * 8)] : 0), share: L > 22 ? [.35, .62, .8, 1][Math.floor(rng(L * 57 + 3)() * 4)] : .62, same: L > 22 && L % 3 === 0 ? 3 : 2, fresh: [3, 6, 12, 18].includes(L) ? open[open.length - 1] : null, picks: L < 8 ? 2 : 3 };
 }
 
 function mixLevel(L) {
@@ -29,8 +29,8 @@ function mixLevel(L) {
       const rnd = rng(Math.imul(L, 0x2C1B3C6D) ^ Math.imul(attempt + 1 + 100 * empty, 0x297A2D39)), any = a => a[Math.floor(rnd() * a.length)];
       const orders = [(spec.fresh || any(spec.open))[2]], bases = [...new Set(spec.open.flatMap(r => [r[0], r[1]]))];
       while (orders.length < spec.orders) {
-        const c = rnd() < .62 ? any(spec.open)[2] : any(bases);
-        if (orders.filter(x => x === c).length < 2) orders.push(c);
+        const c = rnd() < spec.share ? any(spec.open)[2] : any(bases);
+        if (orders.filter(x => x === c).length < spec.same) orders.push(c);
       }
       const units = [];
       for (const c of orders) { const p = partsOf(c); for (let i = 0; i < CAP; i++) units.push(p[i % p.length]); }

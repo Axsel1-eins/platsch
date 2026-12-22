@@ -580,6 +580,26 @@ Prompt: „Der Knopf ‚Spielen‘ lässt sich mit Finger oder Maus greifen und 
 - `Jelly.drag` und `Jelly.carry`: Ab neun Bildpunkten gilt der Griff als Ziehen, und der folgende Klick wird geschluckt. Mit der Eingabetaste startet das Spiel immer.
 - `Acts.side`: kräftige Strahlen neben dem Knopf ab 640 Punkten Breite, höchstens neun. `Acts.RISE` legt fest, welcher Teil des Bildschirms sich je Sekunde füllt. Gemessen steigt das Becken in 40 Sekunden überall um 11 bis 20 Prozent, vorher waren es auf großen Bildschirmen nur 3.
 
+## 37. Farbfluss wird immer schwerer
+
+Prompt: „Jedes Level im Farbfluss ist ein bisschen schwerer als das davor, und keines sieht aus wie ein anderes. Es kommen mehr Kleckse, mehr Rohre, Balken und neue Hindernisse dazu, und für drei Sterne muss man immer genauer malen. Trotzdem ist jedes Level mit echter Flüssigkeit zu schaffen, und keines löst sich von selbst.“
+
+- `Worlds.recipe` verteilt je Level Punkte auf Kleckse, Rohre, Umwege, Balken und Besonderheiten. Je höher die Nummer, desto mehr Punkte. Innerhalb einer Welt geht es von leicht nach schwer, das zehnte Level ist die Prüfung. Jedes Level hat eine eigene Vorliebe, damit sich keine zwei gleichen.
+- Drei neue Welten: **Nebelwald** (im Nebel reißt der Strich ab), **Magnetberg** (Magnete lenken den Strahl) und **Schwammriff** (Schwämme trinken alles weg, was sie berührt). Ab Level 81 mischen sich zwei Besonderheiten.
+- `Worlds.SEEDS` enthält für die Level 6 bis 500 den Entwurf, der die Prüfung mit echter Flüssigkeit bestanden hat: ohne Rampen wird niemand satt, mit der Lösung gibt es drei Sterne. Ab Level 501 kommen die Entwürfe 251 bis 500 gespiegelt und umgefärbt wieder, mit noch strengeren Sternen.
+- Ist ein Entwurf für seine Nummer noch zu leicht, kommen Balken und Schwämme dazu, wo Platz ist. `Worlds.weight` schätzt die Schwierigkeit: im Schnitt 7 am Anfang, 11 um Level 100, 14 bis 15 um Level 500.
+- Die Entwürfe wurden mehrmals nachgespielt, auch gespiegelt und umgefärbt. Was nur manchmal gelang, wurde ersetzt.
+- Jeder Klecks hat seine Wunschblase auf der Seite, auf der sie keine andere verdeckt.
+- Die Level 1 bis 5 sind unverändert. Fortschritt und Sterne bleiben.
+
+## 38. Alle Spiele ohne Ende, und jedes Level anders
+
+Prompt: „Alle Spiele außer den Sandboxen gehen endlos weiter. Auch weit oben ist jedes Level lösbar, wird im Schnitt schwerer und sieht anders aus als das davor.“
+
+- Endlos sind Sortieren, Farbfluss, Klecks, Blindmodus, Wenige Züge, die Mischaufträge und das Zeitrennen ohne Uhr. Ein Duell bekommt jedes Mal ein neues Rätsel, das Tagesrätsel jeden Tag. Farbinsel, freies Mischlabor und Bauen sind Sandboxen ohne Ziel.
+- Bis Level 22 bleiben Blindmodus, Wenige Züge und Aufträge, wie sie waren. Danach gibt `Modes.shape` jedem Level eine eigene Form: viele Farben, wenige Farben mit nur einem leeren Glas oder Spezialgläser. Jedes zehnte Level von Wenige Züge erlaubt nur einen Zug mehr als die kürzeste Lösung.
+- Wer gerade ein Level über 22 angefangen hatte, beginnt es neu. Sterne und Fortschritt bleiben.
+
 ## Stand
 
 | Etappe | Stand |
@@ -598,6 +618,7 @@ Prompt: „Der Knopf ‚Spielen‘ lässt sich mit Finger oder Maus greifen und 
 | Klecks als Spiel zum Zusammenführen und Füttern, neue Sternanzeige, Oktopus mit kurzen Armen | fertig |
 | Eigenes Menü und Levelübersicht für jedes Spiel, Zeitrennen ohne Uhr | fertig |
 | Knopf zum Verschieben, mehr und dickere Strahlen auf großen Bildschirmen | fertig |
+| Farbfluss mit steigender Schwierigkeit, Nebel, Magneten und Schwämmen; alle Levelreihen abwechslungsreich und ohne Ende | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/water-sort-puzzle/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

@@ -9,7 +9,7 @@
 const RIVER_W = 360, RIVER_H = 560;
 const River = {
   level: 1, tank: new Tank(), strokes: [], cur: null, drinks: [], time: 0, wait: 0, won: false, used: 0, k: 1, ox: 0, oy: 0, tips: 0, page: 0, demo: null,
-  NEED: 340, FLOW: 72, MOST: 99999, R: 4.6, GRID: 3,
+  NEED: 340, FLOW: 72, MOST: 9999999, R: 4.6, GRID: 3,
 
   fresh() { return { max: 1, stars: {} }; },
   clean(s) {
@@ -26,14 +26,22 @@ const River = {
     this.runs++;
     this.level = clamp(level, 1, this.MOST); const m = this.map, t = this.tank;
     if (!t.cap) { t.fit(0, 0, RIVER_W, RIVER_H, 4, 3000, 2); t.vmax = 470; t.loose = true; }
-    t.n = 0; t.fresh = true; this.strokes = []; this.cur = null; this.won = false; this.used = 0; this.time = 0; this.wait = 0; this.tips = 0; this.stale = -1; this.fell = []; clearTimeout(this.timer);
+    t.n = 0; t.fresh = true; this.strokes = []; this.cur = null; this.won = false; this.used = 0; this.time = 0; this.wait = 0; this.tips = 0; this.stale = -1; this.fell = []; this.wet = []; this.puff = null; clearTimeout(this.timer);
     this.pipes = m.pipes.map(([x, c]) => ({ x, hex: TINTS[c], p: paintOf(TINTS[c]), due: 0 }));
     this.drinks = m.drinks.map(([x, y, mix]) => {
       const { parts, want, rgb } = mixture(mix), far = Math.min(...parts.map(p => Math.abs(p[0] - want[0]) + Math.abs(p[1] - want[1]) + Math.abs(p[2] - want[2])));
       const q = new Drop(20);
       return Object.assign(q, { x, y: y + 74, top: y, want, near: far > .05 ? Math.min(.5, far * .62) : .45, need: this.NEED * Math.min(2, mix.length), of: [...new Set(mix)].map(c => TINTS[c]), rgb, c: rgb.slice(), got: 0, seen: 0, yuck: 0, sip: 0, shut: 0 });
     });
-    this.lay(); this.layout(); this.show(); if (this.demo) this.octo.leave(); else this.octo.begin();
+    this.wishes(); this.lay(); this.layout(); this.show(); if (this.demo) this.octo.leave(); else this.octo.begin();
+  },
+  wishes() {                                              // auf welcher Seite die Wunschblase schwebt: im Bild, und keine verdeckt eine andere
+    const Q = this.drinks; let best = null, low = 1e9;
+    for (let k = 0; k < 1 << Q.length; k++) {
+      const p = Q.map((q, i) => { const s = k >> i & 1 ? 1 : -1, gap = Math.min(...Q.map(o => o !== q && (o.x - q.x) * s > 0 ? Math.abs(o.x - q.x) : 999)), tight = gap < 104; return { s, tight, x: q.x + s * (tight ? 35 : 44), y: q.top - (tight ? 33 : 6), gap }; });
+      let bad = 0; p.forEach((a, i) => { bad += (a.s > 0) === (Q[i].x > RIVER_W / 2) ? .5 : 0; if (a.tight) bad += 3; if (a.x < 20 || a.x > RIVER_W - 20) bad += 90; p.slice(i + 1).forEach(b => { if (Math.hypot(a.x - b.x, a.y - b.y) < 40) bad += 40; }); }); if (bad < low) { low = bad; best = p; }
+    }
+    Q.forEach((q, i) => { q.wish = { x: best[i].x - q.x, y: best[i].y - q.top, s: best[i].s }; });
   },
   layout() {
     const short = view.ch < 480, top = short ? 58 : 122, h = view.ch - top - (short ? 8 : 84);
@@ -44,6 +52,7 @@ const River = {
     this.tank.ground(this.GRID);
     for (const [a, b, c, d] of this.map.walls) this.block(a, b, c, d, 6);
     for (const f of this.map.fans) this.block(f[0] - f[2] * 7, f[1] - 24, f[0] - f[2] * 7, f[1] + 24, 6);
+    for (const g of this.map.pulls) this.block(g[0], g[1], g[0], g[1], 10);
     const t = this.tank, j = this.map.jumps; t.fly = j.length ? Uint8Array.from({ length: t.W * t.H }, (_, c) => j.some(q => Worlds.near(t.gx0 + (c % t.W + .5) * t.C, t.gy0 + ((c / t.W | 0) + .5) * t.C, ...q) < 46) ? 1 : 0) : null;
     for (const q of this.drinks) { this.block(q.x - 25, q.top, q.x - 20, q.top + 74, 3); this.block(q.x + 25, q.top, q.x + 20, q.top + 74, 3); }
     for (const s of this.strokes) for (let i = 1; i < s.length; i++) this.block(...s[i - 1], ...s[i], this.R);
@@ -52,14 +61,18 @@ const River = {
 
   /* ---- Malen ---- */
   at(e) { return [(e.clientX - this.ox) / this.k, (e.clientY - this.oy) / this.k]; },
-  down(e) { if (this.won) return; const p = this.at(e); if (this.octo.hit(p)) { this.tip(); return; } if (p[1] < 34 || p[1] > RIVER_H) return; this.cur = [p]; this.cur.was = this.drinks.map(q => q.got); this.strokes.push(this.cur); },
+  down(e) { if (this.won) return; const p = this.at(e); if (this.octo.hit(p)) { this.tip(); return; } if (p[1] < 34 || p[1] > RIVER_H) return; if (this.map.fogs.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < q[2])) { this.veil(p); return; } this.cur = [p]; this.cur.was = this.drinks.map(q => q.got); this.strokes.push(this.cur); },
   move(e) { if (this.cur) for (const q of e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]) this.to(this.at(q)); },
   to(p) {
     const s = this.cur, l = s[s.length - 1]; p = [clamp(p[0], 0, RIVER_W), clamp(p[1], 34, RIVER_H)]; let len = Math.hypot(p[0] - l[0], p[1] - l[1]); const left = this.map.ink - this.used;
     if (len < 6 && len < left) return;
     if (len > left) { if (left < 1) { this.up(); toast('Deine Farbe zum Malen ist leer. Nimm eine Rampe zurück.'); return; } p = [lerp(l[0], p[0], left / len), lerp(l[1], p[1], left / len)]; len = left; }
     if (this.drinks.some(q => Math.abs(p[0] - q.x) < 22 && p[1] > q.top - 2 && p[1] < q.top + 80)) return;       // niemandem ins Glas malen
+    if (this.map.fogs.some(q => Worlds.near(q[0], q[1], ...l, ...p) < q[2])) { this.veil(p); return; }
     const n = this.stars; s.push(p); this.used += len; this.block(...l, ...p, this.R); if (this.stars < n) { this.fell.push({ x: p[0], y: p[1], t: 0 }); Sound.tone(520, 210, .28, .16); } this.show();
+  },
+  veil(p) {                                               // im Nebel reißt der Strich ab
+    this.puff = { x: p[0], y: p[1], t: 0 }; if (this.cur && this.cur.length > 1) this.up(); else if (this.cur) { this.strokes.pop(); this.cur = null; } Sound.tone(300, 170, .16, .1); if (!this.octo.told.fog) { this.octo.told.fog = true; this.octo.tell('Im Nebel hält kein Strich!', 3); }
   },
   up() {
     const s = this.cur; this.cur = null; if (!s) return;
@@ -83,8 +96,9 @@ const River = {
     this.time += DT; const t = this.tank;
     for (const p of this.pipes) for (p.due += this.FLOW * DT; p.due >= 1; p.due--) for (let i = -1; i < 2; i++) if (!t.full) t.add(p.x + i * 4.1, 33 + (p.due - 1) * 4 + (i ? 0 : 2), 0, 290, p.p);      // Reihe für Reihe, so fällt der Strahl glatt
     this.forces(t); const f = Touch.finger; t.finger = f && !this.cur && Touch.kind === 'mouse' ? { x: (f.x - this.ox) / this.k, y: (f.y - this.oy) / this.k, vx: f.vx / this.k, vy: f.vy / this.k, r: 17 } : null;
-    t.step(DT, 0, 900, .09);
+    t.step(DT, 0, 900, .09); const soaks = this.map.soaks;
     for (let i = t.n - 1; i >= 0; i--) {
+      if (soaks.length && soaks.some((q, j) => Worlds.near(t.x[i], t.y[i], ...q) < 12 && this.soak(j, i))) { t.drop(i); continue; }
       if (t.y[i] > RIVER_H - 5 || this.lost(i) && Math.random() < DT * 7) { t.drop(i); continue; }      // unten hinaus, oder ein einzelner verirrter Tropfen
       for (const q of this.drinks) if (Math.abs(t.x[i] - q.x) < 21 && t.y[i] > q.top + 9 && t.y[i] < q.top + 74) { if (t.age[i] > this.stale && this.strokes.length) this.drink(q, i); t.drop(i); break; }
     }
@@ -93,14 +107,16 @@ const River = {
     this.octo.live(DT);
     if (!this.won && this.time > 1 && this.drinks.every(q => q.got >= q.need)) this.win();
   },
+  soak(j, i) { const q = this.wet[j] || (this.wet[j] = { c: [210, 190, 235], k: 0 }), t = this.tank, o = [0, 0, 0]; if (Math.random() < .1) { paintRgb(t.r[i], t.ye[i], t.b[i], Math.max(t.r[i], t.ye[i], t.b[i]), o); for (let e = 0; e < 3; e++) q.c[e] += (o[e] - q.c[e]) * .08; } q.k = Math.min(1, q.k + .05); return true; },      // der Schwamm nimmt die Farbe an
   lost(i) {                                               // ganz allein unterwegs, ringsum nichts?
     const t = this.tank, W = t.W, c = clamp((t.y[i] - t.gy0) / t.C | 0, 1, t.H - 2) * W + clamp((t.x[i] - t.gx0) / t.C | 0, 1, W - 2), d = t.den; if (d[c] > 1.05) return false; let n = 0; for (let j = -W; j <= W; j += W) n += d[c + j - 1] + d[c + j] + d[c + j + 1]; return n < 1.7;
   },
-  forces(t) {                                             // Wind, Trampoline und Sternentore
-    const m = this.map; if (!m.fans.length && !m.jumps.length && !m.gates.length) return;
+  forces(t) {                                             // Wind, Magnete, Trampoline und Sternentore
+    const m = this.map; if (!m.fans.length && !m.jumps.length && !m.gates.length && !m.pulls.length) return; const o = [0, 0];
     for (let i = 0; i < t.n; i++) {
       const x = t.x[i], y = t.y[i];
       for (const f of m.fans) t.vx[i] += Worlds.wind(f, x, y) * DT;
+      for (const g of m.pulls) if (Worlds.tug(g, x, y, o)) { t.vx[i] += o[0] * DT; t.vy[i] += o[1] * DT; }
       for (const j of m.jumps) {
         const ux = j[2] - j[0], uy = j[3] - j[1], k = clamp(((x - j[0]) * ux + (y - j[1]) * uy) / (ux * ux + uy * uy), 0, 1), dx = x - j[0] - ux * k, dy = y - j[1] - uy * k, d = Math.hypot(dx, dy) || 1; if (d > 8) continue;
         const nx = dx / d, ny = dy / d, v = t.vx[i] * nx + t.vy[i] * ny; t.x[i] += nx * (8 - d); t.y[i] += ny * (8 - d); if (v >= 0) continue; const e = Math.max(230, -v * .86); t.vx[i] += nx * (e - v); t.vy[i] += ny * (e - v); this.bend = 1;
@@ -133,7 +149,7 @@ const River = {
   again() { this.start(this.level); },
   world(w) { return Worlds.realm(w); },
   show() {
-    const m = this.map; $('rvName').textContent = this.level + '. ' + m.name; $('rvSay').textContent = m.say;
+    const m = this.map; $('rvName').textContent = this.level + '. ' + m.name; $('rvSay').textContent = m.say; $('rvSay').dataset.long = m.say.length > 42;
     const n = this.stars, k = this.spare, pct = Math.ceil(k * 100); Stars.row($('rvBar'), [n > 1 ? 1 : Math.max(.02, k), n > 2 ? 1 : n > 1 ? Math.max(.02, k) : 0, n > 2 ? Math.max(.02, k) : 0], n > 1 ? 'Bis du einen verlierst, darfst du noch ' + pct + ' Prozent malen.' : 'Übrige Farbe zum Malen: ' + pct + ' Prozent.');
     $('rvLeft').textContent = 'Noch ' + pct + ' % für ' + (n > 1 ? n + ' Sterne' : 'den letzten Stern'); $('rvLeft').dataset.low = String(k < .3);
     $('rvUndo').disabled = $('rvWipe').disabled = !this.strokes.length;
@@ -167,7 +183,7 @@ const River = {
     if (e > .5) { c.fillStyle = '#1c0f3e'; c.beginPath(); c.arc(0, 45, q.joy > 0 ? 7 : 4.5, 0, Math.PI); c.fill(); }
     c.restore();
     if (k < 1) {                                          // Wunsch als Blase darüber
-      c.save(); c.translate(q.x + (q.x > RIVER_W / 2 ? -44 : 44), q.top - 6 + Math.sin(q.time * 2) * 2); c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(0, 0, 17, 0, 7); c.fill(); const d = q.x > RIVER_W / 2 ? 1 : -1; c.beginPath(); c.arc(d * 18, 13, 3.4, 0, 7); c.fill(); c.beginPath(); c.arc(d * 23, 19, 2, 0, 7); c.fill();
+      const w = q.wish; c.save(); c.translate(q.x + w.x, q.top + w.y + Math.sin(q.time * 2) * 2); c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(0, 0, 17, 0, 7); c.fill(); const d = -w.s; c.beginPath(); c.arc(d * 18, 13, 3.4, 0, 7); c.fill(); c.beginPath(); c.arc(d * 23, 19, 2, 0, 7); c.fill();
       c.fillStyle = col; c.beginPath(); c.moveTo(0, -12); c.bezierCurveTo(4, -5, 9.5, -1, 9.5, 4); c.arc(0, 3.6, 9.5, 0, Math.PI); c.bezierCurveTo(-9.5, -1, -4, -5, 0, -12); c.fill();
       c.strokeStyle = 'rgba(28,15,62,.18)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 14.6, 0, 7); c.stroke(); c.strokeStyle = '#35c46b'; c.beginPath(); c.arc(0, 0, 14.6, -Math.PI / 2, -Math.PI / 2 + 6.283 * k); c.stroke();
       if (q.of.length > 1) q.of.forEach((h, i) => { c.fillStyle = h; c.beginPath(); c.arc((i - (q.of.length - 1) / 2) * 12, 26, 4.6, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.3; c.stroke(); });      // daraus wird es gemischt
@@ -190,12 +206,33 @@ const River = {
       c.lineWidth = 2.6; for (let i = 0; i < 3; i++) { const a = way * T * 3 + i * 2.094; c.strokeStyle = 'hsl(' + hue + ' 100% ' + (66 + i * 8) + '%)'; c.beginPath(); c.arc(x, y, 18 - i * 4.5, a, a + 1.7); c.stroke(); }
     }
   },
+  magnets(c) {                                            // Hufeisen mit Feldlinien, die zur Mitte laufen
+    const T = this.time; for (const [x, y, R] of this.map.pulls) {
+      for (let i = 0; i < 3; i++) { const k = 1 - (T * .55 + i / 3) % 1; c.lineWidth = 1.8; c.strokeStyle = 'rgba(255,150,170,' + (.42 * Math.sin(k * Math.PI)).toFixed(2) + ')'; c.beginPath(); c.arc(x, y, 12 + k * (R - 14), 0, 7); c.stroke(); }
+      c.save(); c.translate(x, y); c.rotate(Math.sin(T * 2.3) * .16); c.lineCap = 'butt'; c.lineWidth = 7.5; c.strokeStyle = '#2a1450'; c.beginPath(); c.moveTo(-7.5, -11.5); c.lineTo(-7.5, 1); c.arc(0, 1, 7.5, Math.PI, 0, true); c.lineTo(7.5, -11.5); c.lineWidth = 10; c.stroke(); c.lineWidth = 7; c.strokeStyle = '#ff3b57'; c.stroke();
+      c.fillStyle = '#eef1ff'; for (const e of [-7.5, 7.5]) c.fillRect(e - 3.5, -11.5, 7, 5.5); c.lineWidth = 1.6; c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.arc(0, 1, 9.3, Math.PI * .98, Math.PI * .62, true); c.stroke(); c.restore();
+    }
+  },
+  sponges(c) {                                            // löchrig und weich, mit der Farbe, die sie getrunken haben
+    this.map.soaks.forEach((q, j) => {
+      const e = this.wet[j] || { c: [210, 190, 235], k: 0 }, l = Math.hypot(q[2] - q[0], q[3] - q[1]), a = Math.atan2(q[3] - q[1], q[2] - q[0]), rgb = e.c.map((v, i) => Math.round(lerp([246, 206, 120][i], v, e.k * .75))); e.k = Math.max(0, e.k - .004); c.save(); c.translate(q[0], q[1]); c.rotate(a);
+      const w = 9.5 + e.k * 1.5 + Math.sin(this.time * 6 + j) * e.k * .6; c.beginPath(); c.roundRect(-9, -w, l + 18, w * 2, 8); c.fillStyle = 'rgb(' + rgb.join() + ')'; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgb(' + rgb.map(v => Math.round(v * .62)).join() + ')'; c.stroke();
+      c.fillStyle = 'rgba(60,28,20,.34)'; for (let i = 0, x = -3; x < l + 5; x += 6.5, i++) { const y = Math.sin(i * 2.4 + j) * 5; c.beginPath(); c.ellipse(x, y, 1.5 + (i % 3) * .7, 1.3 + (i % 2) * .8, 0, 0, 7); c.fill(); } c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.roundRect(-4, -w + 2.4, l * .6 + 4, 2.2, 1); c.fill(); c.restore();
+    });
+  },
+  fog(c) {                                                // eine weiche Wolke; wer hineinmalt, wirbelt sie auf
+    const T = this.time, p = this.puff; if (p && (p.t += .016) > 1) this.puff = null;
+    for (const [x, y, R] of this.map.fogs) {
+      for (let i = 0; i < 9; i++) { const a = i * .698 + T * .16, z = i ? R * .56 : 0, u = x + Math.cos(a) * z, v = y + Math.sin(a) * z * .92, e = R * (i ? .5 + .05 * Math.sin(T * 1.3 + i * 2) : .62), g = c.createRadialGradient(u, v, 0, u, v, e); g.addColorStop(0, 'rgba(226,236,255,.4)'); g.addColorStop(.6, 'rgba(206,218,255,.24)'); g.addColorStop(1, 'rgba(200,214,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(u, v, e, 0, 7); c.fill(); }
+      c.setLineDash([2, 7]); c.lineDashOffset = -T * 6; c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,' + (p && Math.hypot(p.x - x, p.y - y) < R + 14 ? .95 - p.t * .5 : .42).toFixed(2) + ')'; c.beginPath(); c.arc(x, y, R, 0, 7); c.stroke(); c.setLineDash([]);
+    }
+  },
   scene(c) {
     const t = this.tank; c.save(); c.lineCap = c.lineJoin = 'round';
     for (const q of this.map.walls) this.tube(c, [[q[0], q[1]], [q[2], q[3]]], 6, '#39306f', '#6257a8');
-    this.gear(c);
+    this.sponges(c); this.gear(c); this.magnets(c);
     t.show(c, 1, { shade: 0, gx: 0, gy: 1, fine: 2, cut: 1.25 }, null);
-    this.ramps(c);
+    this.fog(c); this.ramps(c);
     if (this.tips && !this.won) { c.setLineDash([2, 12]); c.lineWidth = 6; c.strokeStyle = 'rgba(255,225,120,' + (.6 + .25 * Math.sin(this.time * 5)).toFixed(2) + ')'; for (const v of this.map.way.slice(0, this.tips)) { c.beginPath(); v.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke(); } c.setLineDash([]); }
     this.taps(c, this.pipes);
     this.octo.paint(c); for (const q of this.drinks) this.figure(c, q); this.octo.bubble(c); this.gauge(c);
