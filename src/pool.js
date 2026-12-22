@@ -66,8 +66,8 @@ class Basin extends Tank {
   draw(c, alpha) {
     if (!this.cap || !this.n && !this.box) return;
     const key = Look.of('pool'), W = view.cw, H = view.ch, own = key !== 'farbe', b = own && Look.tideOf(0, key);
-    const look = { shade: .42, gx: Tilt.gx, gy: Tilt.gy, base: b, amp: key === 'lava' ? [0, 55, 0, Flows.time * .7] : null }; if (key === 'lava') b[1] = 70;
-    const tone = own ? (o, x) => { const q = Look.tideOf(x / W, key); for (let m = 0; m < 3; m++) o[m] = lerp(o[m], q[m], .62); } : null;
+    const tint = key === 'sterne' ? .8 : .62, look = { tint, shade: .42, gx: Tilt.gx, gy: Tilt.gy, base: b, amp: key === 'lava' ? [0, 55, 0, Flows.time * .7] : null }; if (key === 'lava') b[1] = 70;
+    const tone = own ? (o, x) => { const q = Look.tideOf(x / W, key); for (let m = 0; m < 3; m++) o[m] = lerp(o[m], q[m], tint); } : null;
     if (!own) { this.show(c, alpha, look, null); return; }
     const p = this.sheet || (this.sheet = document.createElement('canvas')), g = p.getContext('2d'); if (p.width !== W || p.height !== H) { p.width = W; p.height = H; }      // Bewohner des Beckens nur dort, wo Wasser ist
     g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); this.show(g, 1, look, tone); g.save(); g.globalCompositeOperation = 'source-atop'; Look.inPool(g, key); g.restore();

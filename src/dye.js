@@ -128,7 +128,7 @@ class Dye {
     if (Gpu.cv.width < w || Gpu.cv.height < h) { Gpu.cv.width = Math.max(Gpu.cv.width, w); Gpu.cv.height = Math.max(Gpu.cv.height, h); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.bindVertexArray(Gpu.none);
     const base = look.base || [0, 0, 0], amp = look.amp || [0, 0, 0, 0], r = t.core;
-    Gpu.use(Gpu.look, { D: this.d[0], A: this.a, B: this.b, dim, down: [ux, uy], box, core: r ? [r.x - t.X, r.y - t.Y, r.w, r.r] : [0, 0, 0, 0], base: [...base.map(v => v / 255), look.base ? .62 : 0], amp: [amp[0] / 255, amp[1] / 255, amp[2] / 255, amp[3]], deep: [far - span, far, look.shade || 0], size: t.s, cut: look.cut || 1.9, vivid: t.vivid }); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    Gpu.use(Gpu.look, { D: this.d[0], A: this.a, B: this.b, dim, down: [ux, uy], box, core: r ? [r.x - t.X, r.y - t.Y, r.w, r.r] : [0, 0, 0, 0], base: [...base.map(v => v / 255), look.base ? look.tint || .62 : 0], amp: [amp[0] / 255, amp[1] / 255, amp[2] / 255, amp[3]], deep: [far - span, far, look.shade || 0], size: t.s, cut: look.cut || 1.9, vivid: look.base ? 0 : t.vivid }); gl.drawArrays(gl.TRIANGLES, 0, 3);
     c.save(); c.globalAlpha *= alpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(Gpu.cv, 0, Gpu.cv.height - h, w, h, t.X, t.Y, t.w, t.h); c.restore();
   }
 }
