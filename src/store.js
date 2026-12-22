@@ -8,7 +8,7 @@ const Store = {
 
   fresh() {
     return {
-      v: 2, sound: true, settings: { effects: true, calm: null, labels: 'auto' },
+      v: 2, sound: true, settings: { effects: true, calm: null, tilt: null, labels: 'auto' },
       current: this.begin(1), max: 1, known: [], results: {}, mix: Modes.track(null), modes: Modes.fresh(),
       wallet: Wallet.fresh(), own: [], look: Look.fresh(), looks: Look.cleanSaved(null, []), wild: false, lab: Mixer.clean(null), mine: [], duel: Duel.clean(null)
     };
@@ -36,6 +36,7 @@ const Store = {
     if (set && typeof set === 'object') {
       d.settings.effects = set.effects !== false;
       d.settings.calm = typeof set.calm === 'boolean' ? set.calm : null;
+      d.settings.tilt = typeof set.tilt === 'boolean' ? set.tilt : null;
       d.settings.labels = this.LABELS.includes(set.labels) ? set.labels : set.symbols === true ? 'symbols' : 'auto';
     }
     if (cur && typeof cur === 'object') {
@@ -84,6 +85,7 @@ const Store = {
 
 const Prefs = {
   get effects() { return Store.data.settings.effects; },
+  get tilt() { const t = Store.data.settings.tilt; return t === null ? Tilt.live : t; },      // ohne eigene Wahl an, sobald der Sensor Werte liefert
   get marks() { return marksFor(Screens.seen === 'game' ? Game.colors : Screens.seen === 'edit' ? Editor.colors : 0, Store.data.settings.labels); },
   get calm() {                                            // ohne eigene Wahl gilt die Einstellung des Geräts
     const c = Store.data.settings.calm;

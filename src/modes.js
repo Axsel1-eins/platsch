@@ -97,8 +97,10 @@ const Modes = {
 
   show() {
     const d = Store.data.modes;
-    for (const k of ['race', 'blind', 'few']) Pics.draw($('moPic-' + k), 'mode.' + k, 92, 104);
+    for (const k of ['race', 'blind', 'few', 'mix', 'duel']) Pics.draw($('moPic-' + k), 'mode.' + k, 92, 104);
     $('moAt-race').textContent = d.race.best ? 'Dein Rekord: ' + this.solved(d.race.best) : 'Noch kein Rekord';
+    const day = Store.data.duel.daily; $('moAt-duel').textContent = day.day === Wallet.today() && day.best ? 'Tagesrätsel geschafft' : 'Das Tagesrätsel wartet';
+    $('moAt-mix').textContent = 'Auftrag ' + Store.data.mix.current.level.toLocaleString('de-DE');
     for (const k of ['blind', 'few']) { const c = d[k].current; $('moAt-' + k).textContent = 'Level ' + c.level.toLocaleString('de-DE') + (c.moves.length ? ', angefangen' : ''); }
   },
   solved(n) { return n + ' Rätsel gelöst'; }

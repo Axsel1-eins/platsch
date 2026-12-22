@@ -67,7 +67,7 @@ test('Einstellungen bleiben gespeichert, Sichern und Laden, Löschen fragt nach'
   Store.data.max = 12; Store.data.current = Store.begin(12); Store.data.results[4] = { moves: 9, stars: 2, engine: false }; Store.flush();
   const code = Store.write(); g.stop();
   g = start({ storage: g.storage }); t.after(() => g.stop());
-  assert.deepEqual(g.T.Store.data.settings, { effects: false, calm: true, labels: 'letters' }); assert.equal(g.T.Store.data.sound, false); assert.equal(g.WS.state().level, 12);
+  assert.deepEqual(g.T.Store.data.settings, { effects: false, calm: true, tilt: null, labels: 'letters' }); assert.equal(g.T.Store.data.sound, false); assert.equal(g.WS.state().level, 12);
   let w = g.T.Settings.wipe(); g.el('bAskNo').onclick(); await w; assert.equal(g.T.Store.data.max, 12);
   w = g.T.Settings.wipe(); g.el('bAskYes').onclick(); await w; assert.equal(g.T.Store.data.max, 1); assert.equal(g.WS.state().level, 1);
   for (const bad of ['', 'WSP2:', 'WSP2:%%%', 'quatsch', 'WSP2:' + btoa('[]'), 'WSP2:' + btoa('{"v":1}')]) { g.T.Settings.restore(bad); assert.equal(g.T.Store.data.max, 1); }

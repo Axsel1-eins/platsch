@@ -121,7 +121,7 @@ const Wallet = {
   show() {                                                // alle Anzeigen von Münzen und Vorräten
     const n = this.data.coins.toLocaleString('de-DE');
     for (const id of ['tCoins', 'shCoins', 'lkCoins']) $(id).textContent = n;
-    $('bGift').classList.toggle('ready', this.gift());
+    $('bGift').classList.toggle('ready', this.gift()); $('bGift').hidden = !this.gift();      // nur da, wenn es etwas abzuholen gibt
     for (const [k, id] of [['undo', 'nUndo'], ['restart', 'nRestart'], ['hint', 'nHint'], ['extra', 'nExtra']]) {
       const e = $(id), duel = Game.free === 'duel', v = duel ? Duel.undos : this.data.bag[k]; e.hidden = this.gratis(k) || Modes.barred(Game.free, k) || duel && k !== 'undo'; e.textContent = v > 99 ? '99+' : v ? String(v) : '+'; e.classList.toggle('none', !v);
     }

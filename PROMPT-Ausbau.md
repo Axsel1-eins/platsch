@@ -372,12 +372,41 @@ Auftrag: Der Teil des Online-Modus, der ohne Konto und ohne Server geht, kommt v
 
 ### Spielmodi
 
-Eigener Knopf „Spielmodi“ im Startmenü. Jedes Rätsel ist vom Solver als lösbar bewiesen.
+Eigene Seite „Spielmodi“, im Startmenü unter „Modi“. Jedes Rätsel ist vom Solver als lösbar bewiesen.
 
 - **Zeitrennen**: 60 Sekunden, die Uhr beginnt mit dem ersten Zug. Jedes gelöste Rätsel bringt 5 Sekunden je Farbe, jedes zweite wird größer (3 bis 8 Farben). Die Uhr steht nach dem Lösen und in der Pause, dann ist das Rätsel verdeckt. Rückgängig und Neustart sind frei, Tipps und Extra-Gläser gibt es nicht. 5 Münzen je Rätsel, höchstens 100 am Tag, dazu ein Rekord. Die Schnittstelle ist gesperrt.
 - **Blindmodus**: Nur die oberste Farbe jedes Glases ist zu sehen, der Rest ist grau mit Fragezeichen. Freigelegtes bleibt bekannt, auch nach Rückgängig. Rückgängig und Neustart sind frei. Wer den Stand über die Schnittstelle ausliest, spielt „mit Engine“.
 - **Wenige Züge**: Die Züge sind gezählt. Eine Suche bestimmt die kürzeste Lösung, dazu kommen anfangs 5, später 2 Züge Spielraum. Neustart ist frei. Tipps führen immer innerhalb der übrigen Züge zum Ziel oder sagen ehrlich, dass es nicht mehr geht.
 - Blindmodus und Wenige Züge haben eigene Levelreihen mit Sternen, eigenem Fortschritt und Münzen wie normale Level.
+
+## 22. Flüssigkeits-Engine und ruhiges Startmenü
+
+### Eigene Engine statt fertiger Bibliothek
+
+Fertige Physik-Engines wie Matter.js rechnen nur mit festen Körpern. Flüssigkeit braucht ein anderes Verfahren, darum hat das Spiel eine eigene kleine Engine (`src/fluid.js`), ohne Zusatzpakete.
+
+- Echte Teilchen: Nachbarn halten zusammen, drängen sich aber nie dichter als Wasser. Sie prallen ab, haften an Rundungen, reißen ab und fallen als Tropfen.
+- Feste Körper sind die Taste „Spielen“, die vier Blasen und der Finger. Kein Teilchen darf je in einem davon stecken.
+- Fällt ein Teilchen ins Becken, gibt es Farbe, Schwung und Welle an die Strömung dort ab.
+- Auf der Taste bleibt nur ein dünner Film, kein Klumpen. Die Farbe fließt zügig zu beiden Seiten ab und läuft um die Rundung.
+- Farben laufen als klare Schlieren ineinander und verschwimmen nicht. Das Becken hat dafür ein dreimal feineres Farbgitter und ein Verfahren, das Kanten erhält. Vermischt wird erst durch langes Rühren.
+- Ist ein Gerät zu langsam, rechnet das Spiel von selbst mit weniger Teilchen und gröberem Farbgitter.
+
+### Startmenü
+
+Wenige Elemente, viel Ruhe: weißer Titel, eine große Taste „Spielen“, darunter vier Glasblasen, die auf dem Farbbecken schwimmen.
+
+- **Blasen**: Modi, Level, Bauen, Shop. Bei leerem Becken liegen sie am Boden, mit dem Pegel steigen sie auf, schaukeln mit den Wellen und tauchen beim Drücken kurz ein.
+- Die Taste nimmt die Farbe des Strahls an, der sie gerade trifft.
+- Mischlabor und Duelle stehen jetzt bei den Spielmodi, die Umkleide im Shop. Das Geschenk ist nur da, wenn es etwas abzuholen gibt.
+- Hintergrundstrahlen sind weniger und dunkler, höchstens einer davon trifft die Taste.
+
+### Farbe zum Anfassen
+
+- Finger und Maus teilen Strahlen, schieben Farbe weg und rühren im Becken. Tippen in die Luft wirft eine Kugel Farbe, Tippen ins Becken spritzt.
+- Neigt man das Handy, fallen die Strahlen schräg, und Becken, Blasen und die Flüssigkeit in den Gläsern neigen sich mit. Das ist an, sobald der Sensor Werte liefert, und lässt sich in den Einstellungen abschalten. Das iPhone fragt beim Einschalten um Erlaubnis.
+- Wischt man im Level über Gläser, schwappen sie. Die Spielregeln ändern sich dadurch nicht.
+- „Weniger Bewegung“ und „Effekte aus“ halten alles an.
 
 ## Stand
 
@@ -388,6 +417,7 @@ Eigener Knopf „Spielmodi“ im Startmenü. Jedes Rätsel ist vom Solver als l�
 | Generator, Editor, eigene Level, Teilen per Link | fertig |
 | Glasformen, Shop mit Bildern, freies Mischlabor mit Rohr, Bau-Sandbox mit Korrektur, Startmenü nur mit Farbpool | fertig |
 | Bessere Physik für Strahlen, Becken und Gläser, Spielmodi Zeitrennen, Blindmodus und Wenige Züge | fertig |
+| Eigene Flüssigkeits-Engine, ruhiges Startmenü mit schwimmenden Blasen, Finger und Neigen | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/water-sort-puzzle/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

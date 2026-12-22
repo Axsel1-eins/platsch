@@ -58,7 +58,7 @@ const Screens = {
     document.body.dataset.screen = s;
     for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit'], ['sDuel', 'duel'], ['sMixer', 'mixer'], ['sModes', 'modes']]) $(id).hidden = s !== name;
     Paint.buttons();
-    if (s === 'menu') { Paint.title(); Menu.show(); }
+    if (s === 'menu') Menu.show(); else Menu.lift();
     if (s === 'levels') Overview.show();
     if (s === 'settings') Settings.show();
     if (s === 'look') Look.show();
@@ -97,30 +97,6 @@ const Ask = {
       $('bAskYes').onclick = () => end(true); $('bAskNo').onclick = () => end(false);
       $('vAsk').classList.add('on'); $(no === null ? 'bAskYes' : 'bAskNo').focus({ preventScroll: true });
     });
-  }
-};
-
-/* Startmenü: Strahlen von oben über die Knöpfe ins Becken. Was mit ihnen passiert, steht in scene.js. */
-const Menu = {
-  rects: [],
-  show() {
-    const d = Store.data, run = d.current.moves.length > 0;
-    $('tPlay').textContent = d.current.level === 1 && !run ? 'Spielen' : 'Weiterspielen';
-    $('tPlaySub').textContent = 'Level ' + d.current.level.toLocaleString('de-DE');
-    $('tMixSub').textContent = 'Frei mischen';
-    this.layout();
-  },
-  layout() { $('sMenu').classList.toggle('wide', view.cw >= 700); this.rects = Ledges.layout(); Pool.fit(); Acts.reset(); },
-  step() { if (!Prefs.calm && Prefs.effects) Acts.step(); },
-  draw(c) {
-    if (!Prefs.effects) return;
-    c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-    for (const list of [Acts.back, Acts.rain, Acts.front]) for (const q of list) q.draw(c, Flows.time);
-    Pool.draw(c, .96);
-  },
-  tap(px, py) {
-    if (Prefs.calm || !Prefs.effects || py < Pool.y(px) - 6) return;
-    const c = Paint.next(); Pool.splash(px, 330, 16); Pool.crown(px, c, 16); Pool.tint(px, c, 14, .7); Sound.glug(.4);
   }
 };
 
@@ -170,9 +146,10 @@ const Overview = {
 };
 
 const Settings = {
-  rows: { oSound: 'sound', oEffects: 'effects', oCalm: 'calm' },
+  rows: { oSound: 'sound', oEffects: 'effects', oCalm: 'calm', oTilt: 'tilt' },
   show() {
-    const on = { sound: Sound.on, effects: Prefs.effects, calm: Prefs.calm };
+    const on = { sound: Sound.on, effects: Prefs.effects, calm: Prefs.calm, tilt: Prefs.tilt };
+    $('oTilt').hidden = !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);      // nur Geräte zum Anfassen haben den Sensor
     for (const id of Object.keys(this.rows)) $(id).setAttribute('aria-checked', String(on[this.rows[id]]));
     const n = Levels.ready();
     $('tStock').textContent = n ? 'Level-Vorrat: ' + n + ' von ' + Levels.AHEAD + ', spielbar bis Level ' + (Levels.from + n).toLocaleString('de-DE') : 'Level-Vorrat: wird bei Bedarf berechnet';
@@ -180,8 +157,13 @@ const Settings = {
   },
   toggle(name) {
     if (name === 'sound') Game.toggleSound();
+    else if (name === 'tilt') { this.tilt(!Prefs.tilt); return; }
     else { Store.data.settings[name] = !Prefs[name]; Store.flush(); }
     Sound.pick(); this.show();
+  },
+  async tilt(on) {
+    if (on && !await Tilt.ask()) { toast('Ohne deine Erlaubnis darf das Spiel die Neigung nicht lesen.'); return; }
+    Store.data.settings.tilt = on; Store.flush(); Sound.pick(); this.show();
   },
   label(l) { Store.data.settings.labels = l; Store.flush(); Sound.pick(); this.show(); },
   code(mode) {

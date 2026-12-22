@@ -1,6 +1,6 @@
 # Water Sort Puzzle
 
-Ein Farbsortierspiel im Browser: Gieße gleiche Farben zusammen, bis jedes Glas nur noch eine Farbe enthält. Die Flüssigkeit schwappt, fließt und tropft nach einer eigenen Physik.
+Ein Farbsortierspiel im Browser: Gieße gleiche Farben zusammen, bis jedes Glas nur noch eine Farbe enthält. Die Flüssigkeit schwappt, fließt und tropft nach einer eigenen Physik-Engine. Mit dem Finger oder durch Neigen des Handys greifst du hinein.
 
 **Spielen:** `index.html` öffnen. Mehr braucht es nicht, auch kein Internet.
 

@@ -16,24 +16,12 @@ const Paint = {
   },
   // Verteilt neue Farben an die Knöpfe; läuft bei jedem Bildschirmwechsel.
   buttons() {
-    for (const id of ['bPlay', 'bLevels', 'bMix', 'bShop', 'bLook', 'bBuild', 'bDuel', 'bModes', 'bMoBack', 'bRaAgain', 'bSettings', 'bDuBack', 'bDuNew', 'bDuDaily', 'bDSend', 'bBdBack', 'bEdBack', 'bMake', 'bEPlay', 'bRecipesOk', 'bDaily', 'bGift', 'bShBack', 'bLkBack', 'bLkBuy', 'bKSave', 'bBack', 'bLvBack', 'bSetBack', 'bUndo', 'bRestart', 'bHint', 'bExtra', 'bSound', 'bPause', 'bNext', 'bResume', 'bStuckUndo', 'bAskYes', 'bCodeOk']) this.color($(id), this.next());
+    for (const id of ['bPlay', 'bMoBack', 'bRaAgain', 'bSettings', 'bDuBack', 'bDuNew', 'bDuDaily', 'bDSend', 'bBdBack', 'bEdBack', 'bMake', 'bEPlay', 'bRecipesOk', 'bDaily', 'bGift', 'bShBack', 'bLkBack', 'bLkBuy', 'bKSave', 'bBack', 'bLvBack', 'bSetBack', 'bUndo', 'bRestart', 'bHint', 'bExtra', 'bSound', 'bPause', 'bNext', 'bResume', 'bStuckUndo', 'bAskYes', 'bCodeOk']) this.color($(id), this.next());
   },
   color(e, c) {
     e.style.setProperty('--paint', COLORS[c]);
     e.style.setProperty('--paint-ink', inkOn(COLORS[c]));
     e.style.setProperty('--paint-light', mix(COLORS[c], '#ffffff', .5));
-  },
-  title() {                                               // jeder Buchstabe in einer eigenen Farbe
-    for (const [id, text] of [['hWater', 'Water Sort'], ['hPuzzle', 'Puzzle']]) {
-      const e = $(id);
-      e.textContent = '';
-      for (const ch of text) {
-        const s = document.createElement('span');
-        s.textContent = ch;
-        if (ch !== ' ') s.style.color = mix(COLORS[this.next()], '#ffffff', .38);
-        e.appendChild(s);
-      }
-    }
   },
   splash(e) {                                             // Farbklecks an der Stelle, an der gedrückt wurde
     const b = e.target && e.target.closest && e.target.closest('button');
@@ -56,6 +44,8 @@ class Stream {
   get paint() { return this.far ? 'rgb(' + channels(ink(this.c)).map((v, i) => Math.round(lerp([38, 22, 84][i], v, .45))).join() + ')' : ink(this.c); }   // ferne Strahlen sind dunkler
   get landed() { return this.head >= this.y1; }
   get gone() { return !this.on && this.tail >= this.y1; }
+  lean(y) { return Tilt.x * .55 * Math.max(0, y - this.y0); }                 // geneigtes Handy: der Strahl fällt schräg
+  get foot() { return this.x + this.lean(this.y1); }                          // hier trifft er auf
   speed(y) { return Math.sqrt(this.v0 * this.v0 + 2 * FALL_G * Math.max(0, y - this.y0)); }
   slim(y) { return Math.max(.46, Math.sqrt(this.v0 / this.speed(y))); }       // Breite gegenüber der Quelle
   get wide() { return this.w * this.slim(this.y1); }                          // Breite beim Auftreffen
@@ -73,7 +63,7 @@ class Stream {
       h *= 1 - e + e * Math.max(0, .3 + 1.15 * Math.sin(ph * 1.35)); h *= Math.min(1, (y - this.tail) / 5);
     }
     if (!this.landed) { const d = this.head - y, k = this.w * .8; if (d < k * 3) h *= d < k ? 1.22 * Math.sqrt(Math.max(0, 1 - (1 - d / k) ** 2)) : 1 + .22 * (1 - (d - k) / (2 * k)); }      // rundes, etwas dickeres vorderes Ende
-    return [this.x + this.w * .13 * grow * Math.sin(3.1 * (time - age) + this.f), Math.max(0, h)];
+    return [this.x + this.lean(y) + this.w * .13 * grow * Math.sin(3.1 * (time - age) + this.f), Math.max(0, h)];
   }
   draw(c, time) {
     const a = this.tail, b = this.head, len = b - a;
@@ -107,8 +97,8 @@ const Flows = {
       this.tanks.push(t);
     }
   },
-  source(t) { const q = new Stream(t.x, SPRING, 0, t.w, t.c); q.y1 = Pool.y(t.x) + 5; return q; },
-  land(q, dt) { q.y1 = Pool.y(q.x) + 5; if (q.landed && !q.gone) Pool.hit(q, dt); },
+  source(t) { const q = new Stream(t.x, SPRING, 0, t.w, t.c); q.y1 = Pool.y(q.foot) + 5; return q; },
+  land(q, dt) { q.y1 = Pool.y(q.foot) + 5; if (q.landed && !q.gone) Pool.hit(q, dt); },
   // zusätzlicher Strahl, z. B. wenn ein Glas fertig ist
   pour(x, c) {
     if (!Prefs.effects || Prefs.calm || this.extra.length > 24) return;

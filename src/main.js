@@ -318,16 +318,28 @@ function glassAt(e) {                                     // nächstes Glas unte
   });
   return best;
 }
-canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') Special.hover(Screens.now === 'game' && !Screens.timer ? glassAt(e) : -1); });
+const Brush = {                                           // über die Gläser wischen: die Flüssigkeit schwappt mit
+  at: null,
+  move(e) {
+    const t = performance.now(), h = this.at, i = glassAt(e), g = glasses[i];
+    this.at = { x: e.clientX, t };
+    if (!h || !g || g.role || Prefs.calm) return;
+    const v = (e.clientX - h.x) / Math.max(4, t - h.t);
+    if (Math.abs(v) > .15) g.phiV = clamp(g.phiV - clamp(v, -2, 2) * .5, -4, 4);
+  }
+};
+canvas.addEventListener('pointermove', e => { if (Screens.now === 'menu') Menu.move(e.clientX, e.clientY); else if (Screens.now === 'game') Brush.move(e); if (e.pointerType === 'mouse') Special.hover(Screens.now === 'game' && !Screens.timer ? glassAt(e) : -1); });
 window.addEventListener('pointermove', e => Mixer.drag(e.clientX));
 for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => Mixer.up());
-canvas.addEventListener('pointerleave', () => Special.hover(-1));
+canvas.addEventListener('pointerleave', () => { Special.hover(-1); Menu.lift(); Brush.at = null; });
+for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { if (e.pointerType !== 'mouse') { Menu.lift(); Brush.at = null; } });
+for (const id of Buoys.ids) $(id).addEventListener('pointerdown', () => Buoys.dip(id));
 for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => Special.release());
 canvas.addEventListener('pointerdown', e => {
   if (e.button) return;
   e.preventDefault();
   if (Screens.timer) return;
-  if (Screens.now === 'menu') { Menu.tap(e.clientX, e.clientY); return; }
+  if (Screens.now === 'menu') { Menu.tap(e.clientX, e.clientY); Menu.move(e.clientX, e.clientY); return; }
   if (Screens.now === 'mixer') { Mixer.down(e.clientX); return; }
   if (Screens.now !== 'game') return;
   Special.hide();
@@ -339,7 +351,7 @@ canvas.addEventListener('pointerdown', e => {
   if (best >= 0) Game.tap(best);
   else if (Game.sel >= 0) { Game.drop(); Sound.drop(); }
 });
-for (const ev of ['pointerdown', 'pointerup', 'keydown']) window.addEventListener(ev, () => Sound.unlock(), { capture: true, passive: true });
+for (const ev of ['pointerdown', 'pointerup', 'keydown']) window.addEventListener(ev, () => { Sound.unlock(); if (ev !== 'pointerdown') Tilt.again(); }, { capture: true, passive: true });
 $('bUndo').onclick = $('bStuckUndo').onclick = () => { if (Game.hist.length) Wallet.press('undo', () => Game.undo()); };
 $('bRestart').onclick = $('bStuckRestart').onclick = () => { if (Game.hist.length) Wallet.press('restart', () => Game.restart()); else Game.restart(); };
 $('bExtra').onclick = $('bStuckExtra').onclick = () => { if (!Game.extra) Wallet.press('extra', () => Game.addGlass()); };
@@ -392,7 +404,7 @@ $('mxPour').onclick = () => Mixer.pour(); $('mxSwap').onclick = () => Mixer.ask(
 $('gzSize').oninput = () => { Mixer.draft.ml = +$('gzSize').value; $('gzMl').textContent = Mixer.draft.ml + ' ml'; };
 $('gzYes').onclick = () => Mixer.take(); $('gzNo').onclick = () => $('vGlass').classList.remove('on');
 $('bShop').onclick = () => Screens.go('shop');
-$('bLook').onclick = $('bShLook').onclick = () => Screens.go('look');
+$('bShLook').onclick = () => Screens.go('look');
 $('bGift').onclick = () => Wallet.openDaily();
 $('bLkBuy').onclick = () => Look.buy();
 $('bDice').onclick = () => Look.dice();
@@ -456,14 +468,16 @@ $('bCodeNo').onclick = () => $('vCode').classList.remove('on');
 let last = 0, acc = 0, lastFrame = 0, lastBack = 0;
 function advance(dt) {
   dt = clamp(dt, 0, .1);                                  // nach Tabwechsel wird nichts nachgeholt
+  const began = performance.now();
   clock += dt; acc += dt * Api.speed;
   while (acc >= DT) { physicsStep(); acc -= DT; }
   let q = 0, fill = 0;
   for (const p of pours) if (p.flow > 0) { q = Math.max(q, p.flow / QMAX); fill = volume(p.B) / CAP; }
   Sound.flow(q, fill);
-  Flows.step(dt); Duel.step(); Race.step(dt);
+  Tilt.step(dt); Flows.step(dt); Duel.step(); Race.step(dt);
   render(acc / DT);
   stepConfetti(dt);
+  Pace.note(performance.now() - began, dt);
 }
 function frame(now) {
   requestAnimationFrame(frame);
@@ -503,7 +517,7 @@ document.addEventListener('pointerdown', adopt, { capture: true, passive: true }
 // Installierbar und offline nutzbar, aber nur von einem Webserver, nicht als geöffnete Datei
 if (window.isSecureContext && navigator.serviceWorker && /^https?:$/.test(window.location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { /* geht auch ohne */ });
 
-Store.load();
+Store.load(); Tilt.init();
 Levels.load();
 Sound.on = Store.data.sound;
 Look.apply();

@@ -184,7 +184,7 @@ function stepLiquid(g) {
   g.qx = qx; g.qy = qy; g.qvx = vx; g.qvy = vy;
 
   // Schwappen: gedämpfter Federschwinger um die scheinbare Schwerkraftrichtung
-  const target = .42 * Math.tanh(Math.atan2(g.ax, Math.max(500, GRAV - g.ay)) / .42);
+  const target = .42 * Math.tanh(Math.atan2(g.ax - (g.role === 'src' ? 0 : GRAV * Tilt.x), Math.max(500, GRAV - g.ay)) / .42);
   const z = g.role === 'src' && g.pour && g.pour.phase === 'pour' ? .4 : SLOSH_Z;
   const kw = Math.PI / (2 * Math.max(9, halfAt(clamp(g.c, 1, DEPTH - 6)))), om = clamp(Math.sqrt(GRAV * kw * Math.tanh(kw * Math.max(4, DEPTH - g.c))), 6, 15);      // Takt aus Breite und Tiefe: flach schwappt langsam
   g.phiV += (-om * om * (g.phi - target) - 2 * z * om * g.phiV) * DT;

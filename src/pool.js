@@ -5,29 +5,35 @@
    Farbe. Strahlen drücken das Wasser nach unten, es weicht zur Seite aus,
    bildet Wirbel und nimmt die Farbe mit. So vermischt sie sich von selbst.
    Die Zeilen des Gitters sind Anteile der Tiefe: steigt der Pegel, wächst
-   das Gitter mit.
+   das Gitter mit. Die Farbe liegt auf einem eigenen, dreimal feineren
+   Gitter und wandert nach MacCormack: hin, zurück, Fehler abziehen. So
+   bleiben Schlieren scharf, statt bei jedem Schritt etwas zu verwischen.
    ===================================================================== */
 const Pool = {
   M: 20, N: 0, TICK: 1 / 60,
   h: [], v: [],                                           // Oberfläche: Höhe über dem Pegel und ihre Geschwindigkeit
-  a: null, dye: [], ux: null, uy: null, p: null, t: null, rot: null,       // a: Farbmenge 0 bis 1, dye: drei Malfarben und ihr Höchstwert, jeweils mal a
-  drops: [], bubbles: [], level: 0, want: 0, cw: 0, ch: 0, wait: 0, img: null, cv: null, fresh: true,
+  ux: null, uy: null, p: null, t: null, rot: null,        // grobes Gitter: Strömung und Druck
+  S: 3, F: 0, G: 0, a: null, dye: [], way: null,          // feines Gitter, F × G: a ist die Farbmenge 0 bis 1, dye drei Malfarben und ihr Höchstwert, jeweils mal a
+  drops: [], bubbles: [], slope: 0, level: 0, want: 0, cw: 0, ch: 0, wait: 0, img: null, cv: null, fresh: true,
   get low() { return clamp(view.ch * .055, 24, 54); },
   get high() { return view.ch * .19; },
   get amp() { return clamp(view.ch * .055, 18, 48); },    // höchste Welle
 
   fit() {
-    if (this.cw === view.cw && this.ch === view.ch) return;
-    const n = Math.round(clamp(view.cw / 6.5, 56, 170)), M = this.M, old = this.a ? { n: this.N, a: this.a, dye: this.dye } : null, field = () => new Float32Array(n * M);
-    this.cw = view.cw; this.ch = view.ch; this.N = n;
+    const S = Pace.level ? 2 : 3;
+    if (this.cw === view.cw && this.ch === view.ch && this.S === S) return;
+    const n = Math.round(clamp(view.cw / 6.5, 56, 170)), M = this.M, F = n * S, G = M * S, old = this.a ? { F: this.F, G: this.G, a: this.a, dye: this.dye } : null, field = () => new Float32Array(n * M), fine = () => new Float32Array(F * G);
+    this.cw = view.cw; this.ch = view.ch; this.N = n; this.S = S; this.F = F; this.G = G;
     this.h = new Array(n).fill(0); this.v = new Array(n).fill(0); this.drops = []; this.bubbles = [];
-    this.a = field(); this.dye = [0, 1, 2, 3].map(field); this.ux = field(); this.uy = field(); this.p = field(); this.rot = field(); this.t = [0, 1, 2, 3, 4, 5, 6].map(field);
-    if (old) for (let j = 0; j < M; j++) for (let i = 0; i < n; i++) {        // nach einer Größenänderung bleibt die Farbe, wo sie war
-      const k = j * n + i, o = j * old.n + Math.min(old.n - 1, Math.floor(i / n * old.n));
+    this.ux = field(); this.uy = field(); this.p = field(); this.rot = field(); this.t = [field(), field(), field()];
+    this.a = fine(); this.dye = [0, 1, 2, 3].map(fine);
+    this.way = { from: new Int32Array(F * G), to: new Int32Array(F * G), fx: fine(), fy: fine(), tx: fine(), ty: fine(), one: fine(), two: fine() };
+    if (old) for (let j = 0; j < G; j++) for (let i = 0; i < F; i++) {        // nach einer Größenänderung bleibt die Farbe, wo sie war
+      const k = j * F + i, o = Math.floor(j / G * old.G) * old.F + Math.floor(i / F * old.F);
       this.a[k] = old.a[o]; this.dye.forEach((d, c) => { d[k] = old.dye[c][o]; });
     }
-    this.cv = document.createElement('canvas'); this.cv.width = n; this.cv.height = M;
-    this.img = this.cv.getContext('2d').createImageData(n, M); this.fresh = true;
+    this.cv = document.createElement('canvas'); this.cv.width = F; this.cv.height = G;
+    this.img = this.cv.getContext('2d').createImageData(F, G); this.fresh = true;
     this.want = Math.min(this.want, this.high); this.level = Math.min(this.level, this.high);
   },
   cell(x) { return clamp(Math.round(x / view.cw * (this.N - 1)), 0, this.N - 1); },
@@ -39,30 +45,60 @@ const Pool = {
   get ink() { let s = 0; for (const v of this.a) s += v; return s / this.a.length; },   // wie viel Farbe im Mittel im Wasser ist
 
   /* ---- Einwirkungen ---- */
+  dye1(k, rgb, top, g) {                                  // eine feine Zelle zum Anteil g mit neuer Farbe füllen
+    const [r, y, b, t] = this.dye;
+    this.a[k] += (1 - this.a[k]) * g; r[k] += (rgb[0] - r[k]) * g; y[k] += (rgb[1] - y[k]) * g; b[k] += (rgb[2] - b[k]) * g; t[k] += (top - t[k]) * g;
+  },
+  dab(x, d, rad, rgb, f) {                                // Farbtupfer mit klarem Rand, d Pixel unter der Oberfläche
+    const { F, G } = this, dx = view.cw / F, dy = Math.max(this.level, 24) / G, top = Math.max(rgb[0], rgb[1], rgb[2]);
+    for (let j = Math.max(0, Math.floor((d - rad) / dy)); j <= Math.min(G - 1, (d + rad) / dy); j++) for (let i = Math.max(0, Math.floor((x - rad) / dx)); i <= Math.min(F - 1, (x + rad) / dx); i++) {
+      const e = rad - Math.hypot((i + .5) * dx - x, (j + .5) * dy - d);
+      if (e > 0) this.dye1(j * F + i, rgb, top, f * Math.min(1, e / 1.5));
+    }
+  },
   hit(q, dt) {                                            // laufender Strahl: färbt ein, reißt Wasser und Luft mit hinunter, spritzt
-    const { x, c } = q, w = q.wide || q.w, n = this.N, M = this.M, dx = view.cw / n, rgb = paintOf(c), top = Math.max(...rgb), reach = Math.max(1, w * .7 / dx), i0 = x / view.cw * (n - 1);
+    const x = q.foot, c = q.c, w = q.wide, n = this.N, M = this.M, dx = view.cw / n, rgb = paintOf(c), top = Math.max(...rgb), reach = Math.max(1, w * .7 / dx), i0 = x / view.cw * (n - 1);
     if (!q.wet) { q.wet = true; this.splash(x, Math.min(420, 70 + w * 15), 9 + w * .5); this.crown(x, c, w); }
     const push = w * dt * (150 + 190 * Math.sin(Flows.time * 11 + x) + rand(-120, 120)), deep = clamp((40 + w * 5) / Math.max(20, this.level), .15, .8) * M, down = 150 + w * 13;
     for (let i = Math.max(0, Math.floor(i0 - reach * 3)); i <= Math.min(n - 1, Math.ceil(i0 + reach * 3)); i++) {
       const e = (i - i0) / reach, f = Math.exp(-e * e);
       this.v[i] -= push * f;
-      for (let j = 0; j < deep; j++) {
-        const k = j * n + i, s = f * (1 - j / deep), g = Math.min(1, dt * w * 1.1 * s);
-        this.uy[k] += (down * (1 + .3 * Math.sin(Flows.time * 7 + j)) - this.uy[k]) * Math.min(1, dt * 16 * s);
-        this.a[k] += (1 - this.a[k]) * g;                 // der Strahl verdrängt das Wasser, das vorher hier war
-        for (let m = 0; m < 3; m++) this.dye[m][k] += (rgb[m] - this.dye[m][k]) * g;
-        this.dye[3][k] += (top - this.dye[3][k]) * g;
-      }
+      for (let j = 0; j < deep; j++) { const k = j * n + i, s = f * (1 - j / deep); this.uy[k] += (down * (1 + .3 * Math.sin(Flows.time * 7 + j)) - this.uy[k]) * Math.min(1, dt * 16 * s); }
+    }
+    const { F, G, S } = this, fx = view.cw / F, half = w * .55 + 1;
+    for (let j = 0; j < deep * S * .8; j++) {             // der Strahl verdrängt das Wasser, das vorher hier war: ein klarer Faden, der sich nach unten windet
+      const at = x + Math.sin(Flows.time * 6 - j * .16) * Math.min(w * .5, j * .22), s = dt * w * 2.4 * (1 - j / (deep * S * .8));
+      for (let i = Math.max(0, Math.floor((at - half) / fx)); i <= Math.min(F - 1, (at + half) / fx); i++) { const e = half - Math.abs((i + .5) * fx - at); if (e > 0) this.dye1(j * F + i, rgb, top, Math.min(1, s * Math.min(1, e / 2))); }
     }
     if (Math.random() < dt * w * .5) this.spray(x, c, 1, 110 + w * 7);
     if (Math.random() < dt * w * 1.3 && this.bubbles.length < 70 && this.level > 14) this.bubbles.push({ x: x + rand(-w, w) * .5, d: rand(2, 10), r: rand(.8, 2.6), vy: rand(80, 240), up: rand(26, 70), f: rand(0, 6), t: 0 });
   },
-  tint(x, c, r, f) {                                      // Tropfen fällt hinein
-    const n = this.N, i = this.cell(x), rgb = paintOf(c), top = Math.max(...rgb), e = Math.max(1, Math.round(r / 5));
-    for (let j = 0; j < 2; j++) for (let k = Math.max(0, i - e); k <= Math.min(n - 1, i + e); k++) {
-      const q = j * n + k; this.a[q] += (1 - this.a[q]) * f; for (let m = 0; m < 3; m++) this.dye[m][q] += (rgb[m] - this.dye[m][q]) * f; this.dye[3][q] += (top - this.dye[3][q]) * f;
+  take(x, rgb, vx, vy, size) {                            // ein Teilchen der Engine taucht ein: Farbe, Schwung und Welle gehen auf das Becken über
+    const n = this.N, i = this.cell(x);
+    this.splash(x, Math.min(vy, 700) * .035, size); this.dab(x, 3, size * .85, rgb, .8);
+    if (Math.random() < .03) this.drops.length < 90 && this.drops.push({ x, y: this.y(x) - 2, vx: rand(-60, 60) + vx * .2, vy: -rand(60, 170), r: rand(1, 2.4), c: hexOf(fromPaint(rgb)) });
+    for (let j = 0; j < 4; j++) for (let e = Math.max(0, i - 1); e <= Math.min(n - 1, i + 1); e++) {
+      const k = j * n + e, g = .13 * (1 - j / 4) * (e === i ? 1 : .5);
+      this.uy[k] += (Math.min(vy, 500) * .5 - this.uy[k]) * g; this.ux[k] += (clamp(vx, -300, 300) * .5 - this.ux[k]) * g;
     }
   },
+  press(x, vy, r, deep, dt) {                             // schwimmender Körper drückt das Wasser unter sich weg
+    const s = r / (view.cw / this.N), i0 = x / view.cw * (this.N - 1);
+    for (let i = Math.max(0, Math.floor(i0 - 3 * s)); i <= Math.min(this.N - 1, i0 + 3 * s); i++) { const e = (i - i0) / s; this.v[i] -= vy * deep * 5 * dt * (1 - e * e) * Math.exp(-e * e / 2); }
+  },
+  stir(x, y, vx, vy) {                                    // Finger im Wasser: zieht es mit und schiebt eine Bugwelle vor sich her
+    const n = this.N, M = this.M, dx = view.cw / n, dy = Math.max(this.level, 24) / M, d = y - this.y(x), i0 = x / view.cw * (n - 1), j0 = d / dy, R = 24;
+    if (this.level < 2) return;
+    for (let i = Math.max(0, Math.floor(i0 - 2 * R / dx)); i <= Math.min(n - 1, i0 + 2 * R / dx); i++) {
+      const e = (i - i0) * dx / R;
+      if (d < 40) this.v[i] += (clamp(vx, -600, 600) * .22 * e - clamp(vy, -600, 600) * .05 * (1 - e * e)) * Math.exp(-e * e);
+      for (let j = Math.max(0, Math.floor(j0 - 2 * R / dy)); j <= Math.min(M - 1, j0 + 2 * R / dy); j++) {
+        const q = (j - j0) * dy / R, g = .5 * Math.exp(-e * e - q * q), k = j * n + i;
+        this.ux[k] += (vx - this.ux[k]) * g; this.uy[k] += (vy - this.uy[k]) * g;
+      }
+    }
+  },
+  tint(x, c, r, f) { this.dab(x, 2, r + 3, paintOf(c), Math.min(1, f * 2.4)); },          // Tropfen fällt hinein
   spray(x, c, n, force) {
     for (let i = 0; i < n && this.drops.length < 90; i++) this.drops.push({ x: x + rand(-5, 5), y: this.y(x) - 2, vx: rand(-.5, .5) * force, vy: -rand(.45, 1) * force, r: rand(1.2, 3.6), c });
   },
@@ -83,6 +119,7 @@ const Pool = {
     this.fit();
     if (this.want > this.high * .85) this.want -= (this.want - this.high * .85) * dt * .07;     // ganz oben läuft es langsam ab, sonst wäre es bald randvoll
     this.level += (this.want - this.level) * Math.min(1, dt * 2.5);
+    this.slope = clamp(Tilt.x * .6 * view.cw / 2, -.65 * Math.min(this.amp, this.level * .9), .65 * Math.min(this.amp, this.level * .9)) * 2 / (this.N - 1);      // geneigt: Anstieg je Spalte
     this.waves(dt);
     this.wait = Math.min(this.wait + dt, .05);
     const tick = Screens.seen === 'game' ? 2 * this.TICK : this.TICK;       // hinter dem Spielfeld genügt halb so oft
@@ -102,9 +139,12 @@ const Pool = {
   },
   waves(dt) {
     const n = this.N, dx = view.cw / n, A = Math.min(this.amp, this.level * .9), K = clamp(1000 * this.level, 6000, 130000) / (dx * dx);     // Wellentempo² = Schwere × Tiefe
-    for (let left = dt; left > 1e-6; left -= DT) {
+    for (let left = dt, s = this.slope; left > 1e-6; left -= DT) {
       const d = Math.min(DT, left), h = this.h, v = this.v;
-      for (let i = 0; i < n; i++) v[i] += (K * (h[Math.max(0, i - 1)] + h[Math.min(n - 1, i + 1)] - 2 * h[i]) - 5 * h[i] - 1.3 * v[i]) * d;
+      for (let i = 0; i < n; i++) {                       // gerechnet wird gegen die Ruhelage, die bei geneigtem Handy schräg ist
+        const l = i ? h[i - 1] + s : h[i], q = i < n - 1 ? h[i + 1] - s : h[i];
+        v[i] += (K * (l + q - 2 * h[i]) - 5 * (h[i] - s * (i - (n - 1) / 2)) - 1.3 * v[i]) * d;
+      }
       let last = v[0], mean = 0;
       for (let i = 0; i < n; i++) { const cur = v[i]; v[i] += (last + v[Math.min(n - 1, i + 1)] - 2 * cur) * .07; last = cur; }     // Zähigkeit glättet feine Zacken
       for (let i = 0; i < n; i++) { h[i] = clamp(h[i] + v[i] * d, -.7 * A, A); mean += h[i] / n; }
@@ -112,7 +152,7 @@ const Pool = {
     }
   },
   flow(dt) {                                              // eine Runde Strömung: Kräfte, Druck, Mitnahme
-    const n = this.N, M = this.M, { ux, uy, p, a, dye, t, rot, h } = this, dx = view.cw / n, dy = Math.max(this.level, 24) / M;
+    const n = this.N, M = this.M, { ux, uy, p, t, rot, h } = this, dx = view.cw / n, dy = Math.max(this.level, 24) / M;
     if (this.level < 1) return;
     const drag = Math.exp(-.45 * dt);
     for (let j = 1; j < M - 1; j++) for (let i = 1; i < n - 1; i++) { const k = j * n + i; rot[k] = (uy[k + 1] - uy[k - 1]) / (2 * dx) - (ux[k + n] - ux[k - n]) / (2 * dy); }
@@ -121,12 +161,12 @@ const Pool = {
       ux[k] += 2.6 * gy / l * rot[k] * dt * dy; uy[k] -= 2.6 * gx / l * rot[k] * dt * dx;
     }
     for (let i = 1; i < n - 1; i++) {                     // unter einer schrägen Oberfläche fließt es bergab, oben stärker als unten
-      const pull = -(h[i + 1] - h[i - 1]) / (2 * dx) * 620 * dt;
+      const pull = -(h[i + 1] - h[i - 1] - 2 * this.slope) / (2 * dx) * 620 * dt;
       for (let j = 0; j < M; j++) ux[j * n + i] += pull * (1 - .7 * j / M);
     }
     for (let k = 0; k < n * M; k++) { ux[k] = clamp(ux[k] * drag, -500, 500); uy[k] = clamp(uy[k] * drag, -500, 500); }
     // Druck so bestimmen, dass nirgends Wasser entsteht oder verschwindet
-    const ax = 1 / (dx * dx), ay = 1 / (dy * dy), div = t[6];
+    const ax = 1 / (dx * dx), ay = 1 / (dy * dy), div = t[2];
     this.walls();
     for (let j = 0; j < M; j++) for (let i = 0; i < n; i++) {
       const k = j * n + i;
@@ -141,21 +181,40 @@ const Pool = {
       ux[k] -= ((i < n - 1 ? p[k + 1] : p[k]) - (i ? p[k - 1] : p[k])) / (2 * dx); uy[k] -= ((j < M - 1 ? p[k + n] : p[k]) - (j ? p[k - n] : p[k])) / (2 * dy);
     }
     this.walls();
-    // Farbe und Geschwindigkeit wandern mit: jede Zelle holt sich, was vor einem Moment dort war, wo ihr Wasser herkommt
-    const from = [ux, uy, a, dye[0], dye[1], dye[2], dye[3]], fx = dt / dx, fy = dt / dy, soft = .012;
+    // Das Wasser nimmt seinen Schwung mit: jede Zelle holt sich, was vor einem Moment dort war, wo ihr Wasser herkommt
+    const fx = dt / dx, fy = dt / dy;
     for (let j = 0; j < M; j++) for (let i = 0; i < n; i++) {
       const k = j * n + i, x = clamp(i - ux[k] * fx, 0, n - 1.001), y = clamp(j - uy[k] * fy, 0, M - 1.001), i0 = x | 0, j0 = y | 0, s = x - i0, r = y - j0, o = j0 * n + i0;
       const w0 = (1 - s) * (1 - r), w1 = s * (1 - r), w2 = (1 - s) * r, w3 = s * r;
-      for (let m = 0; m < 7; m++) { const f = from[m]; t[m][k] = w0 * f[o] + w1 * f[o + 1] + w2 * f[o + n] + w3 * f[o + n + 1]; }
+      t[0][k] = w0 * ux[o] + w1 * ux[o + 1] + w2 * ux[o + n] + w3 * ux[o + n + 1]; t[1][k] = w0 * uy[o] + w1 * uy[o + 1] + w2 * uy[o + n] + w3 * uy[o + n + 1];
     }
-    for (let m = 0; m < 7; m++) {
-      const f = from[m], g = t[m];
-      if (m < 2) { f.set(g); continue; }
-      for (let j = 0; j < M; j++) for (let i = 0; i < n; i++) {               // Farbe breitet sich auch in ruhigem Wasser langsam aus
-        const k = j * n + i, c = g[k]; f[k] = c + soft * ((i ? g[k - 1] : c) + (i < n - 1 ? g[k + 1] : c) + (j ? g[k - n] : c) + (j < M - 1 ? g[k + n] : c) - 4 * c);
+    ux.set(t[0]); uy.set(t[1]);
+    this.carry(dt); this.fresh = true;
+  },
+  carry(dt) {                                             // Farbe wandert auf dem feinen Gitter mit
+    const { N: n, M, S, F, G, ux, uy } = this, { from, to, fx, fy, tx, ty, one, two } = this.way, sx = dt / (view.cw / F), sy = dt / (Math.max(this.level, 24) / G), all = F * G, X = F - 1.001, Y = G - 1.001, plain = Screens.seen === 'game';      // hinter dem Spielfeld genügt der einfache Weg, das schont den Akku
+    for (let j = 0; j < G; j++) {
+      const cy = clamp((j + .5) / S - .5, 0, M - 1.001), jc = cy | 0, r = cy - jc;
+      for (let i = 0; i < F; i++) {
+        const cx = clamp((i + .5) / S - .5, 0, n - 1.001), ic = cx | 0, s = cx - ic, o = jc * n + ic, k = j * F + i, w0 = (1 - s) * (1 - r), w1 = s * (1 - r), w2 = (1 - s) * r, w3 = s * r;
+        const u = (w0 * ux[o] + w1 * ux[o + 1] + w2 * ux[o + n] + w3 * ux[o + n + 1]) * sx, v = (w0 * uy[o] + w1 * uy[o + 1] + w2 * uy[o + n] + w3 * uy[o + n + 1]) * sy;
+        if (u < .02 && u > -.02 && v < .02 && v > -.02) { from[k] = -1; continue; }                 // fast still: gar nicht anfassen, dann verwischt auch nichts
+        let x = i - u, y = j - v; x = x < 0 ? 0 : x > X ? X : x; y = y < 0 ? 0 : y > Y ? Y : y; let a = x | 0, b = y | 0; from[k] = b * F + a; fx[k] = x - a; fy[k] = y - b;
+        if (plain) continue;
+        x = i + u; y = j + v; x = x < 0 ? 0 : x > X ? X : x; y = y < 0 ? 0 : y > Y ? Y : y; a = x | 0; b = y | 0; to[k] = b * F + a; tx[k] = x - a; ty[k] = y - b;
       }
     }
-    this.fresh = true;
+    for (const f of [this.a, ...this.dye]) {
+      for (let k = 0; k < all; k++) { const o = from[k]; if (o < 0) { one[k] = f[k]; continue; } const s = fx[k], r = fy[k]; one[k] = (1 - r) * ((1 - s) * f[o] + s * f[o + 1]) + r * ((1 - s) * f[o + F] + s * f[o + F + 1]); }
+      if (plain) { f.set(one); continue; }
+      for (let k = 0; k < all; k++) {
+        const o = from[k]; if (o < 0) { two[k] = f[k]; continue; }
+        const q = to[k], s = tx[k], r = ty[k], back = (1 - r) * ((1 - s) * one[q] + s * one[q + 1]) + r * ((1 - s) * one[q + F] + s * one[q + F + 1]);
+        const c = one[k] + .5 * (f[k] - back), a = f[o], b = f[o + 1], d = f[o + F], e = f[o + F + 1], lo = Math.min(a, b, d, e), hi = Math.max(a, b, d, e);
+        two[k] = c < lo ? lo : c > hi ? hi : c;           // nie heller oder dunkler als die Zellen, aus denen die Farbe kam
+      }
+      f.set(two);
+    }
   },
   walls() {
     const n = this.N, M = this.M, { ux, uy } = this;
@@ -164,19 +223,16 @@ const Pool = {
   },
 
   /* ---- Bild ---- */
-  color(k, out) {                                         // Mischfarbe einer Zelle als r, g, b und Deckkraft; rechnet wie blend und fromPaint, aber ohne Zwischenlisten
+  color(k, out) {                                         // Mischfarbe einer Zelle als r, g, b und Deckkraft; gerechnet in paintRgb
     const f = this.a[k];
     if (f < .004) { out[0] = out[1] = out[2] = 225; out[3] = .1; return out; }
-    let r = this.dye[0][k] / f, y = this.dye[1][k] / f, b = this.dye[2][k] / f;
-    const lo = Math.min(r, y, b), hi = Math.max(r, y, b), up = hi - lo < 1e-5 ? 1 : Math.max(1, (this.dye[3][k] / f - lo) / (hi - lo));
-    r = (r - lo) * up; y = (y - lo) * up; b = (b - lo) * up;
-    const top = Math.max(r, y, b), m = Math.min(y, b), c0 = r + y - m, c1 = y + m, c2 = 2 * (b - m), s = Math.max(c0, c1, c2) / (top || 1) || 1, white = 1 - Math.min(1, top + lo), thin = Math.min(1, f * 3);
-    out[0] = lerp(225, clamp((c0 / s + white) * 255, 0, 255), thin); out[1] = lerp(225, clamp((c1 / s + white) * 255, 0, 255), thin); out[2] = lerp(225, clamp((c2 / s + white) * 255, 0, 255), thin);
+    paintRgb(this.dye[0][k] / f, this.dye[1][k] / f, this.dye[2][k] / f, this.dye[3][k] / f, out);
+    const thin = Math.min(1, f * 3); for (let m = 0; m < 3; m++) out[m] = lerp(225, out[m], thin);
     out[3] = .1 + .86 * Math.min(1, f * 1.5);
     return out;
   },
   render(key) {                                           // Gitter als kleines Bild, der Browser zeichnet es weich vergrößert
-    const n = this.N, M = this.M, d = this.img.data, o = [0, 0, 0, 0];
+    const n = this.F, M = this.G, d = this.img.data, o = [0, 0, 0, 0];
     for (let i = 0; i < n; i++) {
       const base = Look.tideOf(i / n, key);
       for (let j = 0; j < M; j++) {
@@ -197,7 +253,7 @@ const Pool = {
       const y = H - this.level, A = this.amp + 4;
       c.save(); c.beginPath(); top(0); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.clip();
       c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-      c.drawImage(this.cv, 0, 0, n, 1, 0, y - A, W, A + 1);                   // Wellenberge bekommen die Farbe der obersten Zeile
+      c.drawImage(this.cv, 0, 0, this.F, 1, 0, y - A, W, A + 1);                   // Wellenberge bekommen die Farbe der obersten Zeile
       c.drawImage(this.cv, 0, y, W, this.level);
       Look.inPool(c, key);
       const deep = c.createLinearGradient(0, y - 6, 0, H), full = .05 + .5 * Math.min(1, this.ink * 1.4);

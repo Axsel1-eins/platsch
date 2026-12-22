@@ -47,6 +47,7 @@ const blend = (a, b, t) => {
   const k = Math.max(1, (lerp(Math.max(...a), Math.max(...b), t) - low) / (top - low));
   return p.map(v => Math.min(1, low + (v - low) * k));
 };
+const hexOf = c => '#' + c.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
 const paintOf = c => toPaint(channels(ink(c)).map(v => v / 255));
 const luminance = hex => {
   const [r, g, b] = channels(hex).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
