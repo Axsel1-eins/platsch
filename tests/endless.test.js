@@ -23,10 +23,10 @@ test('Endlos: Nach Level 22 gleicht kein Stück der Reihe dem anderen, davor ble
   assert.ok([...'LFVZ'].every(k => Array.from({ length: 80 }, (_, i) => Modes.shape('blind', 30 + i)).some(q => q.specials.includes(k))), 'alle Spezialgläser kommen vor');
 });
 
-test('Endlos: Farbfluss und Klecks gehen nach jedem Level weiter, auch weit jenseits von 500', () => {
-  const g = start({ width: 375, height: 760 }), { River: R, Worlds: W, Klecks: K, Screens, Coach } = g.T; g.stop(); Coach.tick = () => {}; Screens.go('river'); Screens.reveal();
+test('Endlos: Farbfluss geht nach jedem Level weiter, auch weit jenseits von 500', () => {
+  const g = start({ width: 375, height: 760 }), { River: R, Worlds: W, Screens, Coach } = g.T; g.stop(); Coach.tick = () => {}; Screens.go('river'); Screens.reveal();
   const seen = new Set(); for (const n of [501, 502, 777, 5000, 123456, 9999998]) { const m = W.get(n); assert.ok(m.pipes.length > 1 && m.drinks.length && m.way.length && m.three > 0, 'Level ' + n); seen.add(JSON.stringify([m.pipes, m.drinks, m.walls])); R.data.max = Math.max(R.data.max, n); R.start(n); assert.equal(R.level, n); for (let i = 0; i < 120; i++) R.step(); g.T.render(1); }
-  assert.equal(seen.size, 6); for (const n of [100, 5000, 1e6]) { const m = K.plan(n); assert.ok(m.wishes.length && m.pipes.length && m.wishes.every(w => w.n > 0), 'Klecks ' + n); }
+  assert.equal(seen.size, 6);
 });
 
 test('Endlos: Ein angefangenes Level aus einer älteren Fassung beginnt neu, statt falsch weiterzulaufen', () => {

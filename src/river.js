@@ -320,7 +320,7 @@ class Guide extends Octo {
 }
 River.octo = new Guide(River);
 
-/* Siegesfenster und Levelkarte, gemeinsam für Farbfluss und Klecks */
+/* Siegesfenster und Levelkarte, für den Farbfluss */
 const Finish = {
   game: null,
   show(game, q) {

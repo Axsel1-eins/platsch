@@ -121,3 +121,8 @@ test('Der große Knopf öffnet die Übersicht in seiner Farbe, von dort geht es 
   for (const [id, to] of [['gaRiver', 'hub'], ['bClassic', 'hub'], ['bMix', 'hub'], ['bShop', 'shop'], ['bBuild', 'build'], ['bDuel', 'duel']]) { g.el(id).onclick(); assert.equal(Screens.now, to, id); Screens.back(); }
   Screens.home(); assert.equal(Screens.now, 'menu'); assert.ok(Pool.depot.length + Pool.n <= Pool.cap * .55 + 1);
 });
+
+test('Jede Kennung kommt auf der Seite nur einmal vor, und alles, was die Dialoge beschreiben, gibt es', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8').split('<script>')[0], ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]), twice = ids.filter((v, i) => ids.indexOf(v) !== i);
+  assert.ok(ids.length > 200); assert.deepEqual(twice, []); for (const [, id] of html.matchAll(/aria-labelledby="([^"]+)"/g)) assert.ok(ids.includes(id), id);
+});

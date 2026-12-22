@@ -9,7 +9,7 @@
    ===================================================================== */
 const Coach = {
   id: '', i: 0, t: 0, wait: 0, off: '', text: null, plan: { key: '', n: 0, way: [] },
-  VEILS: ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass', 'vRace', 'vRiver', 'vMap', 'vBook'],
+  VEILS: ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass', 'vRace', 'vRiver', 'vMap', 'vBook', 'vShelf'],
 
   /* ---- Hilfen für die Klassiker: der nächste gute Zug ---- */
   at(i) { const g = glasses[i]; return g ? [g.hx * view.s, (g.hy + DEPTH * .5) * view.s] : null; },
@@ -40,10 +40,10 @@ const Coach = {
       river: { on: () => Screens.seen === 'river' && River.level === 1, steps: [
         { say: 'Der kleine Klecks hat Durst! Zieh mit dem Finger eine Rampe, damit die Farbe in seinen Mund läuft.', hand: () => ({ drag: River.map.way[0].map(R) }), done: () => River.strokes.length > 0 },
         { say: 'Je weniger du malst, desto mehr Sterne bleiben oben übrig. Geht etwas daneben? Tipp den Oktopus an.', done: () => River.won }] },
-      klecks: { on: () => Screens.seen === 'klecks' && Klecks.level === 1 && !Klecks.won, steps: [
-        { say: 'Zieh einen Klecks auf einen gleichen. Aus zwei Einsern wird ein Zweier!', hand: () => { const q = Klecks.grip ? null : Klecks.useful(); return q && q.b ? pull(q) : null; }, done: () => Klecks.merged > 0 },
-        { say: 'Der Oktopus zeigt in seiner Blase, was er will. Zieh ihm den passenden Klecks hinunter.', hand: () => Klecks.grip ? null : pull(Klecks.useful()), done: () => Klecks.fed.some(v => v > 0) },
-        { say: 'Lecker! Jetzt will jemand einen Dreier. Mehr Kleckse? Tipp oben auf das Rohr.', hand: () => { if (Klecks.grip) return null; const q = Klecks.useful(); if (q) return pull(q); const p = Klecks.pipes[0]; return p ? { tap: K({ x: p.x, y: 30 }) } : null; }, done: () => Klecks.won }] },
+      klecks: { on: () => Screens.seen === 'klecks' && Klecks.open && Klecks.n === 1, steps: [
+        { say: 'Zieh einen Klecks auf einen gleichen. Aus zwei Einsern wird ein Zweier!', hand: () => { const q = Klecks.grip ? null : Klecks.useful(); return q && q.b ? pull(q) : null; }, done: () => Klecks.data.merged > 0 },
+        { say: 'Der Oktopus zeigt in seiner Blase, was er will. Zieh ihm den passenden Klecks hinunter.', hand: () => Klecks.grip ? null : pull(Klecks.useful()), done: () => Klecks.data.fed > 0 },
+        { say: 'Lecker! Jetzt will jemand einen Dreier. Mehr Kleckse? Tipp oben auf das Rohr.', hand: () => { if (Klecks.grip) return null; const q = Klecks.useful(); if (q) return pull(q); const p = Klecks.pipes[0]; return p ? { tap: K({ x: p.x, y: 30 }) } : null; }, done: () => Klecks.n > 1 }] },
       isle: { once: true, on: () => Screens.seen === 'isle' && Isle.open, steps: [
         { say: 'Das ist deine Insel! Halt den Finger über das Pflänzchen, dann regnet es Farbe.', hand: () => { const q = Isle.plants[0]; return { tap: [Isle.ox + (q ? q.x : 118) * Isle.k, Isle.oy + 250 * Isle.k] }; }, done: () => Isle.plants.some(q => q.n > 24) },
         { say: 'Es trinkt und wächst. Nimm jetzt unten eine andere Farbe und gieß weiter, dann mischt es sie.', hand: () => { const b = $('isPick').children[Isle.color === 1 ? 0 : 1]; if (!b || !b.getBoundingClientRect || Isle.rain) return null; const z = b.getBoundingClientRect(); return { tap: [(z.left + z.right) / 2, (z.top + z.bottom) / 2] }; }, done: () => Isle.plants.some(q => q.n >= PLANTS[q.k][1]) },

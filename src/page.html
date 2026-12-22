@@ -165,7 +165,7 @@
   <div class="bar"><button class="back" id="bMoBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Spiele</h2></div>
   <div class="opts wide">
     <button class="hero" id="gaRiver" type="button"><canvas id="gaPic-river" aria-hidden="true"></canvas><span><b>Farbfluss</b><small>Mal Rampen, misch die Farben unterwegs und gib den durstigen Klecksen, was sie wollen.</small><em id="gaAt-river"></em></span></button>
-    <button class="hero kl" id="gaKlecks" type="button"><canvas id="gaPic-klecks" aria-hidden="true"></canvas><span><b>Klecks</b><small>Führ gleiche Kleckse zusammen, fütter die Oktopusse und schalte neue Strahlen frei.</small><em id="gaAt-klecks"></em></span></button>
+    <button class="hero kl" id="gaKlecks" type="button"><canvas id="gaPic-klecks" aria-hidden="true"></canvas><span><b>Klecks</b><small>Führ gleiche Kleckse zusammen und fütter die Oktopusse. Ein Feld, immer neue Gäste, kein Ende.</small><em id="gaAt-klecks"></em></span></button>
     <button class="hero is" id="gaIsle" type="button"><canvas id="gaPic-isle" aria-hidden="true"></canvas><span><b>Farbinsel</b><small>Deine eigene Insel: Lass Farbe regnen, zieh Pflanzen groß und füll dein Farbbuch.</small><em id="gaAt-isle"></em></span></button>
     <h3>Klassiker</h3>
     <div class="tiles">
@@ -204,8 +204,8 @@
 </main>
 
 <main class="screen" id="sKlecks" hidden>
-  <div class="bar"><button class="back" id="klBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="grow"><h2><span id="klTitle"></span><span id="klStars"></span></h2><div id="klBar"><i id="klInk"></i></div><div id="klInfo"><span id="klLeft" aria-live="polite"></span><span id="klNext"><span id="klGift"></span><i class="drip" id="klNextDrop"></i></span></div></div><button class="back" id="klMap" type="button" aria-label="Welten und Level"><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg></button></div>
-  <div id="klTools"><p id="klSay"></p><button class="tool" id="klTip" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.600 10.800c.6.5.9 1.200.9 2V16h5.400v-.2c0-.8.3-1.500.9-2A6 6 0 0 0 12 3z"/></svg>Tipp</button><button class="tool" id="klAgain" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 3v5h5"/></svg>Von vorn</button></div>
+  <div class="bar"><button class="back" id="klBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="grow"><h2><span id="klTitle"></span><small id="klFed"></small></h2><div id="klBar"><i id="klInk"></i></div><div id="klInfo"><span id="klLeft" aria-live="polite"></span><span id="klNext"><span id="klGift"></span><i class="drip" id="klNextDrop"></i></span></div></div><button class="back" id="klShelf" type="button" aria-label="Sammlung"><svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500V19"/></svg></button></div>
+  <div id="klTools"><p id="klSay"></p><button class="tool" id="klTip" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.600 10.800c.6.5.9 1.200.9 2V16h5.400v-.2c0-.8.3-1.500.9-2A6 6 0 0 0 12 3z"/></svg>Tipp</button></div>
 </main>
 
 <main class="screen" id="sIsle" hidden>
@@ -254,6 +254,16 @@
     <div id="bkList"></div>
     <p class="note" id="bkSay" role="status"></p>
     <div class="row"><button class="main" id="bkDone" type="button">Zurück zur Insel</button></div>
+  </div>
+</div>
+
+<div class="veil" id="vShelf" role="dialog" aria-modal="true" aria-labelledby="kcTitle">
+  <div class="card">
+    <h2 id="kcTitle">Sammlung</h2>
+    <p id="kcCount"></p>
+    <div id="kcList"></div>
+    <p class="note" id="kcSay" role="status"></p>
+    <div class="row"><button class="main" id="kcDone" type="button">Fertig</button></div>
   </div>
 </div>
 

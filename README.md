@@ -2,14 +2,14 @@
 
 Spiele aus flüssiger Farbe im Browser. Die Farbe schwappt, fließt und tropft nach einer eigenen Physik-Engine. Mit dem Finger, durch Neigen oder Schütteln des Handys greifst du hinein.
 
-**Spielen:** `index.html` öffnen. Mehr braucht es nicht, auch kein Internet.
+**Spielen:** https://axsel1-eins.github.io/platsch/ oder einfach `index.html` öffnen. Mehr braucht es nicht, auch kein Internet.
 
 ## Was drin ist
 
 - **Farbfluss**: Zeichne Rampen und lenke Farbe zu den durstigen Klecksen. Der Oktopus gibt Tipps. Unendlich viele Level, die immer schwerer werden, in neuen Welten mit Wind, Trampolinen, Sternentoren, Nebel, Magneten und Schwämmen.
 - **Klassiker**: Gieße gleiche Farben zusammen, bis jedes Glas nur noch eine Farbe enthält.
 - Startmenü zum Spielen: Die Farbe steigt, der Knopf schwimmt darauf wie Holz, bis er oben hinaustreibt. Neu laden bringt ihn zurück.
-- **Klecks**: Führ gleiche Farbtropfen zusammen, bis sie groß genug sind, fütter damit die Oktopusse und schalte neue Strahlen frei. Auch hier gibt es Level ohne Ende, und jedes ist anders.
+- **Klecks**: Führ gleiche Farbtropfen zusammen, bis sie groß genug sind, und fütter damit die Oktopusse. Es gibt keine Level, nur ein Feld, auf dem es immer weitergeht: Satte Gäste schalten neue und stärkere Strahlen frei, und jede Farbe kommt in deine Sammlung.
 - **Farbinsel**: deine eigene Insel. Lass Farbe regnen, zieh Pflanzen groß, setz Kleckse aus und entdecke 24 Farben für dein Farbbuch.
 - Tutorial: Im ersten Level jedes Spiels zeigt eine Hand, wie es geht.
 - Kleckse und Oktopus: Aus den Strahlen kommen lebendige Farbtropfen. Sie verschmelzen, bis der Riese platzt. Im Becken wohnt ein Oktopus.

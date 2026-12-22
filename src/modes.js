@@ -122,7 +122,7 @@ const Modes = {
     $('sModes').style.background = 'linear-gradient(180deg, ' + veil(mix(bg, '#1d0f45', .55), .9) + ', ' + veil(mix(bg, '#12082f', .82), .94) + ')';      // im Ton des Knopfes, der gerade geplatzt ist
     $('moAt-classic').textContent = 'Level ' + run.level.toLocaleString('de-DE'); this.poster($('gaPic-river'));
     $('gaAt-river').textContent = stars ? Worlds.realm(Worlds.of(v.max)).name + ' · Level ' + v.max.toLocaleString('de-DE') + ' · ' + stars + '\u00a0★' : 'Neu: Level ohne Ende';
-    const kl = Store.data.klecks, ks = Object.values(kl.stars).reduce((a, b) => a + b, 0); Klecks.poster($('gaPic-klecks')); $('gaAt-klecks').textContent = ks ? Klecks.world((kl.max - 1) / 10 | 0).name + ' · Level ' + kl.max.toLocaleString('de-DE') + ' · ' + ks + '\u00a0★' : 'Neu: Zusammenführen und füttern';
+    const kl = Store.data.klecks; Klecks.poster($('gaPic-klecks')); $('gaAt-klecks').textContent = kl.fed ? num(kl.fed) + (kl.fed === 1 ? ' Gast' : ' Gäste') + ' satt · ' + Math.min(OPENS.length, kl.n) + (kl.n > 1 ? ' Strahlen' : ' Strahl') + ' offen' : 'Neu: Zusammenführen und füttern';
     const found = Store.data.isle.book.length; Isle.poster($('gaPic-isle')); $('gaAt-isle').textContent = found > 4 ? found + ' von ' + PAGES.length + ' Farben entdeckt' : 'Neu: Säen, gießen, Farben entdecken';
     $('moAt-race').textContent = d.race.best ? 'Dein Rekord: ' + this.solved(d.race.best) : 'Noch kein Rekord';
     const day = Store.data.duel.daily; $('moAt-duel').textContent = day.day === Wallet.today() && day.best ? 'Tagesrätsel geschafft' : 'Das Tagesrätsel wartet';

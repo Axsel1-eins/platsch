@@ -136,7 +136,7 @@ GitHub Pages liefert nur Dateien aus, daher braucht der Online-Modus einen Diens
 
 ## 8. GitHub Pages
 
-- Repo `water-sort-puzzle` mit Readme, `ENGINE.md` und einer GitHub Action, die testet, baut und auf Pages veröffentlicht. Alle Pfade relativ.
+- Repo `platsch` (früher `water-sort-puzzle`) mit Readme, `ENGINE.md` und einer GitHub Action, die testet, baut und auf Pages veröffentlicht. Alle Pfade relativ.
 - Als App installierbar (Manifest, Service Worker), offline spielbar, neue Versionen kommen zuverlässig an.
 - Vor dem ersten Push prüfen: keine Schlüssel, Mailadressen oder lokalen Pfade in Dateien und Commits. Die Commit-Mail ist die `noreply`-Adresse von GitHub.
 - Vor dem Anlegen des öffentlichen Repos einmal Konto, Name und Sichtbarkeit bestätigen lassen.
@@ -543,7 +543,7 @@ Ersetzt das frühere einzelne Maskottchen und die alte Beschreibung des Spiels *
 
 ## 32. Klecks neu: zusammenführen und füttern
 
-Ersetzt Abschnitt 25.
+Ersetzt Abschnitt 25. Level, Sterne und das Einbüßen beim Wegwerfen gibt es seit Abschnitt 39 nicht mehr.
 
 - Aus den Rohren tropfen Kleckse mit einer Zahl auf einen Steg. Zwei gleiche werden zu einem mit der nächsten Zahl, zwei gleich große Grundfarben mischen sich zu einer neuen Farbe. Der Regenbogen-Klecks passt zu jeder Farbe.
 - Unten sitzen bis zu drei Oktopusse. Jeder zeigt in einer Sprechblase, welchen Klecks er will. Richtig gefüttert macht er Platz für den nächsten, und das Wasser wird bunter. Falsches wirft er zurück.
@@ -569,7 +569,7 @@ Ersetzt Abschnitt 25.
 
 Prompt: „Wer ein Spiel antippt, landet zuerst in dessen eigenem kleinen Menü: ein großes Bild, eigene Farben, drei Zahlen und ein großer Knopf zum Starten oder Weiterspielen. Darunter liegen die Levelübersicht, ein Zufallslevel, das Tutorial und was nur dieses Spiel hat, zum Beispiel das Farbbuch der Insel oder das Zeitrennen ohne Uhr. Jede Levelreihe bekommt ihre eigene Levelübersicht mit Sternen.“
 
-- `HUBS` in `hub.js` beschreibt jedes Spiel in einer Zeile, `Series` zeigt alle Levelreihen auf dieselbe Art. Eine Übersicht reicht so für Sortieren, Blindmodus, Wenige Züge, Aufträge, Farbfluss und Klecks.
+- `HUBS` in `hub.js` beschreibt jedes Spiel in einer Zeile, `Series` zeigt alle Levelreihen auf dieselbe Art. Eine Übersicht reicht so für Sortieren, Blindmodus, Wenige Züge, Aufträge und Farbfluss.
 - Angefangenes geht vor: „Weiter“ führt in das begonnene Level, sonst in das neueste.
 - Zeitrennen „Ohne Uhr“ läuft endlos, bringt aber weder Rekord noch Münzen. Nach Ablauf der Zeit kann man ohne Uhr am selben Rätsel weitermachen.
 
@@ -600,6 +600,25 @@ Prompt: „Alle Spiele außer den Sandboxen gehen endlos weiter. Auch weit oben 
 - Bis Level 22 bleiben Blindmodus, Wenige Züge und Aufträge, wie sie waren. Danach gibt `Modes.shape` jedem Level eine eigene Form: viele Farben, wenige Farben mit nur einem leeren Glas oder Spezialgläser. Jedes zehnte Level von Wenige Züge erlaubt nur einen Zug mehr als die kürzeste Lösung.
 - Wer gerade ein Level über 22 angefangen hatte, beginnt es neu. Sterne und Fortschritt bleiben.
 
+## 39. Klecks ohne Level
+
+Prompt: „Klecks hat keine Level mehr, sondern ist ein einziges Feld wie in den bekannten Merge-Spielen mit Bestellungen. Unten sitzen Gäste und wünschen sich etwas. Wer satt ist, macht dem nächsten Platz. Satte Gäste füllen einen Balken, und ist er voll, geht etwas Neues auf. Nichts wird abgeräumt, nichts kann man verlieren, und wer wiederkommt, findet alles so vor, wie es war.“
+
+- **Balken:** Er zeigt, wie viele Gäste noch fehlen und was dann kommt. Zuerst gehen die fünf Strahlen auf: Gelb, Blau, Rot, Weiß, Regenbogen. Danach wird reihum einer stärker und tropft gleich mit der nächsten Zahl. Kleine Kleckse auf dem Feld wachsen dabei mit, damit nichts liegen bleibt, das keiner mehr brauchen kann.
+- **Abwechslung:** Mit jedem vollen Balken formt sich der Steg langsam um, und das Wetter wechselt (Mondluft, Wind, Gummisteg, Insel, Regenzeit, Wackelsteg, später zwei zugleich). Alle vier Balken wechseln Ort und Farben.
+- **Gäste:** Manche wollen zwei oder drei Stück. Jeder zehnte ist königlich, will etwas Größeres und zahlt fünfmal so viel. Jeder Wunsch ist mit den offenen Strahlen zu schaffen, und es tropft bevorzugt, was gerade fehlt.
+- **Sammlung:** Der größte Klecks jeder der zehn Farben steht in einem Album, neue Rekorde bringen Münzen.
+- **Wegwerfen** zwischen den Oktopussen kostet nichts mehr.
+- **Tutorial noch einmal** läuft auf einem Probefeld, das eigene bleibt unberührt. „Neu anfangen“ fragt vorher nach.
+- Aus der Fassung mit Leveln bleiben die offenen Strahlen und die Münzen, die Levelsterne fallen weg.
+
+## 40. Neue Adresse
+
+Prompt: „Das Spiel heißt Platsch, also soll auch die Adresse so heißen. Wer die alte aufruft, landet von selbst auf der neuen, und niemand verliert seinen Spielstand.“
+
+- Neu: https://axsel1-eins.github.io/platsch/ . Unter dem alten Namen `water-sort-puzzle` liegt nur noch eine kleine Seite, die weiterleitet und den alten Speicher der App abmeldet.
+- Der Weg der Engine steht in `PLAN-Engine.md`.
+
 ## Stand
 
 | Etappe | Stand |
@@ -619,6 +638,7 @@ Prompt: „Alle Spiele außer den Sandboxen gehen endlos weiter. Auch weit oben 
 | Eigenes Menü und Levelübersicht für jedes Spiel, Zeitrennen ohne Uhr | fertig |
 | Knopf zum Verschieben, mehr und dickere Strahlen auf großen Bildschirmen | fertig |
 | Farbfluss mit steigender Schwierigkeit, Nebel, Magneten und Schwämmen; alle Levelreihen abwechslungsreich und ohne Ende | fertig |
+| Klecks als ein Feld ohne Level, mit Sammlung; neue Adresse /platsch | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
-| GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/water-sort-puzzle/ |
+| GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

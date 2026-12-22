@@ -1,17 +1,17 @@
 'use strict';
 // Das Spiel „Klecks“: zusammenführen, füttern, Strahlen freischalten
 const test = require('node:test'), assert = require('node:assert');
-const { game, plain, dry, put, px, hand, pull } = require('./klecks');
+const { game, play } = require('./klecks');
 
 test('Von selbst verschmilzt nichts und keiner wird satt: 60 Sekunden zusehen ändert nichts', () => {
-  for (const n of [1, 4, 11, 24]) { const g = game(n), { K } = g; g.run(60); assert.ok(K.list.length > 3 && K.list.length <= K.CAP); assert.ok(K.list.every(b => b.stage === K.map.low), n + ': ' + K.list.map(b => b.stage)); assert.ok(K.fed.every(v => v === 0) && K.waste === 0 && !K.won); for (const b of K.list) if (!b.on) assert.ok(b.x > 5 && b.x < 355 && b.y > 0 && b.y < K.floor(b.x) + 4, n + ' liegt auf dem Steg: ' + [b.x, b.y]); }
+  for (const n of [1, 4, 11, 24]) { const g = game(n), { K } = g; g.run(60); assert.ok(K.list.length > 3 && K.list.length <= K.CAP); assert.ok(K.list.every(b => b.stage === K.power(b.hue, n)), n + ': ' + K.list.map(b => b.hue + b.stage)); assert.ok(K.data.fed === 0 && K.data.merged === 0 && K.n === n); for (const b of K.list) if (!b.on) assert.ok(b.x > 5 && b.x < 355 && b.y > 0 && b.y < K.floor(b.x) + 4, n + ' liegt auf dem Steg: ' + [b.x, b.y]); }
 });
 
-for (const levels of [[1, 2, 5], [8, 13], [21, 60]]) test('Mit dem Finger durchgespielt: Level ' + levels.join(', '), () => {
-  for (const n of levels) {
-    const g = game(n), { K } = g, { Store, Wallet, Finish } = g.T; Store.data.klecks.max = n; const coins = Wallet.data.coins; g.run(2);
-    for (let turn = 0; turn < 420 && !K.won; turn++) { const q = K.useful(); if (!q) { g.run(.4); continue; } const t = q.b || q.g || { x: K.gap(q.a.x), y: K.SEA + 20 }; pull(g, q.a, t.x, t.y, 34); g.run(.45); }
-    clearTimeout(K.timer); assert.ok(K.won, n + ': ' + K.fed + ' von ' + K.map.wishes.map(w => w.c + w.s)); assert.equal(Store.data.klecks.max, n + 1); assert.equal(Store.data.klecks.stars[n], K.stars); assert.ok(Wallet.data.coins >= coins + 30); assert.equal(Store.data.klecks.run, null);
-    Finish.show(K, { title: 'Alle sind satt!', stars: K.stars, text: '', coins: 40, next: 'Nächstes Level' }); g.el('rvNext').onclick(); assert.equal(K.level, n + 1); assert.ok(!K.won && K.fed.every(v => !v)); g.T.render(1);
+for (const [from, to] of [[1, 5], [5, 8], [10, 12], [26, 28], [61, 62], [500, 501]]) test('Mit dem Finger durchgespielt: von ' + from + ' bis ' + to + ', das Feld bleibt dabei liegen', () => {
+  const g = game(from), { K } = g, { Wallet, OPENS } = g.T, coins = Wallet.data.coins; g.run(2);
+  for (let n = from; n < to; n++) {
+    const gift = K.gift(n), fed = K.data.fed, q = play(g, () => K.n > n); assert.ok(q.ok, n + ' hängt: ' + K.guests.map(o => o.wish && o.wish.c + o.wish.s) + ' / ' + K.list.map(b => b.hue + b.stage)); assert.ok(q.idle < 60, n + ': ' + q.idle + ' Mal nichts zu tun'); assert.ok(K.data.fed > fed); assert.ok(K.list.length > 0 || n < 3, 'das Feld bleibt');
+    assert.ok(K.pipes.some(p => p.c === gift.c && p.s === K.power(gift.c, n + 1)), 'der neue Strahl ist da'); assert.equal(K.pipes.length, Math.min(OPENS.length, n + 1)); assert.ok(K.list.every(b => b.on || b.stage >= K.map.low), 'nichts bleibt zu klein zurück'); for (const o of K.guests) if (o.home && o.wish && o.off < 0) assert.ok(o.wish.s > K.map.low); g.T.render(1);
   }
+  assert.ok(Wallet.data.coins >= coins + 25 * (to - from)); assert.ok(Object.keys(K.data.best).length > 0);
 });

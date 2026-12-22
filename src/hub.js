@@ -6,13 +6,13 @@
    ===================================================================== */
 const Series = {
   of(mode) {
-    const G = mode === 'river' ? River : mode === 'klecks' ? Klecks : null;
+    const G = mode === 'river' ? River : null;
     if (G) return { max: G.data.max, now: G.data.max, sum: Object.values(G.data.stars).reduce((a, b) => a + b, 0), done: Object.keys(G.data.stars).length, find: n => G.data.stars[n] ? { stars: G.data.stars[n], note: '' } : null, zone: n => G.world((n - 1) / 10 | 0), play: n => { G.level = n; Screens.go(mode); } };
     const box = mode === 'classic' ? Store.data : Store.track(mode), l = Object.values(box.results);
     return { max: box.max, now: box.current.level, sum: l.reduce((a, r) => a + (r.engine ? 0 : r.stars), 0), done: l.length, find: n => { const r = box.results[n]; return r ? { stars: r.stars, engine: r.engine, note: r.engine ? 'Engine' : r.moves + ' Züge' } : null; }, zone: null, play: n => mode === 'classic' ? Screens.playLevel(n) : this.track(mode, n) };
   },
   track(mode, n) { const box = Store.track(mode); if (n > box.max) return; if (box.current.level !== n) { box.current = Store.beginMix(n); Store.flush(); Game.loadTrack(mode); } else if (Game.won || Game.free !== mode) Game.loadTrack(mode); Screens.go('game'); },
-  has(mode) { return ['classic', 'river', 'klecks', ...TRACKS].includes(mode); }
+  has(mode) { return ['classic', 'river', ...TRACKS].includes(mode); }
 };
 
 const veil = (rgb, a) => rgb.replace('rgb(', 'rgba(').replace(')', ', ' + a + ')');       // Farbe durchscheinend machen
@@ -25,7 +25,7 @@ const HUB_ICONS = {
 const HUBS = {
   classic: { name: 'Sortieren', tone: ['#3a2c9c', '#6a45d6'], text: 'Gieß um, bis in jedem Glas nur noch eine Farbe ist.', lesson: 'sort', start: () => Screens.play(), at: () => { const c = Store.data.current; return 'Level ' + num(c.level) + (c.moves.length ? ', angefangen' : ''); }, more: [['shop', 'Shop', 'Boni und Looks', () => Screens.go('shop')]] },
   river: { name: 'Farbfluss', tone: ['#6a2f9c', '#c2457f'], text: 'Mal Rampen und lenk die Farben zu den durstigen Klecksen.', lesson: 'river', start: () => Series.of('river').play(River.data.max), at: () => 'Level ' + num(River.data.max) + ', ' + Worlds.realm(Worlds.of(River.data.max)).name, more: [] },
-  klecks: { name: 'Klecks', tone: ['#0d5f6e', '#4c9a3f'], text: 'Führ gleiche Kleckse zusammen und fütter damit die Oktopusse.', lesson: 'klecks', start: () => { const r = Klecks.data.run; Series.of('klecks').play(r ? r.level : Klecks.data.max); }, at: () => { const r = Klecks.data.run, n = r ? r.level : Klecks.data.max; return 'Level ' + num(n) + (r ? ', angefangen' : ', ' + Klecks.world((n - 1) / 10 | 0).name); }, more: [] },
+  klecks: { name: 'Klecks', tone: ['#0d5f6e', '#4c9a3f'], text: 'Führ gleiche Kleckse zusammen und fütter damit die Oktopusse.', lesson: 'klecks', start: () => Screens.go('klecks'), at: () => { const d = Klecks.data, l = Klecks.need(d.n) - d.hearts; return d.fed || d.merged ? (l === 1 ? 'Noch ein Gast' : 'Noch ' + l + ' Gäste') + ' bis zum nächsten Strahl' : 'Ein Feld ohne Ende'; }, stats: () => { const d = Klecks.data, l = Object.values(d.best); return [[num(d.fed), d.fed === 1 ? 'Gast satt' : 'Gäste satt'], [l.length ? num(Math.max(...l)) : '–', 'größte Zahl'], [Math.min(OPENS.length, d.n) + ' / ' + OPENS.length, 'Strahlen']]; }, more: [['book', 'Sammlung', () => Object.keys(Klecks.data.best).length + ' von ' + KINDS.length + ' Farben', () => { Sound.pick(); Klecks.shelf(); }], ['wipe', 'Neu anfangen', 'Leeres Feld', () => Klecks.wipe()]] },
   isle: { name: 'Farbinsel', tone: ['#15347f', '#a35ccf'], text: 'Deine eigene Insel. Hier gibt es kein Ziel, nur Farbe.', lesson: 'isle', start: () => Screens.go('isle'), at: () => 'Zur Insel', stats: () => { const d = Isle.data; return [[d.book.length + ' / ' + PAGES.length, 'Farben'], [String(d.plants.length), d.plants.length === 1 ? 'Pflanze' : 'Pflanzen'], [String(d.blobs.length), d.blobs.length === 1 ? 'Klecks' : 'Kleckse']]; }, more: [['book', 'Farbbuch', 'Was du entdeckt hast', () => { Sound.pick(); Isle.book(); }]] },
   race: { name: 'Zeitrennen', tone: ['#8a2348', '#d8583f'], text: 'Löse Rätsel um die Wette mit der Uhr. Jedes bringt neue Sekunden.', lesson: 'race', start: () => Race.start(), at: () => '60 Sekunden, und los', stats: () => { const r = Store.data.modes.race; return [[r.best ? num(r.best) : '–', 'Rekord'], [(r.day === Wallet.today() ? r.coins : 0) + ' / ' + Race.DAY, 'Münzen heute']]; }, more: [['calm', 'Ohne Uhr', 'Endlos und in Ruhe', () => Race.start(true)]] },
   blind: { name: 'Blindmodus', tone: ['#23264f', '#5a4f9e'], text: 'Du siehst nur die oberste Farbe. Was liegt wohl darunter?', lesson: 'blind', more: [] },
@@ -42,10 +42,10 @@ const Hub = {
     $('sHub').style.background = 'linear-gradient(172deg, ' + veil(mix(q.tone[0], '#12082f', .1), .93) + ', ' + veil(mix(q.tone[1], '#1a0b40', .38), .9) + ')'; $('huTitle').textContent = q.name; $('huText').textContent = q.text;
     if (['river', 'klecks', 'isle'].includes(m)) { const from = $('gaPic-' + m); (m === 'river' ? Modes : m === 'klecks' ? Klecks : Isle).poster(from); pic.width = 440; pic.height = 500; pic.style.width = ''; pic.style.height = ''; c.drawImage(from, 0, 0); } else Pics.draw(pic, 'mode.' + m, 168, 190);
     for (let i = 0; i < 3; i++) { $('huN' + i).textContent = stats[i] ? stats[i][0] : ''; $('huL' + i).textContent = stats[i] ? stats[i][1] : ''; $('huStat' + i).hidden = !stats[i]; }
-    $('huAt').textContent = q.at ? q.at() : this.at(m); $('huGo').textContent = (levels && m !== 'mix' && (s.done || s.max > 1)) || m === 'isle' ? 'Weiter' : 'Start';
+    $('huAt').textContent = q.at ? q.at() : this.at(m); $('huGo').textContent = (levels && m !== 'mix' && (s.done || s.max > 1)) || m === 'isle' || m === 'klecks' && Klecks.data.merged ? 'Weiter' : 'Start';
     this.tile('huLevels', levels && ['levels', m === 'mix' ? 'Alle Aufträge' : 'Levelübersicht', 'Bis ' + num(s.max) + ' offen']); this.tile('huTeach', ['teach', 'So geht’s', 'Kurzes Tutorial']); this.tile('huLuck', levels && s.max > 2 && ['luck', 'Zufallslevel', 'Irgendeins von dir']);
     let shown = 0;
-    for (const i of [0, 1]) { const x = q.more[i]; this.tile('huMore' + i, x && [x[0], x[1], m === 'mix' && x[0] === 'jobs' ? this.at('mix').replace('Level', 'Auftrag') : x[2]]); }
+    for (const i of [0, 1]) { const x = q.more[i]; this.tile('huMore' + i, x && [x[0], x[1], m === 'mix' && x[0] === 'jobs' ? this.at('mix').replace('Level', 'Auftrag') : typeof x[2] === 'function' ? x[2]() : x[2]]); }
     for (const id of ['huLevels', 'huMore0', 'huLuck', 'huMore1']) if (!$(id).hidden) shown++;
     $('huTeach').classList.toggle('flat', shown % 2 === 0);      // bleibt eins allein, wird es ein breiter Streifen
   },
@@ -57,7 +57,7 @@ const Hub = {
   luck() { const s = Series.of(this.mode); s.play(1 + Math.floor(Math.random() * s.max)); },
   teach() {                                               // Tutorial noch einmal, immer im ersten Level
     const m = this.mode, id = this.cur.lesson; Store.data.taught = Store.data.taught.filter(q => q !== id && !(m === 'mix' && q === 'mixer')); Store.flush(); Coach.off = ''; Coach.id = '';
-    if (m === 'klecks') { Klecks.data.run = Klecks.data.run && Klecks.data.run.level === 1 ? null : Klecks.data.run; Series.of(m).play(1); } else if (m === 'mix') Screens.go('mixer'); else if (Series.has(m)) { Series.of(m).play(1); if (Game.hist.length && m !== 'river') Game.restart(); } else this.start();
+    if (m === 'klecks') { if (Klecks.n > 1) Klecks.practice(); Screens.go('klecks'); } else if (m === 'mix') Screens.go('mixer'); else if (Series.has(m)) { Series.of(m).play(1); if (Game.hist.length && m !== 'river') Game.restart(); } else this.start();
   }
 };
 

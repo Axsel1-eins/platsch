@@ -22,11 +22,11 @@ test('Falsches Glas gewählt: Die Hand zeigt, wie man es zurückstellt; Überspr
   g.el('coSkip').onclick(); g.run(1); assert.equal(g.say(), ''); assert.equal(g.el('coHand').style.opacity, '0');
 });
 
-test('Farbfluss und Klecks: Tutorial nur in Level 1, der nächste Schritt kommt durchs Mitspielen', () => {
+test('Farbfluss und Klecks: Tutorial nur ganz am Anfang, der nächste Schritt kommt durchs Mitspielen', () => {
   const g = open('river'), { Coach, River } = g.T; River.start(1); g.run(.5); assert.match(g.say(), /Rampe/); const h = plain(Coach.lessons.river.steps[0].hand().drag); assert.ok(h.every(p => p[0] > 0 && p[0] < 375 && p[1] > 60 && p[1] < 700), 'Hand im Bild: ' + h);
   River.strokes.push(plain(River.map.way[0])); River.lay(); g.run(.2); assert.match(g.say(), /Je weniger/); g.run(30, () => {}); assert.ok(River.won); assert.equal(g.say(), ''); River.start(2); g.run(.5); assert.equal(g.say(), '');
-  const k = open('klecks'), { Klecks } = k.T; Klecks.start(1); k.run(3); assert.match(k.say(), /auf einen gleichen/); assert.equal(Klecks.pipes.length, 1); const L = k.T.Coach.lessons.klecks.steps; assert.equal(L[0].hand().drag.length, 3);
-  const q = Klecks.useful(); assert.ok(q && q.b); Klecks.fuse(q.b, q.a); k.run(.4); assert.match(k.say(), /in seiner Blase/); k.run(.6); assert.equal(L[1].hand().drag.length, 3); const e = Klecks.useful(); assert.ok(e.g, 'der Zweier passt schon'); Klecks.give(e.g, e.a); k.run(1); assert.match(k.say(), /Dreier/); assert.ok(L[2].hand()); Klecks.fed = Klecks.map.wishes.map(w => w.n); Klecks.win(); k.run(.3); assert.equal(k.say(), '');
+  const k = open('klecks'), { Klecks } = k.T; k.run(3); assert.match(k.say(), /auf einen gleichen/); assert.equal(Klecks.pipes.length, 1); const L = k.T.Coach.lessons.klecks.steps; assert.equal(L[0].hand().drag.length, 3);
+  const q = Klecks.useful(); assert.ok(q && q.b); Klecks.fuse(q.b, q.a); k.run(.4); assert.match(k.say(), /in seiner Blase/); k.run(.6); assert.equal(L[1].hand().drag.length, 3); const e = Klecks.useful(); assert.ok(e.g, 'der Zweier passt schon'); Klecks.give(e.g, e.a); k.run(1); assert.match(k.say(), /Dreier/); assert.ok(L[2].hand()); Klecks.advance(); k.run(.3); assert.equal(k.say(), '');
 });
 
 test('Jedes Spiel hat ein Tutorial; Zeitrennen, Duell und Labor zeigen es einmal, die Einstellungen holen es zurück', () => {
