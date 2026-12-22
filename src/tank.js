@@ -10,7 +10,7 @@
    jeder Bildpunkt die Farbe des nächsten Teilchens (paint).
    ===================================================================== */
 class Tank {
-  constructor() { this.n = 0; this.s = 4; this.cap = 0; this.solids = []; this.shape = null; this.finger = null; this.movers = null; this.land = null; this.vmax = 1300; this.drag = 0; this.loose = false; this.blend = .0022; this.vivid = 0; this.part = 0; this.fly = null; this.time = 0; this.fresh = true; this.owed = 0; this.calm = 0; this.sharp = 1; }
+  constructor() { this.n = 0; this.s = 4; this.cap = 0; this.solids = []; this.shape = null; this.finger = null; this.movers = null; this.land = null; this.crew = null; this.mirror = 0; this.vmax = 1300; this.drag = 0; this.loose = false; this.blend = .0022; this.vivid = 0; this.part = 0; this.fly = null; this.time = 0; this.fresh = true; this.owed = 0; this.calm = 0; this.sharp = 1; }
 
   // Raum x, y, w, h in Bildpunkten; s ist der Abstand der Teilchen, cap die Höchstzahl, shape(px, py, out) hält sie in einer Form
   fit(x, y, w, h, s, cap, sharp = 1) {
@@ -42,6 +42,7 @@ class Tank {
   /* Feld der Abstände zu Balken und Rampen: ein Nachschlagen je Teilchen, egal wie viele es sind */
   ground(G = 3) { const W = Math.ceil(this.w / G) + 2, H = Math.ceil(this.h / G) + 2; this.land = { G, W, H, d: new Float32Array(W * H).fill(14) }; this.calm = 0; }
   block(ax, ay, bx, by, r) {
+    this.land.busy = true;
     const { G, W, H, d } = this.land, m = r + 14, ux = bx - ax, uy = by - ay, l = ux * ux + uy * uy || 1;
     for (let j = Math.max(0, Math.floor((Math.min(ay, by) - m) / G)); j <= Math.min(H - 1, (Math.max(ay, by) + m) / G); j++) for (let i = Math.max(0, Math.floor((Math.min(ax, bx) - m) / G)); i <= Math.min(W - 1, (Math.max(ax, bx) + m) / G); i++) {
       const x = i * G, y = j * G, t = clamp(((x - ax) * ux + (y - ay) * uy) / l, 0, 1), q = Math.hypot(x - ax - ux * t, y - ay - uy * t) - r; if (q < d[j * W + i]) d[j * W + i] = q;
@@ -63,11 +64,12 @@ class Tank {
   at(px, py) { const i = clamp((px - this.gx0) / this.C | 0, 0, this.W - 1), j = clamp((py - this.gy0) / this.C | 0, 0, this.H - 1); return this.den[j * this.W + i] / this.rest; }      // 0 trocken, 1 mitten im Wasser
 
   step(dt, gx, gy, mix = 0) {
-    this.time += dt;
+    this.time += dt; if (!this.crew || !this.crew.count) this.mirror = 0;
     const { n, x, y, vx, vy, s } = this, f = this.finger, o = [0, 0], top = this.vmax; let fast = 0;
-    if (!n) { this.den.fill(0); this.tops.fill(this.Y + this.h); return; }
+    if (!n) { this.den.fill(0); this.tops.fill(this.Y + this.h); return; } const crew = this.crew && this.crew.count ? this.crew : null;      // Körper im Wasser (bodies.js)
     const movers = this.movers && this.movers.length ? this.movers : null; if (movers) this.calm = 0;
-    if (this.calm > 40 && !f && this.gx === gx && this.gy === gy && !mix) return;          // ruht völlig: nichts zu rechnen
+    if (this.calm > 40 && !f && this.gx === gx && this.gy === gy && !mix && (!crew || crew.still > 60)) return true;          // ruht völlig: nichts zu rechnen
+    if (crew) crew.mark(this); this.team = crew; this.dt = dt;
     const slow = Math.exp(-this.drag * dt), way = this.twice ? dt / 2 : dt;
     for (let i = 0; i < n; i++) {
       vx[i] = vx[i] * slow + gx * dt; vy[i] = vy[i] * slow + gy * dt;
@@ -81,11 +83,12 @@ class Tank {
     }
     if (this.twice) { this.keep(o); for (let i = 0; i < n; i++) { x[i] += vx[i] * way; y[i] += vy[i] * way; } }      // in zwei Hälften, damit nichts durch eine dünne Wand springt
     this.melt = mix * 4; this.keep(o); if (this.twice) this.gently(mix); else this.apart(mix); this.keep(o); if (this.part) this.clear(dt);
-    this.toGrid(); this.solve(dt); this.toParts(); this.shore();
+    this.toGrid(); if (crew) crew.solve(this, dt); else this.solve(dt); this.toParts(); if (crew) crew.push(this, true); this.shore();
     this.calm = fast < 26 && gx === this.gx && gy === this.gy ? this.calm + 1 : 0; this.gx = gx; this.gy = gy; this.fresh = true;
   }
   keep(o) {                                               // im Raum bleiben, nicht in Hindernisse
     const { n, x, y, vx, vy, s } = this, p = s * .5, l = this.X + p, r = this.X + this.w - p, t = this.Y + p, b = this.Y + this.h - p;
+    if (this.team) this.team.push(this, false);
     const m = this.land;                                  // Feld der Abstände zu gemalten Rampen (river.js)
     if (m) for (let i = 0; i < n; i++) {
       const a = clamp((x[i] - this.X) / m.G, 0, m.W - 1.001), e = clamp((y[i] - this.Y) / m.G, 0, m.H - 1.001), ia = a | 0, ie = e | 0, fa = a - ia, fe = e - ie, c = ie * m.W + ia, d0 = m.d[c], d1 = m.d[c + 1], d2 = m.d[c + m.W], d3 = m.d[c + m.W + 1];
@@ -152,7 +155,7 @@ class Tank {
       if (!open[c] || c >= W && !open[c - W]) v[c] = B && (skin[c] || c >= W && skin[c - W]) ? B.vy + B.va * (gx0 + (c % W + .5) * C - B.x) : 0;
       if (!open[c]) wet[c] = 0;
     }
-    this.pu.set(u); this.pv.set(v);
+    if (this.team) this.team.rake(this, this.dt); this.pu.set(u); this.pv.set(v);
   }
   solve(dt) {                                             // Druck: was in eine volle Zelle hineinfließt, muss wieder hinaus
     const { u, v, den, wet, open, W, H, C, rest } = this, push = .12 * C / dt, S = this.probe ? this.sum1 && this.sum1.length === W * H ? this.sum1.fill(0) : (this.sum1 = new Float32Array(W * H)) : null; let m = 0;      // probe: den Druck mitschreiben, für den Röntgenblick im Labor
@@ -223,7 +226,7 @@ class Tank {
   }
   paint(tone) {
     if (!this.cv) { this.best = new Float32Array(this.IW * this.IH).fill(1e9); this.cv = document.createElement('canvas'); this.cv.width = this.IW; this.cv.height = this.IH; this.g2 = this.cv.getContext('2d'); this.img = this.g2.createImageData(this.IW, this.IH); this.pix = new Uint32Array(this.img.data.buffer); }
-    const { n, x, y, s, q, Q, QW, QH, IW, IH, best, pix, sum, X, Y, w, h } = this, o = [0, 0, 0]; this.fresh = false;
+    const { x, y, s, q, Q, QW, QH, IW, IH, best, pix, sum, X, Y, w, h } = this, n = this.n && this.n + this.mirror, o = [0, 0, 0]; this.fresh = false;
     if (this.box) { const [a, b, c, d] = this.box; for (let j = b; j <= d; j++) { best.fill(1e9, j * IW + a, j * IW + c + 1); pix.fill(0, j * IW + a, j * IW + c + 1); } }
     const last = this.box; this.box = null;
     if (!n) { if (last) this.g2.clearRect(0, 0, IW, IH); return; }

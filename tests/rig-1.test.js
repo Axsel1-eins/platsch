@@ -8,7 +8,7 @@ const sound = g => { const { t, Rig: R } = g; assert.ok(t.n <= t.cap); assert.eq
 test('Dammbruch: erst hält die Wand, dann läuft es nach rechts, und am Ende steht es überall gleich hoch', () => {
   for (const [w, h] of [[375, 760], [1280, 800]]) {
     const g = bench(w, h), { Rig: R } = g; assert.equal(R.scene, 'damm', 'die erste Szene läuft von selbst'); const n = g.t.n, there = g.all(x => x > .5); g.run(.8); assert.ok(R.high(.8) > .9, 'noch trocken: ' + R.high(.8)); assert.ok(g.all(x => x > .5) <= there + 5, 'nichts sickert durch: ' + g.all(x => x > .5) + ' statt ' + there);
-    g.run(2.2); assert.ok(g.all(x => x > .5) > n * .3, 'drüben angekommen'); sound(g); g.run(w > 800 ? 9 : 14); sound(g); assert.equal(g.t.n, n, 'nichts verschwindet'); let a = 0, b = 0; g.run(1, () => { a += R.high(.15); b += R.high(.85); }); assert.ok(Math.abs(a - b) / 120 < .06, 'eben: ' + [a / 120, b / 120]);
+    g.run(2.2); assert.ok(g.all(x => x > .5) > n * .3, 'drüben angekommen'); sound(g); g.run(w > 800 ? 9 : 14); sound(g); assert.equal(g.t.n, n, 'nichts verschwindet'); assert.ok(R.crew.list.filter(b => b.kind === 'kiste').every(b => b.y < R.h * .9), 'die Kisten schwimmen auf'); R.crew.clear(); g.run(4); let a = 0, b = 0; g.run(1, () => { a += R.high(.15); b += R.high(.85); }); assert.ok(Math.abs(a - b) / 120 < .06, 'eben: ' + [a / 120, b / 120]);
   }
 });
 

@@ -6,13 +6,16 @@ Ziel: Wer die Engine sehen will, kommt mit einem Link direkt in ein Labor, in de
 
 - **Wasser im Becken** (`src/tank.js`): Tausende Teilchen und ein Gitter, das Druck ausrechnet (FLIP-Verfahren). Neigen, Schütteln, Umrühren, Balken und Rampen gehen schon.
 - **Strahlen auf Tasten** (`src/fluid.js`): ein zweites, eigenes Verfahren (SPH) für höchstens 1100 Teilchen.
+- **Feste Körper** (`src/bodies.js`): Kisten, Steine, Bälle, Bretter und Boote fallen, kippen, stapeln sich und schwimmen. Dazu Gelenke und Seile.
 - **Farben mischen** wie Malfarben, gezeichnet auf der Grafikkarte (`src/dye.js`).
+- **Nasses Aussehen** (`src/wet.js`, `src/dye.js`): Strahlen, Tropfen und Becken haben Rundung, Schatten und Glanz. Berühren sich zwei Tropfen, fließen sie zusammen.
+- **3D-Ansicht im Labor** (`src/raum.js`): alles von allen Seiten, auch das Wasser. Gerechnet wird weiter in der Ebene.
 - **Weiche Körper**: der Knopf „Spielen“ (`src/jelly.js`) und die Kleckse (`src/blobs.js`).
 
 ## Was ihr fehlt
 
-- **Nur ein Körper** kann Wasser wegdrücken, der Knopf. Kleckse nehmen es nur mit. Kisten und Stapel gibt es nicht.
-- **Auftrieb ist von Hand eingestellt** und kommt nicht aus dem Wasserdruck.
+- **Knopf und Kleckse** in den Spielen nutzen noch ihre eigene, ältere Rechnung und nicht die neuen Körper aus dem Labor.
+- **Keine Bewegung nach vorne oder hinten.** Das Becken ist im Bild tief, die Physik darin aber flach.
 - **Nur eine Sorte Flüssigkeit.** Honig, Öl oder Sand gehen nicht.
 - **Zwei Verfahren nebeneinander**, das macht jede Neuerung doppelt so aufwendig.
 - **Alles rechnet auf einem einzigen Kern.** Im Becken sind deshalb höchstens 6600 Teilchen.
@@ -38,11 +41,13 @@ Rund 60 % der Zeit kostet es, Teilchen auseinanderzuschieben (`apart`), rund 20 
 - **Fertige Szenen** zum Antippen: Dammbruch, Wasserfall, Mischwirbel, Sanduhr, Schleuse.
 - **Live-Zahlen**: Teilchen, Rechenzeit, Bilder je Sekunde.
 
-### 2. Echte Körper (groß)
+### 2. Echte Körper (groß) – erledigt
 - Kisten, Bälle, Bretter und Boote: fallen, kippen, rutschen, stapeln.
 - Beliebig viele gleichzeitig im Wasser. Sie schwimmen oder sinken je nach Gewicht, der Auftrieb kommt aus dem Wasserdruck.
 - Gelenke und Seile: Wasserrad, Wippe, Hängebrücke.
-- Prüfstein: Ein Turm aus zehn Kisten steht still und zittert nicht.
+- Prüfstein: Ein Turm aus zehn Kisten steht still und zittert nicht. Das prüft ein Test, auf Handy- und Computergröße.
+- Szenen dazu: Treibgut, Kistenturm, Wasserrad, Hängebrücke, Wippe.
+- Zusätzlich gebaut: das nasse Aussehen und die 3D-Ansicht (siehe oben).
 
 ### 3. Schneller (mittel)
 - Speicher besser ordnen (Zahlen oben).
@@ -62,7 +67,7 @@ Rund 60 % der Zeit kostet es, Teilchen auseinanderzuschieben (`apart`), rund 20 
 - Ziel sind deutlich über 100 000 Teilchen. Braucht WebGPU, das nicht jeder Browser hat. Die jetzige Fassung bleibt als Ersatz.
 
 ## Bewusst nicht
-- 3D: wäre eine andere Engine, und das Schöne an Platsch sind die Farben von vorn.
+- Physik in echtem 3D: Wasser, das auch nach vorne und hinten fließt, wäre eine andere, viel größere Engine. Die 3D-Ansicht zeigt die flache Rechnung als Becken mit Tiefe.
 - Weitere Spiele oder Level, bis die Vorführung steht.
 
 ## Umzug auf /platsch (erledigt am 22. Dezember 2026)

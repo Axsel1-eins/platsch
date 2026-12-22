@@ -40,6 +40,7 @@ const Sound = {
   glug(fill) { if (document.hidden) return; const f = (230 + 620 * fill) * rand(.9, 1.14); this.tone(f, f * 1.55, rand(.06, .1), .2); },
   pick() { this.tone(520, 700, .07, .12); },
   drop() { this.tone(480, 330, .08, .1); },
+  knock(k) { const v = clamp(k, .1, 1), f = rand(150, 210); this.tone(f, f * .55, .06 + .05 * v, .3 * v, 'triangle'); },
   boom() { this.tone(170, 34, .55, .5); this.tone(420, 60, .3, .22, 'triangle'); for (let i = 0; i < 6; i++) this.tone(rand(260, 620), rand(500, 900), .07, .1, 'sine', .08 + i * rand(.05, .09)); },
   bad() { this.tone(170, 110, .16, .24, 'triangle'); this.tone(150, 95, .16, .2, 'triangle', .1); },
   cling() { [1568, 2349, 3136, 4186].forEach((f, i) => this.tone(f, f * .999, .9 - i * .15, .17 / (i + 1), 'sine', i * .035)); },

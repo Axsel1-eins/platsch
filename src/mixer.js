@@ -221,7 +221,7 @@ const Mixer = {
       for (let i = 1; i <= 4; i++) { const h = y + levelFor(0, 1, i * UNIT); c.moveTo(x, h); c.lineTo(x + 6, h); c.fillText(String(Math.round(this.glass.ml * i / 4)), x + 9, h); }
       c.stroke();
     }
-    c.setTransform(d, 0, 0, d, 0, 0); for (const q of this.falls) q.draw(c, clock);
+    c.setTransform(d, 0, 0, d, 0, 0); Wet.batch(c, () => { for (const q of this.falls) q.draw(c, clock); });
   },
   words() {
     const q = this.glass;

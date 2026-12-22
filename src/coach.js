@@ -51,7 +51,7 @@ const Coach = {
       rig: { once: true, on: () => Screens.seen === 'rig' && Rig.open, steps: [
         { say: 'Willkommen im Labor! Halt den Finger ins Becken, dann läuft Farbe hinein.', hand: () => ({ tap: [Rig.x + Rig.w * .68, Rig.y + Rig.h * .3] }), done: () => Rig.poured > .6 },
         { say: 'Und so rechnet die Physik: Tipp auf „Röntgen“ und dann auf „Tempo“.', hand: () => { if (Rig.panel !== 'view') return { tap: mid('rg-view') }; const b = $('rgPick').children[2], z = b && b.getBoundingClientRect && b.getBoundingClientRect(); return z ? { tap: [(z.left + z.right) / 2, (z.top + z.bottom) / 2] } : null; }, done: () => Rig.view !== 'farbe' },
-        { say: 'Oben hältst du die Zeit an oder machst sie langsam. Unter „Szenen“ warten fertige Versuche.' }] },
+        { say: 'Oben hältst du die Zeit an oder machst sie langsam. Unter „Szenen“ warten fertige Versuche, und mit „3D“ schaust du sie von allen Seiten an.' }] },
       duel: { once: true, on: () => Screens.seen === 'duel', steps: [{ say: 'Hier trittst du gegen andere an. Alle bekommen genau dasselbe Rätsel.' }, { say: 'Löse es, schick den Link weiter und schau, wer besser ist. Zum Üben gibt es jeden Tag das Tagesrätsel.' }] },
       mixer: { once: true, on: () => Screens.seen === 'mixer' && !!Mixer.glass, steps: [
         { say: 'Such dir oben eine Farbe für das Rohr aus.', hand: () => ({ tap: mid('mxBase1') }), done: () => Mixer.base !== this.was || Mixer.units > .05 },

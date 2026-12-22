@@ -69,8 +69,8 @@ class Stream {
   born(i) { return i + .5 + .62 * (this.luck(i, 1) - .5); }                   // wann Klumpen i aus dem Rohr kam, in Vielfachen von beat
   grown(age) { const g = clamp((age - .04) / .4, 0, 1); return g * g * (3 - 2 * g); }      // 0: noch glatter Strahl, 1: ganz zu Klumpen geworden
   edge(y) {                                               // der Strahl selbst, ohne Klumpen: Mitte und halbe Breite an der Stelle y
-    const v = this.speed(y), age = (v - this.v0) / FALL_G, s = (this.age - age) / this.beat, g = this.grown(age), thread = clamp((.24 + .5 * this.luck(Math.floor(s), 4) - age) / .1, 0, 1);
-    let h = this.w / 2 * this.slim(y) * (1 + .16 * Math.sin(s * 6.28 + this.f)) * lerp(1, .17 * thread, g);
+    const v = this.speed(y), age = (v - this.v0) / FALL_G, s = (this.age - age) / this.beat, g = this.grown(age), thread = clamp((.3 + .62 * this.luck(Math.floor(s), 4) - age) / .16, 0, 1);
+    let h = this.w / 2 * this.slim(y) * (1 + .16 * Math.sin(s * 6.28 + this.f)) * lerp(1, .27 * thread, g);
     if (!this.on) h *= clamp((y - this.tail) / (this.w * .5), 0, 1);           // rundes Ende, wo er abgerissen ist
     if (!this.landed) { const d = this.head - y, k = this.w * .8; if (d < k * 3) h *= d < k ? 1.22 * Math.sqrt(Math.max(0, 1 - (1 - d / k) ** 2)) : 1 + .22 * (1 - (d - k) / (2 * k)); }      // rundes, etwas dickeres vorderes Ende
     return [this.at(y) + this.w * .3 * g * Math.sin(s * 2.1 + this.f), Math.max(0, h)];
@@ -79,14 +79,24 @@ class Stream {
     const T = this.beat, now = this.age / T, old = (this.speed(this.y1) - this.v0) / FALL_G, young = this.on ? 0 : (this.vt - this.v0) / FALL_G, l = [];
     for (let i = Math.max(0, Math.floor(now - old / T) - 1); i < now; i++) {
       const age = (now - this.born(i)) * T; if (age < young || age < .05 || age > old + .03) continue; const g = this.grown(age), y = this.y0 + this.v0 * age + FALL_G / 2 * age * age, long = lerp(1, 1.7, this.luck(i, 5) ** 1.5), R = this.w * Math.sqrt(1.6 * (.4 + 1.2 * this.luck(i, 2)) / (4 * long)) * lerp(.5, 1, g), j = 1 + .13 * g * Math.sin(this.age * 13 + i * 2.4);
-      l.push({ i, x: this.at(y) + this.w * .3 * g * Math.sin((now - age / T) * 2.1 + this.f) + (this.luck(i, 3) - .5) * this.w * .45 * g, y, a: R * j, b: R * long / j, turn: (this.luck(i, 6) - .5) * 1.3 * g });
+      l.push({ i, x: this.at(y) + this.w * .3 * g * Math.sin((now - age / T) * 2.1 + this.f) + (this.luck(i, 3) - .5) * this.w * .45 * g, y, a: R * j, b: R * long / j, turn: (this.luck(i, 6) - .5) * .8 * g });
     }
     return l;
   }
   get pulse() {                                           // so viel kommt gerade unten an, im Mittel 1: Klumpen platschen, dazwischen ist Ruhe
     const age = (this.speed(this.y1) - this.v0) / FALL_G, s = (this.age - age) / this.beat, g = .88 * this.grown(age), i0 = Math.floor(s); let sum = 0; for (let i = i0 - 1; i <= i0 + 1; i++) sum += (.4 + 1.2 * this.luck(i, 2)) * Math.exp(-(((this.born(i) - s) / .17) ** 2)) / .301; return 1 - g + g * sum;
   }
+  blobs() {                                               // derselbe Strahl als weiche Stücke für wet.js: Faden und Klumpen fließen dort zusammen
+    const a = this.tail, b = this.head; if (b - a < 1) return; if (this.pig !== this.c) { this.pig = this.c; const p = paintOf(ink(this.c)); this.dye = [p[0], p[1], p[2], Math.max(p[0], p[1], p[2])]; }
+    const p = this.dye, far = this.far ? 1 : 0, end = this.solid ? this.y1 : 1e9, n = Math.ceil((b - a) / 5); let last = null;
+    for (let i = 0; i <= n; i++) { const y = a + (b - a) * i / n, [x, h] = this.edge(y); if (h > .3) { const k = h * 1.36; Wet.put(x, Math.min(y, end - h * .3), k, Math.max(k, 10), last === null ? 0 : Math.atan2(last - x, (b - a) / n), p, far, Math.min(1, h * .9)); } last = x; }
+    for (const q of this.lumps) {                         // jeder Klumpen besteht aus einigen ungleichen Stücken, die umeinander schwappen
+      const m = 4 + (this.luck(q.i, 9) * 3 | 0), u = -Math.sin(q.turn), v = Math.cos(q.turn);
+      for (let j = 0; j < m; j++) { const t = (j / (m - 1) * 2 - 1) * 1.02, r = q.a * lerp(1.06 - .72 * Math.abs(t), .45 + .55 * this.luck(q.i, 10 + j), .5), e = (this.luck(q.i, 20 + j) - .5) * q.a * .62 + Math.sin(this.age * 9 + j * 2.1 + q.i) * q.a * .1, k = r * 1.4; Wet.put(q.x + u * q.b * t + v * e, Math.min(q.y + v * q.b * t - u * e, end - r * .5), k, k * lerp(1, 1.5, this.luck(q.i, 30 + j)), q.turn, p, far); }
+    }
+  }
   draw(c) {
+    if (Wet.on || Wet.init()) { Wet.batch(c, () => this.blobs()); return; }
     const a = this.tail, b = this.head, len = b - a; if (len < 1) return;
     const n = Math.max(4, Math.ceil(len / 6)), line = [], L = this.lumps; for (let i = 0; i <= n; i++) { const y = a + len * i / n; line.push([y, ...this.edge(y)]); }
     const lay = (k, dx, dy, col) => {                     // Strahl und Klumpen als eine Fläche; k: wie breit, dx und dy: wohin verschoben
@@ -163,9 +173,8 @@ const Flows = {
   draw(c) {
     if (this.power < .01 || Screens.seen === 'river') return;
     c.globalAlpha = this.power;
-    for (const q of this.extra) q.draw(c, this.time);
+    Wet.batch(c, () => { for (const q of this.extra) q.draw(c, this.time); if (Screens.seen !== 'menu') for (const t of this.tanks) if (t.stream) t.stream.draw(c, this.time); });
     if (Screens.seen !== 'menu') {
-      for (const t of this.tanks) if (t.stream) t.stream.draw(c, this.time);
       Pool.draw(c, this.power);
     }
     c.globalAlpha = 1;

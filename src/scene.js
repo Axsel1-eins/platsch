@@ -155,11 +155,10 @@ const Menu = {
   draw(c) {
     c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
     if (!Prefs.effects) { Jelly.draw(c); return; }
-    const all = [...Acts.back, ...Acts.rest, ...Acts.side, ...Acts.rain, ...Acts.front], free = q => !q.solid || !q.landed; for (const q of all) if (free(q)) q.draw(c, Flows.time);
+    const all = [...Acts.back, ...Acts.rest, ...Acts.side, ...Acts.rain, ...Acts.front], free = q => !q.solid || !q.landed; for (const far of [true, false]) Wet.batch(c, () => { for (const q of all) if (free(q) && !!q.far === far) q.draw(c, Flows.time); });
     Blobs.riders(c); Blobs.far(c); Pool.draw(c, .97);
     Blobs.bathe(c);
-    Jelly.draw(c); Ramps.draw(c); Fluid.draw(c);
-    for (const q of all) if (!free(q)) q.draw(c, Flows.time);                 // über der Haut: der Strahl schlägt durch den Film bis auf die Taste
+    Jelly.draw(c); Ramps.draw(c); Wet.batch(c, () => { Fluid.draw(c); for (const q of all) if (!free(q)) q.draw(c, Flows.time); });                 // über der Haut: der Strahl schlägt durch den Film bis auf die Taste
     Blobs.over(c); Blobs.mess(c);
   },
 

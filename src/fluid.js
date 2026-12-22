@@ -147,6 +147,12 @@ const Fluid = {
     this.img = this.cv.getContext('2d').createImageData(T * 2, T * 2);
   },
   draw(c) {
+    if (Wet.on || Wet.init()) {
+      const { n, x, y, vx, vy, r, ye, b, top, rho, SIZE } = this;
+      Wet.batch(c, () => {                                // im dichten Strahl größer und weicher, damit man keine einzelnen Teilchen sieht; ein Tropfen allein bleibt klein
+        for (let i = 0; i < n; i++) { const v = Math.hypot(vx[i], vy[i]), k = 1 + Math.min(1.4, v / 400), q = Math.min(1, rho[i] / 1.2), R = SIZE * lerp(1.6, 2.5, q); Wet.put(x[i], y[i], R / Math.pow(k, .3), R * k, v > 1 ? Math.atan2(-vx[i], vy[i]) : 0, [r[i], ye[i], b[i], top[i]], 0, lerp(1, .26, q)); }
+      }, .7); return;
+    }
     this.grid();
     const { n, x, y, G, T, R, EDGE, gw: W, gh: H, tw, th, now, was, skin, cv } = this, D = this.map, reach = R / G, k = 1 / (R * R), g = cv.getContext('2d'), o = [0, 0, 0];
     now.fill(0);

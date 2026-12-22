@@ -375,7 +375,7 @@ const Klecks = new (class extends Flock {
   }
   scene(c) {
     c.save(); c.lineCap = c.lineJoin = 'round'; this.back(c); this.tank.show(c, .97, { shade: .4, gx: Tilt.gx, gy: Tilt.gy, fine: 2 }, null); for (const g of this.guests) g.show(c); this.tank.veil(c, .3, this.guests.flatMap(g => g.spot()));
-    this.board(c); for (const q of this.jetsOn) q.draw(c, this.time); const g = this.grip, L = this.list.filter(b => b !== g && !b.gulp).sort((a, b) => a.cell - b.cell); for (const b of L) if (!b.fly) { b.show(c); if (!b.sunk) b.badge(c); } for (const b of L) if (b.fly && b.fly.t >= 0) b.show(c);
+    this.board(c); Wet.batch(c, () => { for (const q of this.jetsOn) q.draw(c, this.time); }); const g = this.grip, L = this.list.filter(b => b !== g && !b.gulp).sort((a, b) => a.cell - b.cell); for (const b of L) if (!b.fly) { b.show(c); if (!b.sunk) b.badge(c); } for (const b of L) if (b.fly && b.fly.t >= 0) b.show(c);
     for (const p of this.pipes) { c.save(); c.translate(0, -70 * p.slide * p.slide + p.press * 3); River.taps(c, [p]); if (p.glow) { c.globalAlpha = Math.min(1, p.glow); c.lineWidth = 3; c.strokeStyle = '#ffe04a'; c.beginPath(); c.roundRect(p.x - 17, -2, 34, 40, 9); c.stroke(); c.globalAlpha = 1; } if (p.c === 'bunt') { RAINBOW.forEach((q, i) => { c.fillStyle = q; c.fillRect(p.x - 10 + i * 20 / 6, 12, 20 / 6 + .3, 7); }); } if (p.s > 1) { c.font = '900 13px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#24134f'; c.fillText(p.s, p.x, 28); } c.restore(); }
     for (const q of this.guests) this.bubble(c, q); this.hints(c); for (const b of this.list) if (b.gulp) b.show(c); if (g) { g.show(c); g.badge(c); } this.mess(c); this.words2(c); c.restore();
   }

@@ -663,6 +663,27 @@ Prompt: „Die Strahlen wirken unecht, wie Stäbe. Sie sollen so klumpig fallen 
 - Unten kommt die Farbe stoßweise an: Ein Klumpen platscht, dazwischen ist Ruhe. Im Mittel fließt gleich viel wie vorher (`Stream.pulse`), das Becken steigt also gleich schnell.
 - Das gilt überall, wo Strahlen fallen: im Startmenü, hinter den Menüs und im Mischlabor.
 
+## 45. Echte Körper im Labor
+
+Prompt: „Etappe 2 der Physik: Kisten, Bälle, Bretter und Boote, die fallen, kippen, rutschen und sich stapeln. Sie schwimmen oder sinken nach ihrem Gewicht, und der Auftrieb kommt aus dem Wasserdruck, nicht aus einer Formel. Dazu Gelenke und Seile für ein Wasserrad, eine Wippe und eine Hängebrücke. Ein Turm aus zehn Kisten muss still stehen.“
+
+- **Werkzeug „Körper“**: Kiste, Stein, Ball, Brett, Boot und Seil. Antippen setzt einen Körper, ziehen und loslassen wirft ihn. Ein Seil verbindet zwei Körper oder hängt einen auf. Gelöscht wird mit dem Radierer unter „Wand“.
+- **Szenen**: Treibgut, Kistenturm mit Eisenkugel, Wasserrad, Hängebrücke und Wippe. Beim Dammbruch steht jetzt eine Pyramide im Weg.
+- **Auftrieb**: Das Wasser drückt auf jede Seite eines Körpers, daraus ergibt sich, ob er schwimmt. Gemessen stimmt die Kraft auf etwa ein Zehntel genau mit dem Gewicht des verdrängten Wassers überein.
+- Liegt eine Kiste auf dem Boden und wird überflutet, passt kein Teilchen unter sie. Echtes Wasser sickert darunter, deshalb hebt `Bodies.seep` sie trotzdem an.
+- Im Röntgenblick zeigen Pfeile, wie stark das Wasser gegen jeden Körper drückt, und gelbe Punkte, wo sich zwei berühren.
+- Höchstens 48 Körper auf einmal, auf langsamen Geräten 32 oder 20.
+
+## 46. Farbe, die nass aussieht, und eine 3D-Ansicht
+
+Prompt: „Die Strahlen sehen immer noch nicht echt aus. Farbe soll glänzen, Rundungen und Schatten haben und zusammenfließen wie echte Flüssigkeit. Und alles, was im Labor steht, soll man in 3D drehen und von allen Seiten anschauen können.“
+
+- **Strahlen, Klumpen und Tropfen** sind auf der Grafikkarte aus weichen Kugeln gebaut, die zusammenfließen, wo sie sich berühren (`src/wet.js`). Aus der Dicke entsteht die Rundung, daraus Licht, Schatten und ein Fenster, das sich spiegelt.
+- **Becken** bekommen dieselbe Beleuchtung. Einzelne Teilchen sieht man nicht mehr, auch nicht in einem dünnen Strahl.
+- **3D-Ansicht**: der Knopf „3D“ oben im Labor. Ziehen dreht, zwei Finger oder das Mausrad holen heran, dazu fünf feste Blickrichtungen. Gießen, Malen, Setzen und Rühren gehen auch in 3D weiter.
+- Das Wasser ist in 3D wirklich durchleuchtet: Ein Strahl läuft vom Auge durch das Becken und sammelt Farbe (`src/raum.js`). Gerechnet wird die Physik weiter flach, wie in einem schmalen Aquarium.
+- Wird es zu langsam, sinkt zuerst die Auflösung der 3D-Ansicht. Ohne passende Grafikkarte bleibt alles flach und sieht aus wie vorher.
+
 ## Stand
 
 | Etappe | Stand |
@@ -687,6 +708,8 @@ Prompt: „Die Strahlen wirken unecht, wie Stäbe. Sie sollen so klumpig fallen 
 | Labor für die Physik: Szenen, Röntgenblick, Zeitlupe, eigener Link | fertig |
 | Klecks mit Raster und Energie | fertig |
 | Strahlen aus Klumpen | fertig |
+| Labor mit Kisten, Bällen, Booten, Seilen, Wasserrad, Wippe und Hängebrücke | fertig |
+| Nasses Aussehen für Strahlen und Becken, 3D-Ansicht im Labor | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |
