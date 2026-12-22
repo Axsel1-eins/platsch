@@ -1,2 +1,3 @@
 'use strict';
-require('./random')(5000);
+process.env.SAAT = String((Number(process.env.SAAT) || 1) * 10 + 2);      // jede Datei würfelt anders
+require('./random')(2500);
