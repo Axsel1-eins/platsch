@@ -45,10 +45,12 @@ const Jelly = {
       const t = i / 4 * (w / 2 - h * .2), px = t * cos, py = t * sin, y = this.cy + py, k = clamp((down ? y + h / 2 - level - lean * px : level + lean * px - y + h / 2) / h, 0, 1.15) / .4; sub += k / 9;
       turn -= k * (px * gy - py * gx) / 9;                                                                   // Auftrieb wirkt gegen die Schwerkraft
     }
+    const tip = clamp((Math.abs(gx) - .45) / .3, 0, 1), fast = lerp(520, 110, tip);                            // liegt das Handy auf der Seite, gibt es keine waagrechte Wasserlinie: er fühlt rundum, wo Wasser ist, und drückt es nicht wie ein Kolben vor sich her
+    if (tip) { let n = 0, m = 0; for (let i = -2; i <= 2; i++) for (const k of i === 2 || i === -2 ? [-1, 0, 1] : [-1, 1]) { const px = this.cx + i / 2 * (hw + (k ? 0 : r + 9)) * cos - k * (hh + r + 9) * sin, py = this.cy + i / 2 * (hw + (k ? 0 : r + 9)) * sin + k * (hh + r + 9) * cos; if (px < 3 || px > view.cw - 3 || py < 3 || py > view.ch - 3) continue; n++; m += Math.min(1, Pool.at(px, py)); } this.feel = lerp(this.feel || 0, n ? m / n : 0, Math.min(1, near * 3)); const slow = Math.exp(-5 * tip * dt); this.fx *= slow; this.fy *= slow; sub = lerp(sub, this.feel * 2.8, tip); turn *= 1 - tip; this.va -= (this.a * 14 + this.va * 3) * tip * dt; }
     const wet = this.wet = Math.min(1, sub), q = this.flow, K = w * w / 10;
-    this.fx += (G * gx * (1 - sub) + G * lean * wet * gy * .8) * dt; this.fy += G * gy * (1 - sub) * dt; this.va += G * turn / K * dt;
+    this.fx += (G * gx * (1 - sub) + G * lean * wet * gy * .8 * (1 - tip)) * dt; this.fy += G * gy * (1 - sub) * dt; this.va += G * turn / K * dt;
     this.fx += (q[0] - this.fx) * (wet * 2.6 + .15) * dt; this.fy += (clamp(q[1], -120, 120) - this.fy) * (wet * 3.6 + .15) * dt; this.va += (q[2] - this.va) * (wet * 2.2 + .6) * dt; if (!wet) this.va -= this.a * 9 * dt;      // die Strömung nimmt ihn mit
-    this.fx = clamp(this.fx, -520, 520); this.fy = clamp(this.fy, -520, 620); this.va = clamp(this.va, -2.6, 2.6);
+    this.fx = clamp(this.fx, -fast, fast); this.fy = clamp(this.fy, -fast, fast + 100 * (1 - tip)); this.va = clamp(this.va, -2.6, 2.6);
     this.cx += this.fx * dt; this.cy += this.fy * dt; this.a += this.va * dt;
     if (Math.abs(this.a) > .34) { this.a = clamp(this.a, -.34, .34); this.va *= -.3; }
     const l = ex + 2, b = view.ch - ey - 2, bump = v => { if (Math.abs(v) > 90) { this.poke(this.cx + (v < 0 ? -w / 2 : w / 2), this.cy, Math.min(260, Math.abs(v)), 40); Sound.glug(.2); } };

@@ -497,6 +497,7 @@ Ersetzt das frühere einzelne Maskottchen und die alte Beschreibung des Spiels *
 - Am Anfang quillt etwas Farbe herein, der Knopf plumpst hinein. Von da an schwimmt er immer auf dem Becken.
 - In neun Spalten wird gerechnet, wie tief er steckt. Daraus folgen Auftrieb und Kippen. Er rutscht Wellen hinunter, treibt mit der Strömung der Farben und stößt an den Rändern an.
 - Er schiebt selbst Wasser vor sich her. Strahlen, der Farbfilm und Kleckse drücken ihn auf ihrer Seite hinunter.
+- Liegt das Handy auf der Seite, fühlt er rundum, wo Wasser ist, und treibt langsam. Er schiebt das Wasser nicht wie ein Kolben zurück.
 - Er kippt höchstens 20 Grad, bleibt im Bild und lässt sich immer antippen. Ist der Bildschirm voll, treibt er oben hinaus.
 - Mit „Weniger Bewegung“ liegt er still.
 

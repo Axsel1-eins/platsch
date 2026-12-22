@@ -22,7 +22,7 @@ test('Neigen in jede Richtung und Schütteln: das ganze Becken läuft dorthin, d
   Settings.toggle('tilt'); await new Promise(r => setTimeout(r, 5)); assert.equal(asked, 1); assert.equal(Store.data.settings.tilt, null, 'abgelehnt: nichts gespeichert');
   Pool.fill(200); g.run(1); const rest = heart(); assert.ok(Math.abs(rest[0] - 187) < 8);
   Tilt.read({ beta: 20, gamma: 60 }); assert.ok(Tilt.live); const q = Acts.run(Acts.front, 60, -14, 9, 1); g.run(3); assert.ok(heart()[0] > 235, 'läuft nach rechts: ' + heart()); assert.ok(Math.abs(q.foot - q.x) < 6, 'Strahl fällt gerade');
-  Tilt.read({ beta: 20, gamma: -60 }); g.run(5); assert.ok(heart()[0] < 140, 'nach links: ' + heart());
+  Tilt.read({ beta: 20, gamma: -60 }); g.run(3); for (let i = 0; i < 6; i++) { g.run(1); assert.ok(heart()[0] < 125, 'nach links, und dort bleibt es: ' + [i, ...heart()]); }
   Tilt.read({ beta: -80, gamma: 0 }); g.run(4); assert.ok(heart()[1] < 330, 'auf dem Kopf nach oben: ' + heart());
   for (let k = 0; k < Pool.n; k++) assert.ok(Pool.x[k] >= 0 && Pool.x[k] <= 375 && Pool.y[k] >= 0 && Pool.y[k] <= 760, 'bleibt im Bild');
   Tilt.read({ beta: 80, gamma: 0 }); g.run(8); const speed = () => { let s = 0; for (let k = 0; k < Pool.n; k++) s += Math.hypot(Pool.vx[k], Pool.vy[k]); return s / Pool.n; }, calm = speed();
