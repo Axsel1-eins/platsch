@@ -25,7 +25,7 @@ module.exports = (width, height) => test('Startmenü bei ' + width + '×' + heig
     if (i % 15 === 0) { for (const f of [Pool.a, ...Pool.dye]) inside(f, -1e-4, 1.0001, 'Farbmenge'); for (const f of [Pool.ux, Pool.uy]) inside(f, -2000, 2000, 'Strömung'); }
     if (i % 150 === 149) { if (Pool.level > last + .5) rise++; last = Pool.level; }
   }
-  assert.ok(rain === Acts.most && back >= Math.min(Acts.mostBack, 2) && sum / (15 * 150) > 1.2, 'mehrere Strahlen zugleich: ' + [rain, back, sum / 2250]);
+  assert.ok(rain === Acts.most && back >= (width < 500 ? 1 : 3) && sum / (15 * 150) > 1.2, 'mehrere Strahlen zugleich: ' + [rain, back, sum / 2250]);
   assert.ok(wet > 750, 'Farbe läuft über die Taste: ' + wet);
   assert.ok(rise >= 3 && Pool.level > height * .19 * .8, 'Pegel steigt: ' + [rise, Pool.level]);
   const ink = Pool.ink, hues = new Set(Array.from(Pool.a, (_, k) => Pool.color(k, [0, 0, 0, 0]).slice(0, 3).map(v => Math.round(v / 60)).join()));

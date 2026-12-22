@@ -41,8 +41,9 @@ const Tilt = {
 
 const Fluid = {
   MAX: 1100, SIZE: 5.6, H: 12.5,                          // höchstens so viele Teilchen, ihr Abstand in Ruhe, Reichweite der Kräfte
-  REST: 1.55, STIFF: 26000, NEAR: 46000, VISC: 7, STICK: 2800, MIX: .4,
-  n: 0, solids: [], finger: null, x: null,
+  REST: 1.55, STIFF: 26000, NEAR: 46000, VISC: 9, STICK: 3600, MIX: .12, PASS: 300, FAST: 160,           // PASS und FAST: Tempo durch einen Strahl hindurch und Höchsttempo auf der Taste
+ 
+  n: 0, solids: [], cores: [], finger: null, x: null,      // cores: Strahlen, die gerade auf etwas Festes treffen
   get cap() { return [this.MAX, 760, 480][Pace.level]; },
 
   fit() {
@@ -76,6 +77,9 @@ const Fluid = {
     }
     const m = this.pairs();
     this.relax(m, dt);
+    for (const q of this.cores) for (let i = 0; i < n; i++) {               // im Strahl selbst ist kein Platz: er reißt mit nach außen, was von innen ankommt, sonst staut es sich zwischen zwei Strahlen
+      const d = x[i] - q.x; if (y[i] < q.y + 2 && y[i] > q.y - 45 && d < q.r + 2 && d > -q.r - 2) { const m = (q.dir || (d < 0 ? -1 : 1)) * this.PASS * dt; x[i] += m; px[i] += m; }      // Weg, aber kein Schwung
+    }
     this.collide(dt);
     for (let i = 0; i < n; i++) { vx[i] = (x[i] - px[i]) / dt; vy[i] = (y[i] - py[i]) / dt; }
     this.blend(m, dt);
@@ -103,12 +107,13 @@ const Fluid = {
     }
     return m;
   },
-  relax(m, dt) {                                          // zu dicht: auseinander, etwas zu locker: zusammen (Oberflächenspannung)
-    const n = this.n, { x, y, rho, near, pi, pj, pw, pnx, pny } = this, k = dt * dt;
+  relax(m, dt) {                                          // zu dicht: auseinander, etwas zu locker: zusammen (Oberflächenspannung); verschiedene Farben halten kaum aneinander und bleiben darum getrennt
+    const n = this.n, { x, y, r, ye, b, rho, near, pi, pj, pw, pnx, pny } = this, k = dt * dt;
     rho.fill(0, 0, n); near.fill(0, 0, n);
     for (let q = 0; q < m; q++) { const w = pw[q], a = w * w, b = a * w; rho[pi[q]] += a; rho[pj[q]] += a; near[pi[q]] += b; near[pj[q]] += b; }
     for (let q = 0; q < m; q++) {
-      const i = pi[q], j = pj[q], w = pw[q], P = Math.max(-.9, rho[i] + rho[j] - 2 * this.REST) * this.STIFF, N = (near[i] + near[j]) * this.NEAR;
+      const i = pi[q], j = pj[q], w = pw[q], other = Math.min(1, (Math.abs(r[i] - r[j]) + Math.abs(ye[i] - ye[j]) + Math.abs(b[i] - b[j])) * 1.6), p = Math.max(-.9, rho[i] + rho[j] - 2 * this.REST);
+      const P = p * this.STIFF * (p < 0 ? 1 - .9 * other : 1), N = (near[i] + near[j]) * this.NEAR * (1 + .5 * other);
       const d = clamp(k * (P * w + N * w * w) * .5, -1, 2.4), ax = d * pnx[q], ay = d * pny[q];
       x[i] -= ax; y[i] -= ay; x[j] += ax; y[j] += ay;
     }
@@ -137,8 +142,9 @@ const Fluid = {
       for (const b of all) {
         const d = this.gap(b, x[i], y[i], o) - s;
         if (b.dome && d < 30 && o[1] < 0) { const q = x[i] - b.x; x[i] += b.dome * dt * dt * (Math.sign(q) * .4 + .6 * q / (b.w + b.r)); }      // fließt ab wie auf einer leichten Wölbung
+        if (b.dome && d < 24 && o[1] < -.3) { const v = x[i] - px[i], most = this.FAST * dt; if (v > most) px[i] += (v - most) * .07; else if (v < -most) px[i] += (v + most) * .07; }      // auf der Taste bremst die Reibung, sonst schießt die Farbe seitlich davon
         if (d > 5) continue;
-        if (d > 0) { const p = this.STICK * dt * dt * (1 - d / 5); x[i] -= o[0] * p; y[i] -= o[1] * p; continue; }       // Haften: Wasser folgt der Rundung
+        if (d > 0) { const p = this.STICK * (o[1] > .35 ? .12 : 1) * dt * dt * (1 - d / 5); x[i] -= o[0] * p; y[i] -= o[1] * p; continue; }       // Haften: Wasser folgt der Rundung und tropft unten ab
         x[i] -= o[0] * d; y[i] -= o[1] * d;
         const ux = (b.vx || 0) * dt, uy = (b.vy || 0) * dt, mx = x[i] - px[i] - ux, my = y[i] - py[i] - uy, along = -mx * o[1] + my * o[0], away = mx * o[0] + my * o[1];
         const t = along * slip, e = Math.max(0, away) * .2;                   // kein Trampolin: vom Aufprall bleibt nur, was die Wand entlang geht
@@ -173,8 +179,9 @@ const Fluid = {
         const dy = (q - v) * G, e = 1 - dy * dy * k;
         if (e > 0) for (let p = a0; p <= a1; p++) {
           const dx = (p - u) * G, s = e - dx * dx * k; if (s <= 0) continue;
-          const w = s * s, m = w * w, j = (q * W + p) * 6; D[j] += w;         // die Farbe zählt schärfer als die Dichte: die nächsten Teilchen bestimmen sie
-          if (m > .004) { D[j + 1] += m; D[j + 2] += r * m; D[j + 3] += ye * m; D[j + 4] += b * m; D[j + 5] += t * m; }
+          const w = s * s, j = (q * W + p) * 6; D[j] += w;
+          if (s > .25) { const h = w * w, m = h * h * h * h;                 // die Farbe zählt viel schärfer als die Dichte: das nächste Teilchen bestimmt sie, das gibt klare Kanten
+            D[j + 1] += m; D[j + 2] += r * m; D[j + 3] += ye * m; D[j + 4] += b * m; D[j + 5] += t * m; }
         }
       }
     }
@@ -202,7 +209,7 @@ const Fluid = {
           if (s < EDGE) continue;
           const i = ((q * 2 + (m >> 1)) * side + p * 2 + (m & 1)) * 4, h = j * 3, l = h + W * 3;
           d[i] = w0 * skin[h] + w1 * skin[h + 3] + w2 * skin[l] + w3 * skin[l + 3]; d[i + 1] = w0 * skin[h + 1] + w1 * skin[h + 4] + w2 * skin[l + 1] + w3 * skin[l + 4]; d[i + 2] = w0 * skin[h + 2] + w1 * skin[h + 5] + w2 * skin[l + 2] + w3 * skin[l + 5];
-          d[i + 3] = Math.min(1, (s - EDGE) / .16) * 255;
+          d[i + 3] = Math.min(1, (s - EDGE) / .1) * 255;
         }
       }
       g.putImageData(this.img, tx * side, ty * side);

@@ -14,7 +14,7 @@ const Pool = {
   h: [], v: [],                                           // Oberfläche: Höhe über dem Pegel und ihre Geschwindigkeit
   ux: null, uy: null, p: null, t: null, rot: null,        // grobes Gitter: Strömung und Druck
   S: 3, F: 0, G: 0, a: null, dye: [], way: null,          // feines Gitter, F × G: a ist die Farbmenge 0 bis 1, dye drei Malfarben und ihr Höchstwert, jeweils mal a
-  drops: [], bubbles: [], slope: 0, level: 0, want: 0, cw: 0, ch: 0, wait: 0, img: null, cv: null, fresh: true,
+  drops: [], bubbles: [], slope: 0, moved: true, level: 0, want: 0, cw: 0, ch: 0, wait: 0, img: null, cv: null, fresh: true,
   get low() { return clamp(view.ch * .055, 24, 54); },
   get high() { return view.ch * .19; },
   get amp() { return clamp(view.ch * .055, 18, 48); },    // höchste Welle
@@ -32,8 +32,8 @@ const Pool = {
       const k = j * F + i, o = Math.floor(j / G * old.G) * old.F + Math.floor(i / F * old.F);
       this.a[k] = old.a[o]; this.dye.forEach((d, c) => { d[k] = old.dye[c][o]; });
     }
-    this.cv = document.createElement('canvas'); this.cv.width = F; this.cv.height = G;
-    this.img = this.cv.getContext('2d').createImageData(F, G); this.fresh = true;
+    this.cv = document.createElement('canvas'); this.cv.width = F; this.cv.height = this.R = Math.ceil(G * 1.4);
+    this.img = this.cv.getContext('2d').createImageData(F, this.R); this.pix = new Uint8ClampedArray(F * G * 4); this.fresh = true;
     this.want = Math.min(this.want, this.high); this.level = Math.min(this.level, this.high);
   },
   cell(x) { return clamp(Math.round(x / view.cw * (this.N - 1)), 0, this.N - 1); },
@@ -116,7 +116,7 @@ const Pool = {
 
   /* ---- Ablauf ---- */
   step(dt) {
-    this.fit();
+    this.fit(); this.moved = true;
     if (this.want > this.high * .85) this.want -= (this.want - this.high * .85) * dt * .07;     // ganz oben läuft es langsam ab, sonst wäre es bald randvoll
     this.level += (this.want - this.level) * Math.min(1, dt * 2.5);
     this.slope = clamp(Tilt.x * .6 * view.cw / 2, -.65 * Math.min(this.amp, this.level * .9), .65 * Math.min(this.amp, this.level * .9)) * 2 / (this.N - 1);      // geneigt: Anstieg je Spalte
@@ -231,8 +231,8 @@ const Pool = {
     out[3] = .1 + .86 * Math.min(1, f * 1.5);
     return out;
   },
-  render(key) {                                           // Gitter als kleines Bild, der Browser zeichnet es weich vergrößert
-    const n = this.F, M = this.G, d = this.img.data, o = [0, 0, 0, 0];
+  render(key) {                                           // Farbe jeder Zelle
+    const n = this.F, M = this.G, d = this.pix, o = [0, 0, 0, 0];
     for (let i = 0; i < n; i++) {
       const base = Look.tideOf(i / n, key);
       for (let j = 0; j < M; j++) {
@@ -241,7 +241,18 @@ const Pool = {
         d[q] = o[0]; d[q + 1] = o[1]; d[q + 2] = o[2]; d[q + 3] = (base ? Math.max(.55, o[3]) : o[3]) * 255;
       }
     }
-    this.cv.getContext('2d').putImageData(this.img, 0, 0); this.fresh = false; this.key = key;
+    this.fresh = false; this.moved = true; this.key = key;
+  },
+  shape() {                                               // Gitter als Bild; jede Spalte beginnt an der Welle, so folgen die Schlieren der Oberfläche
+    const { F, G, R, N: n, h, pix, level } = this, d = this.img.data, A = this.amp + 4, row = (level + A) / R;
+    for (let i = 0; i < F; i++) {
+      const c = i / (F - 1) * (n - 1), a = Math.min(n - 2, c | 0), up = lerp(h[a], h[a + 1], c - a), k = G / Math.max(1, level + up);
+      for (let q = 0; q < R; q++) {
+        const y = clamp(((q + .5) * row - A + up) * k - .5, 0, G - 1.001), j = y | 0, e = y - j, z = (q * F + i) * 4, u = (j * F + i) * 4, v = u + F * 4;
+        d[z] = pix[u] + (pix[v] - pix[u]) * e; d[z + 1] = pix[u + 1] + (pix[v + 1] - pix[u + 1]) * e; d[z + 2] = pix[u + 2] + (pix[v + 2] - pix[u + 2]) * e; d[z + 3] = pix[u + 3] + (pix[v + 3] - pix[u + 3]) * e;
+      }
+    }
+    this.cv.getContext('2d').putImageData(this.img, 0, 0); this.moved = false;
   },
   draw(c, alpha) {
     const n = this.N, W = view.cw, H = view.ch, key = Look.of('pool');
@@ -250,11 +261,11 @@ const Pool = {
     c.save(); c.globalAlpha = alpha; c.lineJoin = 'round';
     if (this.level >= .5) {
       if (this.fresh || this.key !== key || key !== 'farbe') this.render(key);
+      if (this.moved) this.shape();
       const y = H - this.level, A = this.amp + 4;
       c.save(); c.beginPath(); top(0); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.clip();
       c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-      c.drawImage(this.cv, 0, 0, this.F, 1, 0, y - A, W, A + 1);                   // Wellenberge bekommen die Farbe der obersten Zeile
-      c.drawImage(this.cv, 0, y, W, this.level);
+      c.drawImage(this.cv, 0, y - A, W, this.level + A);
       Look.inPool(c, key);
       const deep = c.createLinearGradient(0, y - 6, 0, H), full = .05 + .5 * Math.min(1, this.ink * 1.4);
       deep.addColorStop(0, 'rgba(255,255,255,.2)'); deep.addColorStop(Math.min(.5, 12 / (this.level + 6)), 'rgba(255,255,255,0)'); deep.addColorStop(1, 'rgba(16,4,44,' + full.toFixed(3) + ')');

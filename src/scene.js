@@ -9,8 +9,13 @@ const SPRING = -14;                                       // hier oben, außerha
 
 /* Strahl, der auf dem ersten festen Körper unter ihm landet und dort zu Teilchen wird, sonst im Becken. */
 class Jet extends Stream {
-  constructor(x, y0, w, c, v0) { super(x, y0, y0, w, c, v0); this.debt = 0; this.solid = null; this.y1 = this.aim(); }
+  constructor(x, y0, w, c, v0) { super(x, y0, y0, w, c, v0); this.debt = 0; this.side = 1; this.solid = null; this.y1 = this.aim(); }
   aim() { const q = Ledges.under(this); this.solid = q && q.o; return q ? q.y : Pool.y(this.foot) + 5; }
+  edge(y, time) {                                         // am Aufprall wird der Strahl breit und geht in den Film über
+    const e = super.edge(y, time), d = this.y1 - y;
+    if (this.solid && this.landed && d < 15) e[1] *= 1 + 1.1 * (1 - d / 15) ** 2.4;
+    return e;
+  }
   step(dt) {
     const y = this.aim();
     if (y < this.y1 - 9 && this.head > y + 9) {           // etwas ist dazwischengekommen: der untere Teil reißt ab und fällt weiter
@@ -23,11 +28,13 @@ class Jet extends Stream {
     if (!this.landed || this.tail >= this.y1) return;
     if (!this.solid) { Pool.hit(this, dt); return; }
     const o = this.solid, r = Fluid.SIZE, v = Math.min(420, this.speed(this.y1)), half = this.wide / 2;
-    this.debt = Math.min(6, this.debt + this.w * this.v0 * .6 * dt / (r * r));
+    this.debt = Math.min(6, this.debt + this.w * this.v0 * .44 * dt / (r * r));
     if (o.ink) o.ink(this.c);
     if (o.push) o.push(this.w * dt * 9);
     for (; this.debt >= 1; this.debt--) {                 // der Aufprall lenkt den Strahl nach beiden Seiten um
-      const s = rand(-1, 1); Fluid.add(this.foot + s * half, this.y1 - r * rand(.6, 1.4), s * v * .55 + Math.sign(s) * 45, v * .1, this.c);
+      const s = this.side = -this.side, up = Math.random() < .045;           // ab und zu springt ein Tropfen hoch
+      if (up) Fluid.add(this.foot + s * (half + 4), this.y1 - r * 2.4, s * rand(50, 150), -rand(130, 270), this.c);
+      else Fluid.add(this.foot + s * half * rand(.75, 1.15), this.y1 - r * rand(.55, 1.2), s * (v * .5 + 45) * rand(.85, 1.15), v * .1, this.c);
     }
   }
 }
@@ -44,6 +51,7 @@ const Acts = {
     for (const name of ['back', 'front', 'rain']) { for (const q of this[name]) q.step(DT); this[name] = this[name].filter(q => !q.gone); }
     for (const q of this.rest) { q.y1 = Pool.y(q.foot) + 5; if (q.landed && !q.gone) Pool.hit(q, DT); q.step(DT); }
     this.rest = this.rest.filter(q => !q.gone);
+    Fluid.cores = []; for (const list of [this.front, this.rain, this.back]) for (const q of list) if (q.solid && q.landed && q.tail < q.y1 - 12) { const d = q.foot - q.solid.x; Fluid.cores.push({ x: q.foot, y: q.y1, r: q.wide * .5, dir: Math.abs(d) < 14 ? 0 : Math.sign(d) }); }
     Fluid.step(DT);
   },
   drizzle() {                                             // Strahlen auf die Taste und dünne, dunklere ganz hinten
@@ -58,7 +66,7 @@ const Acts = {
     for (let i = 0; i < 9; i++) {
       const x = rand(from, to);
       if (!Ledges.clear(x, w) || list.some(q => Math.abs(q.x - x) < gap)) continue;
-      if (list === this.back && x > Menu.rect.left && x < Menu.rect.right && list.some(q => q.x > Menu.rect.left && q.x < Menu.rect.right)) continue;      // höchstens ein ferner auf der Taste
+      if (list === this.back && x > Menu.rect.left && x < Menu.rect.right) continue;      // ferne nur neben der Taste, sonst wird der Film dort trüb
       const q = this.run(list, x, SPRING, w, Paint.next()); q.left = left; q.far = list === this.back;
       return;
     }
@@ -139,8 +147,9 @@ const Menu = {
     if (!Prefs.effects) return;
     if (!Prefs.calm) Buoys.place();
     c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-    for (const list of [Acts.back, Acts.rest, Acts.rain, Acts.front]) for (const q of list) q.draw(c, Flows.time);
+    for (const list of [Acts.back, Acts.rest]) for (const q of list) q.draw(c, Flows.time);
     Fluid.draw(c);
+    for (const list of [Acts.rain, Acts.front]) for (const q of list) q.draw(c, Flows.time);      // über der Haut: der Strahl schlägt durch den Film bis auf die Taste
     Pool.draw(c, .96);
   },
 

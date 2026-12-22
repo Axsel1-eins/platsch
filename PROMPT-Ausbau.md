@@ -389,6 +389,7 @@ Fertige Physik-Engines wie Matter.js rechnen nur mit festen Körpern. Flüssigke
 - Feste Körper sind die Taste „Spielen“, die vier Blasen und der Finger. Kein Teilchen darf je in einem davon stecken.
 - Fällt ein Teilchen ins Becken, gibt es Farbe, Schwung und Welle an die Strömung dort ab.
 - Auf der Taste bleibt nur ein dünner Film, kein Klumpen. Die Farbe fließt zügig zu beiden Seiten ab und läuft um die Rundung.
+- Am Aufprall bleiben die Farben scharf getrennt: Verschiedene Farben halten kaum aneinander, der Strahl schlägt mit einem klaren Fuß durch den Film bis auf die Taste, und Spritzer sind einzelne saubere Tropfen. Unter der Taste bleibt nichts kleben.
 - Farben laufen als klare Schlieren ineinander und verschwimmen nicht. Das Becken hat dafür ein dreimal feineres Farbgitter und ein Verfahren, das Kanten erhält. Vermischt wird erst durch langes Rühren.
 - Ist ein Gerät zu langsam, rechnet das Spiel von selbst mit weniger Teilchen und gröberem Farbgitter.
 

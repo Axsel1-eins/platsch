@@ -68,7 +68,7 @@ class Stream {
   draw(c, time) {
     const a = this.tail, b = this.head, len = b - a;
     if (len < 1) return;
-    const n = Math.max(4, Math.ceil(len / (this.on && this.landed ? 9 : 6))), line = [];
+    const n = Math.max(4, Math.ceil(len / (this.solid ? 3 : this.on && this.landed ? 9 : 6))), line = [];
     for (let i = 0; i <= n; i++) { const y = a + len * i / n; line.push([y, ...this.edge(y, time)]); }
     const side = (k, m) => line.forEach(([y, x, h], i) => i ? c.lineTo(x + h * k, y) : m ? c.moveTo(x + h * k, y) : c.lineTo(x + h * k, y)), back = k => { for (let i = n; i >= 0; i--) c.lineTo(line[i][1] + line[i][2] * k, line[i][0]); };
     c.beginPath(); side(-1, true); back(1); c.closePath();

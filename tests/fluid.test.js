@@ -26,6 +26,8 @@ test('Teilchen: nie in der Taste oder außerhalb, Strahl endet auf der Taste, al
       }
     });
     assert.ok(most > 20 && most <= Fluid.cap, 'Teilchen: ' + most); assert.equal(Menu.tint, c, 'Taste nimmt die Farbe an');
+    let under = 0; for (let k = 0; k < Fluid.n; k++) if (Math.abs(Fluid.x[k] - b.x) < b.w && Fluid.y[k] > b.y + b.h + b.r && Fluid.y[k] < b.y + b.h + b.r + 12) under++;
+    assert.ok(under <= 3, 'unter der Taste bleibt nichts kleben: ' + under);
     assert.equal(Acts.front.length, 0); assert.ok(Fluid.n < most * .25, 'läuft ab: ' + Fluid.n + ' von ' + most);
   }
   assert.ok(Pool.ink > .02, 'die Farbe ist im Becken: ' + Pool.ink);
@@ -41,6 +43,21 @@ test('Auf der Taste bleibt nur ein dünner Film, kein Klumpen', () => {
   });
   const mid = a => a.sort((p, q) => p - q)[a.length >> 1];
   assert.ok(film.length > 300 && mid(film) < 20 && mid(high) < 40, 'Film ' + mid(film) + ', Höhe ' + mid(high));
+});
+
+test('Am Aufprall bleiben die Farben getrennt: im Strahl nur die eigene, im Film kaum Mischfarben', () => {
+  const g = menu(), { Fluid, Acts, paintOf } = g.T, b = g.button, ids = [0, 3, 2], cols = ids.map(paintOf); let pure = 0, all = 0, core = 0, wrong = 0;
+  [[110, ids[0]], [187, ids[1]], [262, ids[2]]].forEach(([x, c]) => Acts.run(Acts.front, x, -14, 12, c));
+  const own = k => cols.findIndex(c => Math.abs(Fluid.r[k] - c[0]) + Math.abs(Fluid.ye[k] - c[1]) + Math.abs(Fluid.b[k] - c[2]) < .3);
+  g.run(10, i => {
+    if (i < 180) return;
+    for (let k = 0; k < Fluid.n; k++) {
+      if (Fluid.y[k] > b.y || Math.abs(Fluid.x[k] - b.x) > b.w + b.r) continue;
+      all++; if (own(k) >= 0) pure++;
+      Fluid.cores.forEach((q, m) => { if (Math.abs(Fluid.x[k] - q.x) < q.r * .5 && Fluid.y[k] > q.y - 30) { core++; if (own(k) !== m) wrong++; } });
+    }
+  });
+  assert.ok(all > 5000 && pure > all * .8, 'rein: ' + pure + ' von ' + all); assert.ok(wrong < all * .01, 'fremde Farbe im Strahl: ' + wrong + ' von ' + core);
 });
 
 test('Finger teilt den Strahl, drückt Farbe weg und rührt im Becken', () => {
