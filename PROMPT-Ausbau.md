@@ -350,6 +350,11 @@ Auftrag: Der Teil des Online-Modus, der ohne Konto und ohne Server geht, kommt v
 - **Korrigieren** ändert so wenig wie möglich, in dieser Reihenfolge: fehlende Farben ergänzen, zwei Einheiten tauschen, ein Glas hinzufügen, ein Spezialglas entfernen, neu mischen. Übernommen wird nur, was der Solver als lösbar beweist. Es sagt, was geändert wurde, lässt sich abbrechen und mit einem Schritt zurücknehmen. Findet es nichts, sagt es das ehrlich.
 - Die Plätze der Gläser stehen auch im Teilen-Link und gelten beim Spielen.
 
+### Startmenü nur mit Farbpool
+
+- Im Startmenü stehen keine Gläser mehr. Die Strahlen laufen von oben über die Knöpfe in das Becken.
+- Beim Start ist das Becken leer und durchsichtig. Jeder Strahl färbt das Wasser an seiner Stelle, die Farben mischen sich nach ihrer Menge, und der Pegel steigt, bis das Becken etwa ein Fünftel des Bildschirms füllt.
+
 ## Stand
 
 | Etappe | Stand |
@@ -357,7 +362,7 @@ Auftrag: Der Teil des Online-Modus, der ohne Konto und ohne Server geht, kommt v
 | Engine-API, Menü, Levelübersicht, unendliche Level, Farben, Spezialgläser, Mischlabor | fertig |
 | Münzen, Boni, tägliche Belohnung, Shop, Skins | fertig |
 | Generator, Editor, eigene Level, Teilen per Link | fertig |
-| Glasformen, Shop mit Bildern, freies Mischlabor mit Rohr, Bau-Sandbox mit Korrektur | fertig |
+| Glasformen, Shop mit Bildern, freies Mischlabor mit Rohr, Bau-Sandbox mit Korrektur, Startmenü nur mit Farbpool | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/water-sort-puzzle/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

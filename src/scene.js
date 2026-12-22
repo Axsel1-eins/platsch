@@ -1,14 +1,14 @@
 /* =====================================================================
-   FARBKREISLAUF  –  Farbe strömt von oben, Becken unten, Gläser im Menü
-   Die Strahlen füllen die Gläser und rinnen über die Menüknöpfe. Volle
-   Gläser kippen um, laufen über oder zerspringen, das Becken fängt alles auf.
+   FARBKREISLAUF  –  Farbe strömt von oben in ein Becken am unteren Rand.
+   Zu Beginn ist das Becken leer und durchsichtig. Die Strahlen rinnen über
+   die Menüknöpfe, färben das Wasser, die Farben mischen sich, der Pegel steigt.
    ===================================================================== */
 const SPRING = -14;                                       // hier oben, außerhalb des Bildes, beginnt jeder Strahl
 
 /* Becken: gekoppelte Säulen für die Wellen, je Säule eine eigene Farbe, die in die Nachbarn zieht und sich dort mischt.
    Je dicker ein Strahl, desto höher Wellen und Spritzer; darunter breiten sich Farbwolken aus. */
 const Pool = {
-  N: 60, h: [], v: [], mix: [], drops: [], clouds: [], level: 0, want: 0, cw: 0, ch: 0,
+  N: 60, h: [], v: [], mix: [], ink: [], drops: [], clouds: [], level: 0, want: 0, cw: 0, ch: 0,
   get low() { return clamp(view.ch * .055, 24, 54); },
   get high() { return view.ch * .19; },
   get amp() { return clamp(view.ch * .055, 18, 48); },    // höchste Welle
@@ -17,22 +17,20 @@ const Pool = {
     this.cw = view.cw; this.ch = view.ch;
     this.h = new Array(this.N).fill(0); this.v = new Array(this.N).fill(0);
     this.drops = []; this.clouds = [];
-    if (!this.mix.length) {
-      const base = [0, 1, 2, 3].map(() => paintOf(Paint.next()));
-      for (let i = 0; i < this.N; i++) { const p = i / (this.N - 1) * 3, j = Math.min(2, Math.floor(p)); this.mix.push(base[j].map((q, k) => lerp(q, base[j + 1][k], p - j))); }
-    }
-    this.level = this.want = this.low * 1.5;
+    if (!this.mix.length) { this.mix = Array.from({ length: this.N }, () => [0, 0, 0]); this.ink = new Array(this.N).fill(0); this.level = this.want = 0; }    // leer und klar
+    this.want = Math.min(this.want, this.high); this.level = Math.min(this.level, this.high);
   },
   cell(x) { return clamp(Math.round(x / view.cw * (this.N - 1)), 0, this.N - 1); },
   y(x) { return view.ch - this.level - (this.h[this.cell(x)] || 0); },
-  add(area) { this.want = clamp(this.want + area / view.cw, this.low, this.high); },          // Fläche in Pixeln, negativ = abgepumpt
+  add(area) { this.want = clamp(this.want + area / view.cw, 0, this.high); },          // Fläche in Pixeln, negativ = abgepumpt
   hit(q, dt) {                                            // laufender Strahl färbt ein, wühlt auf und spritzt
     const { x, c, w } = q, i = this.cell(x), to = paintOf(c), wide = Math.min(5, 2 + Math.round(w / 9));
     if (!q.wet) { q.wet = true; this.splash(x, Math.min(620, 90 + w * 17)); this.spray(x, c, Math.min(26, 5 + w * .5), Math.min(430, 190 + w * 5)); }
     this.v[i] -= w * dt * (330 + 620 * Math.sin(Flows.time * 6.5 + x));
     for (let j = Math.max(0, i - wide); j <= Math.min(this.N - 1, i + wide); j++) {
-      const f = Math.min(1, dt * w * .22 / (1 + (j - i) * (j - i) * .5));
-      this.mix[j] = blend(this.mix[j], to, f);
+      const f = Math.min(1, dt * w * .22 / (1 + (j - i) * (j - i) * .5)), was = this.ink[j];
+      this.mix[j] = blend(this.mix[j], to, f / (f + was));      // ins klare Wasser fällt die Farbe so, wie sie ist
+      this.ink[j] = Math.min(1, was + f * .6);
     }
     if (Math.random() < dt * w * .55) this.spray(x, c, 1, 130 + w * 7);
     if ((q.puff = (q.puff || 0) - dt) <= 0) { q.puff = .13; if (this.clouds.length < 44) this.clouds.push({ x: x + rand(-w, w) * .4, y: 6, r: w * .8, vx: rand(-38, 38), t: 0, c }); }
@@ -46,9 +44,9 @@ const Pool = {
   },
   step(dt) {
     this.fit();
-    this.want += (this.low * 1.9 - this.want) * dt * .07;                            // läuft langsam ab, sonst wäre es bald randvoll
+    if (this.want > this.high * .85) this.want -= (this.want - this.high * .85) * dt * .07;     // ganz oben läuft es langsam ab, sonst wäre es bald randvoll
     this.level += (this.want - this.level) * Math.min(1, dt * 2.5);
-    const n = this.N, A = Math.min(this.amp, this.level * 1.1), k = Math.pow(250 / (view.cw / n), 2);
+    const n = this.N, A = Math.min(this.amp, this.level * .9), k = Math.pow(250 / (view.cw / n), 2);
     for (let left = dt; left > 1e-6; left -= DT) {
       const d = Math.min(DT, left), h = this.h, v = this.v;
       for (let i = 0; i < n; i++) v[i] += (k * (h[Math.max(0, i - 1)] + h[Math.min(n - 1, i + 1)] - 2 * h[i]) - 9 * h[i] - 1.25 * v[i]) * d;
@@ -56,8 +54,14 @@ const Pool = {
       for (let i = 0; i < n; i++) { h[i] = clamp(h[i] + v[i] * d, -.7 * A, A); mean += h[i] / n; }
       for (let i = 0; i < n; i++) h[i] -= mean;
     }
-    const f = Math.min(.45, dt * 2.6), old = this.mix;
-    this.mix = old.map((q, i) => blend(q, blend(old[Math.max(0, i - 1)], old[Math.min(n - 1, i + 1)], .5), f));
+    const f = Math.min(.45, dt * 2.6), old = this.mix, ink = this.ink, side = i => [Math.max(0, i - 1), Math.min(n - 1, i + 1)];
+    this.mix = old.map((q, i) => {                        // nach der Menge an Farbe gewichtet, klares Wasser verdünnt nur
+      const [a, b] = side(i), wa = ink[a] * f / 2, wb = ink[b] * f / 2, all = ink[i] * (1 - f) + wa + wb;
+      if (all < 1e-6) return q;
+      const m = blend(old[a], old[b], wa + wb > 1e-9 ? wb / (wa + wb) : .5);
+      return blend(q, m, (wa + wb) / all);
+    });
+    this.ink = ink.map((v, i) => { const [a, b] = side(i); return v + (ink[a] + ink[b] - 2 * v) * f / 2; });
     for (const p of this.drops) {
       p.vy += 1000 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
       if (p.vy > 0 && p.y > this.y(p.x)) { p.done = true; this.splash(p.x, 9 * p.r); }
@@ -68,10 +72,11 @@ const Pool = {
   },
   draw(c, alpha) {
     const n = this.N, W = view.cw, H = view.ch, key = Look.of('pool'), g = c.createLinearGradient(0, 0, W, 0);
-    for (let i = 0; i < n; i += 2) g.addColorStop(i / (n - 1), 'rgb(' + Look.tide(fromPaint(this.mix[i]), i / n, key).map(Math.round).join() + ')');
+    for (let i = 0; i < n; i += 2) g.addColorStop(i / (n - 1), 'rgba(' + Look.tide(fromPaint(this.mix[i]).map(v => lerp(225, v, Math.min(1, this.ink[i] * 3))), i / n, key).map(Math.round).join() + ',' + (.1 + .84 * Math.min(1, this.ink[i] * 1.6)).toFixed(3) + ')');      // klar, bis Farbe hineinkommt
     const top = off => { for (let i = 0; i < n; i++) { const x = i / (n - 1) * W, y = H - this.level - this.h[i] - Math.sin(Flows.time * 1.6 + i * .33) * 1.6 + off; if (i) c.lineTo(x, y); else c.moveTo(x, y); } };
     c.save(); c.globalAlpha = alpha; c.lineJoin = 'round';
     c.beginPath(); top(0); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fillStyle = g; c.fill();
+    if (this.level < .5) { c.restore(); return; }
     if (this.clouds.length) {                             // Wolken aus frischer Farbe, vom Becken begrenzt
       c.save(); c.clip();
       for (const p of this.clouds) {
@@ -84,7 +89,7 @@ const Pool = {
     Look.inPool(c, key);
     c.beginPath(); top(0); c.lineTo(W, H); c.lineTo(0, H); c.closePath();
     const deep = c.createLinearGradient(0, H - this.level, 0, H);
-    deep.addColorStop(0, 'rgba(20,6,50,0)'); deep.addColorStop(1, 'rgba(20,6,50,.55)'); c.fillStyle = deep; c.fill();
+    deep.addColorStop(0, 'rgba(20,6,50,0)'); deep.addColorStop(1, 'rgba(20,6,50,' + (.08 + .47 * this.ink.reduce((a, b) => a + b, 0) / n).toFixed(3) + ')'); c.fillStyle = deep; c.fill();
     c.beginPath(); top(1.5); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3; c.stroke();
     for (const p of this.drops) { c.fillStyle = ink(p.c); c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); }
     c.restore();

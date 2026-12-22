@@ -71,39 +71,34 @@ test('Strahlen außerhalb des Menüs versiegen und kommen in anderen Farben wied
     if (!tank.stream && was) empty++;
     if (tank.stream && !was) full++;
     was = !!tank.stream; colors.add(tank.c);
-    assert.ok(Flows.tanks.every(t => t.level >= 0 && t.level <= 1)); assert.ok(Pool.level > 10 && Pool.level < 812 * .2);
+    assert.ok(Flows.tanks.every(t => t.level >= 0 && t.level <= 1)); assert.ok(Pool.level >= 0 && Pool.level < 812 * .2);
   }
   assert.ok(empty >= 2 && full >= 2 && colors.size >= 3, [empty, full, colors.size].join());
 });
 
-for (const [width, height] of [[375, 760], [1280, 800], [812, 375]]) test('Menügläser bei ' + width + '×' + height + ': kippen, laufen über, zerspringen, werden neu gefüllt', () => {
-  const g = start({ width, height }), { Menu, Acts, Pool, BRIM, volume } = g.T; g.stop();
+for (const [width, height] of [[375, 760], [1280, 800], [812, 375]]) test('Startmenü bei ' + width + '×' + height + ': keine Gläser, Becken beginnt klar, mischt sich, Pegel steigt', () => {
+  const g = start({ width, height }), { Menu, Acts, Pool, Screens } = g.T; g.stop();
   for (const id of ['tCoinBox', 'bSettings', 'bGift']) g.el(id).getBoundingClientRect = () => ({ left: 0, right: 40, top: 5, bottom: 50, width: 40, height: 45 });
-  Menu.layout();
-  let low = 9, high = 0, tilt = 0, gone = 0, spill = 0, wet = 0, rain = 0, back = 0, sum = 0, seen = new Set();
-  for (let i = 0; i < 60 * 240; i++) {
+  Menu.layout(); assert.equal(Screens.now, 'menu'); assert.equal(Menu.glasses.length, 0, 'keine Gläser im Menü');
+  assert.equal(Pool.level, 0); assert.ok(Pool.ink.every(v => v === 0), 'am Anfang klar');
+  let wet = 0, rain = 0, back = 0, sum = 0, last = 0, rise = 0;
+  for (let i = 0; i < 60 * 150; i++) {
     g.T.advance(1 / 60);
-    for (const x of Menu.glasses) {
-      if (x.off) continue;
-      const v = volume(x);
-      assert.ok(v > -1e-9 && v <= BRIM + 1e-6, 'Volumen ' + v); assert.ok(x.layers.every(l => l.v >= 0));
-      assert.ok(Number.isFinite(x.x + x.y + x.th + x.phi));
-      low = Math.min(low, v); high = Math.max(high, v); tilt = Math.max(tilt, Math.abs(x.th)); if (x.gone) gone++; if (x.act.spill) spill++;
-      x.layers.forEach(l => seen.add(l.c));
-    }
-    assert.ok(Menu.glasses.filter(x => !x.off && x.act.big).length <= 1, 'nur ein Ereignis gleichzeitig');
     if (Acts.rain.some(q => q.films)) wet++;
     assert.ok(Pool.drops.length <= 90 && Pool.clouds.length <= 44 && Acts.rain.length <= Acts.most && Acts.back.length <= Acts.mostBack);
     rain = Math.max(rain, Acts.rain.length); back = Math.max(back, Acts.back.length); sum += Acts.rain.length;
     assert.ok(Acts.back.every(q => q.far && (q.films || []).every(m => !m.kid || m.kid.far)));
-    assert.ok(Acts.streams.length + Acts.front.length < 30 && Acts.shards.length < 60);
-    assert.ok(Pool.level > 10 && Pool.level <= height * .19 + 1 && Pool.mix.every(c => c.every(q => q > -1e-9 && q < 1 + 1e-9)) && Pool.h.every(Number.isFinite));
+    assert.ok(Acts.streams.length + Acts.front.length === 0 && Acts.shards.length === 0);
+    assert.ok(Pool.level >= 0 && Pool.level <= height * .19 + 1 && Pool.mix.every(c => c.every(q => q > -1e-9 && q < 1 + 1e-9)) && Pool.ink.every(v => v >= 0 && v <= 1) && Pool.h.every(Number.isFinite));
+    if (i % 600 === 599) { if (Pool.level > last + .5) rise++; last = Pool.level; }
   }
-  assert.ok(rain === Acts.most && back === Acts.mostBack && sum / (60 * 240) > 2.5, 'mehrere Strahlen zugleich: ' + [rain, back, sum / 14400]);
-  assert.ok(wet > 600, 'Farbe läuft über die Taste: ' + wet);
-  const n = Acts.counts; assert.ok(n.tip >= 2 && n.over >= 1 && n.break >= 1, JSON.stringify(n));
-  assert.ok(low === 0 && high > 4.5 && tilt > 1.3 && gone && spill && seen.size >= 8);
+  assert.ok(rain === Acts.most && back === Acts.mostBack && sum / (60 * 150) > 2, 'mehrere Strahlen zugleich: ' + [rain, back, sum / 9000]);
+  assert.ok(wet > 300, 'Farbe läuft über die Taste: ' + wet);
+  assert.ok(rise >= 4 && Pool.level > height * .19 * .8, 'Pegel steigt: ' + [rise, Pool.level]);
+  const ink = Pool.ink.reduce((x, y) => x + y, 0) / Pool.N, hues = new Set(Pool.mix.map(c => c.map(v => Math.round(v * 4)).join()));
+  assert.ok(ink > .3 && hues.size >= 3, 'gefärbt und gemischt: ' + [ink, hues.size]);
   g.window.innerWidth = 700; g.window.innerHeight = 500; g.T.layout(true); Menu.layout(); for (let i = 0; i < 300; i++) g.T.advance(1 / 60);
+  assert.ok(Pool.level <= 500 * .19 + 1, 'kleineres Fenster, Becken passt');
 });
 
 test('Weniger Bewegung und Effekte aus halten den Farbkreislauf an', () => {
@@ -122,7 +117,7 @@ test('Farben mischen sich wie beim Malen', () => {
 });
 
 test('Dickere Strahlen wühlen das Becken stärker auf', () => {
-  const height = w => { const g = start(), { Pool, Acts, advance } = g.T; g.stop(); Pool.fit(); Acts.one = Acts.drizzle = () => {}; Pool.h.fill(0); Pool.v.fill(0); Acts.run(Acts.front, 180, 300, w, 1); let top = 0; for (let i = 0; i < 180; i++) { advance(1 / 60); top = Math.max(top, ...Pool.h.map(Math.abs)); } return top; };
+  const height = w => { const g = start(), { Pool, Acts, advance } = g.T; g.stop(); Pool.fit(); Pool.level = Pool.want = Pool.high * .7; Acts.one = Acts.drizzle = () => {}; Pool.h.fill(0); Pool.v.fill(0); Acts.run(Acts.front, 180, 300, w, 1); let top = 0; for (let i = 0; i < 180; i++) { advance(1 / 60); top = Math.max(top, ...Pool.h.map(Math.abs)); } return top; };
   const thin = height(5), thick = height(24); assert.ok(thin > 1 && thick > thin * 1.5 && thick > 10, thin + ' ' + thick);
 });
 

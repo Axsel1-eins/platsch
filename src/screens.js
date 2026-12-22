@@ -98,7 +98,7 @@ const Ask = {
   }
 };
 
-/* Startmenü: echte Gläser aus derselben Physik. Was mit ihnen passiert, steht in scene.js. */
+/* Startmenü: Strahlen von oben über die Knöpfe ins Becken. Was mit ihnen passiert, steht in scene.js. */
 const Menu = {
   glasses: [], s: 1, wait: 1, fk: 1, col: null,                  // fk: Größe der Trichter, col: Platz der Knöpfe
   show() {
@@ -106,12 +106,10 @@ const Menu = {
     $('tPlay').textContent = d.current.level === 1 && !run ? 'Spielen' : 'Weiterspielen';
     $('tPlaySub').textContent = 'Level ' + d.current.level.toLocaleString('de-DE');
     $('tMixSub').textContent = 'Frei mischen';
-    if (!this.glasses.length) this.glasses = [[0, 0, 7], [2, 3, 3], [1, 8, 8, 1], [5, 9], [6, 6, 2, 2], [4, 0, 4]].map(newGlass);
     this.layout();
   },
   layout() {
     const rect = e => e.getBoundingClientRect(), all = this.glasses, wide = view.cw >= 700;
-    if (!all.length) return;
     $('sMenu').classList.toggle('wide', wide);
     const spots = [];
     if (wide) {                                           // links und rechts neben den Knöpfen
@@ -144,7 +142,7 @@ const Menu = {
     for (const g of this.glasses) if (!g.gone) stepLiquid(g);
     if (!alive) return;
     this.wait -= DT;
-    if (this.wait <= 0) { this.wait = rand(.7, 1.8); this.jolt(this.glasses[Math.floor(Math.random() * this.glasses.length)], rand(1.5, 4)); }
+    if (this.wait <= 0 && this.glasses.length) { this.wait = rand(.7, 1.8); this.jolt(this.glasses[Math.floor(Math.random() * this.glasses.length)], rand(1.5, 4)); }
   },
   draw(c, a) {
     const px = () => c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0), own = () => { const m = view.dpr * this.s; c.setTransform(m, 0, 0, m, 0, 0); };
