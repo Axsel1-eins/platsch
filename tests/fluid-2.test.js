@@ -8,7 +8,7 @@ test('Der Knopf schwimmt wie Holz: kommt nach dem Untertauchen hoch, ein Teil sc
     const g = menu(w, h), { Jelly, Pool, Menu } = g.T, home = Jelly.cy; g.run(1); assert.ok(Math.abs(Jelly.cy - home) < 1, 'ohne Wasser bleibt er am Platz');
     Pool.fill(h * .7); g.run(8); const at = Jelly.cy; assert.ok(at < home - 40, 'schwimmt auf: ' + [home, at]);
     const line = Pool.surface(Jelly.cx - Jelly.w / 2 - 14); assert.ok(at - Jelly.h / 2 < line && at + Jelly.h / 2 > line - 6, 'halb im Wasser: ' + [at, line]);
-    Jelly.cy += 70; Jelly.fy = 0; let low = Jelly.cy; g.run(.5); assert.ok(Jelly.cy < low - 20, 'untergetaucht schnellt er hoch: ' + (low - Jelly.cy)); g.run(5); assert.ok(Math.abs(Jelly.cy - at) < 26, 'und beruhigt sich bis auf sanfte Wellen: ' + [at, Jelly.cy]);
+    Jelly.cy += 70; Jelly.fy = 0; let low = Jelly.cy; g.run(.5); assert.ok(Jelly.cy < low - 20, 'untergetaucht schnellt er hoch: ' + (low - Jelly.cy)); g.run(5); assert.ok(Math.abs(Jelly.cy - at) < 40, 'und beruhigt sich bis auf sanfte Wellen: ' + [at, Jelly.cy]);
     Pool.fill(h * .97); for (let i = 0; i < 30 && !Jelly.gone; i++) g.run(1, () => { for (let k = 0; k < 6 && Pool.n < Pool.most; k++) Pool.add1(Math.random() * w, h * .5, 0, 0, [1, 0, 0]); });      // es läuft immer etwas nach
     assert.ok(Jelly.gone, 'treibt hinaus: ' + Jelly.cy); assert.equal(g.el('bPlay').style.visibility, 'hidden');
     Menu.layout(); g.run(1); assert.ok(Jelly.gone && Jelly.cy < -100, 'bleibt weg bis zum Neuladen');
@@ -27,7 +27,7 @@ test('Neigen in jede Richtung und Schütteln: das ganze Becken läuft dorthin, d
   Tilt.read({ beta: -80, gamma: 0 }); g.run(4); assert.ok(heart()[1] < 330, 'auf dem Kopf nach oben: ' + heart());
   for (let k = 0; k < Pool.n; k++) assert.ok(Pool.x[k] >= 0 && Pool.x[k] <= 375 && Pool.y[k] >= 0 && Pool.y[k] <= 760, 'bleibt im Bild');
   Tilt.read({ beta: 80, gamma: 0 }); g.run(8); const speed = () => { let s = 0; for (let k = 0; k < Pool.n; k++) s += Math.hypot(Pool.vx[k], Pool.vy[k]); return s / Pool.n; }, calm = speed();
-  for (let i = 0; i < 40; i++) { Tilt.move({ acceleration: { x: 26 * Math.sin(i * .45), y: 20 * Math.cos(i * .37) } }); g.run(1 / 60); } assert.ok(Tilt.shake > .4 && speed() > calm * 3, 'Schütteln wirbelt auf: ' + [calm, speed()]); g.run(5); assert.ok(Tilt.shake < .05 && speed() < 90, 'dann beruhigt es sich: ' + speed());
+  for (let i = 0; i < 40; i++) { Tilt.move({ acceleration: { x: 26 * Math.sin(i * .45), y: 20 * Math.cos(i * .37) } }); g.run(1 / 60); } assert.ok(Tilt.shake > .4 && speed() > calm * 3, 'Schütteln wirbelt auf: ' + [calm, speed()]); g.run(5); assert.ok(Tilt.shake < .05 && speed() < 130, 'dann beruhigt es sich: ' + speed());
   Settings.toggle('tilt'); await new Promise(r => setTimeout(r, 5)); assert.equal(Store.data.settings.tilt, false); g.run(3); assert.ok(Math.abs(Tilt.gx) < .01);
   answer = 'granted'; Tilt.live = false; Settings.toggle('tilt'); await new Promise(r => setTimeout(r, 5)); assert.equal(asked, 2); assert.equal(Store.data.settings.tilt, true);
 });

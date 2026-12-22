@@ -5,6 +5,9 @@
    mitgezogen. So entstehen lange, glatte Schlieren mit klaren Kanten,
    egal wie groß die Teilchen sind. Gemischt wird in Malfarben (rot, gelb,
    blau und ihr Höchstwert), erst zum Schluss wird daraus Licht.
+   Tanks mit mehreren Stoffen (kinds) haben ein zweites Bild: wie viel Farbe
+   im Wasser gelöst ist und wo es schäumt. Wasser lässt Licht durch, Öl ist
+   golden und wölbt sich, wo es an Wasser grenzt.
    Kann ein Gerät das nicht, zeichnet Tank.paint auf herkömmliche Weise.
    ===================================================================== */
 const Gpu = {
@@ -17,6 +20,9 @@ const Gpu = {
       float top = max(q.x, max(q.y, q.z)), m = min(q.y, q.z); vec3 l = vec3(q.x + q.y - m, q.y + m, 2. * (q.z - m)); float s = max(l.x, max(l.y, l.z)) / max(top, 1e-5); s = s > 0. ? s : 1.; return clamp(l / s + 1. - min(1., top + lo), 0., 1.);
     }
     vec3 lively(vec3 c, float k) { float lo = .8 * min(c.r, min(c.g, c.b)), hi = max(c.r, max(c.g, c.b)); return mix(c, clamp((c - lo) * .965 / max(.05, hi - lo), 0., 1.), k); }
+    float shine(vec3 n) {                                  // Fenster und Leuchte, die sich in einer gewölbten Haut spiegeln
+      vec3 r = vec3(2. * n.z * n.xy, 2. * n.z * n.z - 1.); float w1 = smoothstep(-.78, -.66, r.x) * smoothstep(-.3, -.42, r.x) * smoothstep(-.93, -.8, r.y) * smoothstep(.34, .1, r.y), w3 = smoothstep(-.86, -.74, r.y) * smoothstep(-.46, -.6, r.y) * smoothstep(.5, .2, abs(r.x)); return (.9 * w1 + .5 * w3 * (1. - w1)) * smoothstep(-.1, .15, r.z);
+    }
     vec3 wet(vec3 c, vec3 n, float k) {
       float l = dot(n, vec3(-.395, -.677, .621)), rim = 1. - n.z; vec3 deep = c * c * .5 + c * .13 + vec3(.012, 0., .035);
       vec3 o = l < .621 ? mix(deep, c, smoothstep(-.5, .621, l)) : c + (1. - c) * .2 * (l - .621) / .379;
@@ -28,15 +34,33 @@ const Gpu = {
   `,
   // Jedes Teilchen streut seine Farbe weich in die Umgebung: a = Farbe mal Gewicht, b = Gewicht, Anteil frischer Farbe, enger Kern für einzelne Tropfen (egg: verschieden groß und in Flugrichtung gestreckt)
   DOTS: `layout(location=0) in float ax; layout(location=1) in float ay; layout(location=2) in float ar; layout(location=3) in float ag; layout(location=4) in float ab; layout(location=5) in float at; layout(location=6) in float aa; layout(location=7) in float au; layout(location=8) in float av;
+    
+    #ifdef STUFF
+    layout(location=9) in float aw; layout(location=10) in float ao; out vec2 kind;
+    #endif
     uniform vec4 box; uniform vec3 dot3; out vec4 col; out float fresh; flat out vec4 egg;
     void main() { vec2 q = (vec2(ax, ay) - box.xy) / box.zw; gl_Position = vec4(q * 2. - 1., 0, 1); gl_PointSize = dot3.x; col = vec4(ar, ag, ab, at); fresh = clamp(1. - (dot3.y - aa) / .3, 0., 1.);
-      float v = length(vec2(au, av)), k = 1. + min(1.1, v / 420.), r = .62 + .75 * pow(fract(sin(float(gl_VertexID) * 12.9898) * 43758.5453), 2.); egg = vec4(v > 1. ? vec2(au, av) / v : vec2(0, 1), 1. / (r * k), sqrt(k) / r); }`,
+      float v = length(vec2(au, av)), k = 1. + min(1.1, v / 420.), r = .62 + .75 * pow(fract(sin(float(gl_VertexID) * 12.9898) * 43758.5453), 2.); 
+      #ifdef STUFF
+      kind = vec2(aw, ao);
+      #endif
+      egg = vec4(v > 1. ? vec2(au, av) / v : vec2(0, 1), 1. / (r * k), sqrt(k) / r); }`,
   DOTF: `uniform vec3 dot3; in vec4 col; in float fresh; flat in vec4 egg; layout(location=0) out vec4 a; layout(location=1) out vec4 b;
-    void main() { vec2 q = gl_PointCoord * 2. - 1.; float d = dot(q, q); if (d > 1.) discard; float w = (1. - d) * (1. - d), u = dot(q, egg.xy) * egg.z, z = dot(q, vec2(-egg.y, egg.x)) * egg.w, e = max(0., 1. - (u * u + z * z) * dot3.z); float m = w * w; a = col * m; b = vec4(w, fresh * m, e * e, m); }`,
+    #ifdef STUFF
+    in vec2 kind; layout(location=2) out vec4 k;
+    #endif
+    void main() { vec2 q = gl_PointCoord * 2. - 1.; float d = dot(q, q); if (d > 1.) discard; float w = (1. - d) * (1. - d), u = dot(q, egg.xy) * egg.z, z = dot(q, vec2(-egg.y, egg.x)) * egg.w, e = max(0., 1. - (u * u + z * z) * dot3.z); float m = w * w; 
+      #ifdef STUFF
+      m *= 1. - kind.y; k = vec4(w * kind.y, kind.x * m, 0., 0.);                  // Öl: wie viel hier ist; Wasser: wie klar es ist
+      #endif
+      a = col * m; b = vec4(w, fresh * m, e * e, m); }`,
   // Strömung zieht die Farbe mit; geschärfte Abtastung (Catmull-Rom), begrenzt auf die Nachbarn, damit nichts überschwingt
-  FLOW: `uniform sampler2D D, V, A, B; uniform vec2 dim, texel; uniform vec4 box, grid; uniform float dt, melt, part; in vec2 uv; out vec4 o;
+  FLOW: `uniform sampler2D D, V, A, B; uniform vec2 dim, texel; uniform vec4 box, grid; uniform float dt, melt, part, soak; in vec2 uv; layout(location=0) out vec4 o;
+    #ifdef STUFF
+    uniform sampler2D E, K; layout(location=1) out vec4 o2;      // E: wie viel Farbe gelöst ist, Schaum
+    #endif
     vec2 vel(vec2 p) { return texture(V, (p - grid.xy) / grid.zw).xy; }
-    vec4 fine(vec2 u) {
+    vec4 fine(sampler2D D, vec2 u) {
       vec2 s = u / texel, c = floor(s - .5) + .5, f = s - c, w0 = f * (-.5 + f * (1. - .5 * f)), w1 = 1. + f * f * (-2.5 + 1.5 * f), w2 = f * (.5 + f * (2. - 1.5 * f)), w3 = f * f * (-.5 + .5 * f), w12 = w1 + w2, p0 = (c - 1.) * texel, p3 = (c + 2.) * texel, pm = (c + w2 / w12) * texel;
       vec4 r = texture(D, vec2(pm.x, p0.y)) * w12.x * w0.y + texture(D, vec2(p0.x, pm.y)) * w0.x * w12.y + texture(D, pm) * w12.x * w12.y + texture(D, vec2(p3.x, pm.y)) * w3.x * w12.y + texture(D, vec2(pm.x, p3.y)) * w12.x * w3.y;
       r /= w12.x * w0.y + w0.x * w12.y + w12.x * w12.y + w3.x * w12.y + w12.x * w3.y;
@@ -45,25 +69,53 @@ const Gpu = {
       return clamp(r, min(min(a, b), min(e, g)), max(max(a, b), max(e, g)));
     }
     void main() {
-      vec2 p = uv * dim, h = p - vel(p) * dt * .5, q = clamp((p - vel(h) * dt) / dim, texel * .5, 1. - texel * .5); vec4 d = fine(q);
+      vec2 p = uv * dim, h = p - vel(p) * dt * .5, q = clamp((p - vel(h) * dt) / dim, texel * .5, 1. - texel * .5); vec4 d = fine(D, q);
+      #ifdef STUFF
+      vec4 e2 = fine(E, q); if (d.w > .5 && e2.w > .5) {     // Farbe löst sich im Wasser: je dünner sie schon ist, desto schneller verschwimmt sie
+        vec2 k = texel * 1.5, i = vec2(k.x, 0), j = vec2(0, k.y); vec4 a1 = texture(D, q + i), a2 = texture(D, q - i), a3 = texture(D, q + j), a4 = texture(D, q - j); if (min(min(a1.w, a2.w), min(a3.w, a4.w)) > .99) { vec4 b1 = .25 * (texture(E, q + i) + texture(E, q - i) + texture(E, q + j) + texture(E, q - j)); float h = clamp(soak * (1.1 - b1.x) + melt, 0., .9); d = mix(d, .25 * (a1 + a2 + a3 + a4), h); e2 = mix(e2, b1, h); }
+      }
+      #else
       if (melt > 0. && d.w > .5) { vec2 k = texel * 1.6; vec4 e = .25 * (texture(D, q + vec2(k.x, 0)) + texture(D, q - vec2(k.x, 0)) + texture(D, q + vec2(0, k.y)) + texture(D, q - vec2(0, k.y))); if (min(min(texture(D, q + k * 1.5).w, texture(D, q - k * 1.5).w), min(texture(D, q + vec2(k.x, -k.y) * 1.5).w, texture(D, q + vec2(-k.x, k.y) * 1.5).w)) > .99) d = mix(d, e, melt); }
+      #endif
       if (part > 0. && d.w > .99) {                        // wie Öl und Wasser: Fein vermischt es sich, aber breite, blass gewordene Schlieren werden wieder kräftig. So wird das Becken nie einfarbig.
         vec2 k = 3. / dim, g = 26. / dim, x = vec2(.7071, -.7071); vec4 n = vec4(0), m = vec4(0);
         n += texture(D, q + vec2(k.x, 0)) + texture(D, q - vec2(k.x, 0)) + texture(D, q + vec2(0, k.y)) + texture(D, q - vec2(0, k.y));
         m += texture(D, q + vec2(g.x, 0)) + texture(D, q - vec2(g.x, 0)) + texture(D, q + vec2(0, g.y)) + texture(D, q - vec2(0, g.y)) + texture(D, q + g * x.xx) + texture(D, q - g * x.xx) + texture(D, q + g * x.xy) + texture(D, q - g * x.xy);
-        if (n.w > 3.96 && m.w > 7.92) { vec3 e = n.xyz * .25 - m.xyz * .125; e -= (e.x + e.y + e.z) / 3.; float h = length(e); d.xyz = clamp(d.xyz + e * smoothstep(.004, .02, h) * (1. - smoothstep(.1, .22, h)) * part * dt, 0., 1.); }
+        if (n.w > 3.96 && m.w > 7.92) { vec3 e = n.xyz * .25 - m.xyz * .125; e -= (e.x + e.y + e.z) / 3.; float h = length(e); d.xyz = clamp(d.xyz + e * smoothstep(.004, .02, h) * (1. - smoothstep(.1, .22, h)) * part * dt
+          #ifdef STUFF
+          * e2.x * e2.x
+          #endif
+          , 0., 1.); }
       }
       vec2 c = (p - box.xy) / box.zw; vec4 b = texture(B, c), a = texture(A, c) / max(b.w, 1e-5); a.w += 1.; float have = step(1e-4, b.w);
       float good = step(.99, d.w), young = b.w > 1e-4 ? b.y / b.w : 0.;                    // d.w unter 1: hier war noch nie Farbe
       o = have > .5 ? mix(a, d, good * (1. - .55 * smoothstep(.12, .8, young))) : d * good;
+      #ifdef STUFF
+      vec4 k = texture(K, c); float all = texture(B, c).x, sat = have > .5 ? 1. - clamp(k.y / b.w, 0., 1.) : e2.x, v = length(vel(p)), wild = smoothstep(420., 1300., v) * smoothstep(4.6, 2.4, all);      // wo schnelles Wasser an Luft kommt, wird es weiß
+      good *= step(.99, e2.w); o2 = vec4(have > .5 ? mix(sat, e2.x, good * (1. - .55 * smoothstep(.12, .8, young))) : e2.x * good, min(1., e2.y * exp(-dt * 1.5) * good + wild * dt * 5.), 0., step(.5, o.w)); if (good < .5 && have > .5) o = a;
+      if (k.x > .72 * all) { o = vec4(0); o2 = vec4(0); }                                     // unter Öl ist keine Farbe
+      #endif
     }`,
   // glättet die Dichte: Aus ihr kommt die Rundung, sonst glitzert jedes Teilchen einzeln
   CALM: `uniform sampler2D B; uniform vec2 dim, way; uniform vec4 box; uniform float size, first; in vec2 uv; out vec4 o;
-    float at(vec2 p) {
-      p = abs(p); p = dim - abs(dim - p); vec2 k = 1. / box.zw; float w = texture(B, (p - box.xy) * k).x; if (first < .5) return w; float r = 2.2 * size;             // an der Wand gespiegelt, sonst wirkt das Wasser dort dünn
-      if (p.x < r) w += texture(B, (vec2(-p.x, p.y) - box.xy) * k).x; if (p.x > dim.x - r) w += texture(B, (vec2(2. * dim.x - p.x, p.y) - box.xy) * k).x; if (p.y < r) w += texture(B, (vec2(p.x, -p.y) - box.xy) * k).x; if (p.y > dim.y - r) w += texture(B, (vec2(p.x, 2. * dim.y - p.y) - box.xy) * k).x; return w;
+    #ifdef STUFF
+    #define VEC vec2
+    uniform sampler2D K; vec2 G(vec2 q) { return first < .5 ? texture(B, q).xy : vec2(texture(B, q).x, texture(K, q).x); }
+    #else
+    #define VEC float
+    float G(vec2 q) { return texture(B, q).x; }
+    #endif
+    VEC at(vec2 p) {
+      p = abs(p); p = dim - abs(dim - p); vec2 k = 1. / box.zw; VEC w = G((p - box.xy) * k); if (first < .5) return w; float r = 2.2 * size;             // an der Wand gespiegelt, sonst wirkt das Wasser dort dünn
+      if (p.x < r) w += G((vec2(-p.x, p.y) - box.xy) * k); if (p.x > dim.x - r) w += G((vec2(2. * dim.x - p.x, p.y) - box.xy) * k); if (p.y < r) w += G((vec2(p.x, -p.y) - box.xy) * k); if (p.y > dim.y - r) w += G((vec2(p.x, 2. * dim.y - p.y) - box.xy) * k); return w;
     }
-    void main() { vec2 p = box.xy + uv * box.zw; float s = at(p) * .268; for (int i = 1; i < 5; i++) { float k = float(i) * .5; s += (at(p + way * size * k) + at(p - way * size * k)) * .268 * exp(-k * k * .9); } o = vec4(s); }`,
+    void main() { vec2 p = box.xy + uv * box.zw; VEC s = at(p) * .268; for (int i = 1; i < 5; i++) { float k = float(i) * .5; s += (at(p + way * size * k) + at(p - way * size * k)) * .268 * exp(-k * k * .9); } 
+      #ifdef STUFF
+      o = vec4(s, 0., 1.);
+      #else
+      o = vec4(s);
+      #endif
+    }`,
   LOOK: `uniform sampler2D S, D, A, B; uniform vec2 dim, down; uniform vec4 box, core, base, amp; uniform vec3 deep; uniform float size, cut, vivid, soft; in vec2 uv; out vec4 o;
     vec4 B1(vec2 p) { return texture(B, (p - box.xy) / box.zw); }
     float gap(vec2 p) { vec2 q = abs(p - core.xy) - vec2(core.z, 0.); return length(max(q, 0.)) - core.w; }
@@ -82,19 +134,64 @@ const Gpu = {
       if (t < 1.) { vec2 g = vec2(high(p + vec2(e, 0)) - high(p - vec2(e, 0)), high(p + vec2(0, e)) - high(p - vec2(0, e))) / (2. * e); n = normalize(vec3(-g * size * 2.4 * (1. - t), sqrt(1. - (1. - t) * (1. - t)) + .05)); }
       c = mix(c, vec3(.06, .015, .17), deep.z * smoothstep(deep.x, deep.y, in1)); o = vec4(wet(c, n, 1.) * al, al);
     }`,
+  // Wasser, Öl und Farbe: durchsichtig, golden, deckend
+  WEB: `float web(vec2 p, float t) {                       // Lichtnetz, das die Wellen ins Wasser werfen
+      vec2 q = p * .017; float s = 0.; for (int i = 0; i < 3; i++) { q = mat2(.8, .6, -.6, .8) * q * 1.22 + vec2(t * .19, -t * .15); q += .6 * vec2(sin(q.y * 1.3 + t * .5), sin(q.x * 1.2 - t * .4)); s += abs(sin(q.x) + sin(q.y)); } return pow(clamp(1. - s * .3, 0., 1.), 2.6); }
+  `,
+  BODY: `uniform sampler2D S, D, E, A, B, K; uniform vec2 dim; uniform vec4 box; uniform float size, vivid, time; in vec2 uv; out vec4 o;
+    vec2 B1(vec2 p) { return texture(B, (p - box.xy) / box.zw).xz; }
+    vec2 F(vec2 p) { vec2 b = B1(p); float w = b.x, r = 2.2 * size;
+      if (p.x < r) w += B1(vec2(-p.x, p.y)).x; if (p.x > dim.x - r) w += B1(vec2(2. * dim.x - p.x, p.y)).x; if (p.y < r) w += B1(vec2(p.x, -p.y)).x; if (p.y > dim.y - r) w += B1(vec2(p.x, 2. * dim.y - p.y)).x; return vec2(w, b.y); }
+    float high(vec2 p) { vec2 q = (p - box.xy) / box.zw; float s = texture(S, q).x; return clamp(max((s - .7) / 2.8, (texture(B, q).z - .42) * 1.5 * (1. - smoothstep(.5, 1.5, s))), 0., 1.); }
+    float oily(vec2 p) { vec2 s = texture(S, (p - box.xy) / box.zw).xy; return s.y / max(s.x, 1e-3); }
+    float dense(vec2 p) { vec4 e = texture(E, p / dim); return e.w > .97 ? e.x : 0.; }
+    /* Farbe und Deckkraft an der Stelle p; z: 0 oben, 1 unten; full: wie sehr es deckende Farbe ist; glint: Glanz auf dem Öl */
+    vec4 stuff(vec2 p, float z, vec4 base, vec4 amp, out float full, out float glint) {
+      vec2 at = (p - box.xy) / box.zw; glint = 0.;
+      vec4 d = texture(D, p / dim), b = texture(B, at), a = texture(A, at) / max(b.w, 1e-5), x = texture(E, p / dim); float have = step(1e-4, b.w); bool ok = d.w > .97 && x.w > .97; float ink = ok ? x.x : have * (1. - clamp(texture(K, at).y / max(b.w, 1e-5), 0., 1.)); d = ok ? vec4(d.xyz, d.w - 1.) : a;
+      vec3 hue = lively(light(min(d / max(ink, .02), 1.)), vivid), sea = mix(vec3(.36, .68, .96), vec3(.07, .2, .5), z); float net = web(p, time) * (1. - .75 * z), clear = mix(.3, .58, z);
+      full = 1. - exp(-4.6 * ink); vec2 h = vec2(3.5, 0); vec2 gi = vec2(dense(p + h) - dense(p - h), dense(p + h.yx) - dense(p - h.yx)); float lit = clamp(dot(gi, vec2(.5, .86)) * 1.1, -.3, .3);      // Schleier haben eine helle und eine dunkle Seite
+      vec3 c = mix(sea * (.92 + .5 * net), hue * (1. + lit), full); float cover = mix(clear + .22 * net, 1., full);
+      if (base.w > 0.) { c = mix(c, base.xyz + amp.xyz * sin(p.x / dim.x * 9. + amp.w), base.w); cover = mix(cover, 1., base.w); }
+      // Öl
+      #ifdef WATERY
+      float oil = 0.;
+      #else
+      float phi = oily(p), fw = max(fwidth(phi), 1e-4), oil = clamp((phi - .5) / fw + .5, 0., 1.);
+      if (phi > .04 && phi < .999 || oil > 0.) {
+        float r = size * .7; vec2 g = vec2(oily(p + vec2(r, 0)) - oily(p - vec2(r, 0)), oily(p + vec2(0, r)) - oily(p - vec2(0, r))) / (2. * r); float k = clamp((phi - .5) / .46, 0., 1.), up = sqrt(1. - (1. - k) * (1. - k)); vec3 m = normalize(vec3(-g * size * 2.6 * (1. - k), up + .08));
+        vec3 gold = mix(vec3(1., .79, .2), vec3(.93, .55, .06), clamp(z * .6 + .25 * (1. - up), 0., 1.)); gold *= .62 + .38 * up + .16 * dot(m, vec3(-.395, -.677, .621)); gold += vec3(1., .72, .2) * .55 * (1. - up) * smoothstep(.1, .9, dot(m.xy, vec2(.5, .866))) + .1 * net * vec3(1., .9, .5);      // gebündeltes Licht auf der Rückseite
+        c = mix(c * (1. - .35 * smoothstep(.12, .5, phi) * (1. - oil)), gold, oil); cover = mix(max(cover, .5 * smoothstep(.2, .5, phi)), .84, oil); glint = shine(m) * oil * (1. - k) * 1.1; full *= 1. - oil;
+      }
+      #endif
+      float foam = ok ? smoothstep(.03, .7, x.y) * (1. - oil) : 0.; c = mix(c, vec3(.94, .98, 1.), foam * .8); cover = max(cover, foam * .85);
+      return vec4(c, cover);
+    }
+`,
+  STUFF: `uniform vec2 down; uniform vec4 base, amp; uniform vec3 deep; uniform float cut, soft;
+    void main() {
+      vec2 p = vec2(uv.x, 1. - uv.y) * dim, w = F(p), at = (p - box.xy) / box.zw; float s = texture(S, at).x, f = max((mix(w.x, s, soft) - cut) / 1.4, max((w.y - .42) * .9 * (1. - .7 * smoothstep(.6, 1.6, s)), (s - 1.15) * .8)), al = clamp(f / max(fwidth(f), 1e-5) + .5, 0., 1.); if (al <= 0.) { o = vec4(0); return; }
+      float z = smoothstep(deep.x, deep.y, dot(p - dim * .5, down)), t = high(p), e = size * .5, full, glint; vec3 n = vec3(0, 0, 1);
+      if (t < 1.) { vec2 g = vec2(high(p + vec2(e, 0)) - high(p - vec2(e, 0)), high(p + vec2(0, e)) - high(p - vec2(0, e))) / (2. * e); n = normalize(vec3(-g * size * 2.4 * (1. - t), sqrt(1. - (1. - t) * (1. - t)) + .05)); }
+      vec4 m = stuff(p, z, base, amp, full, glint); vec3 c = m.rgb; float cover = m.a; c = mix(c, vec3(.06, .015, .17), deep.z * z * max(full, base.w));
+      // Haut: deckende Farbe glänzt wie Lack, klares Wasser spiegelt am Rand
+      float rim = 1. - n.z, fres = (.04 + .8 * pow(rim, 2.6)) * smoothstep(.01, .2, rim), sh = shine(n); vec3 r = vec3(2. * n.z * n.xy, 0.), room = mix(vec3(.16, .16, .42), vec3(.9, .96, 1.), smoothstep(.4, -.9, r.y));
+      vec3 glass = mix(c * (.82 + .3 * dot(n, vec3(-.395, -.677, .621))), room, fres) + c * .5 * smoothstep(.2, .85, rim) * smoothstep(.25, .95, dot(n.xy, vec2(.5, .866))); glass = mix(glass, vec3(1), .85 * sh); float ga = clamp(max(cover, fres) + .85 * sh, 0., 1.);
+      float solid = max(full, base.w); vec3 q = mix(glass, wet(c, n, 1.), solid); float qa = mix(ga, 1., solid); q = mix(q, vec3(1., .98, .9), clamp(glint, 0., 1.)); qa = max(qa, glint); o = vec4(q * qa * al, qa * al);
+    }`,
   init() {
     if (this.ok !== null) return this.ok;
     this.ok = false;
     try {
       const old = this.cv, cv = this.cv = old || document.createElement('canvas'), gl = this.gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
       if (!gl || !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) return false;
-      if (!old) cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.ok = false; Room.lost(); }); if (!old) cv.addEventListener('webglcontextrestored', () => { this.gen++; this.ok = null; });         // so lange übernimmt die einfache Zeichnung, danach wird alles neu angelegt
-      const make = (v, f) => {
-        const p = gl.createProgram(); for (const [type, text] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const s = gl.createShader(type); gl.shaderSource(s, this.HEAD + text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
+      if (!old) cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.ok = false; }); if (!old) cv.addEventListener('webglcontextrestored', () => { this.gen++; this.ok = null; });         // so lange übernimmt die einfache Zeichnung, danach wird alles neu angelegt
+      const make = (v, f, more = '') => {
+        const p = gl.createProgram(); for (const [type, text] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const s = gl.createShader(type); gl.shaderSource(s, this.HEAD + more + text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
         gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
         const at = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i).name; at[u] = gl.getUniformLocation(p, u); } return { p, at };
       };
-      this.dots = make(this.DOTS, this.DOTF); this.flow = make(this.QUAD, this.FLOW); this.calm = make(this.QUAD, this.CALM); this.look = make(this.QUAD, this.LIGHT + this.LOOK); this.make = make;
+      this.dots = make(this.DOTS, this.DOTF); this.flow = make(this.QUAD, this.FLOW); this.calm = make(this.QUAD, this.CALM); this.look = make(this.QUAD, this.LIGHT + this.LOOK); this.make = make; const K = '#define STUFF\n'; this.dots2 = make(this.DOTS, this.DOTF, K); this.flow2 = make(this.QUAD, this.FLOW, K); this.calm2 = make(this.QUAD, this.CALM, K); this.look2 = make(this.QUAD, this.LIGHT + this.WEB + this.BODY + this.STUFF);
       this.none = gl.createVertexArray(); this.ok = gl.getError() === gl.NO_ERROR;
       const t = this.texture(8, 8), f = this.frame([t]); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) this.ok = false; gl.deleteFramebuffer(f); gl.deleteTexture(t);
     } catch (e) { this.ok = false; console.warn('Ohne Grafikkarte: ' + e.message); }
@@ -116,16 +213,16 @@ const Gpu = {
 class Dye {
   constructor(tank) { this.t = tank; this.key = ''; this.at = 0; }
   fit() {
-    const t = this.t, gl = Gpu.gl, key = [t.w, t.h, t.s, t.cap, t.W, t.H, t.sharp, Gpu.gen].join();
+    const t = this.t, gl = Gpu.gl, key = [t.w, t.h, t.s, t.cap, t.W, t.H, t.sharp, t.kinds, Gpu.gen].join(); const K = this.kinds = t.kinds;
     if (key === this.key) return; this.key = key; if (this.gen === Gpu.gen) this.free(); this.gen = Gpu.gen;
     this.M = t.s * 2.4; this.k = Math.min(1, 3.4 / t.s); this.CW = Math.ceil((t.w + 2 * this.M) * this.k); this.CH = Math.ceil((t.h + 2 * this.M) * this.k);
     this.FW = Math.ceil(t.w * t.sharp); this.FH = Math.ceil(t.h * t.sharp);
-    this.a = Gpu.texture(this.CW, this.CH); this.b = Gpu.texture(this.CW, this.CH); this.coat = Gpu.frame([this.a, this.b]); this.s = [0, 1].map(() => Gpu.texture(this.CW, this.CH, true)); this.fs = this.s.map(q => Gpu.frame([q])); this.v = Gpu.texture(t.W, t.H, true); this.vel = new Float32Array(t.W * t.H * 2);
-    this.d = [0, 1].map(() => Gpu.texture(this.FW, this.FH)); this.fd = this.d.map(q => { const f = Gpu.frame([q]); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return f; });
-    this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); this.buf = ['x', 'y', 'r', 'ye', 'b', 'top', 'age', 'vx', 'vy'].map((name, i) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, t.cap * 4, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 1, gl.FLOAT, false, 0, 0); return [name, b]; });
+    this.a = Gpu.texture(this.CW, this.CH); this.b = Gpu.texture(this.CW, this.CH); this.mixed = K ? Gpu.texture(this.CW, this.CH) : null; this.coat = Gpu.frame(K ? [this.a, this.b, this.mixed] : [this.a, this.b]); this.s = [0, 1].map(() => Gpu.texture(this.CW, this.CH, true)); this.fs = this.s.map(q => Gpu.frame([q])); this.v = Gpu.texture(t.W, t.H, true); this.vel = new Float32Array(t.W * t.H * 2);
+    this.d = [0, 1].map(() => Gpu.texture(this.FW, this.FH)); this.e = K ? [0, 1].map(() => Gpu.texture(this.FW, this.FH)) : []; this.fd = this.d.map((q, i) => { const f = Gpu.frame(K ? [q, this.e[i]] : [q]); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return f; });
+    this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); this.buf = ['x', 'y', 'r', 'ye', 'b', 'top', 'age', 'vx', 'vy', ...K ? ['wat', 'oil'] : []].map((name, i) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, t.cap * 4, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 1, gl.FLOAT, false, 0, 0); return [name, b]; });
     gl.bindVertexArray(null);
   }
-  free() { const gl = Gpu.gl; if (!this.d) return; for (const q of [this.a, this.b, this.v, ...this.s, ...this.d]) gl.deleteTexture(q); for (const q of [this.coat, ...this.fs, ...this.fd]) gl.deleteFramebuffer(q); for (const q of this.buf) gl.deleteBuffer(q[1]); gl.deleteVertexArray(this.vao); this.d = null; }
+  free() { const gl = Gpu.gl; if (!this.d) return; for (const q of [this.a, this.b, this.v, ...this.mixed ? [this.mixed] : [], ...this.s, ...this.d, ...this.e]) gl.deleteTexture(q); for (const q of [this.coat, ...this.fs, ...this.fd]) gl.deleteFramebuffer(q); for (const q of this.buf) gl.deleteBuffer(q[1]); gl.deleteVertexArray(this.vao); this.d = null; }
   clear() { if (!this.d) return; const gl = Gpu.gl; for (const f of this.fd) { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } }
   stream() {                                              // Geschwindigkeit je Zelle, über den Rand des Wassers hinaus fortgesetzt
     const { W, H, u, v, wu, wv } = this.t, o = this.vel, N = W * H, ok = this.ok && this.ok.length === N ? this.ok : (this.ok = new Uint8Array(N)); ok.fill(0);
@@ -142,13 +239,13 @@ class Dye {
       this.at = t.time; t.fresh = false; gl.bindVertexArray(this.vao);
       for (const [k, b] of this.buf) { gl.bindBuffer(gl.ARRAY_BUFFER, b); if (n) gl.bufferSubData(gl.ARRAY_BUFFER, 0, t[k], 0, n); }
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.coat); gl.viewport(0, 0, this.CW, this.CH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-      Gpu.use(Gpu.dots, { box: [t.X + box[0], t.Y + box[1], box[2], box[3]], dot3: [4.4 * t.s * this.k, t.time, 4.84] }); if (n) gl.drawArrays(gl.POINTS, 0, n);
+      const K = this.kinds; Gpu.use(K ? Gpu.dots2 : Gpu.dots, { box: [t.X + box[0], t.Y + box[1], box[2], box[3]], dot3: [4.4 * t.s * this.k, t.time, 4.84] }); if (n) gl.drawArrays(gl.POINTS, 0, n);
       gl.disable(gl.BLEND); gl.bindVertexArray(Gpu.none); this.stream();
-      for (const i of [0, 1]) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.fs[i]); Gpu.use(Gpu.calm, { B: i ? this.s[0] : this.b, dim, box, way: i ? [0, 1] : [1, 0], size: t.s, first: 1 - i }); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+      for (const i of [0, 1]) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.fs[i]); Gpu.use(K ? Gpu.calm2 : Gpu.calm, { B: i ? this.s[0] : this.b, K: this.mixed, dim, box, way: i ? [0, 1] : [1, 0], size: t.s, first: 1 - i }); gl.drawArrays(gl.TRIANGLES, 0, 3); }
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.v); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, t.W, t.H, gl.RG, gl.FLOAT, this.vel);
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.fd[1]); gl.viewport(0, 0, this.FW, this.FH);
-      Gpu.use(Gpu.flow, { D: this.d[0], V: this.v, A: this.a, B: this.b, dim, texel: [1 / this.FW, 1 / this.FH], box, grid: [t.gx0 - t.X, t.gy0 - t.Y, t.W * t.C, t.H * t.C], dt, melt: clamp(t.melt || 0, 0, .8), part: t.part }); gl.drawArrays(gl.TRIANGLES, 0, 3);
-      this.d.reverse(); this.fd.reverse();
+      Gpu.use(K ? Gpu.flow2 : Gpu.flow, { E: this.e[0], K: this.mixed, soak: .1, D: this.d[0], V: this.v, A: this.a, B: this.b, dim, texel: [1 / this.FW, 1 / this.FH], box, grid: [t.gx0 - t.X, t.gy0 - t.Y, t.W * t.C, t.H * t.C], dt, melt: clamp(t.melt || 0, 0, .8), part: t.part }); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      this.d.reverse(); this.e.reverse(); this.fd.reverse();
     }
   }
   /* c: Zeichenfläche in Bildpunkten. look: shade 0–1 Tiefe, gx und gy Richtung nach unten, base Grundfarbe eines Skins */
@@ -158,7 +255,7 @@ class Dye {
     if (Gpu.cv.width < w || Gpu.cv.height < h) { Gpu.cv.width = Math.max(Gpu.cv.width, w); Gpu.cv.height = Math.max(Gpu.cv.height, h); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.bindVertexArray(Gpu.none);
     const base = look.base || [0, 0, 0], amp = look.amp || [0, 0, 0, 0], r = t.core;
-    Gpu.use(Gpu.look, { S: this.s[1], soft: look.soft === undefined ? .55 : look.soft, D: this.d[0], A: this.a, B: this.b, dim, down: [ux, uy], box, core: r ? [r.x - t.X, r.y - t.Y, r.w, r.r] : [0, 0, 0, 0], base: [...base.map(v => v / 255), look.base ? look.tint || .62 : 0], amp: [amp[0] / 255, amp[1] / 255, amp[2] / 255, amp[3]], deep: [far - span, far, look.shade || 0], size: t.s, cut: look.cut || 1.9, vivid: look.base ? 0 : t.vivid }); gl.drawArrays(gl.TRIANGLES, 0, 3); Gpu.rim(0, 0, w, h);
+    Gpu.use(this.kinds ? Gpu.look2 : Gpu.look, { E: this.e[0], K: this.mixed, time: t.time, S: this.s[1], soft: look.soft === undefined ? .55 : look.soft, D: this.d[0], A: this.a, B: this.b, dim, down: [ux, uy], box, core: r ? [r.x - t.X, r.y - t.Y, r.w, r.r] : [0, 0, 0, 0], base: [...base.map(v => v / 255), look.base ? look.tint || .62 : 0], amp: [amp[0] / 255, amp[1] / 255, amp[2] / 255, amp[3]], deep: [far - span, far, look.shade || 0], size: t.s, cut: look.cut || 1.9, vivid: look.base ? 0 : t.vivid }); gl.drawArrays(gl.TRIANGLES, 0, 3); Gpu.rim(0, 0, w, h);
     t.copy = [Gpu.cv, 0, Gpu.cv.height - h, w, h]; c.save(); c.globalAlpha *= alpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(Gpu.cv, 0, Gpu.cv.height - h, w, h, t.X, t.Y, t.w, t.h); c.restore();
   }
 }

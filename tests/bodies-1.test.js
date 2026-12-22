@@ -14,7 +14,7 @@ test('Prüfstein: Ein Turm aus zehn Kisten steht still und zittert nicht', () =>
 });
 
 test('Die Eisenkugel am Seil wirft den Turm um, und das Seil hält', () => {
-  const g = bench(), { Rig: R } = g; R.load('turm'); g.run(1); const L = boxes(R), from = L.map(b => b.x), k = boxes(R, 'kugel')[0], rope = R.crew.joints.find(j => j.nodes); R.tool = 'body'; const at = (x, y) => ({ clientX: R.x + x, clientY: R.y + y });
+  const g = bench(1280, 800), { Rig: R } = g; R.load('turm'); g.run(1); const L = boxes(R), from = L.map(b => b.x), k = boxes(R, 'kugel')[0], rope = R.crew.joints.find(j => j.nodes); R.tool = 'body'; const at = (x, y) => ({ clientX: R.x + x, clientY: R.y + y });
   R.down(at(k.x, k.y)); assert.ok(R.grab, 'gepackt'); const x0 = k.x, y0 = k.y; for (let i = 0; i <= 30; i++) { R.move(at(Math.max(24, x0 - i * 5), y0 - i * 5)); g.run(.05); } R.up(); assert.equal(R.grab, null); let far = 0; g.run(4, () => { far = Math.max(far, Math.hypot(k.x - rope.p[0], k.y - rope.p[1])); });
   assert.ok(L.filter((b, i) => Math.abs(b.x - from[i]) > 15).length >= 3, 'umgeworfen'); assert.ok(far < rope.len * 1.12 + k.r * 1.2, 'das Seil dehnt sich kaum: ' + [far, rope.len]);
 });

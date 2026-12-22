@@ -1,6 +1,6 @@
 /* =====================================================================
    WELTEN  –  unendlich viele Level für Farbfluss, jedes etwas schwerer
-   Die Level 6 bis 500 sind vorgerechnet und liegen fertig in flows.js.
+   Die Level 3 bis 500 sind vorgerechnet und liegen fertig in flows.js.
    Der Baukasten dazu steht in tools/farbfluss.js: Er setzt gelöste Stücke
    zusammen, versperrt Abkürzungen, misst, wie schwer es wird, und spielt
    alles mit echter Flüssigkeit nach. Danach kommen die schwersten wieder,
@@ -11,11 +11,8 @@ const TINTS = { gelb: '#ffd21f', blau: '#1f6bff', rot: '#ff2d45', weiß: '#fffff
 /* pipes: x und Farbe. drinks: x, Oberkante y, gewünschte Mischung. walls: feste Balken. fans: x, y, Richtung, Reichweite. jumps: Trampoline.
    gates: Eingang und Ausgang eines Sternentors. fogs: Nebel, x, y, Radius. pulls: Magnete, x, y, Reichweite. soaks: Schwämme als Strecke. ink: Farbe zum Malen als Länge. three, two: bis zu dieser Länge gibt es drei oder zwei Sterne. way: eine Lösung */
 const HAND = [
-  { name: 'Erster Schluck', pipes: [[90, 'gelb']], drinks: [[247, 430, ['gelb']]], walls: [], ink: 620, say: 'Mal mit dem Finger eine Rampe. Der Klecks hat Durst auf Gelb.', way: [[[56, 226], [140, 290]]] },
-  { name: 'Um die Ecke', pipes: [[280, 'rot']], drinks: [[107, 450, ['rot']]], walls: [[120, 250, 200, 250], [120, 250, 120, 330]], ink: 720, say: 'Der Balken ist im Weg. Findest du einen Weg darum herum?', way: [[[314, 290], [210, 350]]] },
-  { name: 'Zwei werden eins', pipes: [[90, 'gelb'], [270, 'blau']], drinks: [[180, 460, ['gelb', 'blau']]], walls: [], ink: 760, say: 'Gelb und Blau ergeben Grün. Lass die beiden sich treffen.', way: [[[58, 200], [166, 290]], [[302, 200], [194, 290]]] },
-  { name: 'Der Umweg', pipes: [[60, 'blau'], [180, 'rot'], [300, 'gelb']], drinks: [[111, 460, ['blau']], [240, 470, ['rot', 'gelb']]], walls: [[170, 340, 170, 440]], ink: 820, say: 'Blau bleibt für sich. Rot und Gelb gehören zusammen.', way: [[[34, 330], [66, 372]], [[148, 210], [226, 290]], [[332, 210], [254, 290]]] },
-  { name: 'Alle haben Durst', pipes: [[50, 'rot'], [135, 'blau'], [225, 'blau'], [310, 'gelb']], drinks: [[92, 470, ['rot', 'blau']], [268, 470, ['blau', 'gelb']]], walls: [[180, 120, 180, 400]], ink: 900, say: 'Lila für links, Grün für rechts.', way: [[[20, 226], [79, 300]], [[165, 226], [105, 300]], [[195, 226], [255, 300]], [[340, 226], [281, 300]]] }
+  { name: 'Erster Schluck', pipes: [[90, 'gelb']], drinks: [[247, 430, ['gelb']]], walls: [], ink: 420, say: 'Mal mit dem Finger eine Rampe. Der Klecks hat Durst auf Gelb.', way: [[[56, 226], [140, 290]]] },
+  { name: 'Zwei werden eins', pipes: [[90, 'gelb'], [270, 'blau']], drinks: [[180, 460, ['gelb', 'blau']]], walls: [[180, 96, 180, 190]], ink: 480, say: 'Gelb und Blau ergeben Grün. Lass die beiden sich treffen.', way: [[[58, 200], [166, 290]], [[302, 200], [194, 290]]] }
 ];
 const BLENDS = { 'blau+gelb': 'Grün', 'gelb+rot': 'Orange', 'blau+rot': 'Lila', 'rot+weiß': 'Rosa', 'blau+weiß': 'Himmelblau', 'gelb+weiß': 'Vanille', 'blau+gelb+gelb': 'Limette', 'blau+blau+gelb': 'Tanne', 'gelb+gelb+rot': 'Mandarine', 'gelb+rot+rot': 'Koralle', 'blau+blau+rot': 'Veilchen', 'blau+rot+rot': 'Himbeere' };
 /* Was beim Mischen herauskommt: gesuchte Malfarbe, ihr Höchstwert und das Bild davon */
@@ -43,15 +40,15 @@ const Worlds = {
     return { name: one[q % one.length] + two[(q * 7 + (q / 77 | 0)) % two.length], hue: (w * 67 + 20) % 360, gifts: [REALMS[a].gift, REALMS[b].gift], say: '' };
   },
   get(n) {
-    if (n <= HAND.length) { const m = HAND[n - 1]; return m.three ? m : this.finish(m); }
+    if (n <= HAND.length) { const m = HAND[n - 1]; return m.three ? m : this.finish(m, .3); }
     let m = this.cache.get(n); if (m) return m;
     const L = rng(n * 97 + 3), far = n > this.LAST, base = far ? this.LAST - 249 + (L() * 250 | 0) : n;             // ganz weit oben kommen die schwersten wieder, gespiegelt und umgefärbt
-    m = this.unpack(FLOWS[base - 6]);
+    m = this.unpack(FLOWS[base - this.FIRST]);
     if (far) { const fine = parseInt(TURNS.substr((base - this.LAST + 249) * 3, 3), 16); let v = L() * 12 | 0; while (!(fine >> v & 1)) v = (v + 1) % 12; this.turn(m, v > 5, v % 6); }      // nicht jede Farbe mischt sich gleich gut, also nur Fassungen, die sicher gehen
     m.name = this.title(n); m.say = this.words(m, n); this.finish(m, this.push(n));
     if (this.cache.size > 30) this.cache.clear(); this.cache.set(n, m); return m;
   },
-  LAST: 500,
+  FIRST: HAND.length + 1, LAST: 500,
   /* Kurzschrift: jede Zahl zwei Zeichen, jede Farbe ein Buchstabe */
   KINDS: [['way', 4], ['walls', 4], ['fans', 4], ['jumps', 4], ['gates', 4], ['pulls', 3], ['fogs', 3], ['soaks', 4]],
   pack(m) {
@@ -70,11 +67,11 @@ const Worlds = {
   finish(m, hard = 0) {                                   // je höher das Level, desto genauer muss man für drei Sterne malen
     const len = m.way.reduce((a, w) => a + w.reduce((b, p, i) => i ? b + Math.hypot(p[0] - w[i - 1][0], p[1] - w[i - 1][1]) : 0, 0), 0);
     for (const k of this.GEAR) m[k] = m[k] || [];
-    m.three = Math.round(len * lerp(1.26, 1.07, hard) + 25); m.two = Math.round(len * lerp(1.7, 1.24, hard) + 50); m.ink = m.ink || Math.round(Math.max(lerp(480, 210, hard), len * lerp(2.3, 1.42, hard) + lerp(180, 70, hard))); return m;
+    m.three = Math.round(len * lerp(1.2, 1.05, hard) + 22); m.two = Math.round(len * lerp(1.5, 1.14, hard) + 38); m.ink = m.ink || Math.round(Math.max(m.two + 45, lerp(300, 150, hard), len * lerp(1.9, 1.25, hard) + lerp(140, 52, hard))); return m;
   },
   GEAR: ['walls', 'fans', 'jumps', 'gates', 'pulls', 'fogs', 'soaks'],
 
-  push(n) { return 1 - Math.exp(-Math.max(0, n - 5) / 45); },                                                     // wie knapp die Farbe zum Malen ist: wird immer weniger, nie sprunghaft
+  push(n) { return 1 - .45 * Math.exp(-Math.max(0, n - 3) / 30); },                                               // wie knapp die Farbe zum Malen ist: wird immer weniger, nie sprunghaft
   title(n) {
     const one = ['Wolken', 'Honig', 'Mond', 'Blitz', 'Zucker', 'Sumpf', 'Drachen', 'Funken', 'Seifen', 'Kometen', 'Murmel', 'Schaum', 'Kitzel'], two = ['rutsche', 'gasse', 'treppe', 'quelle', 'bucht', 'schlucht', 'kurve', 'brücke', 'mühle', 'pfütze', 'insel', 'schleuse', 'dusche', 'kanne', 'parade', 'wippe', 'schaukel'];
     return one[n * 5 % one.length] + two[(n * 7 + (n / 221 | 0)) % two.length];

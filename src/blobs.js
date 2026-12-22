@@ -44,7 +44,7 @@ class Blob extends Drop {
     for (const m of this.meals) m.t += dt * 3.2; if (this.meals.length) this.meals = this.meals.filter(m => m.t < 1);
     if (this.coming) { this.depth = Math.max(0, this.depth - dt * 1.5); this.tone(); if (!this.depth) { this.coming = false; D.sync(); } }
 
-    this.dip = (D.dip(this.x, this.y - R * .5) + D.dip(this.x, this.y) + D.dip(this.x, this.y + R * .6)) / 3; const wet = Math.min(1, this.dip), gx = 1000 * Tilt.gx + Tilt.px, gy = 1000 * Tilt.gy + Tilt.py;
+    this.dip = (D.dip(this.x, this.y - R * .5) + D.dip(this.x, this.y) + D.dip(this.x, this.y + R * .6)) / 3; const wet = Math.min(1, this.dip), gx = D.pull * Tilt.gx + Tilt.px, gy = D.pull * Tilt.gy + Tilt.py;
     if (wet > .35 && !this.wet) { if (Math.hypot(this.vx, this.vy) > 170 && this.depth < .5) { W.splash(this.x, Math.min(420, Math.abs(this.vy) * .7), R); W.spray(this.x, W.surface(this.x) - 3, this.dye, 4, 210); Sound.glug(clamp(.7 - this.r / 90, 0, 1)); this.ov -= 3; } this.wet = true; } else if (wet < .12) this.wet = false;
 
     if (this === D.grip) {
@@ -121,7 +121,7 @@ class Blob extends Drop {
 
 /* Eine Welt voller Kleckse. Die Maße gelten in ihren eigenen Einheiten. */
 class Flock {
-  constructor() { this.MOST = 3; this.nerve = 1.7; this.stride = 1e9; this.mood = 1; this.leap = 1; this.push = 1; this.exact = false; this.melts = 1; this.list = []; this.grip = null; this.splats = []; this.ring = null; this.octo = null; }
+  constructor() { this.MOST = 3; this.nerve = 1.7; this.stride = 1e9; this.mood = 1; this.leap = 1; this.pull = 1000; this.push = 1; this.exact = false; this.melts = 1; this.list = []; this.grip = null; this.splats = []; this.ring = null; this.octo = null; }
   // was eine Welt wissen muss: w, h, water (Tank), walls, touch, most (so groß wird der Riese), dazu für den Oktopus seat, jets, held
   get seat() { return null; }
   get jets() { return []; }
@@ -191,7 +191,7 @@ class Flock {
 
 /* Die Kleckse im Startmenü: Sie kommen aus den Strahlen und schwimmen im Becken. */
 const Blobs = new (class extends Flock {
-  constructor() { super(); this.next = 2.2; }
+  constructor() { super(); this.next = 2.2; this.pull = GRAVITY; this.leap = 1.35; }
   get w() { return view.cw; }
   get h() { return view.ch; }
   get water() { return Pool; }

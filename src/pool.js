@@ -6,15 +6,15 @@
    viel ist, läuft ab und kommt im Startmenü als Flut zurück.
    ===================================================================== */
 class Basin extends Tank {
-  constructor() { super(); Object.assign(this, { TICK: 1 / 60, START: .17, wait: 0, cw: 0, ch: 0, pace: -1, key: '', depot: [], wallAt: '', drag: .9, blend: .00004, vivid: .6, part: .07 }); }
+  constructor() { super(); Object.assign(this, { TICK: 1 / 60, START: .17, wait: 0, cw: 0, ch: 0, pace: -1, key: '', depot: [], wallAt: '', drag: .5, vmax: 1700, kinds: true, blend: .00004, vivid: .6, part: .12, SOAK: .0006 }); }
   get high() { return Screens.seen === 'menu' ? view.ch : view.ch * .17; }      // so hoch darf es stehen
 
   fit() {
-    if (this.cw === view.cw && this.ch === view.ch && this.pace === Pace.level) return;
-    this.cw = view.cw; this.ch = view.ch; this.pace = Pace.level; this.wallAt = '';
-    const all = view.cw * view.ch, most = clamp(4200 * Math.sqrt(all / 3e5), 3400, 6600) * [1, .62, .4][Pace.level], s = Math.sqrt(all / most / .95), was = this.area;
+    if (this.cw === view.cw && this.ch === view.ch && this.pace === Pace.grain) return;
+    this.cw = view.cw; this.ch = view.ch; this.pace = Pace.grain; this.wallAt = '';
+    const all = view.cw * view.ch, most = clamp(4200 * Math.sqrt(all / 3e5), 3400, 6600) * Pace.grain, s = Math.sqrt(all / most / .95), was = this.area;
     super.fit(0, 0, view.cw, view.ch, s, Math.floor(most), Math.min(1.5, Math.sqrt((Pace.level ? 5e5 : 1.1e6) / all)));
-    if (!was) { const c = [Paint.strong(), Paint.strong(), Paint.strong()].map(paintOf); this.depot = Array.from({ length: Math.floor(this.START * view.ch * view.cw / this.area) }, (_, i) => { const p = c[Math.random() * 3 | 0]; return [p[0], p[1], p[2], Math.max(...p)]; }); }
+    if (!was) { this.depot = Array.from({ length: Math.floor(this.START * view.ch * view.cw / this.area) }, () => [0, 0, 0, 0, 1]); }      // am Anfang ist es klares Wasser
     if (was && was < this.area) this.depot.length = Math.floor(this.depot.length * was / this.area);
   }
   wetAt(x, y) { return this.at(x, y) > .55; }
@@ -23,7 +23,7 @@ class Basin extends Tank {
     while (this.owed <= -this.area && this.n) { this.drop(Math.random() * this.n | 0); this.owed += this.area; }
   }
   hit(q, dt) {                                            // laufender Strahl: neue Teilchen mit seinem Schwung
-    const p = paintOf(q.c), w = q.wide, x = q.foot, y = this.surface(x), v = Math.min(360, q.speed(y));
+    const p = paintOf(q.c), w = q.wide, x = q.foot, y = this.surface(x), v = Math.min(620, q.speed(y) * .6);
     if (!q.wet) { q.wet = true; this.splash(x, Math.min(300, 60 + w * 14), 6 + w * .6); }
     q.due = Math.min(4, (q.due || 0) + Math.min(this.owed / this.area, w * 26 * Acts.size * dt * q.pulse / this.area));
     for (; q.due >= 1 && this.owed >= this.area; q.due--) { this.owed -= this.area; this.add1(x + rand(-.45, .45) * w, y - rand(2, 8), rand(-20, 20), v, p); }
@@ -31,6 +31,11 @@ class Basin extends Tank {
   }
   kick(x, y, r, force) {                                  // ein paar Tropfen springen hoch
     let left = 3; for (let k = 0; k < 40 && left; k++) { const i = Math.random() * this.n | 0; if (Math.abs(this.x[i] - x) < r * 2 && this.y[i] < y + 10) { this.vy[i] -= rand(.6, 1.2) * force * 1.6; this.vx[i] += rand(-.6, .6) * force; left--; } }
+  }
+  crown(x0, x1, v) {                                      // etwas Schweres fällt hinein: Links und rechts schießt eine Krone hoch
+    const k = clamp((Math.abs(v) - 160) / 900, 0, 1); if (!k || !this.n) return; const r = lerp(16, 46, k), deep = lerp(10, 34, k);
+    for (let i = 0; i < this.n; i++) { const x = this.x[i], s = x < x0 + 4 ? -1 : x > x1 - 4 ? 1 : 0, d = s < 0 ? x0 - x : x - x1; if (!s || d > r * 2.4) continue; const y = this.surface(x), q = (1 - Math.max(0, d) / (r * 2.4)) * (1 - (this.y[i] - y) / deep); if (this.y[i] < y + deep && q > 0) { const up = q * lerp(160, 760, k) * rand(.55, 1.15); this.vy[i] -= up; this.vx[i] += s * up * rand(.15, .55); } }
+    this.calm = 0; Sound.glug(.35 + .5 * k);
   }
   take(x, y, p, vx, vy) { if (Math.random() < .5 * Fluid.SIZE ** 2 / this.area) this.add1(x, y, vx * .7, vy * .7, p); else if (this.n) this.splash(x, Math.min(vy, 500) * .03, 6); }      // ein Teilchen der Strahlen taucht ein
   fill(level, colors = [0, 2, 4]) {                       // für Vorschauen und Tests: ruhiges Becken in senkrechten Streifen
@@ -50,7 +55,7 @@ class Basin extends Tank {
     while (this.wait >= this.TICK) {
       this.wait -= this.TICK; this.tide(menu);
       const m = Math.hypot(Tilt.px, Tilt.py) / 1000; this.whirl(Tilt.shake);
-      super.step(this.TICK, 1000 * Tilt.gx + Tilt.px, 1000 * Tilt.gy + Tilt.py, Math.min(.01, Tilt.shake * .008 + m * .001));
+      super.step(this.TICK, Tilt.ax, Tilt.ay, Math.min(.01, Tilt.shake * .008 + m * .001));
     }
   }
   whirl(k) {                                              // beim Schütteln entstehen überall Wirbel, sie falten die Farben ineinander
@@ -61,8 +66,8 @@ class Basin extends Tank {
   back() { const k = Math.floor(this.cap * .55); if (!Jelly.gone && this.depot.length + this.n > k) this.depot.length = Math.max(0, k - this.n); }      // wer aus einem Spiel zurückkommt, soll den Knopf noch erwischen
   tide(menu) {                                            // zu viel läuft unten ab und wird aufgehoben, im Startmenü kommt es wieder
     const k = Math.ceil(this.cap / 130);
-    if (this.n > this.most) for (let i = 0; i < k && this.n > this.most; i++) { let q = 0; for (let m = 0; m < 6; m++) { const j = Math.random() * this.n | 0; if (!m || this.y[j] > this.y[q]) q = j; } if (!menu) this.depot.push([this.r[q], this.ye[q], this.b[q], this.top[q]]); this.drop(q); this.calm = 0; }
-    else if (menu && this.depot.length) for (let i = 0; i < k && this.depot.length && this.n < this.most; i++) { const p = this.depot.pop(), j = this.add1(rand(4, view.cw - 4), view.ch - rand(2, this.s * 2), 0, -120, p); this.top[j] = p[3]; }
+    if (this.n > this.most) for (let i = 0; i < k && this.n > this.most; i++) { let q = 0; for (let m = 0; m < 6; m++) { const j = Math.random() * this.n | 0; if (!m || this.y[j] > this.y[q]) q = j; } if (!menu) this.depot.push([this.r[q], this.ye[q], this.b[q], this.top[q], this.wat[q]]); this.drop(q); this.calm = 0; }
+    else if (menu && this.depot.length) for (let i = 0; i < k && this.depot.length && this.n < this.most; i++) { const p = this.depot.pop(), j = this.add1(rand(4, view.cw - 4), view.ch - rand(2, this.s * 2), 0, -170, p); this.top[j] = p[3]; this.wat[j] = p[4]; }
   }
   draw(c, alpha) {
     if (!this.cap || !this.n && !this.box) return;

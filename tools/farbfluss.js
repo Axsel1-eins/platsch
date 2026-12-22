@@ -89,8 +89,8 @@ const Bau = {
   },
   /* Sucht Abkürzungen wie dieser Spieler und versperrt sie mit Balken, Nebel oder Schwämmen. Die Lösung bleibt frei */
   guard(m, n, R) {
-    const span = (a, b) => a + R() * (b - a), T = this.teams(m), w = this.of(n), most = Math.min(9, Math.round(this.push(n) * 6 + n / 400)), ways = m.way.map(v => [...v[0], ...v[1]]), solid = [...m.jumps, ...m.pulls.map(p => [p[0], p[1], p[0], p[1]]), ...m.fans.map(f => [f[0], f[1] - 26, f[0], f[1] + 26])], far = p => { let d = 1e9; for (const f of m.flow) for (let i = 0; i < f.length; i += 2) d = Math.min(d, Math.hypot(f[i][0] - p[0], f[i][1] - p[1])); return d; };
-    if ((n - 1) % this.SIZE === 0 && w < 8) return; let put = 0, dry = 0;
+    const span = (a, b) => a + R() * (b - a), T = this.teams(m), w = this.of(n), most = (n - 1) % this.SIZE === 0 && w < 8 ? 2 : Math.min(10, Math.round(this.push(n) * 8 + n / 250)), ways = m.way.map(v => [...v[0], ...v[1]]), solid = [...m.jumps, ...m.pulls.map(p => [p[0], p[1], p[0], p[1]]), ...m.fans.map(f => [f[0], f[1] - 26, f[0], f[1] + 26])], far = p => { let d = 1e9; for (const f of m.flow) for (let i = 0; i < f.length; i += 2) d = Math.min(d, Math.hypot(f[i][0] - p[0], f[i][1] - p[1])); return d; };
+    let put = 0, dry = 0;
     for (let t = 0; put < most && dry < T.length * 2 && t < 30; t++) {
       const g = T[t % T.length], q = this.guess(m, g, g.xs.length > 1 && R() < .5 ? g.xs : [g.xs[R() * g.xs.length | 0]], R, 60, true).first; if (!q) { dry++; continue; }
       const spots = q.paths.flat().filter(p => !p[2] && p[1] > 96 && p[1] < g.top - 36 && far(p) > 34); let done = false;
@@ -200,8 +200,8 @@ const Bau = {
   /* ---- Rezept: was in ein Level hineinkommt ---- */
   recipe(n, R) {
     const w = this.of(n), i = (n - 1) % this.SIZE, d = this.push(n), all = W.realm(w).gifts, first = i === 0 && w < 8, solid = ['fan', 'jump', 'gate', 'pull'], known = ['fan', 'jump', 'gate', 'white', 'fog', 'pull', 'soak'].slice(0, w), own = all.filter(q => solid.includes(q)), old = known.filter(q => solid.includes(q)), pick = a => a[R() * a.length | 0];
-    let many = n < 8 ? 1 + (R() < .7) : n < 15 ? 2 : R() < clamp((n - 8) / 26, .3, .96) ? 3 : 2; if (first) many = 2;
-    const sizes = Array(many).fill(1), most = Math.min(5, Math.max(many + 1, 2 + Math.round(3.6 * d))); for (let t = 0, more = Math.round(lerp(R() * .6, 1, d * R() ** .5) * (most - many)); t < more; t++) { const j = R() * many | 0; if (sizes[j] < (n > 25 && many < 3 ? 3 : 2)) sizes[j]++; }
+    let many = n < 4 ? 2 : R() < clamp(.6 + n / 25, .6, .97) ? 3 : 2; if (first) many = 2;
+    const sizes = Array(many).fill(1), most = Math.min(6, Math.max(many + 1, 2 + Math.round(4 * d))); for (let t = 0, more = Math.round(lerp(R() * .6, 1, d * R() ** .5) * (most - many)); t < more; t++) { const j = R() * many | 0; if (sizes[j] < (n > 25 && many < 3 ? 3 : 2)) sizes[j]++; }
     const gifts = []; if (own.length) for (const g of own) if (first || R() < .85) gifts.push(g); if (old.length && !first) for (let t = 0; t < 2; t++) if (R() < .2 + .4 * d) gifts.push(pick(old));
     return { sizes, gifts: gifts.slice(0, many + 1), white: all.includes('white') || known.includes('white') && R() < .25, fogs: all.includes('fog') ? 1 + (R() < .5) : known.includes('fog') && R() < .3 ? 1 : 0, soaks: all.includes('soak') ? 1 + (R() < .5) : known.includes('soak') && R() < .3 ? 1 : 0, walls: first ? 0 : Math.round(R() * 2) };
   },
@@ -252,7 +252,7 @@ const Bau = {
   },
   hits(a, b) { for (let j = 0; j < 44; j++) if (a.own[j] & b.halo[j] || b.own[j] & a.halo[j]) return true; return false; },
   /* So schwer soll ein Level sein. In jeder Welt geht es leicht los, das zehnte ist die Prüfung */
-  aim(n) { const i = (n - 1) % this.SIZE; return 10 + 12.5 * this.push(n) + 2.6 * Math.log2(1 + n / 60) + i * .2 + (i === 9 ? .8 : 0) - (i === 0 && this.of(n) < 8 ? 3 : 0); },
+  aim(n) { const i = (n - 1) % this.SIZE; return 19 + 9 * (1 - Math.exp(-(n - 3) / 32)) + .9 * Math.log2(1 + n / 60) + i * .2 + (i === 9 ? .8 : 0) - (i === 0 && this.of(n) < 8 ? 3 : 0); },
 
   /* Haben Oktopus und Wunschblasen Platz? */
   tidy() { const R = River, x = R.octo.home0, p = R.drinks.map(q => [q.x + q.wish.x, q.top + q.wish.y]); return R.drinks.every(q => Math.abs(q.x - x) > 25 + R.octo.r) && p.every(([x, y], i) => x > 19 && x < 341 && p.slice(i + 1).every(q => Math.hypot(q[0] - x, q[1] - y) > 39)); },
@@ -284,20 +284,20 @@ if (what === 'level' || what === 'probe') {
   }
 }
 if (what === 'nachspielen') {                              // mit SAAT=3 davor laufen die Tropfen etwas anders: Was nur manchmal gelingt, fällt auf
-  Touch.on = false; Coach.tick = () => {}; Screens.go('river'); Screens.reveal(); River.data.max = 1e6; const bad = []; for (let n = +arg[0]; n <= +arg[1]; n += +arg[2]) if (!Bau.proof(W.unpack(game.T.FLOWS[n - 6]), n)) bad.push(n); console.log(bad.join(' '));
+  Touch.on = false; Coach.tick = () => {}; Screens.go('river'); Screens.reveal(); River.data.max = 1e6; const bad = []; for (let n = +arg[0]; n <= +arg[1]; n += +arg[2]) if (!Bau.proof(W.unpack(game.T.FLOWS[n - W.FIRST]), n)) bad.push(n); console.log(bad.join(' '));
 }
 if (what === 'pruefen') {                                  // gibt aus einer Leveldatei nur die Zeilen aus, die auch mit diesem SAAT gelingen
   Touch.on = false; Coach.tick = () => {}; Screens.go('river'); Screens.reveal(); River.data.max = 1e6; for (const l of fs.readFileSync(arg[0], 'utf8').split('\n')) if (l) { const q = JSON.parse(l); if (q.ok && Bau.proof(q.m, q.n)) console.log(l); }
 }
 if (what === 'fern') {                                     // welche der zwölf Fassungen gehen? Davon lebt alles ab Level 501
   Touch.on = false; Coach.tick = () => {}; Screens.go('river'); Screens.reveal(); River.data.max = 1e6; const [from, to, step, file] = arg; fs.writeFileSync(file, '');
-  for (let n = +from; n <= +to; n += +step) { let mask = 0; for (let v = 0; v < 12; v++) if (Bau.proof(W.unpack(game.T.FLOWS[n - 6]), 9000, v)) mask |= 1 << v; fs.appendFileSync(file, n + ' ' + mask + '\n'); }
+  for (let n = +from; n <= +to; n += +step) { let mask = 0; for (let v = 0; v < 12; v++) if (Bau.proof(W.unpack(game.T.FLOWS[n - W.FIRST]), 9000, v)) mask |= 1 << v; fs.appendFileSync(file, n + ' ' + mask + '\n'); }
 }
 if (what === 'packen') {
   const best = {}; for (const f of fs.readdirSync(arg[0])) if (f.startsWith('level')) for (const l of fs.readFileSync(path.join(arg[0], f), 'utf8').split('\n')) if (l) { const q = JSON.parse(l), off = q => q.D < q.aim ? (q.aim - q.D) * 1.6 : q.D - q.aim; if (q.ok && (!best[q.n] || off(q) < off(best[q.n]))) best[q.n] = q; }
-  const miss = [], out = []; for (let n = 6; n <= W.LAST; n++) if (best[n]) out.push(W.pack(best[n].m)); else miss.push(n); if (miss.length) { console.log('es fehlen', miss.join(' ')); process.exit(1); }
+  const miss = [], out = []; for (let n = W.FIRST; n <= W.LAST; n++) if (best[n]) out.push(W.pack(best[n].m)); else miss.push(n); if (miss.length) { console.log('es fehlen', miss.join(' ')); process.exit(1); }
   const far = {}; for (const f of fs.readdirSync(arg[0])) if (f.startsWith('fern')) for (const l of fs.readFileSync(path.join(arg[0], f), 'utf8').split('\n')) if (l) { const [n, v] = l.split(' ').map(Number); far[n] = (n in far ? far[n] : 4095) & v; }
   const turns = Array.from({ length: 250 }, (_, i) => { const n = W.LAST - 249 + i; return ((far[n] || 1) + 4096).toString(16).slice(1); }).join('');
-  fs.writeFileSync(path.join(__dirname, '../src/flows.js'), `/* Die fertigen Level 6 bis ${W.LAST} für den Farbfluss, eine Zeile je Level. Gerechnet und mit echter Flüssigkeit nachgespielt von tools/farbfluss.js, gelesen von Worlds.unpack (worlds.js) */\nconst FLOWS = \`\n${out.join('\n')}\n\`.trim().split('\\n');\n/* Ab Level ${W.LAST + 1}: welche der zwölf Fassungen (gespiegelt, umgefärbt) der letzten 250 Level nachgespielt gelingen, je drei Zeichen */\nconst TURNS = '${turns}';\n`); console.log(out.length + ' Level, ' + (out.join('').length / 1024).toFixed(0) + ' KB');
+  fs.writeFileSync(path.join(__dirname, '../src/flows.js'), `/* Die fertigen Level ${W.FIRST} bis ${W.LAST} für den Farbfluss, eine Zeile je Level. Gerechnet und mit echter Flüssigkeit nachgespielt von tools/farbfluss.js, gelesen von Worlds.unpack (worlds.js) */\nconst FLOWS = \`\n${out.join('\n')}\n\`.trim().split('\\n');\n/* Ab Level ${W.LAST + 1}: welche der zwölf Fassungen (gespiegelt, umgefärbt) der letzten 250 Level nachgespielt gelingen, je drei Zeichen */\nconst TURNS = '${turns}';\n`); console.log(out.length + ' Level, ' + (out.join('').length / 1024).toFixed(0) + ' KB');
 }
 if (require.main === module) process.exit(0);

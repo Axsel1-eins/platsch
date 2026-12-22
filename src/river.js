@@ -130,7 +130,7 @@ const River = {
   drink(q, i) {
     if (q.got >= q.need) return;
     if (this.fits(q, i)) { q.got++; q.sip = .25; if (q.got % 26 === 0) { q.sv += 1.6; Sound.glug(q.got / q.need); } if (q.got >= q.need) { q.joy = 9; q.hop(300); q.sip = 0; Sound.cling(); } }
-    else { q.got = Math.max(0, q.got - .5); if (!q.yuck) { q.sv += 3; if (this.time - (q.said || -9) > 3) { q.said = this.time; Sound.bad(); this.octo.yuck(); } } q.yuck = .6; q.bad = [this.tank.r[i], this.tank.ye[i], this.tank.b[i]]; }
+    else { q.got = Math.max(0, q.got - 1); if (!q.yuck) { q.sv += 3; if (this.time - (q.said || -9) > 3) { q.said = this.time; Sound.bad(); this.octo.yuck(); } } q.yuck = .6; q.bad = [this.tank.r[i], this.tank.ye[i], this.tank.b[i]]; }
   },
   get spare() { const m = this.map, u = this.used, [a, b] = u <= m.three ? [0, m.three] : u <= m.two ? [m.three, m.two] : [m.two, m.ink]; return clamp((b - u) / (b - a || 1), 0, 1); },      // wie viel vom jetzigen Stern noch übrig ist
   get stars() { return this.used <= this.map.three ? 3 : this.used <= this.map.two ? 2 : 1; },

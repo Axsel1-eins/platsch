@@ -30,7 +30,7 @@ test('Farbfluss und Klecks: Tutorial nur ganz am Anfang, der nächste Schritt ko
 });
 
 test('Jedes Spiel hat ein Tutorial; Zeitrennen, Duell und Labor zeigen es einmal, die Einstellungen holen es zurück', () => {
-  const g = open(null), { Coach, Screens, Store, Modes, Game } = g.T; assert.deepEqual(Object.keys(Coach.lessons), ['sort', 'mix', 'blind', 'few', 'race', 'river', 'klecks', 'isle', 'rig', 'duel', 'mixer', 'build', 'edit']);
+  const g = open(null), { Coach, Screens, Store, Modes, Game } = g.T; assert.deepEqual(Object.keys(Coach.lessons), ['sort', 'mix', 'blind', 'few', 'race', 'river', 'klecks', 'isle', 'rig', 'yard', 'duel', 'mixer', 'build', 'edit']);
   for (const l of Object.values(Coach.lessons)) for (const s of l.steps) assert.ok(s.say.length > 10 && s.say.length < 135);
   g.go('duel'); g.run(.5); assert.match(g.say(), /gegen andere/); g.el('coNext').onclick(); g.run(.1); assert.equal(g.el('coNext').textContent, 'Los!'); g.el('coNext').onclick(); g.run(.2); assert.equal(g.say(), ''); assert.deepEqual(plain(Store.data.taught), ['duel']);
   g.go('modes'); g.run(.3); g.go('duel'); g.run(.5); assert.equal(g.say(), '', 'nur einmal'); g.el('bTeach').onclick(); g.run(.3); assert.match(g.say(), /gegen andere/);

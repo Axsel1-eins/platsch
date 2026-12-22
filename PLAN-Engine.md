@@ -9,16 +9,16 @@ Ziel: Wer die Engine sehen will, kommt mit einem Link direkt in ein Labor, in de
 - **Feste Körper** (`src/bodies.js`): Kisten, Steine, Bälle, Bretter und Boote fallen, kippen, stapeln sich und schwimmen. Dazu Gelenke und Seile.
 - **Farben mischen** wie Malfarben, gezeichnet auf der Grafikkarte (`src/dye.js`).
 - **Nasses Aussehen** (`src/wet.js`, `src/dye.js`): Strahlen, Tropfen und Becken haben Rundung, Schatten und Glanz. Berühren sich zwei Tropfen, fließen sie zusammen.
-- **3D-Ansicht im Labor** (`src/raum.js`): alles von allen Seiten, auch das Wasser. Gerechnet wird weiter in der Ebene.
+- **Wasser, Öl und Farbe**: Öl schwimmt auf dem Wasser und mischt sich nicht, Farbe löst sich nur im Wasser.
+- **Echtes 3D** (`src/sea.js`, `src/crew3.js`, `src/world3.js`, gezeichnet von `src/look3.js`): bis zu 24 000 Teilchen und 60 Körper im Raum, auf einem zweiten Kern gerechnet. Zu sehen auf dem 3D-Spielplatz mit fliegender Kamera, https://axsel1-eins.github.io/platsch/#3d .
 - **Weiche Körper**: der Knopf „Spielen“ (`src/jelly.js`) und die Kleckse (`src/blobs.js`).
 
 ## Was ihr fehlt
 
 - **Knopf und Kleckse** in den Spielen nutzen noch ihre eigene, ältere Rechnung und nicht die neuen Körper aus dem Labor.
-- **Keine Bewegung nach vorne oder hinten.** Das Becken ist im Bild tief, die Physik darin aber flach.
-- **Nur eine Sorte Flüssigkeit.** Honig, Öl oder Sand gehen nicht.
-- **Zwei Verfahren nebeneinander**, das macht jede Neuerung doppelt so aufwendig.
-- **Alles rechnet auf einem einzigen Kern.** Im Becken sind deshalb höchstens 6600 Teilchen.
+- **Weitere Stoffe.** Honig, Sand oder Eis gehen noch nicht.
+- **Mehrere Verfahren nebeneinander** (flach, auf Tasten und in 3D), das macht jede Neuerung aufwendiger.
+- **Das flache Becken rechnet auf einem einzigen Kern** und hat deshalb höchstens 6600 Teilchen. In 3D ist das schon gelöst.
 
 Gemessen am PC, je Rechenschritt (für 60 Bilder je Sekunde sind 16,7 ms Platz, samt Zeichnen):
 
@@ -47,15 +47,20 @@ Rund 60 % der Zeit kostet es, Teilchen auseinanderzuschieben (`apart`), rund 20 
 - Gelenke und Seile: Wasserrad, Wippe, Hängebrücke.
 - Prüfstein: Ein Turm aus zehn Kisten steht still und zittert nicht. Das prüft ein Test, auf Handy- und Computergröße.
 - Szenen dazu: Treibgut, Kistenturm, Wasserrad, Hängebrücke, Wippe.
-- Zusätzlich gebaut: das nasse Aussehen und die 3D-Ansicht (siehe oben).
+- Zusätzlich gebaut: das nasse Aussehen.
+
+### Vorgezogen: 3D-Spielplatz (sehr groß) – erledigt
+- Wasser, Öl, Farbe und Körper bewegen sich in alle Richtungen, die Kamera fliegt frei.
+- Gerechnet wird auf einem zweiten Kern, Bedienung und Bild warten also nie auf die Physik.
+- Am PC gemessen, je Rechenschritt in Ruhe: Hafen mit 24 000 Teilchen 10 ms, Dammbruch mit 19 000 Teilchen 9 ms, Öl und Wasser mit 23 000 Teilchen 7 ms.
 
 ### 3. Schneller (mittel)
 - Speicher besser ordnen (Zahlen oben).
-- Rechnen auf einem zweiten Kern, damit Bedienung und Zeichnen nie warten.
+- Auch das flache Becken auf einem zweiten Kern rechnen, damit Bedienung und Zeichnen nie warten.
 - Ein Stresstest-Regler zeigt, wie viele Teilchen das eigene Gerät schafft.
 
 ### 4. Mehr Stoffe (mittel, je Stoff ein eigener Schritt)
-- Honig (zäh), Öl (schwimmt auf Wasser), Sand (bildet Haufen), Schaum und Luftblasen.
+- Öl (schwimmt auf Wasser) ist erledigt. Offen: Honig (zäh), Sand (bildet Haufen), Luftblasen.
 - Wärme: Eis schmilzt, Wasser verdampft, Lava wird fest.
 
 ### 5. Engine zum Mitnehmen (mittel)
@@ -67,7 +72,7 @@ Rund 60 % der Zeit kostet es, Teilchen auseinanderzuschieben (`apart`), rund 20 
 - Ziel sind deutlich über 100 000 Teilchen. Braucht WebGPU, das nicht jeder Browser hat. Die jetzige Fassung bleibt als Ersatz.
 
 ## Bewusst nicht
-- Physik in echtem 3D: Wasser, das auch nach vorne und hinten fließt, wäre eine andere, viel größere Engine. Die 3D-Ansicht zeigt die flache Rechnung als Becken mit Tiefe.
+- Startmenü und Spiele in 3D: Der flache Blick ist dort schneller zu verstehen. Echtes 3D gibt es auf dem Spielplatz.
 - Weitere Spiele oder Level, bis die Vorführung steht.
 
 ## Umzug auf /platsch (erledigt am 22. Dezember 2026)

@@ -391,7 +391,6 @@ window.addEventListener('keydown', e => {
   else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
   else Screens.back();
 });
-canvas.addEventListener('wheel', e => { if (Screens.now === 'rig' && Rig.deep) { e.preventDefault(); Rig.zoom(Math.exp(-clamp(e.deltaY, -200, 200) * .0016)); } }, { passive: false });
 window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'klecks') Klecks.layout(); if (Screens.seen === 'isle') Isle.layout(); if (Screens.seen === 'rig') Rig.layout(); if (Screens.seen === 'levels') Overview.show(); });
 
 $('bPlay').onclick = e => { if (Jelly.moved && !(e && e.detail === 0)) Jelly.moved = false; else Menu.play(); };      // verschoben ist nicht gedrückt
@@ -470,8 +469,12 @@ $('bGiveUp').onclick = () => Game.giveUp();
 $('bHome').onclick = $('bWinHome').onclick = () => Screens.home();
 $('isBack').onclick = () => Screens.back(); $('isBook').onclick = () => { Sound.pick(); Isle.book(); }; $('bkDone').onclick = () => $('vBook').classList.remove('on');
 for (const k of ['pour', 'seed', 'draw', 'blob', 'wipe']) $('is-' + k).onclick = () => Isle.use(k);
-$('gaRig').onclick = () => Screens.go('rig'); $('rgBack').onclick = () => Screens.back(); $('rgPause').onclick = () => Rig.pause(); $('rgDeep').onclick = () => Rig.solid(); $('rgStep').onclick = () => Rig.once(); $('rgSlow').onclick = () => { Rig.slow = !Rig.slow; Sound.pick(); Rig.show(); };
-for (const k of ['pour', 'wall', 'body', 'stir', 'scene', 'view', 'turn', 'clear']) $('rg-' + k).onclick = () => Rig.use(k);
+$('gaYard').onclick = () => Screens.go('yard'); $('ydBack').onclick = () => Screens.back(); $('ydPause').onclick = () => { Yard.still = !Yard.still; Sound.pick(); Yard.show(); }; $('ydStep').onclick = () => Yard.once(); $('ydSlow').onclick = () => { Yard.slow = !Yard.slow; Sound.pick(); Yard.show(); };
+for (const k of ['hand', 'thing', 'pour', 'hose', 'rub', 'scene', 'cam', 'clear']) $('yd-' + k).onclick = () => Yard.use(k);
+{ const s = $('space'), hold = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } }; s.addEventListener('pointerdown', e => { e.preventDefault(); if (Screens.now !== 'yard' || Screens.timer) return; hold(s, e); Yard.down(e); }); s.addEventListener('pointermove', e => Yard.move(e)); for (const ev of ['pointerup', 'pointercancel']) s.addEventListener(ev, e => Yard.up(e)); s.addEventListener('contextmenu', e => e.preventDefault()); s.addEventListener('wheel', e => { e.preventDefault(); Yard.wheel(e); }, { passive: false });
+  const p = $('ydPad'); p.addEventListener('pointerdown', e => { e.preventDefault(); hold(p, e); Yard.pad(e, true); p.held = true; }); p.addEventListener('pointermove', e => { if (p.held) Yard.pad(e, true); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) p.addEventListener(ev, e => { p.held = false; Yard.pad(e, false); }); window.addEventListener('keydown', e => Yard.key(e, true)); window.addEventListener('keyup', e => Yard.key(e, false)); window.addEventListener('blur', () => Yard.keys.clear()); }
+$('gaRig').onclick = () => Screens.go('rig'); $('rgBack').onclick = () => Screens.back(); $('rgPause').onclick = () => Rig.pause(); $('rgDeep').onclick = () => Yard.visit(Rig.scene); $('rgStep').onclick = () => Rig.once(); $('rgSlow').onclick = () => { Rig.slow = !Rig.slow; Sound.pick(); Rig.show(); };
+for (const k of ['pour', 'wall', 'body', 'stir', 'scene', 'view', 'clear']) $('rg-' + k).onclick = () => Rig.use(k);
 $('klBack').onclick = () => Screens.back(); $('klTip').onclick = () => Klecks.tip(); $('klPow').onclick = () => Klecks.refill(); $('klShelf').onclick = () => { Sound.pick(); Klecks.shelf(); }; $('kcDone').onclick = () => $('vShelf').classList.remove('on');
 $('rvBack').onclick = () => Screens.back(); $('rvUndo').onclick = () => River.undo(); $('rvWipe').onclick = () => River.wipe(); $('rvNext').onclick = () => Finish.press('next'); $('rvAgain').onclick = () => Finish.press('again'); $('rvHome').onclick = () => Screens.back();
 $('rvTip').onclick = () => River.tip(); $('rvMap').onclick = () => { Sound.pick(); Atlas.show(River); }; $('rvPrev').onclick = () => Atlas.show(null, Atlas.page - 1); $('rvMore').onclick = () => Atlas.show(null, Atlas.page + 1); $('rvShut').onclick = () => $('vMap').classList.remove('on');
@@ -541,6 +544,7 @@ Levels.load();
 Sound.on = Store.data.sound;
 Look.apply();
 Game.load();
+if (Gpu.init()) Pace.test();
 Screens.init();
 Share.arrive();
 requestAnimationFrame(t => { last = t; frame(t); });

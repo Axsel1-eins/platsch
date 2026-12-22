@@ -30,6 +30,7 @@ const Jelly = {
       this.tank.core = core; this.tank.vivid = .6; this.tank.shape = (x, y, o) => Fluid.gap(core, x, y, o); this.tank.fit(-w / 2, -h / 2, w, h, s, Math.floor(w * h * .66 / (s * s * .95)), 2);
     }
   },
+  dip: 1,
   get sunk() { const r = this.r; return .6 * (Math.PI * r * r + 4 * this.hw * r + 4 * this.hh * (this.hw + r)); },      // so viel Wasser verdrängt er
   /* Er schwimmt immer auf dem Becken. In neun Spalten wird gerechnet, wie tief er im Wasser steckt: Daraus folgen Auftrieb und Kippen.
      Ist der ganze Bildschirm voll, treibt er oben hinaus und ist weg, bis jemand die Seite neu lädt. */
@@ -37,21 +38,23 @@ const Jelly = {
     if (this.gone) return;
     if (this.grip) { this.carry(dt); return; }
     if (!this.afloat) { if (Pool.level < 26) return; this.afloat = true; }                                   // bis Wasser da ist, wartet er an seinem Platz
-    const { w, h, hw, hh, r } = this, G = 760, gx = Tilt.gx + Tilt.px / 2600, gy = Tilt.gy + Tilt.py / 2600, down = Tilt.gy >= 0, cos = Math.cos(this.a), sin = Math.sin(this.a), ex = Math.abs(hw * cos) + Math.abs(hh * sin) + r, ey = Math.abs(hw * sin) + Math.abs(hh * cos) + r;
+    const { w, h, hw, hh, r } = this, G = GRAVITY, gx = Tilt.gx + Tilt.px / 2600, gy = Tilt.gy + Tilt.py / 2600, down = Tilt.gy >= 0, cos = Math.cos(this.a), sin = Math.sin(this.a), ex = Math.abs(hw * cos) + Math.abs(hh * sin) + r, ey = Math.abs(hw * sin) + Math.abs(hh * cos) + r;
     const side = k => { let sum = 0, n = 0; for (let i = 0; i < 6; i++) { const x = this.cx + k * (ex + 5 + i * 8); if (x > 3 && x < view.cw - 3) { sum += Pool.line(x, down); n++; } } return n > 1 ? sum / n : null; };
-    let L = side(-1), R = side(1); const mass = (Pool.n * Pool.area + this.sunk) / view.cw, mean = down ? view.ch - mass : mass; if (L === null) L = R; if (R === null) R = L; if (L === null) L = R = mean; if (Math.abs(Tilt.gy) > .8) { const u = down ? 46 : 30, d = 76 - u; L = clamp(L, mean - u, mean + d); R = clamp(R, mean - u, mean + d); }      // hohe Spritzer tragen nicht
+    let L = side(-1), R = side(1); const mass = (Pool.n * Pool.area + this.sunk * this.dip) / view.cw, mean = down ? view.ch - mass : mass; if (L === null) L = R; if (R === null) R = L; if (L === null) L = R = mean; if (Math.abs(Tilt.gy) > .8) { const u = down ? 46 : 30, d = 76 - u; L = clamp(L, mean - u, mean + d); R = clamp(R, mean - u, mean + d); }      // hohe Spritzer tragen nicht
     const near = Math.min(1, dt * 7); this.line = this.line > 9e3 ? (L + R) / 2 : this.line + ((L + R) / 2 - this.line) * near; this.lean += ((R - L) / (2 * ex + 50) - this.lean) * near;
     const lean = clamp(this.lean, -.6, .6), level = (Tilt.gy > .8 ? Math.min(mean, this.line) : this.line) - this.over; let sub = 0, turn = 0;
     for (let i = -4; i <= 4; i++) {
       const t = i / 4 * (w / 2 - h * .2), px = t * cos, py = t * sin, y = this.cy + py, k = clamp((down ? y + h / 2 - level - lean * px : level + lean * px - y + h / 2) / h, 0, 1.15) / .4; sub += k / 9;
       turn -= k * (px * gy - py * gx) / 9;                                                                   // Auftrieb wirkt gegen die Schwerkraft
     }
-    const tip = clamp((Math.abs(gx) - .45) / .3, 0, 1), fast = lerp(520, 110, tip);                            // liegt das Handy auf der Seite, gibt es keine waagrechte Wasserlinie: er fühlt rundum, wo Wasser ist, und drückt es nicht wie ein Kolben vor sich her
+    const tip = clamp((Math.abs(gx) - .45) / .3, 0, 1), fast = lerp(1500, 110, tip);                            // liegt das Handy auf der Seite, gibt es keine waagrechte Wasserlinie: er fühlt rundum, wo Wasser ist, und drückt es nicht wie ein Kolben vor sich her
     if (tip) { let n = 0, m = 0; for (let i = -2; i <= 2; i++) for (const k of i === 2 || i === -2 ? [-1, 0, 1] : [-1, 1]) { const px = this.cx + i / 2 * (hw + (k ? 0 : r + 9)) * cos - k * (hh + r + 9) * sin, py = this.cy + i / 2 * (hw + (k ? 0 : r + 9)) * sin + k * (hh + r + 9) * cos; if (px < 3 || px > view.cw - 3 || py < 3 || py > view.ch - 3) continue; n++; m += Math.min(1, Pool.at(px, py)); } this.feel = lerp(this.feel || 0, n ? m / n : 0, Math.min(1, near * 3)); const slow = Math.exp(-5 * tip * dt); this.fx *= slow; this.fy *= slow; sub = lerp(sub, this.feel * 2.8, tip); turn *= 1 - tip; this.va -= (this.a * 14 + this.va * 3) * tip * dt; }
+    if (sub < .02) this.air = true; else if (this.air && sub > .1) { this.air = false; if (down && this.fy > 160) { Pool.crown(this.cx - ex, this.cx + ex, this.fy); this.poke(this.cx, this.cy + h / 2, Math.min(330, this.fy * .4), w * .3); this.fy *= .8; } }      // Aufprall
+    this.dip += (clamp(sub * .667, 0, 1) - this.dip) * near;      // so tief liegt er wirklich drin, gemessen an sunk
     const wet = this.wet = Math.min(1, sub), q = this.flow, K = w * w / 10;
     this.fx += (G * gx * (1 - sub) + G * lean * wet * gy * .8 * (1 - tip)) * dt; this.fy += G * gy * (1 - sub) * dt; this.va += G * turn / K * dt;
-    this.fx += (q[0] - this.fx) * (wet * 2.6 + .15) * dt; this.fy += (clamp(q[1], -120, 120) - this.fy) * (wet * 3.6 + .15) * dt; this.va += (q[2] - this.va) * (wet * 2.2 + .6) * dt; if (!wet) this.va -= this.a * 9 * dt;      // die Strömung nimmt ihn mit
-    this.fx = clamp(this.fx, -fast, fast); this.fy = clamp(this.fy, -fast, fast + 100 * (1 - tip)); this.va = clamp(this.va, -2.6, 2.6);
+    this.fx += (q[0] - this.fx) * (wet * 2.8 + .15) * dt; this.fy += (clamp(q[1], -120, 120) - this.fy) * (wet * 7 + .15) * dt; this.va += (q[2] - this.va) * (wet * 5 + .6) * dt; if (!wet) this.va -= this.a * 9 * dt;      // die Strömung nimmt ihn mit
+    this.fy -= this.fy * Math.abs(this.fy) * wet * .0032 * dt; this.fx = clamp(this.fx, -fast, fast); this.fy = clamp(this.fy, -fast, fast); this.va = clamp(this.va, -2.6, 2.6);
     this.cx += this.fx * dt; this.cy += this.fy * dt; this.a += this.va * dt;
     if (Math.abs(this.a) > .34) { this.a = clamp(this.a, -.34, .34); this.va *= -.3; }
     const l = ex + 2, b = view.ch - ey - 2, bump = v => { if (Math.abs(v) > 90) { this.poke(this.cx + (v < 0 ? -w / 2 : w / 2), this.cy, Math.min(260, Math.abs(v)), 40); Sound.glug(.2); } };
@@ -79,7 +82,7 @@ const Jelly = {
     for (let i = 0; i < Pool.n; i++) { const dx = Pool.x[i] - b.x, dy = Pool.y[i] - b.y; if (dx > X || dx < -X || dy > X || dy < -X || Fluid.gap(b, Pool.x[i], Pool.y[i], o) > 34) continue; n++; u += Pool.vx[i]; v += Pool.vy[i]; z += dx * Pool.vy[i] - dy * Pool.vx[i]; zz += dx * dx + dy * dy; }
     const k = .3, e = n > 6 ? 1 : 0; q[0] += (e * u / Math.max(1, n) - q[0]) * k; q[1] += (e * v / Math.max(1, n) - q[1]) * k; q[2] += (e * clamp(z / zz, -2, 2) - q[2]) * k;
   },
-  load(area, x) { const m = area * Math.PI / (this.w * this.h * .4); this.fy += 760 * m * DT; this.va += 760 * m * (x - this.cx) / (this.w * this.w / 10) * DT; },      // ein Klecks sitzt darauf und drückt ihn auf seiner Seite hinunter
+  load(area, x) { const m = area * Math.PI / (this.w * this.h * .4); this.fy += GRAVITY * m * DT; this.va += GRAVITY * m * (x - this.cx) / (this.w * this.w / 10) * DT; },      // ein Klecks sitzt darauf und drückt ihn auf seiner Seite hinunter
   leave() {                                               // hinausgetrieben
     this.gone = true; this.held = false; this.cy = -this.h * 4; Object.assign(this.solid, { y: this.cy, vx: 0, vy: 0 }); $('bPlay').style.visibility = 'hidden'; $('title').style.translate = ''; $('title').style.opacity = '1';
     setTimeout(() => { if (Screens.seen === 'menu') toast('Weg ist er! Lade die Seite neu, dann taucht „Spielen“ wieder auf.'); }, 1600);
@@ -118,14 +121,14 @@ const Jelly = {
     if ((this.wait += dt) >= 1 / 60) {
       const t = this.tank, over = near && Math.abs(p.x - this.cx) < this.w / 2 && Math.abs(p.y - this.cy) < this.h / 2 && Touch.finger; this.wait = 0;
       t.finger = over ? { x: p.x - this.cx, y: p.y - this.cy, vx: p.vx, vy: p.vy, r: 24 } : null;
-      const gx = 800 * Tilt.gx + Tilt.px - clamp(this.ax, -1500, 1500) * .8, gy = 800 * Tilt.gy + Tilt.py - clamp(this.ay, -1500, 1500) * .8, cos = Math.cos(this.a), sin = Math.sin(this.a); this.drift();
+      const gx = GRAVITY * Tilt.gx + Tilt.px - clamp(this.ax, -3000, 3000) * .9, gy = GRAVITY * Tilt.gy + Tilt.py - clamp(this.ay, -3000, 3000) * .9, cos = Math.cos(this.a), sin = Math.sin(this.a); this.drift();
       t.step(1 / 60, gx * cos + gy * sin, gy * cos - gx * sin, .004 + Tilt.shake * .05 + (this.held ? .03 : 0));
     }
   },
   press(x, y) { this.held = true; this.moved = false; this.grip = null; this.from = x === undefined ? null : [x, y]; this.vy += 150; this.fy += 150; if (this.afloat) this.va += clamp(((Touch.x || this.cx) - this.cx) / this.w, -.5, .5) * 1.6; this.poke(Touch.x || this.cx, Touch.y || this.cy, 230, 34); Blobs.hop(330); },
   free() {
     if (this.held) { this.held = false; if (!this.grip) this.vy -= 120; }
-    if (this.grip) { this.grip = null; this.afloat = true; this.fx = clamp(this.fx, -520, 520); this.fy = clamp(this.fy, -520, 620); Sound.glug(.3); }      // mit dem Schwung der Hand
+    if (this.grip) { this.grip = null; this.afloat = true; this.fx = clamp(this.fx, -900, 900); this.fy = clamp(this.fy, -900, 900); Sound.glug(.3); }      // mit dem Schwung der Hand
   },
   top(x) {                                                // Oberkante an der Stelle x, für alles, was darauf sitzt
     let best = 1e9, y = -this.h / 2; for (let i = 0; i < this.N; i++) { const b = this.base[i], q = Math.abs(b[0] + this.cx - x); if (b[3] < -.2 && q < best) { best = q; y = b[1] - this.d[i]; } }

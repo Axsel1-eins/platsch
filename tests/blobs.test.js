@@ -18,7 +18,7 @@ test('Ein ferner Klecks ist klein und dunkel, springt später nach vorn und ist 
 });
 
 test('Ein Strahl färbt um: Gelb unter Blau wird grün', () => {
-  const g = menu(), { Acts, Jelly } = g.T, b = put(g, 187, Jelly.cy - Jelly.h / 2 - 20, 20, [0, 1, 0]); g.run(.5); assert.ok(b.c[0] > 200 && b.c[2] < 90, 'gelb: ' + b.c);
+  const g = menu(), { Acts, Jelly } = g.T, b = put(g, 187, Jelly.cy - Jelly.h / 2 - 20, 20, [0, 1, 0]); Jelly.solid.slip = false; g.run(.5); assert.ok(b.c[0] > 200 && b.c[2] < 90, 'gelb: ' + b.c);
   const q = Acts.run(Acts.rain, b.x, -14, 11, '#0066ff'); q.left = 99; let green = false; for (let i = 0; i < 40 && !green; i++) { q.goal = b.x; g.run(.1); green = b.c[1] > b.c[0] + 40 && b.c[1] > b.c[2] + 40; } assert.ok(green, 'grün: ' + b.c.map(Math.round));
 });
 
@@ -35,7 +35,7 @@ test('Der Riese zittert, platzt und lässt drei winzige übrig; im Wasser färbt
 
 test('Im Becken schwimmt er, färbt sich langsam um, löst sich auf und lässt sich vorher herausfischen', () => {
   const g = menu(), { Blobs, Pool, Touch, Menu } = g.T; Pool.fill(240, ['#0066ff']); g.run(1); const b = put(g, 90, 560, 20, [0, 1, 0]); g.run(3); const s = Pool.surface(b.x); assert.ok(b.wet && Math.abs(b.y - s) < b.r * 1.4, 'schwimmt oben: ' + [b.y, s]); assert.ok(b.p[2] > .01, 'nimmt Blau an');
-  Touch.move(b.x, b.y); Touch.down = true; Menu.down(b.x, b.y); assert.equal(Blobs.grip, b); for (let i = 0; i < 30; i++) { Touch.move(90, 460); g.run(1 / 60); } assert.ok(b.y < 475 && !b.wet, 'herausgefischt: ' + b.y); Touch.down = false; Menu.lift(90, 460); assert.equal(Blobs.grip, null); Touch.lift();
-  g.T.Jelly.leave(); g.run(2); b.area = 60; const n = Pool.n;      // ohne Knopf, auf dem er trocken sitzen bliebe
+  g.T.Jelly.leave(); Touch.move(b.x, b.y); Touch.down = true; Menu.down(b.x, b.y); assert.equal(Blobs.grip, b); for (let i = 0; i < 30; i++) { Touch.move(60, 440); g.run(1 / 60); } assert.ok(b.y < 475 && !b.wet, 'herausgefischt: ' + b.y); Touch.down = false; Menu.lift(60, 440); assert.equal(Blobs.grip, null); Touch.lift();
+  g.run(2); b.area = 60; const n = Pool.n;      // ohne Knopf, auf dem er trocken sitzen bliebe
   for (let i = 0; i < 45 && Blobs.list.includes(b); i++) g.run(1); assert.ok(!Blobs.list.includes(b), 'aufgelöst: ' + b.area); assert.ok(Pool.n >= n, 'das Becken wird nicht weniger');
 });

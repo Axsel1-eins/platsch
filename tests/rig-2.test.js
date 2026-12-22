@@ -17,7 +17,7 @@ test('Anhalten, ein Schritt, Zeitlupe', () => {
 
 test('Röntgenblick: Der Druck wächst mit der Tiefe wie im echten Wasser, die Ansicht ändert nichts am Ablauf', () => {
   const g = bench(), { Rig: R, t } = g; R.load('leer'); R.fill(0, .5, 1, 1, 1); R.view = 'druck'; g.run(6); const deep = v => { let s = 0; for (let i = 1; i < 10; i++) s += R.press(i / 10 * R.w, v * R.h); return s / 9; }, sum = [0, 0, 0]; g.run(1, () => { [.6, .75, .9].forEach((v, i) => { sum[i] += deep(v) / 120; }); });
-  assert.ok(sum[0] < sum[1] && sum[1] < sum[2], 'tiefer ist mehr: ' + sum); const should = (.9 - R.high(.5)) * R.h * 1000; assert.ok(sum[2] > should * .6 && sum[2] < should * 1.5, 'Druck unten ' + sum[2] + ', erwartet etwa ' + should); assert.equal(R.press(R.w / 2, R.h * .1), 0, 'in der Luft keiner');
+  assert.ok(sum[0] < sum[1] && sum[1] < sum[2], 'tiefer ist mehr: ' + sum); const should = (.9 - R.high(.5)) * R.h * g.T.GRAVITY; assert.ok(sum[2] > should * .6 && sum[2] < should * 1.5, 'Druck unten ' + sum[2] + ', erwartet etwa ' + should); assert.equal(R.press(R.w / 2, R.h * .1), 0, 'in der Luft keiner');
   assert.ok(R.heat(0)[2] > 150 && R.heat(1)[0] > 240);
 });
 

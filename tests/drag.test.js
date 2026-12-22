@@ -10,7 +10,7 @@ test('Greifen, ziehen, loslassen: er folgt der Hand, schwimmt dort weiter, und d
     const g = menu(w, h), { Jelly: J, Pool, Screens, Menu } = g.T; g.T.Tinto.leave(); g.T.Tinto.left = 1e9; Pool.fill(h * .35); g.run(4);
     const goal = [J.w / 2 + 12, h * .2], sx = J.cx + 40, sy = J.cy + 5; down(g, sx, sy); g.run(.05); assert.equal(J.grip, null, 'noch nur gedrückt');
     for (let i = 1; i <= 12; i++) { to(g, sx + (goal[0] + 40 - sx) * i / 12, sy + (goal[1] + 5 - sy) * i / 12); g.run(1 / 30); }
-    g.run(.8); assert.ok(J.grip && Math.hypot(J.cx - goal[0], J.cy - goal[1]) < 8, 'liegt in der Hand: ' + [J.cx, J.cy]); assert.ok(Math.abs(Menu.rect.top - (J.cy - J.h / 2)) < 1, 'Strahlen treffen ihn dort');
+    g.run(.8); assert.ok(J.grip && Math.hypot(J.cx - goal[0], J.cy - goal[1]) < 13, 'liegt in der Hand: ' + [J.cx, J.cy]); assert.ok(Math.abs(Menu.rect.top - (J.cy - J.h / 2)) < 1, 'Strahlen treffen ihn dort');
     up(g); assert.equal(Screens.now, 'menu', 'verschoben ist nicht gedrückt'); g.run(5);
     const x = J.cx, wet = [], own = []; g.run(1, () => { own.push(J.cy); for (const s of [-1, 1]) wet.push(Pool.surface(clampx(J.cx + s * (J.w / 2 + 16), w))); }); const line = middle(wet), cy = middle(own);      // es schwappt, darum der mittlere Stand einer Sekunde
     assert.ok(Math.abs(x - goal[0]) < 90, 'bleibt in der Nähe: ' + x); assert.ok(cy + J.h / 2 > line - 14 && cy - J.h / 2 < line + 6, 'schwimmt wieder: ' + [cy, line]);

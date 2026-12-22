@@ -354,7 +354,7 @@ function render(a) {
   }
   Flows.draw(ctx);
   if (Screens.seen !== 'game') {
-    Look.draw(a); Editor.draw(a); Mixer.draw(ctx, a); River.draw(ctx); Klecks.draw(ctx); Isle.draw(ctx); Rig.draw(ctx);
+    Look.draw(a); Editor.draw(a); Mixer.draw(ctx, a); River.draw(ctx); Klecks.draw(ctx); Isle.draw(ctx); Rig.draw(ctx); Yard.frame();
     if (Screens.seen !== 'menu') return;
     Menu.draw(ctx);
     return;

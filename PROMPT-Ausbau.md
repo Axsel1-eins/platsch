@@ -634,7 +634,7 @@ Prompt: „Farbfluss ist immer noch ziemlich einfach. Schon nach den ersten Leve
 
 Prompt: „Ich will vor allem unsere Physik herzeigen. Bau ein Labor: ein großes Becken, in dem man alles ausprobieren kann, mit fertigen Szenen und einem Röntgenblick, der zeigt, wie gerechnet wird. Das Startmenü bleibt, wie es ist.“
 
-- Direkter Link: https://axsel1-eins.github.io/platsch/#labor . In der Spielauswahl steht das Labor ganz oben.
+- Direkter Link: https://axsel1-eins.github.io/platsch/#labor . In der Spielauswahl steht das Labor gleich nach dem 3D-Spielplatz.
 - **Werkzeuge**: Gießen in fünf Farben, Wände malen und löschen, Rühren, Leeren. Tore und Hähne lassen sich antippen.
 - **Szenen**: Dammbruch, Wasserfall, Mischwirbel, Sanduhr, die sich selbst umdreht, Schleuse und ein leeres Becken.
 - **Röntgen**: Farbe, einzelne Teilchen, Tempo, Druck oder das Gitter mit der Strömung in jeder Zelle. Oben links stehen Teilchen, Rechenzeit und Bilder je Sekunde.
@@ -674,15 +674,56 @@ Prompt: „Etappe 2 der Physik: Kisten, Bälle, Bretter und Boote, die fallen, k
 - Im Röntgenblick zeigen Pfeile, wie stark das Wasser gegen jeden Körper drückt, und gelbe Punkte, wo sich zwei berühren.
 - Höchstens 48 Körper auf einmal, auf langsamen Geräten 32 oder 20.
 
-## 46. Farbe, die nass aussieht, und eine 3D-Ansicht
+## 46. Farbe, die nass aussieht
 
-Prompt: „Die Strahlen sehen immer noch nicht echt aus. Farbe soll glänzen, Rundungen und Schatten haben und zusammenfließen wie echte Flüssigkeit. Und alles, was im Labor steht, soll man in 3D drehen und von allen Seiten anschauen können.“
+Prompt: „Die Strahlen sehen immer noch nicht echt aus. Farbe soll glänzen, Rundungen und Schatten haben und zusammenfließen wie echte Flüssigkeit. Und alles, was im Labor steht, soll man in 3D von allen Seiten anschauen können.“
 
 - **Strahlen, Klumpen und Tropfen** sind auf der Grafikkarte aus weichen Kugeln gebaut, die zusammenfließen, wo sie sich berühren (`src/wet.js`). Aus der Dicke entsteht die Rundung, daraus Licht, Schatten und ein Fenster, das sich spiegelt.
 - **Becken** bekommen dieselbe Beleuchtung. Einzelne Teilchen sieht man nicht mehr, auch nicht in einem dünnen Strahl.
-- **3D-Ansicht**: der Knopf „3D“ oben im Labor. Ziehen dreht, zwei Finger oder das Mausrad holen heran, dazu fünf feste Blickrichtungen. Gießen, Malen, Setzen und Rühren gehen auch in 3D weiter.
-- Das Wasser ist in 3D wirklich durchleuchtet: Ein Strahl läuft vom Auge durch das Becken und sammelt Farbe (`src/raum.js`). Gerechnet wird die Physik weiter flach, wie in einem schmalen Aquarium.
-- Wird es zu langsam, sinkt zuerst die Auflösung der 3D-Ansicht. Ohne passende Grafikkarte bleibt alles flach und sieht aus wie vorher.
+- Die erste 3D-Ansicht hat nur das flache Becken gedreht. Sie ist durch den echten 3D-Spielplatz ersetzt (Abschnitt 49), dorthin führt jetzt der Knopf „3D“ im Labor.
+
+## 47. Fallen, Bewegen und Mischen wie in echt
+
+Prompt: „Alles soll realistischer werden: wie die Farbe fällt, wie sie sich bewegt, wie sie aussieht und wie sich Wasser, Öl und Farbe mischen oder eben nicht mischen.“
+
+- **Fallen:** Überall gilt dieselbe Schwerkraft. Ein Strahl wird beim Fallen schneller und dadurch dünner, bis er in Tropfen zerreißt.
+- **Aufprall:** Trifft ein Strahl das Becken, drückt er eine Mulde hinein, und ringsum spritzt eine Krone hoch.
+- **Wasser und Öl:** Im Labor gibt es beides zum Gießen. Öl ist leichter und zäher, steigt durch das Wasser nach oben und bleibt als eigene Schicht liegen. Farbe löst sich im Wasser, aber nie im Öl.
+- **Farbe in Wasser:** Sie sinkt als Wolke, zieht Schlieren und verteilt sich erst mit der Zeit. Umrühren hilft.
+- **Körper** sind steifer und liegen ruhiger, weil in sechs kleinen Schritten je Bild gerechnet wird.
+
+## 48. Farbfluss ab Level 3 schwer
+
+Prompt: „Farbfluss ist immer noch viel zu einfach. Nach zwei Leveln zum Lernen soll es sofort richtig losgehen: drei Kleckse, gemischte Wünsche, versperrte Abkürzungen und wenig Farbe.“
+
+- Nur noch Level 1 und 2 sind zum Lernen da. Die Level 3 bis 500 sind alle neu gerechnet und stehen in `src/flows.js`.
+- Gemessen wie in Abschnitt 41, eine Stufe mehr heißt halb so oft Glück:
+
+| Level | vorher | jetzt |
+|---|---|---|
+| 3 bis 5 | sehr leicht | 20 |
+| 6 bis 10 | 13 | 22 |
+| 22 bis 40 | 21 | 24 |
+| 42 bis 90 | 24 | 25 |
+| ab 92 | 27 | 27 |
+
+- Ab Level 3 warten fast immer drei Kleckse. Für drei Sterne darf man von Anfang an weniger malen als früher.
+- Jedes Level wurde mehrmals mit echter Flüssigkeit nachgespielt: ohne Rampen wird niemand satt, mit der Lösung gibt es drei Sterne. Auch die gespiegelten Fassungen ab Level 501 sind geprüft.
+- Fortschritt und Sterne bleiben erhalten.
+
+## 49. 3D-Spielplatz
+
+Prompt: „Mit 3D ist wirklich 3D gemeint: Wasser, Farbe, Kisten, alles bewegt sich in alle Richtungen, und man fliegt mit einer Kamera herum und schaut aus jedem Blickwinkel zu, wie auf einem Spielplatz.“
+
+- Direkter Link: https://axsel1-eins.github.io/platsch/#3d . In der Spielauswahl steht der Spielplatz ganz oben, und der Knopf „3D“ im Labor führt mit derselben Szene hinein, wenn es sie dort gibt.
+- **Eigener Rechenkern in 3D:** Bis zu 24 000 Teilchen und 60 Körper, gerechnet auf einem zweiten Kern (`src/sea.js` Wasser, `src/crew3.js` Körper, `src/world3.js` Szenen und Werkzeuge). Der Auftrieb kommt wie im Labor aus dem Wasserdruck.
+- **Kamera:** W A S D oder Pfeile, Q und E für hinunter und hinauf, rechte Maustaste zum Umsehen, Mausrad vor und zurück. Am Handy ein Steuerkreuz, ein Finger zum Umsehen, zwei zum Fliegen. Dazu fertige Blickwinkel, auch unter Wasser, und ein Rundflug.
+- **Werkzeuge:** Hand (packen, werfen, rühren), Dinge (Kiste, Ball, Ente, Boot, Fass, Ring, Brett, Stein), Gießen von oben, Strahl aus der Kamera, Weg und Leeren. Gießen lassen sich Wasser, Öl und Farben.
+- **Szenen:** Dammbruch, Hafen mit Wellen, Öl und Wasser, Farbregen, Abrissbirne und weitere.
+- **Blick:** Wasser, einzelne Teilchen oder Tempo. Anhalten, Einzelschritt und Zeitlupe wie im Labor.
+- **Aussehen** (`src/look3.js`): Das Wasser bricht das Licht, spiegelt, schäumt und wirft Lichtnetze auf den Boden. Holz, Stein und Gummi haben eigene Oberflächen und Schatten.
+- Ist ein Gerät zu langsam, sinkt zuerst die Auflösung. Die nächste Szene rechnet dann mit weniger Teilchen. Ohne passende Grafikkarte führt der Spielplatz höflich zurück.
+- Das Startmenü und die Spiele bleiben flach.
 
 ## Stand
 
@@ -709,7 +750,10 @@ Prompt: „Die Strahlen sehen immer noch nicht echt aus. Farbe soll glänzen, Ru
 | Klecks mit Raster und Energie | fertig |
 | Strahlen aus Klumpen | fertig |
 | Labor mit Kisten, Bällen, Booten, Seilen, Wasserrad, Wippe und Hängebrücke | fertig |
-| Nasses Aussehen für Strahlen und Becken, 3D-Ansicht im Labor | fertig |
+| Nasses Aussehen für Strahlen und Becken | fertig |
+| Fallen, Bewegen und Mischen wie in echt, mit Wasser und Öl | fertig |
+| Farbfluss ab Level 3 schwer | erster Schritt fertig, wird noch umgebaut |
+| 3D-Spielplatz mit fliegender Kamera | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

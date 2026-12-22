@@ -5,7 +5,9 @@
 /* Schwerkraft auf dem Bildschirm: (0, 1) heißt aufrecht gehalten. Der Lagesensor dreht sie in jede Richtung,
    der Bewegungssensor schiebt beim Schütteln. Ohne Sensor bleibt alles gerade. Am Rechner schüttelt man das Fenster.
    Ob ein Gerät um Erlaubnis bittet, sieht man ihm vorher nicht an. Darum zählt nur, ob wirklich Werte kommen. */
+const GRAVITY = 2000;                                     // Bildpunkte je Sekunde²: So fällt alles gleich, ob Strahl, Knopf, Kiste oder Welle
 const Tilt = {
+  get ax() { return GRAVITY * this.gx + this.px; }, get ay() { return GRAVITY * this.gy + this.py; },      // was gerade an allem zieht: Schwerkraft und Schütteln
   raw: [0, 1], gx: 0, gy: 1, jerk: [0, 0], px: 0, py: 0, shake: 0, base: null, on: false, live: false, asked: false, seat: null,
   get active() { return Prefs.tilt && !Prefs.calm; },
   get x() { return Screens.seen === 'mixer' ? 0 : clamp(this.gx, -.6, .6); },              // für die Gläser; im Mischlabor kippt man von Hand

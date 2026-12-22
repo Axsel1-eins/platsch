@@ -9,10 +9,16 @@
 
 /* Ist ein Gerät zu langsam, wird die Flüssigkeit sparsamer, damit das Bild flüssig bleibt. */
 const Pace = {
-  ms: 3, time: 0, level: 0,                               // Rechenzeit je Bild im Mittel; 0 volle Güte, 2 am sparsamsten
+  ms: 3, time: 0, level: 0, rich: 1,                      // Rechenzeit je Bild im Mittel; 0 volle Güte, 2 am sparsamsten; rich: so viel mal mehr Teilchen schafft ein schnelles Gerät
+  get grain() { return this.level ? [1, .62, .4][this.level] : this.rich; },
   note(ms, dt) {
     this.ms += (Math.min(ms, 40) - this.ms) * .03; this.time += dt;
-    if (this.time > 3 && this.ms > 9 && this.level < 2) { this.level++; this.time = 0; this.ms = 5; }
+    if (this.time > 3 && this.ms > (this.rich > 1 ? 11 : 9) && (this.level < 2 || this.rich > 1)) { if (this.rich > 1) this.rich = 1; else this.level++; this.time = 0; this.ms = 5; }
+  },
+  /* einmal beim Start: ein kleines Becken schwappen lassen und die Zeit nehmen */
+  test() {
+    const t = new Tank(); Object.assign(t, { kinds: true, vmax: 1600, twice: true, swift: 9 }); t.fit(0, 0, 420, 300, 6.3, 2200); t.ground(); for (let y = 297; y > 110; y -= 6.1) for (let x = 3; x < 418; x += 6.2) if (t.n < 2200) t.add(x, y, 0, 0, y > 220 ? OIL : WATER);
+    let best = 1e9; for (let k = 0; k < 7; k++) { const at = performance.now(); for (let i = 0; i < 6; i++) t.step(1 / 60, 400, GRAVITY); best = Math.min(best, (performance.now() - at) / 6); if (k > 2 && best > 2) break; } this.told = best; this.rich = clamp(1.55 / Math.max(.2, best), 1, 1.9); if (this.rich < 1.15) this.rich = 1;
   }
 };
 
@@ -45,11 +51,11 @@ const Fluid = {
 
   step(dt) {
     this.fit();
-    const n = this.n, { x, y, px, py, vx, vy } = this, gx = 1000 * Tilt.gx + Tilt.px, gy = 1000 * Tilt.gy + Tilt.py;
+    const n = this.n, { x, y, px, py, vx, vy } = this, gx = Tilt.ax, gy = Tilt.ay;
     if (!n) return;
     for (let i = 0; i < n; i++) {
       vx[i] += gx * dt; vy[i] += gy * dt;
-      const v = Math.hypot(vx[i], vy[i]); if (v > 1300) { vx[i] *= 1300 / v; vy[i] *= 1300 / v; }
+      const v = Math.hypot(vx[i], vy[i]); if (v > 1600) { vx[i] *= 1600 / v; vy[i] *= 1600 / v; }
       px[i] = x[i]; py[i] = y[i]; x[i] += vx[i] * dt; y[i] += vy[i] * dt;
     }
     const m = this.pairs();

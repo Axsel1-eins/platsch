@@ -56,7 +56,7 @@ class Body {
 }
 
 class Bodies {
-  constructor() { Object.assign(this, { w: 0, h: 0, land: null, list: [], joints: [], cons: [], old: new Map(), apart: new Set(), gx: 0, gy: 1000, time: 0, loud: 0, still: 0, SUB: 6, VMAX: 1000, MOST: 48 }); this.rock = { x: 0, y: 0, a: 0, vx: 0, vy: 0, w: 0, im: 0, ii: 0, mu: .6, hop: 0, id: 0, dx: 0, dy: 0, dc: 1, ds: 0 }; }
+  constructor() { Object.assign(this, { w: 0, h: 0, land: null, list: [], joints: [], cons: [], old: new Map(), apart: new Set(), gx: 0, gy: 1000, time: 0, loud: 0, still: 0, SUB: 6, VMAX: 1900, MOST: 48 }); this.rock = { x: 0, y: 0, a: 0, vx: 0, vy: 0, w: 0, im: 0, ii: 0, mu: .6, hop: 0, id: 0, dx: 0, dy: 0, dc: 1, ds: 0 }; }
   clear() { this.list = []; this.joints = []; this.cons = []; this.old.clear(); this.apart.clear(); this.still = 0; }
   add(b) { this.list.push(b); this.still = 0; return b; }
   drop(b) { this.list = this.list.filter(q => q !== b); const gone = this.joints.filter(j => j.a === b || j.b === b); this.joints = this.joints.filter(j => !gone.includes(j)); this.still = 0; return gone; }
@@ -155,7 +155,7 @@ class Bodies {
   static soft(hz, z, h) { const w = 2 * Math.PI * hz, a1 = 2 * z + h * w, a2 = h * w * a1, a3 = 1 / (1 + a2); return { rate: w / a1, mass: a2 * a3, keep: a3 }; }      // Feder und Dämpfer, die auch bei großen Schritten ruhig bleiben
   step(dt, gx = this.gx, gy = this.gy) {
     const L = this.list, h = dt / this.SUB; this.time += dt; this.gx = gx; this.gy = gy; if (!L.length || dt <= 0) return; this.find(dt);
-    const soft = Bodies.soft(Math.min(30, .25 / h), 10, h), firm = Bodies.soft(Math.min(60, .25 / h), 10, h), tie = Bodies.soft(Math.min(60, .25 / h), 2, h), hand = Bodies.soft(5, .9, h); let fast = 0;
+    const soft = Bodies.soft(Math.min(60, .25 / h), 10, h), firm = Bodies.soft(Math.min(120, .25 / h), 10, h), tie = Bodies.soft(Math.min(60, .25 / h), 2, h), hand = Bodies.soft(5, .9, h); let fast = 0;
     for (const b of L) { b.dx = b.dy = b.da = 0; b.dc = 1; b.ds = 0; b.sx = b.vx; b.sy = b.vy; b.sw = b.w; }
     for (const j of this.joints) this.ready(j);
     for (let k = 0; k < this.SUB; k++) {
@@ -210,14 +210,14 @@ class Bodies {
     for (const b of this.list) if (!b.thin) { const i0 = clamp((b.x0 - m + X - gx0) / C | 0, 0, W - 1), i1 = clamp((b.x1 + m + X - gx0) / C | 0, 0, W - 1), j0 = clamp((b.y0 - m + Y - gy0) / C | 0, 0, H - 1), j1 = clamp((b.y1 + m + Y - gy0) / C | 0, 0, H - 1); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { this.nb.push(b); this.nn.push(this.near[j * W + i]); this.near[j * W + i] = this.nb.length - 1; } }
   }
   push(t, speed) {                                        // Teilchen aus den Körpern schieben; speed: auch nicht weiter hineinströmen lassen
-    const { n, x, y, vx, vy, W, H, C, gx0, gy0, X, Y } = t, k = 1 / C, near = this.near, p = t.s * .42, skin = t.s * 2.2, most = t.deep ? 5 : 2; if (speed) { t.mirror = 0; if (most > 2) for (const b of this.list) { const a = b.x0 - t.s * 1.5, e = b.x1 + t.s * 1.5, l = t.surface(X + (a > 4 ? a : e)) - Y, q = t.surface(X + (e < this.w - 4 ? e : a)) - Y; b.sea = [a, l, (q - l) / (e - a)]; } }
+    const { n, x, y, vx, vy, W, H, C, gx0, gy0, X, Y } = t, k = 1 / C, near = this.near, p = t.s * .42, skin = t.s * 2.2, most = 2; if (speed) { t.mirror = 0; if (most > 2) for (const b of this.list) { const a = b.x0 - t.s * 1.5, e = b.x1 + t.s * 1.5, l = t.surface(X + (a > 4 ? a : e)) - Y, q = t.surface(X + (e < this.w - 4 ? e : a)) - Y; b.sea = [a, l, (q - l) / (e - a)]; } }
     for (let i = 0; i < n; i++) {
       let z = near[clamp((y[i] - gy0) * k | 0, 0, H - 1) * W + clamp((x[i] - gx0) * k | 0, 0, W - 1)]; if (!z) continue;
       for (; z; z = this.nn[z]) {
         const b = this.nb[z]; for (let e = 0; e < b.parts.length; e++) {
           const q = b.parts[e], u = x[i] - X, v = y[i] - Y; let d = -1e9, nx = 0, ny = 0;
           if (q.r) { const dx = u - q.x, dy = v - q.y, l = Math.hypot(dx, dy) || 1; d = l - q.r; nx = dx / l; ny = dy / l; } else for (let j = 0; j < q.n; j++) { const s = (u - q.X[j]) * q.NX[j] + (v - q.Y[j]) * q.NY[j]; if (s > d) { d = s; nx = q.NX[j]; ny = q.NY[j]; if (d > (speed ? skin : p)) break; } }
-          if (speed && d < skin && d > -p && n + t.mirror < t.cap) for (let l = 0; l < most && n + t.mirror < t.cap; l++) { const o = d + p + l * t.s * .9, a = x[i] - nx * o, e = y[i] - ny * o; if (l > 1 && e - Y < b.sea[1] + (a - X - b.sea[0]) * b.sea[2] + t.s) break; const m = n + t.mirror++; x[m] = a; y[m] = e; vx[m] = vy[m] = 0; t.r[m] = t.r[i]; t.ye[m] = t.ye[i]; t.b[m] = t.b[i]; t.top[m] = t.top[i]; t.age[m] = t.age[i]; }      // nur fürs Bild: Punkte unter der Haut, damit das Wasser bis an den Körper reicht. In 3D sind die Körper schmaler als das Becken, da füllen sie ihn bis zur Wasserlinie aus.
+          if (speed && d < skin && d > -p && n + t.mirror < t.cap) for (let l = 0; l < most && n + t.mirror < t.cap; l++) { const o = d + p + l * t.s * .9, a = x[i] - nx * o, e = y[i] - ny * o; if (l > 1 && e - Y < b.sea[1] + (a - X - b.sea[0]) * b.sea[2] + t.s) break; const m = n + t.mirror++; x[m] = a; y[m] = e; vx[m] = vy[m] = 0; t.r[m] = t.r[i]; t.ye[m] = t.ye[i]; t.b[m] = t.b[i]; t.top[m] = t.top[i]; t.age[m] = t.age[i]; t.wat[m] = t.wat[i]; t.oil[m] = t.oil[i]; }      // nur fürs Bild: Punkte unter der Haut, damit das Wasser bis an den Körper reicht. In 3D sind die Körper schmaler als das Becken, da füllen sie ihn bis zur Wasserlinie aus.
           if (d >= (speed ? p + 1 : p)) continue; if (!speed) { x[i] += nx * (p - d); y[i] += ny * (p - d); continue; }
           const m = (vx[i] - b.vx + b.w * (v - b.y)) * nx + (vy[i] - b.vy - b.w * (u - b.x)) * ny; if (m < 0) { vx[i] -= nx * m; vy[i] -= ny * m; }
         }
@@ -263,16 +263,16 @@ class Bodies {
     const F = A * g, less = F + b.ay / b.im, part = Math.min(1, dry * 1.3) * Math.min(1, b.side / Math.max(1e-6, b.flank) * 2); if (A <= 0 || less <= 0) return; b.ay -= less * part * b.im; b.aw -= M / A * less * part * b.ii;
   }
   solve(t, dt) {                                          // wie Tank.solve, nur dass der Druck auch die Körper bewegt
-    const { u, v, den, wet, open, W, H, C, rest } = t, push = this.PUSH * C / dt, S = t.probe ? t.sum1 && t.sum1.length === W * H ? t.sum1.fill(0) : (t.sum1 = new Float32Array(W * H)) : null, { bu, bv, head, E, P } = this, { b: eb, x: ex, y: ey, w: ew, next } = E; let m = 0;
+    const { u, v, den, wet, open, fu, fv, W, H, C, rest } = t, push = this.PUSH * C / dt, S = t.probe ? t.sum1 && t.sum1.length === W * H ? t.sum1.fill(0) : (t.sum1 = new Float32Array(W * H)) : null, { bu, bv, head, E, P } = this, { b: eb, x: ex, y: ey, w: ew, next } = E; let m = 0;
     if (!t.list || t.list.length < W * H) t.list = new Int32Array(W * H); const L = t.list, K = this.K && this.K.length === W * H ? this.K : (this.K = new Float32Array(W * H)), Z = this.Z && this.Z.length === W * H ? this.Z : (this.Z = new Float32Array(W * H));
     for (let odd = 0; odd < 2; odd++) for (let c = W; c < W * (H - 1); c++) if (wet[c] && (c % W + (c / W | 0) & 1) === odd) {
-      L[m++] = c; const l = open[c - 1], r = open[c + 1], o = open[c - W], a = open[c + W], top = l && !wet[c - 1] || r && !wet[c + 1] || o && !wet[c - W] || a && !wet[c + W], my = head[c]; let fill = 1; for (let e = my; e; e = next[e]) fill -= E.in[e] / (C * C); fill = Math.max(.25, fill);
+      L[m++] = c; const l = open[c - 1] * fu[c], r = open[c + 1] * fu[c + 1], o = open[c - W] * fv[c], a = open[c + W] * fv[c + W], top = l && !wet[c - 1] || r && !wet[c + 1] || o && !wet[c - W] || a && !wet[c + W], my = head[c]; let fill = 1; for (let e = my; e; e = next[e]) fill -= E.in[e] / (C * C); fill = Math.max(.25, fill);
       const g = Z[c] = top ? 1 / clamp((den[c] / (rest * fill) - .5) * 1.33, this.EDGE, 1) : 1;      // an der Wasserlinie: wie weit ist es von der Mitte der Zelle bis zur Luft? So schwimmt alles auf den Bildpunkt genau
       if (!top && !my) { K[c] = l + r + o + a; continue; } let k = l * (1 - bu[c]) * (wet[c - 1] ? 1 : g) + r * (1 - bu[c + 1]) * (wet[c + 1] ? 1 : g) + o * (1 - bv[c]) * (wet[c - W] ? 1 : g) + a * (1 - bv[c + W]) * (wet[c + W] ? 1 : g);
       for (let e = my; e; e = next[e]) { const b = eb[e]; k += b.fi * (ex[e] * ex[e] + ey[e] * ey[e]) + b.fw * ew[e] * ew[e]; } K[c] = my ? -k : k;
     }
     const press = (c, p, my) => {                         // p mehr Druck in dieser Zelle: Wasser und Körper weichen aus
-      const g = Z[c], l = open[c - 1], r = open[c + 1], o = open[c - W], a = open[c + W];
+      const g = Z[c], l = open[c - 1] * fu[c], r = open[c + 1] * fu[c + 1], o = open[c - W] * fv[c], a = open[c + W] * fv[c + W];
       if (!my) { if (g === 1) { u[c] -= l * p; u[c + 1] += r * p; v[c] -= o * p; v[c + W] += a * p; } else { u[c] -= l * p * (wet[c - 1] ? 1 : g); u[c + 1] += r * p * (wet[c + 1] ? 1 : g); v[c] -= o * p * (wet[c - W] ? 1 : g); v[c + W] += a * p * (wet[c + W] ? 1 : g); } return; }
       if (l && bu[c] < 1) u[c] -= p * (wet[c - 1] ? 1 : g); if (r && bu[c + 1] < 1) u[c + 1] += p * (wet[c + 1] ? 1 : g); if (o && bv[c] < 1) v[c] -= p * (wet[c - W] ? 1 : g); if (a && bv[c + W] < 1) v[c + W] += p * (wet[c + W] ? 1 : g);
       for (let e = my; e; e = next[e]) { const b = eb[e], i = p * b.fi; b.ux += ex[e] * i; b.uy += ey[e] * i; b.uw += ew[e] * p * b.fw; }
@@ -281,7 +281,7 @@ class Bodies {
     for (let turn = 0; turn < this.TURNS; turn++) for (let z = 0; z < m; z++) {
       const c = L[z], more = den[c] - rest, k = K[c];
       if (k >= 0) { if (!k) continue; let d = u[c + 1] - u[c] + v[c + W] - v[c]; if (more > 0) d -= push * more; const p = -d / k * 1.85; P[c] += p; press(c, p, 0); continue; }
-      if (k > -.04) continue; let d = open[c + 1] * (1 - bu[c + 1]) * u[c + 1] - open[c - 1] * (1 - bu[c]) * u[c] + open[c + W] * (1 - bv[c + W]) * v[c + W] - open[c - W] * (1 - bv[c]) * v[c]; if (more > 0) d -= push * more;
+      if (k > -.04) continue; let d = open[c + 1] * fu[c + 1] * (1 - bu[c + 1]) * u[c + 1] - open[c - 1] * fu[c] * (1 - bu[c]) * u[c] + open[c + W] * fv[c + W] * (1 - bv[c + W]) * v[c + W] - open[c - W] * fv[c] * (1 - bv[c]) * v[c]; if (more > 0) d -= push * more;
       for (let e = head[c]; e; e = next[e]) { const b = eb[e]; d += ex[e] * b.ux + ey[e] * b.uy + ew[e] * b.uw; }
       const q = Math.max(0, P[c] + d / k * 1.7), p = q - P[c]; P[c] = q; if (p) press(c, p, head[c]);
     }

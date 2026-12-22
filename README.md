@@ -6,7 +6,8 @@ Spiele aus flüssiger Farbe im Browser. Die Farbe schwappt, fließt und tropft n
 
 ## Was drin ist
 
-- **Labor**: die Physik zum Anfassen. Gieß Farbe, mal Wände, lass Kisten, Bälle und Boote hineinfallen, bau Seile, halt die Zeit an und schau mit dem Röntgenblick hinein. Mit „3D“ drehst du alles und siehst es von allen Seiten. Direkter Link: https://axsel1-eins.github.io/platsch/#labor
+- **3D-Spielplatz**: Wasser, Öl, Farbe, Kisten, Boote und Enten in echtem 3D. Flieg mit der Kamera herum, tauch unter, pack alles an und spritz mit dem Strahl. Direkter Link: https://axsel1-eins.github.io/platsch/#3d
+- **Labor**: die Physik von der Seite, zum Anfassen. Gieß Farbe, mal Wände, lass Kisten, Bälle und Boote hineinfallen, bau Seile, halt die Zeit an und schau mit dem Röntgenblick hinein. Direkter Link: https://axsel1-eins.github.io/platsch/#labor
 - **Farbfluss**: Zeichne Rampen und lenke Farbe zu den durstigen Klecksen. Der Oktopus gibt Tipps. Unendlich viele Level, die immer schwerer werden, in neuen Welten mit Wind, Trampolinen, Sternentoren, Nebel, Magneten und Schwämmen.
 - **Klassiker**: Gieße gleiche Farben zusammen, bis jedes Glas nur noch eine Farbe enthält.
 - Startmenü zum Spielen: Die Farbe steigt, der Knopf schwimmt darauf wie Holz, bis er oben hinaustreibt. Neu laden bringt ihn zurück.

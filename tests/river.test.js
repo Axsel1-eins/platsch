@@ -52,7 +52,7 @@ test('Farbfluss: Antippen gibt einen Tipp statt einer Linie; er meldet sich einm
 });
 
 test('Farbfluss: Ein satter Klecks macht den Mund zu, hungrige haben ihn offen, und jede Stimmung lässt sich zeichnen', () => {
-  const g = start({ width: 375, height: 760 }), { River: R, Screens, Coach } = g.T; g.stop(); Coach.tick = () => {}; Screens.go('river'); Screens.reveal(); R.start(5); R.strokes = [R.map.way[0], R.map.way[1]].map(w => w.map(p => p.slice())); R.lay(); const [a, b] = R.drinks;
+  const g = start({ width: 375, height: 760 }), { River: R, Screens, Coach } = g.T; g.stop(); Coach.tick = () => {}; Screens.go('river'); Screens.reveal(); R.start(3); R.strokes = [R.map.way[0].map(p => p.slice())]; R.lay(); const [a, b] = R.drinks;
   for (let i = 0; i < 40 * 120 && a.got < a.need; i++) { R.step(); if (i % 60 === 0) g.T.render(); assert.ok(a.got >= a.need || a.shut === 0); } assert.ok(a.got >= a.need, 'satt'); for (let i = 0; i < 90; i++) R.step(); assert.equal(a.shut, 1); assert.equal(b.shut, 0); for (const y of [0, .5]) for (const j of [0, 2]) for (const s of [0, .5, 1]) { Object.assign(b, { yuck: y, joy: j, shut: s, sip: .2 }); g.T.render(); }
 });
 
@@ -72,8 +72,8 @@ test('Farbfluss: Wer einen Strich löscht, verliert, was darüber getrunken wurd
 });
 
 test('Farbfluss: Ein falscher Strich lässt sich zurücknehmen, ohne dass die anderen Kleckse leer werden; ältere Stände gelten mit', () => {
-  const g = play(5), { R } = g, [a, b] = R.drinks, way = R.map.way; g.draw(way[0]); g.draw(way[1]); g.run(20, () => a.got >= a.need); assert.ok(a.got >= a.need && b.got === 0); g.draw([[300, 440], [340, 445]]); g.run(.5); R.undo(); assert.equal(a.got, a.need, 'bleibt satt'); g.run(1); assert.equal(a.got, a.need);
-  g.draw(way[2]); g.run(.5); R.erase(0); assert.equal(a.got, 0, 'ohne den ersten Strich hätte er nichts bekommen'); g.run(1); R.undo(); assert.equal(a.got, 0, 'und das Zurücknehmen des letzten holt es nicht wieder'); assert.equal(b.got, 0);
+  const g = play(3), { R } = g, [a, b] = R.drinks, way = R.map.way; g.draw(way[0]); g.run(20, () => a.got >= a.need); assert.ok(a.got >= a.need && b.got === 0); g.draw([[300, 440], [340, 445]]); g.run(.5); R.undo(); assert.equal(a.got, a.need, 'bleibt satt'); g.run(1); assert.equal(a.got, a.need);
+  g.draw(way[1]); g.run(.5); R.erase(0); assert.equal(a.got, 0, 'ohne den ersten Strich hätte er nichts bekommen'); g.run(1); R.undo(); assert.equal(a.got, 0, 'und das Zurücknehmen des letzten holt es nicht wieder'); assert.equal(b.got, 0);
 });
 
 test('Farbfluss: Mit einem zweiten Finger beim Malen gelöscht: kein unsichtbarer Strich bleibt übrig', () => {

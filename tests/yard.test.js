@@ -1,0 +1,41 @@
+'use strict';
+// 3D-Spielplatz: Kamera, Finger, Tasten, Leisten, Tutorial, Link
+const test = require('node:test'), assert = require('node:assert');
+const { start } = require('./harness');
+const open = (o = {}) => { const g = start({ width: 1280, height: 800, ...o }); g.stop(); const { T } = g; let shots = 0; T.Look3.init = () => true; T.Look3.size = () => {}; T.Look3.draw = () => { shots++; }; T.Yard.h = 1.5; T.Yard.fences = 1; if (!o.teach) T.Store.data.taught.push('yard'); T.Screens.go('yard'); T.Screens.reveal(); return { ...g, Y: T.Yard, get shots() { return shots; }, run: s => { for (let i = 0; i < s * 60; i++) { T.Pace.level = 2; g.T.Yard.last = 0; T.advance(1 / 60); } } }; };
+const ev = (id, x, y, more = {}) => ({ pointerId: id, clientX: x, clientY: y, pointerType: 'mouse', button: 0, ...more }), mul = (m, v) => [0, 1, 2, 3].map(i => m[i] * v[0] + m[4 + i] * v[1] + m[8 + i] * v[2] + m[12 + i] * v[3]);
+
+test('Kamera: Der Strahl durch einen Bildpunkt trifft genau dort wieder auf, auch hochkant', () => {
+  for (const [w, h] of [[1280, 800], [375, 760], [812, 375]]) { const g = open({ width: w, height: h }), { Y } = g; for (const k of ['ecke', 'vorne', 'oben', 'tief']) { Y.stand(k, true); const cam = Y.eye(); for (const [x, y] of [[.5, .5], [.1, .3], [.9, .8]]) {
+    const [o, d] = Y.ray(x * w, y * h), p = mul(cam.proj, mul(cam.view, [...o.map((v, i) => v + d[i] * 30), 1])); assert.ok(Math.abs((p[0] / p[3] + 1) / 2 - x) < 1e-6 && Math.abs((1 - p[1] / p[3]) / 2 - y) < 1e-6, k); const q = mul(cam.back, [p[0] / p[3], p[1] / p[3], p[2] / p[3], 1]); o.forEach((v, i) => assert.ok(Math.abs(q[i] / q[3] - v - d[i] * 30) < 1e-3, 'zurück in die Welt')); } } }
+});
+
+test('Fliegen mit Tasten, Steuerkreuz und Mausrad, umsehen mit rechts, und nie aus der Halle hinaus', () => {
+  const g = open(), { Y } = g, key = (code, on) => Y.key({ code, preventDefault() {} }, on); g.run(.2); assert.ok(Y.tour, 'Rundflug zum Empfang'); Y.stand('vorne', true); const z = Y.cam.z; key('KeyW', true); g.run(1); key('KeyW', false); assert.ok(Y.cam.z < z - 12, 'vorwärts'); assert.equal(Y.tour, false); g.run(1);
+  const y = Y.cam.y; key('KeyE', true); g.run(.5); key('KeyE', false); assert.ok(Y.cam.y > y + 5); const x = Y.cam.x; Y.stick = [1, 0]; g.run(.5); Y.stick = [0, 0]; assert.ok(Y.cam.x > x + 4, 'Steuerkreuz'); g.run(1);
+  const yaw = Y.cam.yaw; Y.down(ev(1, 600, 300, { button: 2 })); Y.move(ev(1, 700, 300)); assert.ok(Y.cam.yaw > yaw + .2); Y.up(ev(1)); Y.stand('vorne', true); const d = Y.cam.z; Y.wheel({ deltaY: -100 }); assert.ok(Y.cam.z < d); for (let i = 0; i < 400; i++) Y.wheel({ deltaY: 200 }); assert.ok(Y.cam.z <= 99); key('KeyS', true); g.run(3); assert.ok(Y.cam.y >= .8); key('KeyS', false);
+});
+
+test('Hand, Rohr, Strahl, Dinge und Weg wirken in der Welt; zwei Finger bewegen die Kamera', () => {
+  const g = open(), { Y } = g; g.el('yd-clear').onclick(); Y.load('leer'); Y.stand('vorne', true); g.run(.2); g.el('yd-thing').onclick(); Y.thing = 'kiste'; Y.down(ev(1, 640, 500)); g.run(.3); assert.ok(Y.s.held, 'neue Kiste hängt an der Hand'); Y.move(ev(1, 640, 300)); g.run(.8); const b = () => [...Y.s.bodies].slice(4, 7); assert.ok(b()[1] > 6, 'gehoben ' + b()[1]); Y.up(ev(1)); g.run(1.5); assert.ok(b()[1] < 2.6); assert.equal(Y.s.count, 1);
+  g.el('yd-pour').onclick(); Y.down(ev(1, 500, 500)); g.run(.6); assert.ok(Y.s.jet); Y.up(ev(1)); g.run(.1); const n = Y.s.n; assert.ok(n > 20 && !Y.s.jet); g.el('yd-hose').onclick(); Y.down(ev(1, 640, 400)); g.run(.5); Y.up(ev(1)); g.run(.1); assert.ok(Y.s.n > n);
+  g.el('yd-rub').onclick(); const c = Y.eye(), p = mul(c.proj, mul(c.view, [...b(), 1])); Y.down(ev(1, (p[0] / p[3] + 1) * 640, (1 - p[1] / p[3]) * 400)); Y.up(ev(1)); g.run(.1); assert.equal(Y.s.count, 0);
+  const t = { pointerType: 'touch' }, z = Y.cam.z; g.el('yd-hand').onclick(); Y.down(ev(1, 600, 200, t)); Y.down(ev(2, 700, 200, t)); Y.move(ev(2, 900, 200, t)); assert.ok(Y.cam.z < z - 5, 'näher heran'); Y.up(ev(1)); Y.up(ev(2)); assert.equal(Y.fingers.size, 0);
+});
+
+test('Anhalten, Zeitlupe, Schritt; Szenen wechseln; beim Verlassen ruht alles', () => {
+  const g = open(), { Y } = g, { Screens } = g.T; g.run(.5); assert.equal(Y.s.scene, 'damm'); g.el('ydPause').onclick(); g.run(.2); const a = Y.s.steps; g.run(.5); assert.equal(Y.s.steps, a); g.el('ydStep').onclick(); g.run(.1); assert.equal(Y.s.steps, a + 1); g.el('ydPause').onclick(); g.el('ydSlow').onclick(); const t = Y.s.time; g.run(1); assert.ok(Y.s.time - t < .4, 'Zeitlupe'); g.el('ydSlow').onclick();
+  for (const id of Object.keys(g.T.World3.SCENES)) { Y.load(id); g.run(.1); assert.equal(Y.s.scene, id); } const n = g.shots; assert.ok(n > 60); Screens.back(); Screens.reveal(); assert.equal(Y.open, false); g.run(.5); assert.ok(g.shots <= n + 1);
+});
+
+test('Wird es zu langsam, rechnet die nächste Szene gröber, ohne die laufende zu zerstören', () => { const g = open(), { Y } = g; Y.h = 1; Y.load('leer'); g.run(.2); Y.poked = true; Y.heavy = 200; Y.got({ ...Y.s, ms: 30, hits: [] }); assert.equal(Y.next, 1.2); assert.equal(Y.h, 1, 'läuft weiter'); assert.equal(Y.s.scene, 'leer'); Y.load('leer'); assert.equal(Y.h, 1.2); });
+
+test('Ohne Grafikkarte geht es höflich zurück; Labor-Knopf und Link führen hin; das Tutorial zeigt sich einmal', () => {
+  const g = start(); g.stop(); g.T.Screens.go('yard'); g.T.Screens.reveal(); assert.equal(g.T.Yard.open, false); assert.equal(g.T.Screens.now, 'menu'); assert.match(g.el('toast').textContent, /3D/);
+  const h = open(); h.T.Screens.back(); h.T.Screens.go('rig'); h.T.Screens.reveal(); h.T.Rig.load('oel'); h.el('rgDeep').onclick(); h.T.Screens.reveal(); assert.equal(h.T.Screens.now, 'yard'); h.run(.1); assert.equal(h.Y.s.scene, 'oel', 'dieselbe Szene');
+  const k = open({ teach: true }); k.run(1); assert.equal(k.T.Coach.id, 'yard'); assert.match(k.el('coText').textContent, /Willkommen in 3D/); k.Y.look(200, 0); k.run(.2); const say = k.el('coText').textContent; assert.doesNotMatch(say, /Willkommen/); k.Y.flown = 20; k.run(.2); assert.match(k.el('coText').textContent, /pack etwas/); k.el('coNext').onclick(); k.run(.2); assert.ok(k.T.Store.data.taught.includes('yard'));
+});
+
+test('Bausteine für die Grafikkarte: kein Kommentar verschluckt die nächste Zeile, jede Klammer geht zu', () => {
+  const g = start(); g.stop(); const L = g.T.Look3; for (const k of ['CAM', 'LIT', 'BODYV', 'BODYF', 'FLOORF', 'SKYF', 'DROP', 'SKINV', 'SKINF', 'EVEN', 'MISTV', 'MISTF', 'TONEV', 'TONEF', 'MIX', 'BALLV', 'BALLF', 'PANEV', 'PANEF', 'LAST']) { const s = L[k].replace(/\/\/.*$/gm, ''); for (const [a, b] of ['{}', '()', '[]']) assert.equal(s.split(a).length, s.split(b).length, k + ' ' + a + b); }
+});

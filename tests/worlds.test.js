@@ -6,9 +6,9 @@ const len = way => way.reduce((a, w) => a + w.slice(1).reduce((s, p, i) => s + M
 function game() { const g = start({ width: 375, height: 760 }), { River: R, Worlds: W, Touch, Screens, Coach } = g.T; g.stop(); Touch.on = false; Coach.tick = () => {}; Screens.go('river'); Screens.reveal(); R.data.max = 1e6; return Object.assign(g, { R, W, e: (x, y) => ({ clientX: x * R.k + R.ox, clientY: y * R.k + R.oy }) }); }
 
 test('Welten: Alle Level bis 500 liegen fertig bereit, vollständig, im Feld und jedes anders', () => {
-  const g = game(), { W, R } = g, { FLOWS } = g.T, seen = new Set(), kinds = new Set(); assert.equal(FLOWS.length, W.LAST - 5);
+  const g = game(), { W, R } = g, { FLOWS } = g.T, seen = new Set(), kinds = new Set(); assert.equal(FLOWS.length, W.LAST - 2);
   for (let n = 1; n <= 500; n++) {
-    const m = W.get(n); if (n > 5) { assert.equal(W.pack(W.unpack(FLOWS[n - 6])), FLOWS[n - 6], n + ' übersteht das Packen'); assert.equal(m.drinks.reduce((a, d) => a + d[2].length, 0), m.pipes.length, n + ': jedes Rohr gehört zu jemandem'); }
+    const m = W.get(n); if (n > 2) { assert.equal(W.pack(W.unpack(FLOWS[n - 3])), FLOWS[n - 3], n + ' übersteht das Packen'); assert.equal(m.drinks.reduce((a, d) => a + d[2].length, 0), m.pipes.length, n + ': jedes Rohr gehört zu jemandem'); }
     assert.ok(m.pipes.length && m.drinks.length && m.way.length, 'Level ' + n); for (const [x, y] of [...m.pipes.map(p => [p[0], 60]), ...m.drinks, ...m.pulls, ...m.fogs, ...m.way.flat()]) assert.ok(x > -10 && x < 370 && y > 0 && y < 560, n + ' liegt im Feld: ' + [x, y]);
     assert.ok(m.three > len(m.way) + 20 && m.two > m.three + 20 && m.ink > m.two + 40, n + ': für die Lösung reicht die Farbe: ' + [len(m.way) | 0, m.three, m.two, m.ink]); assert.ok(m.pipes.every((p, i) => m.pipes.every((q, j) => j <= i || Math.abs(p[0] - q[0]) > 38)), n + ': Rohre haben Abstand');
     const k = JSON.stringify([m.pipes, m.drinks]); assert.ok(!seen.has(k), n + ' gibt es schon'); seen.add(k); kinds.add([m.pipes.length, m.drinks.length, ...W.GEAR.map(q => m[q].length)].join());
