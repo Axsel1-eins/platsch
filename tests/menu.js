@@ -23,7 +23,8 @@ module.exports = (width, height) => test('Startmenü bei ' + width + '×' + heig
     assert.equal(Acts.front.length, 0);
     if (i % 15 === 0) {
       const part = (f, name, a, b) => inside(f.subarray(0, Pool.n), a, b, name);
-      for (const k of ['r', 'ye', 'b']) part(Pool[k], 'Farbe', -1e-4, 1.0001); part(Pool.x, 'x', -.01, width + .01); part(Pool.y, 'y', -.01, height + .01); part(Pool.vx, 'vx', -3000, 3000); part(Pool.vy, 'vy', -3000, 3000);
+      for (const k of ['r', 'ye', 'b']) part(Pool[k], 'Farbe', -1e-4, 1.0001); part(Pool.x, 'x', -.01, width + .01); part(Pool.y, 'y', -400, height + .01);      // platzt ein Riese, fliegen Tropfen kurz oben hinaus und fallen zurück
+      part(Pool.vx, 'vx', -3000, 3000); part(Pool.vy, 'vy', -3000, 3000);
     }
     if (i % 150 === 149) { if (Pool.level > last + .5) rise++; last = Pool.level; }
   }
@@ -33,5 +34,5 @@ module.exports = (width, height) => test('Startmenü bei ' + width + '×' + heig
   const hues = new Set(); let bright = 0; for (let k = 0; k < Pool.n; k++) { const q = [Pool.r[k], Pool.ye[k], Pool.b[k]]; hues.add(q.map(v => Math.round(v * 2)).join()); if (Math.max(...q) - Math.min(...q) > .45) bright++; }
   assert.ok(hues.size >= 5 && bright > Pool.n * .35, 'bunt und nicht zu Braun vermischt: ' + [hues.size, bright, Pool.n]);
   g.window.innerWidth = 700; g.window.innerHeight = 500; g.T.layout(true); Menu.layout(); for (let i = 0; i < 300; i++) g.T.advance(1 / 60);
-  assert.ok(Pool.level <= 501 && Pool.y.subarray(0, Pool.n).every(y => y > -60 && y <= 500) && Pool.x.subarray(0, Pool.n).every(x => x >= 0 && x <= 700), 'kleineres Fenster, Becken passt: ' + [Pool.level, Pool.n, Pool.cap, Math.max(...Pool.y.subarray(0, Pool.n)), Math.max(...Pool.x.subarray(0, Pool.n)), Math.min(...Pool.y.subarray(0, Pool.n))]);
+  assert.ok(Pool.level <= 501 && Pool.y.subarray(0, Pool.n).every(y => y > -400 && y <= 500) && Pool.x.subarray(0, Pool.n).every(x => x >= 0 && x <= 700), 'kleineres Fenster, Becken passt: ' + [Pool.level, Pool.n, Pool.cap, Math.max(...Pool.y.subarray(0, Pool.n)), Math.max(...Pool.x.subarray(0, Pool.n)), Math.min(...Pool.y.subarray(0, Pool.n))]);
 });

@@ -429,7 +429,7 @@ Wenige Elemente, viel Ruhe: weißer Titel, eine große Taste „Spielen“, daru
 
 - Der Pegel steigt ohne Ende. Der Knopf „Spielen“ schwimmt immer auf wie ein Stück Holz: Er taucht zum Teil ein, kippt mit den Wellen und schnellt hoch, wenn man ihn untertaucht. Am Ende treibt er oben hinaus. Erst Neuladen bringt ihn zurück.
 - Der Knopf ist ein weiches Glas, das sich mit den Farben der Strahlen füllt. Seine Schrift ist immer weiß.
-- Knöpfe, Becken, Strahlen und das Maskottchen Klecks reagieren auf Maus und Finger. Strahlen lassen sich greifen und ziehen.
+- Knöpfe, Becken, Strahlen und die Kleckse reagieren auf Maus und Finger. Strahlen lassen sich greifen und ziehen.
 - Die Buchstaben des Titels bewegen sich nur, wenn der Zeiger darauf oder ganz nah ist.
 
 ### Farbfluss
@@ -450,7 +450,37 @@ Man zeichnet mit begrenzter Tinte Rampen und lenkt Farbstrahlen in Gläser. Jede
 
 ### Später
 
-*Klecks* (ein rollender Farbtropfen färbt eine graue Welt), *Farbinsel* (Sandkasten), Farbbuch mit gemischten Farben und ein Ton für jede Farbe.
+Spiel *Klecks* und *Farbinsel* (beide in Abschnitt 24), Farbbuch mit gemischten Farben und ein Ton für jede Farbe.
+
+## 24. Kleckse und Oktopus
+
+Ersetzt das frühere einzelne Maskottchen und die alte Beschreibung des Spiels *Klecks*.
+
+### Kleckse
+- **Geburt:** Alle paar Sekunden rutscht eine Beule einen Strahl herunter. Unten löst sich ein Klecks in dieser Farbe, macht die Augen auf und hüpft los. Aus einem fernen Strahl kommt ein kleiner, dunkler Klecks. Er springt später nach vorn, wird dabei größer und heller und lässt sich erst dann greifen.
+- **Mischen:** Läuft ein Strahl über einen Klecks, nimmt er dessen Farbe an. Gelb unter Blau wird grün. Mischfarben bleiben fröhlich, nie braun.
+- **Verschmelzen:** Zwei, die sich berühren, werden ein größerer in der Mischfarbe. Je größer, desto träger und wackeliger.
+- **Riese:** Kurz vor dem Platzen zittert er, schwillt an und schaut erschrocken.
+- **Explosion:** Farbe spritzt über den Bildschirm, eine Welle läuft durchs Becken, drei winzige bleiben übrig. Dann beginnt alles von vorn.
+- **Becken:** Dort schwimmen sie, tauschen langsam Farbe mit dem Wasser und lösen sich nach längerer Zeit ganz auf. Bis dahin kann man sie herausfischen. Platzt ein Riese im Becken, färbt er es um.
+- **Aussehen:** rund und weich mit kleiner Tropfenspitze, zwei große Augen, kleiner Mund, blubbernde Geräusche.
+- **Steuerung:** anstupsen, werfen, Strahlen über sie ziehen, durch Neigen zusammenrollen.
+
+### Oktopus „Tinto“ (Arbeitsname)
+- Lebt im Becken, sobald genug Wasser da ist. Oft schauen nur seine Augen heraus.
+- Nimmt langsam die Farbe des Wassers an, greift nach Strahlen, rührt um und hält sich am Knopf „Spielen“ fest.
+- Wirft Kleckse einander zu. Vor einem zitternden Riesen taucht er weg.
+- Erschrickt er oder tippt man ihn an, spritzt er Tinte in seiner Farbe.
+
+### Grenzen
+- Das Menü bleibt ruhig: höchstens Tinto und drei Kleckse, nach einer Explosion kurz die Reste dazu.
+- Mit „Weniger Bewegung“ steht alles still.
+- Die Kleckse gehören zum Bild. Auf Level, Münzen und Speicherstand haben sie keinen Einfluss.
+
+### Später in den Spielen
+- **Klecks:** Kleckse zu einer gewünschten Farbe verschmelzen und den Riesen im richtigen Moment platzen lassen. Je größer und reiner, desto mehr Punkte.
+- **Farbfluss:** Die Kleckse sind die Figuren, die ihre Farbe trinken wollen. Tinto gibt Tipps.
+- **Farbinsel:** Beide wohnen dort. Neue Mischungen kommen ins Farbbuch.
 
 ## Stand
 
@@ -463,6 +493,8 @@ Man zeichnet mit begrenzter Tinte Rampen und lenkt Farbstrahlen in Gläser. Jede
 | Bessere Physik für Strahlen, Becken und Gläser, Spielmodi Zeitrennen, Blindmodus und Wenige Züge | fertig |
 | Eigene Flüssigkeits-Engine, ruhiges Startmenü mit schwimmenden Blasen, Finger und Neigen | fertig |
 | Platsch: neues Startmenü mit schwimmendem Knopf, Becken aus Teilchen, Farbfluss mit unendlich vielen Leveln | fertig |
+| Kleckse und Oktopus im Startmenü | fertig |
+| Spiel *Klecks*, Kleckse und Oktopus in Farbfluss und Farbinsel, Farbbuch | offen |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/water-sort-puzzle/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

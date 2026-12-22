@@ -3,7 +3,7 @@
    Farbe strömt von oben auf die eine große Taste. Dort wird sie zu
    Teilchen (fluid.js), läuft über die Kante und fällt ins Becken (pool.js).
    Das Becken beginnt leer, färbt sich und steigt. Alles lässt sich
-   anfassen: Strahlen ziehen, Rampen malen, Klecks werfen, im Becken rühren.
+   anfassen: Strahlen ziehen, Rampen malen, Kleckse werfen, im Becken rühren.
    ===================================================================== */
 const SPRING = -14;                                       // hier oben, außerhalb des Bildes, beginnt jeder Strahl
 
@@ -46,7 +46,7 @@ const Acts = {
   get most() { return clamp(Math.round(view.cw / 150), 2, 4) - (Pace.level > 1 ? 1 : 0); },       // so viele freie Strahlen zugleich
   get mostBack() { return clamp(Math.round(view.cw / 110), 3, 9); },   // so viele ferne Strahlen zugleich
 
-  reset() { this.front = []; this.rain = []; this.back = []; this.rest = []; this.next = .5; this.nextBack = .3; Fluid.clear(); },      // nach einer Größenänderung ruhig neu beginnen
+  reset() { this.front = []; this.rain = []; this.back = []; this.rest = []; this.next = .5; this.nextBack = .3; Fluid.clear(); Blobs.reset(); },      // nach einer Größenänderung ruhig neu beginnen
   step() {
     this.drizzle();
     for (const name of ['back', 'front', 'rain']) { for (const q of this[name]) q.step(DT); this[name] = this[name].filter(q => !q.gone); }
@@ -110,7 +110,7 @@ const Ramps = {
     q.pts.push([x, y]); q.bits.push({ ax: l[0], ay: l[1], bx: x, by: y, x: (l[0] + x) / 2, y: (l[1] + y) / 2, r: this.R, vx: 0, vy: 0 }); this.sync();
   },
   end() { if (this.cur && !this.cur.bits.length) this.list = this.list.filter(q => q !== this.cur); this.cur = null; },
-  sync() { Fluid.solids = [Jelly.solid, ...this.list.flatMap(q => q.bits)]; },
+  sync() { Fluid.solids = [Jelly.solid, ...this.list.flatMap(q => q.bits), ...Blobs.solids]; },
   clear() { this.list = []; this.cur = null; this.sync(); },
   step(dt) { let gone = false; for (const q of this.list) if (q !== this.cur && (q.t += dt) > this.LIFE) gone = true; if (gone) { this.list = this.list.filter(q => q === this.cur || q.t <= this.LIFE); this.sync(); } },
   draw(c) {
@@ -131,28 +131,28 @@ const Menu = {
     $('sMenu').classList.toggle('wide', view.cw >= 700);
     $('bPlay').style.transform = ''; Jelly.shown = 0; const q = $('bPlay').getBoundingClientRect(), b = this.rect = { left: q.left, right: q.right, top: q.top, bottom: q.bottom, width: q.width, height: q.height }; Jelly.title = $('title').getBoundingClientRect();
     Pool.fit(); Ledges.layout(); Jelly.layout(b); this.lift(); Ramps.clear(); Acts.reset();
-    if (!Klecks.home && !Prefs.calm) Klecks.drop();
-    if (Prefs.calm || !Prefs.effects) { Jelly.still(); Object.assign(Klecks, { home: true, x: Jelly.cx + Jelly.w * .27, y: Jelly.top(Jelly.cx + Jelly.w * .27) + 1, vx: 0, vy: 0, a: 0 }); }
+    if (Prefs.calm || !Prefs.effects) { Jelly.still(); Blobs.still(); Tinto.still(); }
   },
   step() {
     if (Prefs.calm || !Prefs.effects) return;
     const t = Touch; if (this.held && this.held.gone) this.held = null;
     if (this.held) { this.held.goal = t.x; this.held.left = Math.max(this.held.left || 0, 2.5); }
-    Fluid.finger = t.on && !this.held && !Klecks.grip && !Ramps.cur && t.y > -50 && !this.onButton(t.x, t.y) ? Object.assign(Fluid.finger || {}, { x: t.x, y: t.y, vx: t.vx, vy: t.vy, r: 20 }) : null;
-    Ramps.step(DT); Acts.step(); Jelly.step(DT); Klecks.live(DT);
+    Fluid.finger = t.on && !this.held && !Blobs.grip && !Ramps.cur && t.y > -50 && !this.onButton(t.x, t.y) ? Object.assign(Fluid.finger || {}, { x: t.x, y: t.y, vx: t.vx, vy: t.vy, r: 20 }) : null;
+    Ramps.step(DT); Acts.step(); Jelly.step(DT); Blobs.step(DT); Tinto.live(DT);
   },
   onButton(x, y) { const b = this.rect; return !!b && x > b.left - 14 && x < b.right + 14 && y > b.top - 14 && y < b.bottom + 14; },
   draw(c) {
     c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
     if (!Prefs.effects) { Jelly.draw(c); return; }
     const all = [...Acts.back, ...Acts.rest, ...Acts.rain, ...Acts.front], free = q => !q.solid || !q.landed; for (const q of all) if (free(q)) q.draw(c, Flows.time);
-    if (Klecks.wet) { Klecks.show(c); Pool.draw(c, .97); c.save(); c.globalAlpha = .45; Klecks.show(c); c.restore(); } else Pool.draw(c, .97);      // im Wasser schimmert er durch
+    Blobs.riders(c); Blobs.far(c); Pool.draw(c, .97);
+    Tinto.show(c); Blobs.under(c); Pool.veil(c, .24, [...Tinto.spot(), ...Blobs.list.filter(b => b.wet && !b.on && b.depth <= .3).map(b => [b.x, b.y, b.r * 1.6])]);      // das Wasser liegt als dünner Schleier darüber
     Jelly.draw(c); Ramps.draw(c); Fluid.draw(c);
     for (const q of all) if (!free(q)) q.draw(c, Flows.time);                 // über der Haut: der Strahl schlägt durch den Film bis auf die Taste
-    if (!Klecks.wet) Klecks.show(c);
+    Blobs.over(c); Blobs.mess(c);
   },
 
-  /* ---- Finger und Maus: Strahl greifen, Klecks werfen, Rampe malen, im Becken rühren ---- */
+  /* ---- Finger und Maus: Strahl greifen, Kleckse werfen, Tinto ärgern, Rampe malen, im Becken rühren ---- */
   grab(x, y) {
     let best = null, near = 26; for (const list of [Acts.rain, Acts.front, Acts.back]) for (const q of list) { const d = Math.abs(q.at(y) - x) - q.w / 2; if (q.on && d < near && y > q.tail && y < q.head + 20) { near = d; best = q; } }
     return best;
@@ -160,18 +160,19 @@ const Menu = {
   down(x, y) {
     if (Prefs.calm || !Prefs.effects) return;
     this.from = [x, y, Touch.now()];
-    if (Klecks.over(x, y)) { Klecks.grip = true; Klecks.awake = 0; Sound.pick(); return; }
+    const b = Blobs.at(x, y); if (b) { b.held = null; Blobs.grip = b; b.awake = 0; Sound.pick(); return; }
+    if (Tinto.over(x, y)) { Tinto.poke(); this.from = null; return; }
     if (this.held = this.grab(x, y)) { Sound.pick(); return; }
     if (y < Pool.surface(x) - 10) Ramps.begin(x, y);
   },
   move(x, y) {
     const h = this.last, was = h && h[1] < Pool.surface(h[0]), now = y < Pool.surface(x); this.last = [x, y]; if (Prefs.calm || !Prefs.effects) return;
     if (Ramps.cur) Ramps.to(x, y);
-    if (h && was !== now && Math.abs(Touch.vy) > 240 && !this.held && !Klecks.grip) { Pool.splash(x, Math.min(330, Math.abs(Touch.vy) * .4) * (now ? -1 : 1), 14); Sound.glug(.3); }
+    if (h && was !== now && Math.abs(Touch.vy) > 240 && !this.held && !Blobs.grip) { Pool.splash(x, Math.min(330, Math.abs(Touch.vy) * .4) * (now ? -1 : 1), 14); Sound.glug(.3); }
   },
   lift(x, y) {
-    const f = this.from; if (f && x !== undefined && !this.held && !Klecks.grip && Math.hypot(x - f[0], y - f[1]) < 8 && Touch.now() - f[2] < 400) this.tap(x, y);
-    this.from = this.last = this.held = null; Klecks.grip = false; Ramps.end();
+    const f = this.from; if (f && x !== undefined && Blobs.grip && Math.hypot(x - f[0], y - f[1]) < 8 && Touch.now() - f[2] < 400) { const b = Blobs.grip; Blobs.grip = null; b.joy = 1; b.hop(330); Sound.glug(.8); } else if (f && x !== undefined && !this.held && !Blobs.grip && Math.hypot(x - f[0], y - f[1]) < 8 && Touch.now() - f[2] < 400) this.tap(x, y);
+    this.from = this.last = this.held = null; Blobs.grip = null; Ramps.end();
   },
   tap(x, y) {
     const c = Paint.strong();
@@ -180,6 +181,6 @@ const Menu = {
   },
   play() {                                                // der Knopf platzt auf, genau seine Farbe überspült den Bildschirm
     const q = Jelly.color(), rgb = q || channels(COLORS[Paint.strong()]);
-    Modes.tone = rgb; Curtain.from = [Jelly.cx, Jelly.cy, rgb, Math.min(Jelly.w, Jelly.h) / 2]; Jelly.free(); Klecks.hop(520); Screens.go('modes');
+    Modes.tone = rgb; Curtain.from = [Jelly.cx, Jelly.cy, rgb, Math.min(Jelly.w, Jelly.h) / 2]; Jelly.free(); Blobs.hop(520); Screens.go('modes');
   }
 };

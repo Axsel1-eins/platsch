@@ -6,7 +6,7 @@
    viel ist, läuft ab und kommt im Startmenü als Flut zurück.
    ===================================================================== */
 class Basin extends Tank {
-  constructor() { super(); Object.assign(this, { TICK: 1 / 60, wait: 0, cw: 0, ch: 0, pace: -1, key: '', depot: [], wallAt: '', drag: .9, blend: .00005, vivid: .6, part: .07 }); }
+  constructor() { super(); Object.assign(this, { TICK: 1 / 60, wait: 0, cw: 0, ch: 0, pace: -1, key: '', depot: [], wallAt: '', drag: .9, blend: .00004, vivid: .6, part: .07 }); }
   get high() { return Screens.seen === 'menu' ? view.ch : view.ch * .17; }      // so hoch darf es stehen
 
   fit() {
@@ -43,6 +43,7 @@ class Basin extends Tank {
     this.fit(); this.wait = Math.min(this.wait + dt, .05);
     const at = Touch.finger;
     this.finger = at && !Prefs.calm ? { x: at.x, y: at.y, vx: at.vx, vy: at.vy, r: Math.max(34, 26 + Math.hypot(at.vx, at.vy) * .03) } : null;
+    this.movers = Screens.seen === 'menu' && !Prefs.calm ? [...Tinto.movers, ...Blobs.list.filter(b => b.wet && b.loose && Math.hypot(b.vx, b.vy) > 45).map(b => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, r: b.R + 9, k: .3 }))] : null;
     const menu = Screens.seen === 'menu', b = Jelly.solid, seat = menu && b && !Jelly.gone ? Math.round(b.x) + ' ' + Math.round(b.y) : ''; const room = menu && b && !Jelly.gone ? Jelly.sunk * clamp((Jelly.cy + Jelly.h / 2) / Jelly.h, 0, 1) : 0;
     this.most = Math.min(this.cap, Math.floor((this.high * view.cw - (this.high > view.ch * .4 ? room : 0)) / this.area));
     if (seat !== this.wallAt) { this.wallAt = seat; this.solids = seat ? [{ x: b.x, y: b.y, w: b.w, h: b.h, r: b.r - this.s * .8 }] : []; this.wall(); this.calm = 0; }      // im Startmenü schwimmt der Knopf darin
@@ -71,7 +72,10 @@ class Basin extends Tank {
     if (!own) { this.show(c, alpha, look, null); return; }
     const p = this.sheet || (this.sheet = document.createElement('canvas')), g = p.getContext('2d'); if (p.width !== W || p.height !== H) { p.width = W; p.height = H; }      // Bewohner des Beckens nur dort, wo Wasser ist
     g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); this.show(g, 1, look, tone); g.save(); g.globalCompositeOperation = 'source-atop'; Look.inPool(g, key); g.restore();
-    c.save(); c.globalAlpha *= alpha; c.drawImage(p, 0, 0, W, H); c.restore();
+    this.copy = [p, 0, 0, W, H]; c.save(); c.globalAlpha *= alpha; c.drawImage(p, 0, 0, W, H); c.restore();
+  }
+  veil(c, alpha, spots) {                                  // dasselbe Wasser noch einmal zart über die Bewohner; nur gleich nach draw möglich
+    if (!this.copy || !spots.length) return; c.save(); c.beginPath(); for (const [x, y, r] of spots) c.rect(x - r, y - r, 2 * r, 2 * r); c.clip(); c.globalAlpha *= alpha; c.drawImage(...this.copy, this.X, this.Y, this.w, this.h); c.restore();
   }
 }
 const Pool = new Basin();

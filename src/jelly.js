@@ -1,5 +1,5 @@
 /* =====================================================================
-   GELEE  –  der Knopf „Spielen“ und das Maskottchen Klecks
+   GELEE  –  der Knopf „Spielen“ und das Gesicht der Bewohner
    Der Knopf ist ein weiches Glas. Sein Rand ist eine Kette von Punkten,
    die einzeln federn. Innen ist ein eigener Tank: Jeder Strahl, der ihn
    trifft, füllt ihn ein Stück mit seiner Farbe, und die Farben mischen
@@ -84,7 +84,7 @@ const Jelly = {
       t.step(1 / 60, 800 * Tilt.gx + Tilt.px - this.ax * .8, 800 * Tilt.gy + Tilt.py - this.ay * .8, .004 + Tilt.shake * .05 + (this.held ? .03 : 0));
     }
   },
-  press() { this.held = true; this.vy += 150; this.fy += 120; this.poke(Touch.x || this.cx, Touch.y || this.cy, 230, 34); Klecks.hop(330); },
+  press() { this.held = true; this.vy += 150; this.fy += 120; this.poke(Touch.x || this.cx, Touch.y || this.cy, 230, 34); Blobs.hop(330); },
   free() { if (this.held) { this.held = false; this.vy -= 120; } },
   top(x) {                                                // Oberkante an der Stelle x, für alles, was darauf sitzt
     let best = 1e9, y = -this.h / 2; for (let i = 0; i < this.N; i++) { const b = this.base[i], q = Math.abs(b[0] + this.cx - x); if (b[3] < -.2 && q < best) { best = q; y = b[1] - this.d[i]; } }
@@ -121,7 +121,7 @@ const Jelly = {
   }
 };
 
-/* Klecks, ein lebendiger Farbtropfen. Er schaut dem Finger nach, erschrickt, wird umgefärbt und schläft ein, wenn nichts passiert. */
+/* Ein lebendiger Farbtropfen: schaut dem Finger nach, erschrickt und freut sich. Grundlage der Kleckse (blobs.js) und von Tinto (octo.js). */
 class Drop {
   constructor(size) { this.r = size; this.x = this.y = 0; this.lift = 0; this.v = 0; this.s = 0; this.sv = 0; this.look = [0, 0]; this.blink = 2; this.awake = 0; this.c = [255, 92, 138]; this.fear = 0; this.time = rand(0, 9); this.joy = 0; }
   hop(v) { if (this.lift < 2) { this.v = v; this.sv -= 4; } this.awake = 0; this.fear = .5; }
@@ -143,7 +143,11 @@ class Drop {
     c.beginPath(); c.moveTo(0, -r * 2.05); c.bezierCurveTo(r * .3, -r * 1.62, r * 1.02, -r * 1.35, r * 1.05, -r * .62); c.bezierCurveTo(r * 1.08, -r * .06, r * .6, r * .06, 0, r * .06); c.bezierCurveTo(-r * .6, r * .06, -r * 1.08, -r * .06, -r * 1.05, -r * .62); c.bezierCurveTo(-r * 1.02, -r * 1.35, -r * .3, -r * 1.62, 0, -r * 2.05); c.closePath();
     const g = c.createRadialGradient(-r * .35, -r * 1.05, r * .1, 0, -r * .7, r * 1.4); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(.35, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(20,4,50,.38)');
     c.fillStyle = col; c.fill(); c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.2; c.stroke();
-    const lx = this.look[0] * r * .16, ly = this.look[1] * r * .14, shut = this.asleep || this.blink < 0, big = this.fear > 0 ? 1.22 : 1;
+    this.face(c); c.restore();
+    if (this.asleep) { c.save(); c.fillStyle = 'rgba(255,255,255,.75)'; c.textAlign = 'center'; for (let i = 0; i < 2; i++) { const t = (this.time * .4 + i * .5) % 1; c.globalAlpha = 1 - t; c.font = '800 ' + (9 + t * 7).toFixed(1) + 'px system-ui, sans-serif'; c.fillText('z', this.x + r + 4 + t * 12, this.y - r * 1.6 - t * 20); } c.restore(); }
+  }
+  face(c) {                                               // Augen, Mund und Wangen; der Ursprung liegt unten in der Mitte
+    const r = this.r, lx = this.look[0] * r * .16, ly = this.look[1] * r * .14, shut = this.asleep || this.blink < 0, big = this.fear > 0 ? 1.22 : 1;
     for (const k of [-1, 1]) {
       const x = k * r * .38 + lx, y = -r * .82 + ly;
       if (shut) { c.strokeStyle = '#1c0f3e'; c.lineWidth = r * .1; c.lineCap = 'round'; c.beginPath(); c.arc(x, y - r * .05, r * .2, .25, Math.PI - .25); c.stroke(); continue; }
@@ -154,41 +158,5 @@ class Drop {
     c.strokeStyle = c.fillStyle = '#1c0f3e'; c.lineWidth = r * .09; c.lineCap = 'round'; c.beginPath();
     if (this.fear > 0) { c.ellipse(lx, -r * .36 + ly, r * .1, r * .14, 0, 0, 7); c.fill(); } else if (this.joy > 0) { c.arc(lx, -r * .46 + ly, r * .24, 0, Math.PI); c.fill(); } else { c.arc(lx, -r * .5 + ly, r * .19, .5, Math.PI - .5); c.stroke(); }
     c.fillStyle = 'rgba(255,120,150,.45)'; for (const k of [-1, 1]) { c.beginPath(); c.ellipse(k * r * .72 + lx * .6, -r * .5 + ly * .6, r * .14, r * .09, 0, 0, 7); c.fill(); }
-    c.restore();
-    if (this.asleep) { c.save(); c.fillStyle = 'rgba(255,255,255,.75)'; c.textAlign = 'center'; for (let i = 0; i < 2; i++) { const t = (this.time * .4 + i * .5) % 1; c.globalAlpha = 1 - t; c.font = '800 ' + (9 + t * 7).toFixed(1) + 'px system-ui, sans-serif'; c.fillText('z', this.x + r + 4 + t * 12, this.y - r * 1.6 - t * 20); } c.restore(); }
   }
 }
-/* Im Startmenü ist er ein echter Körper: Er fällt, schwimmt im Becken, sitzt auf dem Knopf und lässt sich werfen. */
-const Klecks = Object.assign(new Drop(15), {
-  vx: 0, vy: 0, a: 0, grip: false, home: false, wet: false,
-  hop(v) { if (this.grip) return; const l = Math.hypot(Tilt.gx, Tilt.gy) || 1; this.vx += -Tilt.gx / l * v + rand(-60, 60); this.vy += -Tilt.gy / l * v; this.sv -= 5; this.awake = 0; this.fear = .6; },
-  drop() { this.x = Jelly.cx + Jelly.w * .27; this.y = -40; this.vx = this.vy = 0; this.home = true; },      // sein Auftritt
-  over(x, y) { return Math.hypot(x - this.x, y - this.y + this.r * .8) < this.r * 1.9; },
-  live(dt) {
-    if (!this.home) return;
-    const R = this.r, p = Touch, out = [0, 0], my = this.y - R * .75; this.step(dt); this.lift = 0; this.v = 0;
-    if (this.grip) {
-      this.fear = Math.max(this.fear, .1); const k = Math.min(1, dt * 22), dx = p.x - this.x, dy = p.y + R - this.y;
-      this.vx = lerp(this.vx, clamp(dx * 22, -1500, 1500), .4); this.vy = lerp(this.vy, clamp(dy * 22, -1500, 1500), .4); this.x += dx * k; this.y += dy * k; this.a = lerp(this.a, clamp(this.vx * .0009, -.7, .7), .2);
-      if (!p.down) this.grip = false; return;
-    }
-    const wet = Math.min(1, Pool.at(this.x, my) * .6 + Pool.at(this.x, this.y) * .4), gx = 1000 * Tilt.gx + Tilt.px, gy = 1000 * Tilt.gy + Tilt.py;
-    if (wet > .4 && !this.wet && Math.hypot(this.vx, this.vy) > 160) { Pool.splash(this.x, Math.min(380, Math.abs(this.vy) * .7), 16); Pool.spray(this.x, Pool.surface(this.x) - 3, paintOf(hexOf(this.c)), 5, 210); Sound.glug(.4); this.sv += 5; }
-    this.wet = wet > .4;
-    this.vx += (gx - gx * 2.1 * wet) * dt; this.vy += (gy - gy * 2.1 * wet) * dt;       // Auftrieb: gut die Hälfte schaut heraus
-    const f = p.finger; if (f) { const dx = this.x - f.x, dy = my - f.y, d = Math.hypot(dx, dy); if (d < f.r + R) { const k = 1 - Math.exp(-dt * 14); this.vx += (f.vx + dx / (d + 1) * 160 - this.vx) * k; this.vy += (f.vy + dy / (d + 1) * 160 - this.vy) * k; if (Math.hypot(f.vx, f.vy) > 500) this.fear = .5; } }
-    const slow = Math.exp(-(wet * 3.4 + .05) * dt); this.vx = clamp(this.vx * slow, -1500, 1500); this.vy = clamp(this.vy * slow, -1500, 1500);
-    this.x += this.vx * dt; this.y += this.vy * dt;
-    const hit = (nx, ny, d, mvx, mvy) => {                // an der Wand oder auf dem Knopf aufkommen
-      this.x += nx * d; this.y += ny * d; const m = (this.vx - mvx) * nx + (this.vy - mvy) * ny; if (m >= 0) return;
-      const tx = this.vx - mvx - nx * m, ty = this.vy - mvy - ny * m, rub = Math.exp(-7 * dt), e = m < -90 ? -.34 * m : 0; this.vx = mvx + tx * rub + nx * e; this.vy = mvy + ty * rub + ny * e; if (m < -90) { this.sv += Math.min(10, -m * .02); return -m; }
-    };
-    const y0 = this.y - R * .75, d = Fluid.gap(Jelly.solid, this.x, y0, out) - R * .75;
-    if (d < 0) { const bang = hit(out[0], out[1], -d, Jelly.solid.vx, Jelly.solid.vy); if (bang) Jelly.push(Math.min(60, bang * .12) * -out[1], this.x); }
-    if (this.x < R) hit(1, 0, R - this.x, 0, 0); else if (this.x > view.cw - R) hit(-1, 0, this.x - view.cw + R, 0, 0);
-    if (this.y > view.ch - 1) hit(0, -1, this.y - view.ch + 1, 0, 0); else if (this.y < R * 1.6 && gy < 0) hit(0, 1, R * 1.6 - this.y, 0, 0);
-    let turn = Math.atan2(-Tilt.gx, Tilt.gy) + clamp(this.vx * .0006, -.5, .5) - this.a; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); this.a += turn * Math.min(1, dt * 7);
-    for (const list of [Acts.rain, Acts.front, Acts.back]) for (const q of list) if (q.on && Math.abs(q.at(this.y - R * 2) - this.x) < q.w / 2 + R * .7 && q.head > this.y - R * 2 && q.y1 > this.y - R * 2) { this.tint(channels(ink(q.c)), dt * 1.4); this.awake = 0; this.sv += dt * 9; }     // Dusche
-  },
-  show(c) { if (!this.home) return; c.save(); c.translate(this.x, this.y - this.r); c.rotate(this.a); c.translate(-this.x, this.r - this.y); this.draw(c); c.restore(); }
-});
