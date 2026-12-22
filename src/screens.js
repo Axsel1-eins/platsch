@@ -39,7 +39,7 @@ const Screens = {
     const s = this.now;
     for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass', 'vRace', 'vRiver', 'vMap', 'vBook']) $(id).classList.remove('on');
     if (Ask.cancel) Ask.cancel();
-    if (s !== 'isle') Isle.leave();
+    if (s !== 'isle') Isle.leave(); if (s !== 'klecks') Klecks.leave();
     if (s !== 'mixer' && Mixer.data) { Mixer.stop(); Mixer.held = false; }
     if (s !== 'build' && Craft.busy) { Craft.stop(); Craft.note = ''; }
     if (s !== 'game' && Game.free === 'duel') { Duel.stop(); Game.load(); }
@@ -69,7 +69,7 @@ const Screens = {
     if (s === 'mixer') Mixer.show();
     if (s === 'modes') Modes.show();
     if (s === 'river') River.start(River.level);
-    if (s === 'klecks') Klecks.start(Klecks.level);
+    if (s === 'klecks') Klecks.start();
     if (s === 'isle') Isle.start();
     if (s === 'shop') Wallet.skins = '';
     Wallet.show();
@@ -138,9 +138,9 @@ const Overview = {
     b.style.left = (n - 1) % this.cols * this.CELL + 'px'; b.style.top = Math.floor((n - 1) / this.cols) * this.CELL + 'px';
     const zone = COLORS[VIVID[Math.floor((n - 1) / 10) % VIVID.length]];           // alle zehn Level eine neue Farbe
     b.style.setProperty('--zone', mix(zone, '#1b0f45', .62)); b.style.setProperty('--zone-line', zone);
-    const add = (cls, text) => { const s = document.createElement('span'); s.className = cls; s.textContent = text; b.appendChild(s); };
+    const add = (cls, text) => { const s = document.createElement('span'); s.className = cls; s.textContent = text; b.appendChild(s); return s; };
     add('n', String(n));
-    if (r) { add(r.engine ? 'st eng' : 'st', '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars)); add('mv', r.engine ? 'Engine' : r.moves + ' Züge'); }
+    if (r) { add(r.engine ? 'st tri eng' : 'st tri', '').dataset.n = String(r.stars); add('mv', r.engine ? 'Engine' : r.moves + ' Züge'); }
     else add('mv', open ? 'offen' : boss ? 'Boss' : '');
     b.setAttribute('aria-label', (boss ? 'Boss-Level ' : 'Level ') + n + (r ? ', geschafft in ' + r.moves + ' Zügen, ' + r.stars + ' von 3 Sternen' + (r.engine ? ', mit Engine' : '') : open ? ', offen' : ', gesperrt'));
     b.onclick = () => Screens.playLevel(n);

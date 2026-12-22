@@ -30,7 +30,7 @@ const Coach = {
 
   get lessons() {
     if (this.all) return this.all; const R = p => [River.ox + p[0] * River.k, River.oy + p[1] * River.k], K = b => [Klecks.ox + b.x * Klecks.k, Klecks.oy + b.y * Klecks.k], mid = id => { const r = $(id).getBoundingClientRect(); return [(r.left + r.right) / 2, (r.top + r.bottom) / 2]; };
-    const free = () => Klecks.list.filter(b => b.loose && !b.crumb && b.age > .4 && b !== Klecks.grip).sort((a, b) => a.area - b.area), hot = () => Klecks.list.find(b => b.swell > 0);
+    const pull = q => q ? { drag: [K(q.a), [(K(q.a)[0] + K(q.b || q.g)[0]) / 2, Math.min(K(q.a)[1], K(q.b || q.g)[1]) - (q.b ? 60 : 0) * Klecks.k], K(q.b || q.g)] } : null;
     return this.all = {
       sort: { on: () => this.track(''), steps: this.sort('Tippe dieses Glas an. Du nimmst damit seine oberste Farbe.', 'Jetzt tippe hierhin. Farbe darf auf dieselbe Farbe oder in ein leeres Glas.', 'Genau so! Weiter, bis in jedem Glas nur noch eine Farbe ist. Verklickt? Unten ist Rückgängig.') },
       mix: { on: () => this.track('mix'), steps: this.sort('Hier mischst du. Tippe zuerst dieses Glas an.', 'Und jetzt dieses. Zwei Grundfarben ergeben zusammen eine neue.', 'Super! Misch weiter, bis jedes Glas voll mit einer einzigen Farbe ist.') },
@@ -40,10 +40,10 @@ const Coach = {
       river: { on: () => Screens.seen === 'river' && River.level === 1, steps: [
         { say: 'Der kleine Klecks hat Durst! Zieh mit dem Finger eine Rampe, damit die Farbe in seinen Mund läuft.', hand: () => ({ drag: River.map.way[0].map(R) }), done: () => River.strokes.length > 0 },
         { say: 'Je weniger du malst, desto mehr Sterne bleiben oben übrig. Geht etwas daneben? Tipp den Oktopus an.', done: () => River.won }] },
-      klecks: { on: () => Screens.seen === 'klecks' && Klecks.level === 1, steps: [
-        { say: 'Das sind Kleckse. Zieh einen mit dem Finger zum anderen, dann verschmelzen sie!', hand: () => { const l = free(); return l.length > 1 && !Klecks.grip ? { drag: [K(l[0]), [K(l[0])[0], K(l[0])[1] - 90 * Klecks.k], K(l[l.length - 1])] } : null; }, done: () => Klecks.list.some(b => b.area > Klecks.SIZE ** 2 * 1.6 && b.loose) },
-        { say: 'Noch mehr! Je größer der Klecks, desto mehr Punkte.', hand: () => { const l = free(); return l.length > 1 && !Klecks.grip ? { drag: [K(l[0]), [K(l[0])[0], K(l[0])[1] - 90 * Klecks.k], K(l[l.length - 1])] } : null; }, done: () => !!hot() || Klecks.at0 > 0 },
-        { say: 'Er zittert! Tipp ihn jetzt an, dann platzt er und bringt am meisten Punkte.', hand: () => { const b = hot(); return b ? { tap: K(b) } : null; }, done: () => Klecks.at0 > 0 }] },
+      klecks: { on: () => Screens.seen === 'klecks' && Klecks.level === 1 && !Klecks.won, steps: [
+        { say: 'Zieh einen Klecks auf einen gleichen. Aus zwei Einsern wird ein Zweier!', hand: () => { const q = Klecks.grip ? null : Klecks.useful(); return q && q.b ? pull(q) : null; }, done: () => Klecks.merged > 0 },
+        { say: 'Der Oktopus zeigt in seiner Blase, was er will. Zieh ihm den passenden Klecks hinunter.', hand: () => Klecks.grip ? null : pull(Klecks.useful()), done: () => Klecks.fed.some(v => v > 0) },
+        { say: 'Lecker! Jetzt will jemand einen Dreier. Mehr Kleckse? Tipp oben auf das Rohr.', hand: () => { if (Klecks.grip) return null; const q = Klecks.useful(); if (q) return pull(q); const p = Klecks.pipes[0]; return p ? { tap: K({ x: p.x, y: 30 }) } : null; }, done: () => Klecks.won }] },
       isle: { once: true, on: () => Screens.seen === 'isle' && Isle.open, steps: [
         { say: 'Das ist deine Insel! Halt den Finger über das Pflänzchen, dann regnet es Farbe.', hand: () => { const q = Isle.plants[0]; return { tap: [Isle.ox + (q ? q.x : 118) * Isle.k, Isle.oy + 250 * Isle.k] }; }, done: () => Isle.plants.some(q => q.n > 24) },
         { say: 'Es trinkt und wächst. Nimm jetzt unten eine andere Farbe und gieß weiter, dann mischt es sie.', hand: () => { const b = $('isPick').children[Isle.color === 1 ? 0 : 1]; if (!b || !b.getBoundingClientRect || Isle.rain) return null; const z = b.getBoundingClientRect(); return { tap: [(z.left + z.right) / 2, (z.top + z.bottom) / 2] }; }, done: () => Isle.plants.some(q => q.n >= PLANTS[q.k][1]) },

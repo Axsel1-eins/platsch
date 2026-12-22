@@ -93,6 +93,7 @@ const Game = {
     const duel = this.free === 'duel';
     $('tMoves').classList.toggle('low', this.limit > 0 && this.left <= 2 && !this.won);
     if (this.free === 'race') Race.line(); else $('tMoves').textContent = duel && Duel.on ? Duel.line() : this.limit ? (this.left === 1 ? 'Noch 1 Zug' : 'Noch ' + this.left + ' Züge') : 'Züge: ' + this.hist.length;
+    const p = this.par, m = this.hist.length, top = Math.ceil(p * 1.05), two = Math.ceil(p * 1.35), live = $('tStars').hidden = !p || duel || this.free === 'race' || this.limit > 0; if (!live) Stars.row($('tStars'), [m <= two ? 1 : .4, m <= top ? 1 : m <= two ? (two - m + 1) / (two - top + 1) : 0, m <= top ? (top - m + 1) / (top + 1) : 0]);
     $('bUndo').disabled = !this.hist.length || this.won;
     $('bRestart').disabled = this.won || duel;
     $('bHint').disabled = this.won || duel || this.free === 'race';
@@ -192,8 +193,7 @@ const Game = {
         if (Screens.now !== 'game') return;
         if (this.free === 'duel') { $('vPause').classList.remove('on'); Duel.finish(); return; }
         const n = this.hist.length, st = this.par ? Store.stars(n, this.par) : 0;
-        $('wStars').textContent = '★'.repeat(st) + '☆'.repeat(st ? 3 - st : 0); $('wStars').hidden = !st;
-        $('wStars').setAttribute('aria-label', st + ' von 3 Sternen');
+        Stars.big($('wStars'), st);
         $('vPause').classList.remove('on');
         $('wText').textContent = this.title() + ' in ' + n + (n === 1 ? ' Zug' : ' Zügen') + (this.engine ? ' mit Engine' : '') + ' gelöst.' + (st && st < 3 ? ' 3 Sterne gibt es bis ' + Math.ceil(this.par * 1.05) + ' Züge.' : '');
         const p = this.prize; $('wCoins').hidden = !p;
@@ -469,7 +469,7 @@ $('bHome').onclick = $('bWinHome').onclick = () => Screens.home();
 $('gaRiver').onclick = () => { River.level = River.data.max; Screens.go('river'); };
 $('gaIsle').onclick = () => Screens.go('isle'); $('isBack').onclick = () => Screens.back(); $('isBook').onclick = () => { Sound.pick(); Isle.book(); }; $('bkDone').onclick = () => $('vBook').classList.remove('on');
 for (const k of ['pour', 'seed', 'draw', 'blob', 'wipe']) $('is-' + k).onclick = () => Isle.use(k);
-$('gaKlecks').onclick = () => { Klecks.level = Klecks.data.max; Screens.go('klecks'); }; $('klBack').onclick = () => Screens.back(); $('klAgain').onclick = () => { Sound.pick(); Klecks.again(); }; $('klMap').onclick = () => { Sound.pick(); Atlas.show(Klecks); };
+$('gaKlecks').onclick = () => { Klecks.level = Klecks.data.max; Screens.go('klecks'); }; $('klBack').onclick = () => Screens.back(); $('klAgain').onclick = () => Klecks.restart(); $('klTip').onclick = () => Klecks.tip(); $('klMap').onclick = () => { Sound.pick(); Atlas.show(Klecks); };
 $('rvBack').onclick = () => Screens.back(); $('rvUndo').onclick = () => River.undo(); $('rvWipe').onclick = () => River.wipe(); $('rvNext').onclick = () => Finish.press('next'); $('rvAgain').onclick = () => Finish.press('again'); $('rvHome').onclick = () => Screens.back();
 $('rvTip').onclick = () => River.tip(); $('rvMap').onclick = () => { Sound.pick(); Atlas.show(River); }; $('rvPrev').onclick = () => Atlas.show(null, Atlas.page - 1); $('rvMore').onclick = () => Atlas.show(null, Atlas.page + 1); $('rvShut').onclick = () => $('vMap').classList.remove('on');
 for (const id of Object.keys(Settings.rows)) $(id).onclick = () => Settings.toggle(Settings.rows[id]);
@@ -503,7 +503,7 @@ function frame(now) {
 }
 document.addEventListener('visibilitychange', () => {
   last = performance.now(); acc = 0;
-  if (document.hidden) { Sound.flow(0, 0); if (!stale) Isle.save(); }      // wer die App wegwischt, verliert nichts auf seiner Insel
+  if (document.hidden) { Sound.flow(0, 0); if (!stale) { Isle.save(); Klecks.save(); } }      // wer die App wegwischt, verliert nichts auf seiner Insel
 });
 
 // Ist das Fenster verdeckt, ruht die Bildschleife. Begonnene Güsse laufen dann ohne Bild weiter,

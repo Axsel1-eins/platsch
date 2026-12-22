@@ -541,6 +541,30 @@ Ersetzt das frühere einzelne Maskottchen und die alte Beschreibung des Spiels *
 - **Kein Trick mit Radieren:** Wird ein Strich gelöscht, gilt für jeden Klecks der Stand von vor diesem Strich. Farbe, die noch unterwegs ist oder sich irgendwo gesammelt hat, zählt dann auch nicht mehr.
 - **Kein Level löst sich selbst:** Ohne einen Strich zählt nichts. Jedes geprüfte Level wird mit echter Flüssigkeit ohne Rampen durchgespielt, dabei darf niemand satt werden.
 
+## 32. Klecks neu: zusammenführen und füttern
+
+Ersetzt Abschnitt 25.
+
+- Aus den Rohren tropfen Kleckse mit einer Zahl auf einen Steg. Zwei gleiche werden zu einem mit der nächsten Zahl, zwei gleich große Grundfarben mischen sich zu einer neuen Farbe. Der Regenbogen-Klecks passt zu jeder Farbe.
+- Unten sitzen bis zu drei Oktopusse. Jeder zeigt in einer Sprechblase, welchen Klecks er will. Richtig gefüttert macht er Platz für den nächsten, und das Wasser wird bunter. Falsches wirft er zurück.
+- Sind alle Wünsche erfüllt, geht im nächsten Level ein neuer Strahl auf: Gelb, Blau, Rot, Weiß, Regenbogen, Grün, Orange, Lila, Rosa, Himmelblau, Vanille. Danach tropfen immer größere Zahlen heraus.
+- Nichts geschieht von selbst. Verschmelzen und Füttern gelten nur, wenn der Spieler den Klecks gerade bewegt hat.
+- Überzähliges darf man zwischen den Oktopussen ins Wasser werfen. Das kostet Sterne: keiner weg drei, bis drei zwei, sonst einen.
+- Jedes Level ist anders: Strahlen, Wünsche, Form des Stegs und Besonderheiten (Mondluft, Wind, Gummisteg, schwebende Insel, Regenzeit, Wackelsteg, später zwei zugleich). Alles folgt aus der Levelnummer, es gibt kein Ende, und jedes Level ist zu schaffen, weil immer nachtropft, was fehlt.
+- Ein angefangenes Level wartet, bis man zurückkommt.
+
+## 33. Sterne als volle Gläser
+
+- Überall dieselben goldenen Sterne: im Spiel, am Levelende und in jeder Übersicht.
+- Im Spiel sind sie mit Farbe gefüllt. Der vorderste läuft aus, während man malt, Züge macht oder Kleckse wegwirft. Wird es knapp, wackelt er und bekommt einen roten Rand. Ist er leer, fällt er herunter.
+- Beim Malen stehen dieselben Sterne auch über dem Finger.
+- Am Levelende landen sie nacheinander groß in der Mitte.
+
+## 34. Kurze Arme für den Oktopus
+
+- Kein Oktopus greift quer über das Feld. Er fasst nur an, was höchstens drei Kopfbreiten entfernt ist, und schwimmt sonst zuerst hin.
+- Einen Strahl zieht er nur ein kleines Stück zur Seite, einen Klecks wirft er nur bis zum Nachbarn.
+
 ## Stand
 
 | Etappe | Stand |
@@ -556,6 +580,7 @@ Ersetzt das frühere einzelne Maskottchen und die alte Beschreibung des Spiels *
 | Spiel *Klecks*, Knopf als schwimmender Körper, Tutorials in allen Spielen | fertig |
 | Farbinsel mit Farbbuch | fertig |
 | Kleckse und Oktopus im Farbfluss, Becken ohne Braun | fertig |
+| Klecks als Spiel zum Zusammenführen und Füttern, neue Sternanzeige, Oktopus mit kurzen Armen | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/water-sort-puzzle/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

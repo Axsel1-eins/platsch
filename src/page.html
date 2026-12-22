@@ -20,7 +20,7 @@
   <button class="back" id="bBack" type="button" aria-label="Zurück zum letzten Bildschirm"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
   <div class="hud">
     <div class="level" id="tLevel">Level 1</div>
-    <div class="moves" id="tMoves">Züge: 0</div>
+    <div class="moves"><span id="tMoves">Züge: 0</span><span id="tStars" hidden></span></div>
   </div>
   </div>
   <button id="bEngine" type="button" hidden aria-label="Engine stoppen"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span id="tEngine"></span></button>
@@ -165,7 +165,7 @@
   <div class="bar"><button class="back" id="bMoBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Spiele</h2></div>
   <div class="opts wide">
     <button class="hero" id="gaRiver" type="button"><canvas id="gaPic-river" aria-hidden="true"></canvas><span><b>Farbfluss</b><small>Mal Rampen, misch die Farben unterwegs und gib den durstigen Klecksen, was sie wollen.</small><em id="gaAt-river"></em></span></button>
-    <button class="hero kl" id="gaKlecks" type="button"><canvas id="gaPic-klecks" aria-hidden="true"></canvas><span><b>Klecks</b><small>Zieh Kleckse zusammen, triff die Wunschfarbe und lass den Riesen im richtigen Moment platzen.</small><em id="gaAt-klecks"></em></span></button>
+    <button class="hero kl" id="gaKlecks" type="button"><canvas id="gaPic-klecks" aria-hidden="true"></canvas><span><b>Klecks</b><small>Führ gleiche Kleckse zusammen, fütter die Oktopusse und schalte neue Strahlen frei.</small><em id="gaAt-klecks"></em></span></button>
     <button class="hero is" id="gaIsle" type="button"><canvas id="gaPic-isle" aria-hidden="true"></canvas><span><b>Farbinsel</b><small>Deine eigene Insel: Lass Farbe regnen, zieh Pflanzen groß und füll dein Farbbuch.</small><em id="gaAt-isle"></em></span></button>
     <h3>Klassiker</h3>
     <div class="tiles">
@@ -185,16 +185,16 @@
   </div>
 </main>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="stClip"><path d="M18.22 5.86Q20.00 2.80 21.78 5.86L25.23 11.79Q25.95 13.01 27.33 13.31L34.03 14.76Q37.50 15.51 35.14 18.16L30.57 23.27Q29.62 24.33 29.77 25.74L30.46 32.56Q30.82 36.09 27.57 34.66L21.30 31.89Q20.00 31.32 18.70 31.89L12.43 34.66Q9.18 36.09 9.54 32.56L10.23 25.74Q10.38 24.33 9.43 23.27L4.86 18.16Q2.50 15.51 5.97 14.76L12.67 13.31Q14.05 13.01 14.77 11.79Z"/></clipPath><linearGradient id="stGold" x1="0" y1="0" x2="0" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff2a8"/><stop offset=".45" stop-color="#ffd23e"/><stop offset="1" stop-color="#ff9d1f"/></linearGradient></defs></svg>
 <main class="screen" id="sRiver" hidden>
-  <div class="bar"><button class="back" id="rvBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="grow"><h2 id="rvName"></h2><div id="rvBar" role="img" aria-label="Übrige Farbe zum Malen"><span><i id="rvInk"></i></span><b id="rvStar1">★</b><b id="rvStar2">★</b><b id="rvStar3">★</b></div></div><button class="back" id="rvMap" type="button" aria-label="Welten und Level"><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg></button></div>
+  <div class="bar"><button class="back" id="rvBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="grow"><h2 id="rvName"></h2><div id="rvInfo"><span id="rvBar"></span><span id="rvLeft" aria-hidden="true"></span></div></div><button class="back" id="rvMap" type="button" aria-label="Welten und Level"><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg></button></div>
   <p id="rvSay"></p>
   <div id="rvTools"><button class="tool" id="rvUndo" type="button"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Zurück</button><button class="tool" id="rvTip" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.2.9 2V16h5.4v-.2c0-.8.3-1.5.9-2A6 6 0 0 0 12 3z"/></svg>Tipp</button><button class="tool" id="rvWipe" type="button"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>Alles weg</button></div>
 </main>
 
 <main class="screen" id="sKlecks" hidden>
-  <div class="bar"><button class="back" id="klBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="grow"><h2 id="klTitle"></h2><div id="klInfo"><span id="klScore"></span><span id="klLeft"></span></div></div><button class="back" id="klMap" type="button" aria-label="Welten und Level"><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg></button></div>
-  <div id="klWish" aria-live="polite"><i class="drip" id="klDrop"></i><span><b id="klName"></b><small id="klMix"></small></span><span id="klNext"><small>danach</small><i class="drip" id="klNextDrop"></i><small id="klNextName"></small></span></div>
-  <div id="klTools"><p id="klSay"></p><button class="tool" id="klAgain" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 3v5h5"/></svg>Von vorn</button></div>
+  <div class="bar"><button class="back" id="klBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="grow"><h2><span id="klTitle"></span><span id="klStars"></span></h2><div id="klBar"><i id="klInk"></i></div><div id="klInfo"><span id="klLeft" aria-live="polite"></span><span id="klNext"><span id="klGift"></span><i class="drip" id="klNextDrop"></i></span></div></div><button class="back" id="klMap" type="button" aria-label="Welten und Level"><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg></button></div>
+  <div id="klTools"><p id="klSay"></p><button class="tool" id="klTip" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.600 10.800c.6.5.9 1.200.9 2V16h5.400v-.2c0-.8.3-1.500.9-2A6 6 0 0 0 12 3z"/></svg>Tipp</button><button class="tool" id="klAgain" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 3v5h5"/></svg>Von vorn</button></div>
 </main>
 
 <main class="screen" id="sIsle" hidden>

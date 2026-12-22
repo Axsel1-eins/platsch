@@ -82,8 +82,14 @@ test('Farbfluss: Mit einem zweiten Finger beim Malen gelöscht: kein unsichtbare
 
 test('Farbfluss: Man sieht, wie viel man bis zum nächsten verlorenen Stern malen darf', () => {
   for (const n of [1, 5, 8, 48, 333]) {
-    const g = play(n), { R } = g, m = R.map, at = id => parseFloat(g.el(id).style.left), ink = () => parseFloat(g.el('rvInk').style.width); assert.ok(at('rvStar3') > at('rvStar2') + 8 && at('rvStar2') > 10 && at('rvStar3') < 92, n + ': ' + [at('rvStar2'), at('rvStar3')]);
-    for (const [used, stars, spare] of [[0, 3, 1], [m.three, 3, 0], [m.three + 1, 2, null], [m.two, 2, 0], [m.two + 1, 1, null], [m.ink, 1, 0]]) { R.used = used; R.show(); assert.equal(R.stars, stars); if (spare !== null) assert.equal(R.spare, spare); assert.equal(g.el('rvStar3').className, stars > 2 ? '' : 'off'); assert.equal(g.el('rvStar2').className, stars > 1 ? '' : 'off'); if (stars > 2) assert.ok(ink() >= at('rvStar3') - .2, 'Balken reicht bis zum Stern'); else assert.ok(ink() < at('rvStar3') + .1); }
+    const g = play(n), { R } = g, m = R.map, far = m.two - m.three; assert.ok(m.three > 60 && far > 40 && m.ink > m.two + 40, n + ': ' + [m.three, m.two, m.ink]);
+    for (const [used, stars, spare] of [[0, 3, 1], [m.three, 3, 0], [m.three + 1, 2, null], [m.two, 2, 0], [m.two + 1, 1, null], [m.ink, 1, 0]]) { R.used = used; R.show(); assert.equal(R.stars, stars); if (spare !== null) assert.equal(R.spare, spare); assert.equal(g.el('rvBar').dataset.stars, String(stars)); }
     R.used = 0; R.strokes = []; const e = p => ({ clientX: p[0] * R.k + R.ox, clientY: p[1] * R.k + R.oy }); let lost = 0, y = 60; R.down(e([10, y])); for (let i = 0, x = 10, d = 1; i < 900 && R.used < m.ink - 2; i++) { const s = R.stars; x += d * 12; if (x > 340 || x < 12) { d = -d; y += 9; } R.move(e([x, y])); if (R.stars < s) lost++; g.T.render(1); } assert.equal(lost, 2, 'zwei Sterne nacheinander'); assert.equal(R.fell.length, 2); R.up(e([10, y])); g.run(1.2); assert.equal(R.fell.length, 0); g.T.render(1); R.undo(); assert.equal(R.stars, 3); assert.equal(R.spare, 1);
   }
+});
+
+test('Sterne: Der vorderste läuft aus, die anderen bleiben voll; die Anzeige passt immer zum Spiel', () => {
+  const g = start({ width: 375, height: 760 }), { River: R, Stars, Screens, Coach } = g.T; g.stop(); Coach.tick = () => {}; Screens.go('river'); Screens.reveal(); R.start(5); const m = R.map, row = Stars.row, seen = []; Stars.row = (el, fill, say) => { seen.push([el === g.el('rvBar'), fill.slice()]); return row.call(Stars, el, fill, say); };
+  for (const [used, n, check] of [[0, 3, f => f[2] === 1], [m.three * .5, 3, f => f[2] > .45 && f[2] < .55 && f[1] === 1], [m.three + 1, 2, f => f[2] === 0 && f[1] > .9 && f[0] === 1], [m.two + 1, 1, f => f[1] === 0 && f[2] === 0 && f[0] > .8], [m.ink, 1, f => f[0] > 0 && f[0] < .05]]) { R.used = used; R.show(); const [mine, f] = seen.pop(); assert.ok(mine && check(f), used + ': ' + f); assert.equal(R.stars, n); assert.equal(g.el('rvBar').dataset.stars, String(n)); }
+  assert.match(g.el('rvLeft').textContent, /letzten Stern/); assert.equal(g.el('rvLeft').dataset.low, 'true'); R.used = 0; R.show(); assert.match(g.el('rvLeft').textContent, /100 % für 3 Sterne/); const d = Stars.path; assert.ok(/^M[\d. Q-]+/.test(d) && !/NaN|undefined/.test(d)); Stars.big(g.el('rvStars'), 0); assert.equal(g.el('rvStars').hidden, true);
 });

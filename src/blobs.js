@@ -12,7 +12,7 @@ class Blob extends Drop {
   constructor(x, y, r, p, far) {
     super(r); this.x = x; this.y = y; this.vx = this.vy = 0; this.a = 0; this.p = p.slice(); this.top = Math.max(...p); this.area = r * r; this.depth = far ? 1 : 0; this.coming = false;
     this.den = Blobs; this.on = null; this.age = 0; this.think = far ? rand(5, 9) : rand(1.2, 3); this.wet = false; this.dip = 0; this.ground = false; this.crumb = false; this.held = null;
-    this.oval = 0; this.ov = 0; this.sit = 0; this.tri = 0; this.tv = 0; this.lean = 0; this.meals = []; this.swell = 0; this.owed = 0; this.wait = 0; this.water = null; this.rgb = [0, 0, 0];
+    this.oval = 0; this.ov = 0; this.sit = 0; this.tri = 0; this.tv = 0; this.lean = 0; this.meals = []; this.tip = .27; this.swell = 0; this.owed = 0; this.wait = 0; this.water = null; this.rgb = [0, 0, 0];
     this.solid = { x, y, r, vx: 0, vy: 0, ink: (c, area) => this.drink(c, area), push: f => { this.vy += f * .5; this.ov -= f * .002; } };
     this.tone();
   }
@@ -93,7 +93,7 @@ class Blob extends Drop {
   /* ---- Bild ---- */
   shape(c, r) {                                           // weicher Rand mit einer kleinen Tropfenspitze; gedrückt wird er breit und flach, unten sitzt er platt auf
     const N = 34, high = 1 + this.oval - .06 * this.sit * Math.min(1, r / 40), wide = 1 / high, floor = r * .6, at = i => {
-      const t = i / N * Math.PI * 2, u = Math.atan2(Math.sin(t - this.lean), Math.cos(t - this.lean)), k = r * (1 + this.tri * Math.cos(3 * t) + .012 * Math.sin(this.time * 3 + 2 * t) + .36 * Math.exp(-u * u * 13)); let y = -Math.cos(t) * k * high; if (y > floor) y -= (y - floor) * .3 * this.sit;
+      const t = i / N * Math.PI * 2, u = Math.atan2(Math.sin(t - this.lean), Math.cos(t - this.lean)), k = r * (1 + this.tri * Math.cos(3 * t) + .012 * Math.sin(this.time * 3 + 2 * t) + this.tip * clamp(1 + this.oval * 2, .35, 1.4) * Math.exp(-u * u * 9)); let y = -Math.cos(t) * k * high; if (y > floor) y -= (y - floor) * .3 * this.sit;
       return [Math.sin(t) * k * wide, y];
     };
     c.beginPath(); let p = at(0), q = at(N - 1); c.moveTo((p[0] + q[0]) / 2, (p[1] + q[1]) / 2); for (let i = 0; i < N; i++) { const n = at(i + 1); c.quadraticCurveTo(p[0], p[1], (p[0] + n[0]) / 2, (p[1] + n[1]) / 2); p = n; } c.closePath();
@@ -105,12 +105,18 @@ class Blob extends Drop {
       const k = m.t * m.t, x = m.x * (1 - k), y = m.y * (1 - k), q = m.r * (1 - k * .6), l = Math.hypot(x, y) || 1, nx = -y / l, ny = x / l, a = Math.min(r, q) * (.55 + .4 * m.t), g = c.createLinearGradient(0, 0, x, y); g.addColorStop(.3, css(this.c)); g.addColorStop(1, css(m.c)); c.fillStyle = g;
       c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); c.beginPath(); c.moveTo(nx * r * .9, ny * r * .9); c.quadraticCurveTo(x * .55 + nx * a, y * .55 + ny * a, x + nx * q, y + ny * q); c.lineTo(x - nx * q, y - ny * q); c.quadraticCurveTo(x * .55 - nx * a, y * .55 - ny * a, -nx * r * .9, -ny * r * .9); c.closePath(); c.fill();
     }
-    c.rotate(this.a); c.translate(0, r * this.sit * (.93 - .6 - .7 * Math.max(0, 1 + this.oval - .06 * Math.min(1, r / 40) - .6))); this.shape(c, r); c.fillStyle = css(this.c); c.fill();
-    const g = c.createRadialGradient(-r * .36, -r * .42, r * .08, 0, 0, r * 1.25); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.36, 'rgba(255,255,255,.04)'); g.addColorStop(.6, 'rgba(20,4,50,0)'); g.addColorStop(1, 'rgba(20,4,50,.4)'); c.fillStyle = g; c.fill();
-    c.strokeStyle = 'rgba(255,255,255,' + (.6 - .45 * this.depth).toFixed(2) + ')'; c.lineWidth = 1.4; c.stroke();
+    if (this.sit > .15 && this.depth < .1) { c.fillStyle = 'rgba(12,4,36,' + (.3 * this.sit).toFixed(3) + ')'; c.beginPath(); c.ellipse(0, r * .95, r * .84, r * .13, 0, 0, 7); c.fill(); }      // Schatten, wo er aufsitzt
+    c.rotate(this.a); c.translate(0, r * this.sit * (.93 - .6 - .7 * Math.max(0, 1 + this.oval - .06 * Math.min(1, r / 40) - .6))); this.shape(c, r); c.fillStyle = this.skin(c, r); c.fill();
+    const near = 1 - .7 * this.depth, tint = (q, k) => this.c.map((v, i) => Math.round(lerp(v, q[i], k))).join(), g = c.createRadialGradient(r * .16, r * .52, r * .05, r * .1, r * .3, r * 1.05); g.addColorStop(0, 'rgba(' + tint([255, 255, 255], .55) + ',' + (.6 * near).toFixed(3) + ')'); g.addColorStop(.6, 'rgba(' + tint([255, 255, 255], .3) + ',' + (.12 * near).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + tint([255, 255, 255], .2) + ',0)'); c.fillStyle = g; c.fill();      // Licht, das unten durch das Gelee scheint
+    c.strokeStyle = 'rgba(' + tint([24, 6, 70], .62) + ',' + (.75 * near).toFixed(3) + ')'; c.lineWidth = clamp(r * .055, 1, 2.2); c.stroke();
     if (this.swell > .5) { c.fillStyle = 'rgba(255,255,255,' + (.3 * Math.max(0, Math.sin(this.swell * this.swell * 14))).toFixed(3) + ')'; c.fill(); }
-    c.save(); const real = this.r; this.r = r * .92; c.translate(0, r * .74); this.face(c); this.r = real; c.restore(); c.restore();
+    c.fillStyle = 'rgba(255,255,255,' + (.8 * near).toFixed(3) + ')'; c.beginPath(); c.ellipse(-r * .4, -r * .56, r * .2, r * .105, -.62, 0, 7); c.fill(); c.beginPath(); c.arc(-r * .66, -r * .3, r * .055, 0, 7); c.fill();      // Glanzlichter
+    c.save(); const real = this.r; this.r = r * .92; c.translate(0, r * .74); this.face(c); this.r = real; c.restore(); this.wear(c, r); c.restore();
   }
+  skin(c, r) {                                            // Farbe mit Rundung: oben links hell, zum Rand hin satt und dunkler
+    const tint = (q, k) => 'rgb(' + this.c.map((v, i) => Math.round(lerp(v, q[i], k))).join() + ')', g = c.createRadialGradient(-r * .34, -r * .46, r * .06, 0, -r * .04, r * 1.32); g.addColorStop(0, tint([255, 255, 255], .5 * (1 - .6 * this.depth))); g.addColorStop(.3, tint([255, 255, 255], .12)); g.addColorStop(.62, tint([0, 0, 0], 0)); g.addColorStop(1, tint([34, 8, 92], .5)); return g;
+  }
+  wear() {}                                               // Schmuck für besondere Kleckse
 }
 
 /* Eine Welt voller Kleckse. Die Maße gelten in ihren eigenen Einheiten. */

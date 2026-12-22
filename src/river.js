@@ -36,7 +36,7 @@ const River = {
     this.lay(); this.layout(); this.show(); if (this.demo) this.octo.leave(); else this.octo.begin();
   },
   layout() {
-    const short = view.ch < 480, top = short ? 58 : 118, h = view.ch - top - (short ? 8 : 84);
+    const short = view.ch < 480, top = short ? 58 : 122, h = view.ch - top - (short ? 8 : 84);
     this.k = Math.min(view.cw / RIVER_W, h / RIVER_H); this.ox = (view.cw - RIVER_W * this.k) / 2; this.oy = top + (h - RIVER_H * this.k) / 2; this.octo.settle();
   },
   /* Feld der Abstände zu allem Festen: ein Nachschlagen je Teilchen, egal wie viel gemalt ist */
@@ -134,9 +134,8 @@ const River = {
   world(w) { return Worlds.realm(w); },
   show() {
     const m = this.map; $('rvName').textContent = this.level + '. ' + m.name; $('rvSay').textContent = m.say;
-    for (const [id, at, n] of [['rvStar3', 1 - m.three / m.ink, 3], ['rvStar2', 1 - m.two / m.ink, 2]]) { $(id).style.left = (at * 100).toFixed(1) + '%'; $(id).className = this.stars >= n ? '' : 'off'; }
-    $('rvBar').setAttribute('aria-label', this.stars + ' von 3 Sternen. ' + (this.stars > 1 ? 'Bis du einen verlierst, darfst du noch ' + Math.ceil(this.spare * 100) + ' Prozent malen.' : 'Übrige Farbe zum Malen: ' + Math.ceil(this.spare * 100) + ' Prozent.'));
-    $('rvInk').style.width = Math.max(0, 100 - this.used / m.ink * 100).toFixed(1) + '%'; $('rvInk').dataset.stars = String(this.stars);
+    const n = this.stars, k = this.spare, pct = Math.ceil(k * 100); Stars.row($('rvBar'), [n > 1 ? 1 : Math.max(.02, k), n > 2 ? 1 : n > 1 ? Math.max(.02, k) : 0, n > 2 ? Math.max(.02, k) : 0], n > 1 ? 'Bis du einen verlierst, darfst du noch ' + pct + ' Prozent malen.' : 'Übrige Farbe zum Malen: ' + pct + ' Prozent.');
+    $('rvLeft').textContent = 'Noch ' + pct + ' % für ' + (n > 1 ? n + ' Sterne' : 'den letzten Stern'); $('rvLeft').dataset.low = String(k < .3);
     $('rvUndo').disabled = $('rvWipe').disabled = !this.strokes.length;
     $('rvTip').disabled = this.tips >= m.way.length;
   },
@@ -214,13 +213,13 @@ const River = {
       put();
     }
   },
-  star(c, x, y, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .46 : r; c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); },
-  gauge(c) {                                              // beim Malen steht über dem Finger, wie viele Sterne es noch gibt und wann der nächste geht
-    const s = 1 / this.k, n = this.stars, l = this.cur; for (const e of this.fell) { c.save(); c.globalAlpha = 1 - e.t; c.translate(e.x + e.t * 26 * s, e.y - 50 * s + (e.t * e.t * 260 - e.t * 70) * s); c.rotate(e.t * 4); this.star(c, 0, 0, 12 * s); c.fillStyle = '#ffd23e'; c.fill(); c.restore(); }
-    if (!l || l.length < 2) return; const p = l[l.length - 1], W = 82 * s, H = 34 * s, up = this.oy + p[1] * this.k > 150, x = clamp(p[0], (8 - this.ox) * s + W / 2, (view.cw - this.ox - 8) * s - W / 2), y = p[1] + (up ? -58 : 52) * s;
-    c.save(); c.fillStyle = 'rgba(24,10,58,.9)'; c.strokeStyle = n > 2 ? '#c9bcff' : n > 1 ? '#ffd23e' : '#ff8b9b'; c.lineWidth = 1.6 * s; c.beginPath(); c.roundRect(x - W / 2, y - H / 2, W, H, 12 * s); c.fill(); c.stroke();
-    for (let i = 0; i < 3; i++) { this.star(c, x + (i - 1) * 21 * s, y - 5 * s, 8.5 * s); c.fillStyle = i < n ? '#ffd23e' : 'rgba(255,255,255,.2)'; c.fill(); }
-    c.fillStyle = 'rgba(255,255,255,.2)'; c.beginPath(); c.roundRect(x - 32 * s, y + 8 * s, 64 * s, 4.6 * s, 2.3 * s); c.fill(); c.fillStyle = c.strokeStyle; c.beginPath(); c.roundRect(x - 32 * s, y + 8 * s, Math.max(4.6, 64 * this.spare) * s, 4.6 * s, 2.3 * s); c.fill(); c.restore();
+  star(c, x, y, r) { Stars.shape(c, x, y, r); },
+  gauge(c) {                                              // beim Malen stehen die drei Sterne über dem Finger, der vorderste läuft aus
+    const s = 1 / this.k, n = this.stars, l = this.cur;
+    for (const e of this.fell) { const y = e.y - 50 * s + (e.t * e.t * 260 - e.t * 90) * s; c.save(); c.globalAlpha = clamp(1.6 - e.t * 1.6, 0, 1); c.fillStyle = '#ffe58a'; for (let i = 0; i < 7; i++) { const a = i * .9 + e.x; c.beginPath(); c.arc(e.x + Math.cos(a) * e.t * 58 * s, e.y - 50 * s + (Math.sin(a) * e.t * 58 + e.t * e.t * 60) * s, 3.4 * (1 - e.t) * s, 0, 7); c.fill(); } c.translate(e.x + e.t * 22 * s, y); c.rotate(e.t * 5); Stars.draw(c, 0, 0, 17 * s); c.restore(); }
+    if (!l || l.length < 2) return; const p = l[l.length - 1], W = 104 * s, H = 38 * s, up = this.oy + p[1] * this.k > 150, x = clamp(p[0], (8 - this.ox) * s + W / 2, (view.cw - this.ox - 8) * s - W / 2), y = p[1] + (up ? -60 : 54) * s, low = this.spare < .3;
+    c.save(); c.fillStyle = 'rgba(24,10,58,.88)'; c.strokeStyle = low ? '#ff7a8c' : 'rgba(255,255,255,.35)'; c.lineWidth = 1.6 * s; c.beginPath(); c.roundRect(x - W / 2, y - H / 2, W, H, 19 * s); c.fill(); c.stroke(); c.restore();
+    for (let i = 0; i < 3; i++) Stars.draw(c, x + (i - 1) * 30 * s, y + (low && i === n - 1 ? Math.sin(this.time * 24) * 1.4 * s : 0) + s, 13.5 * s, i < n - 1 ? 1 : i < n ? Math.max(.04, this.spare) : 0, this.time);
   },
   taps(c, pipes) {                                        // Querrohr und Rohre mit farbigem Ring
     if (!pipes.length) return; const h = c.createLinearGradient(0, -13, 0, 5); h.addColorStop(0, '#4b5178'); h.addColorStop(.35, '#dfe4ff'); h.addColorStop(1, '#3c4166'); c.fillStyle = h; const from = Math.min(...pipes.map(p => p.x)) - 22, to = Math.max(...pipes.map(p => p.x)) + 22; c.beginPath(); c.roundRect(from, -13, to - from, 18, 9); c.fill();
@@ -267,7 +266,7 @@ class Guide extends Octo {
   }
   work() {                                                // zwei Arme halten sich am Rand fest; beim Reden winkt oder zeigt einer
     const A = this.arms, r = this.r, e = this.den.edge; for (const a of A) a.goal = null; this.movers = []; const n = this.LEGS - 2; A[1].goal = [this.x - r * 1.35, e + 1]; A[n].goal = [this.x + r * 1.35, e + 1]; if (!this.talk) return;
-    if (this.goal) { const dx = this.goal[0] - this.x, dy = this.goal[1] - this.y, l = Math.hypot(dx, dy) || 1, R = Math.min(l, r * 3.4); A[dx < 0 ? 1 : n].goal = [this.x + dx / l * R, this.y + dy / l * R]; } else A[n].goal = [this.x + r * 1.7 + Math.sin(this.time * 9) * 5, this.y - r * 1.5];
+    if (this.goal) { const dx = this.goal[0] - this.x, dy = this.goal[1] - this.y, l = Math.hypot(dx, dy) || 1, R = Math.min(l, r * 2.2); A[dx < 0 ? 1 : n].goal = [this.x + dx / l * R, this.y + dy / l * R]; } else A[n].goal = [this.x + r * 1.7 + Math.sin(this.time * 9) * 5, this.y - r * 1.5];
   }
   paint(c) {                                              // Brunnen hinten, Oktopus, Brunnen vorne
     if (!this.home) return; const x = this.home0, r = this.r, y = this.den.edge, R = r * 1.62; c.beginPath(); c.ellipse(x, y, R, 7, 0, 0, 7); c.fillStyle = '#170a38'; c.fill(); c.lineWidth = 4; c.strokeStyle = '#6257a8'; c.stroke();
@@ -288,7 +287,7 @@ River.octo = new Guide(River);
 const Finish = {
   game: null,
   show(game, q) {
-    this.game = game; const n = q.stars; $('rvTitle').textContent = q.title; $('rvStars').hidden = !n; $('rvStars').textContent = '★'.repeat(n) + '☆'.repeat(3 - n); $('rvStars').setAttribute('aria-label', n + ' von 3 Sternen'); $('rvText').textContent = q.text; $('rvCoins').textContent = q.coins ? '+' + q.coins + ' ●' : '';
+    this.game = game; const n = q.stars; $('rvTitle').textContent = q.title; Stars.big($('rvStars'), n); $('rvText').textContent = q.text; $('rvCoins').textContent = q.coins ? '+' + q.coins + ' ●' : '';
     $('rvNext').hidden = !q.next; $('rvNext').textContent = q.next; $('rvAgain').classList.toggle('main', !q.next); $('vRiver').classList.add('on'); $(q.next ? 'rvNext' : 'rvAgain').focus({ preventScroll: true }); if (n) { Sound.win(); burstConfetti(); }
   },
   press(k) { if (!$('vRiver').classList.contains('on')) return; $('vRiver').classList.remove('on'); this.game[k](); }
@@ -298,7 +297,7 @@ const Atlas = {                                          // zehn Level je Welt, 
   of(n) { return Math.floor((n - 1) / 10); },
   show(game, page) {
     if (game) this.game = game; const G = this.game, n = 10, d = G.data; this.page = clamp(page === undefined ? this.of(G.level) : page, 0, this.of(d.max) + 1); const w = this.page, q = G.world(w), first = w * n + 1; let sum = 0;
-    for (let i = 0; i < n; i++) { const l = first + i, b = $('rvLv' + (i + 1)), s = d.stars[l] || 0; sum += s; b.disabled = l > d.max; b.textContent = l.toLocaleString('de-DE'); b.dataset.stars = String(s); b.setAttribute('aria-current', String(l === G.level)); b.setAttribute('aria-label', 'Level ' + l + (s ? ', ' + s + ' von 3 Sternen' : l > d.max ? ', gesperrt' : '')); b.onclick = () => { if (l <= G.data.max) { $('vMap').classList.remove('on'); G.start(l); } }; }
+    for (let i = 0; i < n; i++) { const l = first + i, b = $('rvLv' + (i + 1)), s = d.stars[l] || 0; sum += s; b.disabled = l > d.max; b.textContent = l.toLocaleString('de-DE'); if (l <= d.max) { const t = document.createElement('span'); t.className = 'tri'; t.dataset.n = String(s); b.append(t); } b.dataset.stars = String(s); b.setAttribute('aria-current', String(l === G.level)); b.setAttribute('aria-label', 'Level ' + l + (s ? ', ' + s + ' von 3 Sternen' : l > d.max ? ', gesperrt' : '')); b.onclick = () => { if (l <= G.data.max) { $('vMap').classList.remove('on'); G.start(l); } }; }
     $('rvWorld').textContent = q.name; $('rvWorld').style.color = 'hsl(' + q.hue + ' 100% 84%)'; $('rvSum').textContent = first > d.max ? 'Noch verschlossen. Schaff erst Level ' + (first - 1).toLocaleString('de-DE') + '.' : sum + ' von ' + 3 * n + ' Sternen'; $('rvPrev').disabled = w === 0; $('rvMore').disabled = w > this.of(d.max); $('vMap').classList.add('on');
   }
 };
