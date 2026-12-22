@@ -1,6 +1,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert');
 const { menu } = require('./fluid');
+const { start } = require('./harness');
 
 test('Der Knopf schwimmt wie Holz: kommt nach dem Untertauchen hoch, ein Teil schaut heraus, zuletzt treibt er hinaus', () => {
   for (const [w, h] of [[375, 760], [1280, 800]]) {
@@ -43,4 +44,9 @@ test('Langsames Gerät: weniger Teilchen und gröberes Becken, die Farbe und der
   for (let i = 0; i < 400; i++) Pace.note(30, .1);
   assert.equal(Pace.level, 2); assert.ok(Fluid.cap < cap && Acts.most < most + 1); Pool.fit(); assert.ok(Pool.cap < big * .5); assert.ok(Math.abs(Pool.level - level) < level * .25, 'Pegel ' + [level, Pool.level]); const m = Pool.mean(); assert.ok(m[0] > 200 && m[2] < 60, 'rot bleibt rot: ' + m);
   g.T.advance(1 / 60);
+});
+
+test('Zusammengequetscht: Auch in einer viel zu vollen Ecke wird kein Teilchen schneller als erlaubt', () => {
+  const { T, stop } = start(); stop(); const t = new T.Tank(); t.fit(0, 0, 200, 200, 5, 900); for (let i = 0; i < 900; i++) t.add(3 + Math.random() * 22, 175 + Math.random() * 22, 0, 0, [1, 0, 0]);      // zwanzigmal so dicht wie Wasser
+  let most = 0; for (let k = 0; k < 120; k++) { t.step(1 / 60, 0, 1000); for (let i = 0; i < t.n; i++) { most = Math.max(most, Math.hypot(t.vx[i], t.vy[i])); assert.ok(t.x[i] >= 0 && t.x[i] <= 200 && t.y[i] >= 0 && t.y[i] <= 200); } } assert.ok(most > 300 && most <= t.vmax + 1, 'schnellstes Teilchen: ' + most);
 });

@@ -5067,7 +5067,7 @@ class Tank {
     }
   }
   toParts() {                                             // neuer Schwung zurück an die Teilchen: fast nur die Änderung, so bleiben Wirbel und Spritzer lebendig
-    const { n, x, y, vx, vy, u, v, pu, pv, wu, wv, W, H, C, gx0, gy0 } = this, k = 1 / C, N = W * H, F = .92;
+    const { n, x, y, vx, vy, u, v, pu, pv, wu, wv, W, H, C, gx0, gy0 } = this, k = 1 / C, N = W * H, F = .92, top = this.vmax;
     for (let i = 0; i < n; i++) {
       const a = clamp((x[i] - gx0) * k, 1, W - 1.001), b = clamp((y[i] - gy0) * k, 1, H - 1.001), ia = a | 0, ib = b | 0, a5 = a - .5, b5 = b - .5, ja = a5 | 0, jb = b5 | 0, fa = a - ia, fb = b - ib, ha = a5 - ja, hb = b5 - jb;
       if (this.fly && this.fly[ib * W + ia]) continue;      // hier fliegt jedes Teilchen für sich (am Trampolin kreuzen sich hin und zurück)
@@ -5077,6 +5077,7 @@ class Tank {
         const now = (w0 * g[c] + w1 * g[c + 1] + w2 * g[d] + w3 * g[d + 1]) / all, was = (w0 * h[c] + w1 * h[c + 1] + w2 * h[d] + w3 * h[d + 1]) / all, q = e ? vy : vx;
         q[i] = now * (1 - F) + (q[i] + now - was) * F;
       }
+      const s = vx[i] * vx[i] + vy[i] * vy[i]; if (s > top * top) { const e = top / Math.sqrt(s); vx[i] *= e; vy[i] *= e; }      // wo es eng wird, kann der Druck übertreiben
     }
   }
   shore() {                                               // höchster nasser Punkt jeder Spalte, von oben gesucht
