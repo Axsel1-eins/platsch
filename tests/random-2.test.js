@@ -1,2 +1,2 @@
 'use strict';
-require('./random')(10000);
+require('./random')(5000);

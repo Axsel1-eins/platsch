@@ -1,5 +1,5 @@
 'use strict';
-// Wildes Tippen auf alles; aufgeteilt auf random-1 und random-2, damit beide gleichzeitig laufen
+// Wildes Tippen auf alles; aufgeteilt auf random-1 bis random-4, damit sie gleichzeitig laufen
 const test = require('node:test'), assert = require('node:assert');
 const { start } = require('./harness');
 

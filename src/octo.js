@@ -28,9 +28,12 @@ class Octo extends Drop {
     for (let i = 0; i < 26; i++) { const a = rand(0, 6.3), v = rand(40, 260); this.den.water.add1(this.x + Math.cos(a) * this.r * .7, Math.max(this.y, this.den.water.surface(this.x) + 4) + Math.sin(a) * this.r * .7, Math.cos(a) * v, Math.sin(a) * v, i % 3 ? p : dark); } Sound.tone(260, 90, .22, .14);
   }
 
+  sky(q) {                                                // ist über diesem Klecks frei, oder liegt der Knopf darüber?
+    const b = this.den.seat; if (!b) return true; const right = q.x > b.cx, edge = b.cx + (right ? b.w : -b.w) / 2; return (right ? q.x - edge : edge - q.x) > q.r * .5 && (right ? this.den.w - edge : edge) > q.r * 1.8;
+  }
   choose() {                                              // was als Nächstes?
     this.drop(); const D = this.den, s = D.water.surface(this.x), r = this.r, b = D.seat, dice = Math.random(), reach = r * 6;
-    const jets = D.jets.filter(q => q.on && !q.solid && q.landed && q !== D.held && (q.left === undefined || q.left > 1.5) && Math.abs(q.foot - this.x) < reach * 1.6), prey = this.den.list.filter(q => q.loose && !q.held && q !== this.den.grip && !q.swell && Math.abs(q.x - this.x) < reach && Math.abs(q.y - s) < r * 3.4 && q.r < r * 1.3);
+    const jets = D.jets.filter(q => q.on && !q.solid && q.landed && q !== D.held && (q.left === undefined || q.left > 1.5) && Math.abs(q.foot - this.x) < reach * 1.6), prey = this.den.list.filter(q => q.loose && !q.held && q !== this.den.grip && !q.swell && Math.abs(q.x - this.x) < reach && Math.abs(q.y - s) < r * 3.4 && q.r < r * 1.3 && this.sky(q));
     if (prey.length && dice < .5) { this.act = 'throw'; this.left = 3.4; this.prey = prey[Math.random() * prey.length | 0]; return; }
     if (jets.length && dice < .75) { this.act = 'grab'; this.left = rand(3, 4.5); this.jet = jets[Math.random() * jets.length | 0]; this.dir = Math.random() < .5 ? -1 : 1; return; }
     if (b && b.cy + b.h / 2 > s - 12 && b.cy < s + b.h && dice < .87) { this.act = 'hold'; this.left = rand(3.5, 6); this.gx = this.x < b.cx ? b.cx - b.w * .36 : b.cx + b.w * .36; return; }
@@ -45,7 +48,7 @@ class Octo extends Drop {
     this.eye = this.den.touch; super.step(dt); this.lift = this.v = this.s = 0; this.inked -= dt; const r = this.r, s = this.den.water.surface(clamp(this.x, 4, this.den.w - 4)), giant = this.den.list.find(b => b.swell), upright = Tilt.gy > .5 && Math.abs(Tilt.gx) < .55;
     if (!this.den.deep && this.act !== 'gone') { this.drop(); this.act = 'gone'; this.left = 9; } else if (this.act === 'gone' && this.den.deep) this.left = 0;
     if (giant && this.act !== 'hide') { this.drop(); this.act = 'hide'; this.left = 3; } if (giant) this.fear = .4;
-    if (this.prey && (!this.den.list.includes(this.prey) || this.prey === this.den.grip || this.prey.swell) || this.jet && (this.jet.gone || !this.jet.on || this.jet.solid || this.den.held === this.jet)) this.left = 0;
+    if (this.prey && (!this.den.list.includes(this.prey) || this.prey === this.den.grip || this.prey.swell || !this.sky(this.prey)) || this.jet && (this.jet.gone || !this.jet.on || this.jet.solid || this.den.held === this.jet)) this.left = 0;
     if ((this.left -= dt) <= 0) { if (this.act === 'gone') { this.leave(); return; } this.choose(); }
     // Wohin? Mittelpunkt des Kopfs, bezogen auf den Wasserspiegel
     let gy = s + r * .2; if (this.act === 'up' || this.act === 'throw' || this.act === 'grab') gy = s - r * .3; else if (this.act === 'dive') gy = Math.min(this.den.h - r, s + r * 3.4); else if (this.act === 'hide') { gy = Math.min(this.den.h - r, s + r * 5); if (giant) this.gx = giant.x < this.den.w / 2 ? this.den.w - r * 1.4 : r * 1.4; } else if (this.act === 'gone') gy = this.den.h + r * 4;
@@ -74,7 +77,7 @@ class Octo extends Drop {
       const b = this.den.seat, side = this.x < b.cx ? -1 : 1; A[1].goal = [clamp(this.x - r * 1.1, b.cx - b.w * .42, b.cx + b.w * .42), b.cy + b.h / 2 - 5]; A[this.LEGS - 2].goal = [clamp(this.x + r * 1.1, b.cx - b.w * .42, b.cx + b.w * .42), b.cy + b.h / 2 - 5]; b.fy += 26 * dt; b.va += side * .05 * dt;
     } else if (this.act === 'throw' && this.prey) {
       const q = this.prey, a = near(q.x), e = tip(a); if (!q.held) { a.goal = [q.x, q.y + q.r * .4]; if (Math.hypot(e[0] - q.x, e[1] - q.y) < q.r + 16) { q.held = [q.x, q.y]; q.fear = .5; this.left = 1; Sound.glug(.6); } }
-      else { const back = 1 - clamp(this.left - .35, 0, .65) / .65, pal = this.den.near(q), way = pal ? Math.sign(pal.x - q.x) || 1 : this.x > this.den.w / 2 ? -1 : 1; q.held = [this.x - way * r * 1.7 * back + way * r * .5 * (1 - back), s - r * (1.5 + back * .7)]; a.goal = [q.x, q.y + q.r * .5];
+      else { const back = 1 - clamp(this.left - .35, 0, .65) / .65, pal = this.den.near(q), way = pal ? Math.sign(pal.x - q.x) || 1 : this.x > this.den.w / 2 ? -1 : 1; q.held = [this.x - way * r * 1.7 * back + way * r * .5 * (1 - back), s - r * (1.5 + back * .7)]; const J = this.den.seat; if (J) { const right = q.x > J.cx, e = J.cx + (right ? J.w / 2 + q.r : -J.w / 2 - q.r); q.held[0] = clamp(right ? Math.max(q.held[0], e) : Math.min(q.held[0], e), q.r * .9, this.den.w - q.r * .9); } a.goal = [q.x, q.y + q.r * .5];
         if (this.left < .12) { q.held = null; const far = pal ? clamp(Math.abs(pal.x - q.x), 60, 420) : rand(120, 260), up = 420, t = 2 * up / 1000; q.vx = way * far / t; q.vy = -up; q.joy = 1.2; q.ov = 4; q.think = 2.5; this.prey = null; this.joy = 1.4; this.act = 'peek'; this.left = rand(2.5, 5); Sound.tone(260, 560, .14, .12); } }
     }
   }

@@ -46,9 +46,12 @@ test('Tinto taucht erst bei genug Wasser auf, nimmt dessen Farbe an, erschrickt 
   Pool.empty ? Pool.empty() : Pool.n = 0; g.run(11); assert.equal(Tinto.home, false);
 });
 
-test('Tinto wirft einen Klecks aus dem Wasser', () => {
-  const g = menu(), { Tinto, Pool, Blobs } = g.T; Pool.fill(230, ['#2060ff']); g.run(6); const b = put(g, Math.min(330, Tinto.x + 50), Pool.surface(Tinto.x), 18, [0, 1, 0]); let up = false;
-  for (let turn = 0; turn < 6 && !up; turn++) { Tinto.drop(); Tinto.act = 'throw'; Tinto.left = 3.4; Tinto.prey = b; b.x = Math.min(330, Math.max(40, b.x)); for (let i = 0; i < 40 && !up; i++) { g.run(.1); up = !b.wet && b.y < Pool.surface(b.x) - 40; } } assert.ok(up, 'fliegt: ' + [b.y, Pool.surface(b.x)]); assert.equal(Blobs.list.length, 1);
+test('Tinto wirft einen Klecks aus dem Wasser, ohne Knopf und neben dem Knopf, aber nie von unten dagegen', () => {
+  for (const button of [false, true]) {
+    const g = menu(), { Tinto, Pool, Blobs, Jelly } = g.T; if (!button) Jelly.leave(); Pool.fill(230, ['#2060ff']); g.run(6); const left = Jelly.cx - Jelly.w / 2, right = 375 - left - Jelly.w, x = !button ? Math.min(330, Tinto.x + 50) : left > right ? left / 2 : 375 - right / 2, b = put(g, x, Pool.surface(x), button ? 14 : 18, [0, 1, 0]); let up = false;
+    if (button) { const under = put(g, Jelly.cx, Pool.surface(Jelly.cx) + 20, 14, [1, 0, 0]); assert.ok(!Tinto.sky(under) && Tinto.sky(b)); for (let i = 0; i < 200; i++) { Tinto.x = under.x + 20; Tinto.choose(); assert.notEqual(Tinto.prey, under, 'über ihm liegt der Knopf'); } Blobs.remove(under); Tinto.x = Math.min(340, Math.max(35, x + (left > right ? 40 : -40))); }
+    for (let turn = 0; turn < 6 && !up; turn++) { Tinto.drop(); Tinto.act = 'throw'; Tinto.left = 3.4; Tinto.prey = b; for (let i = 0; i < 40 && !up; i++) { g.run(.1); up = !b.wet && !b.held && b.y < Pool.surface(b.x) - 40; } } assert.ok(up, 'fliegt: ' + [button, b.x, b.y, Pool.surface(b.x)]); assert.equal(Blobs.list.length, 1);
+  }
 });
 
 test('Es bleibt ruhig: höchstens drei Kleckse, auch bei Größenwechsel, und mit „Weniger Bewegung“ steht alles', () => {
