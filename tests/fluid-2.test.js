@@ -41,7 +41,7 @@ test('Das Wasser wird nicht mehr oder weniger, und die Farben mischen sich nur l
 test('Langsames Gerät: weniger Teilchen und gröberes Becken, die Farbe und der Pegel bleiben', () => {
   const g = menu(), { Pace, Fluid, Pool, Acts } = g.T; Pace.level = 0; Pace.time = 0; Pool.fit(); const cap = Fluid.cap, most = Acts.most, big = Pool.cap;
   Pool.fill(200, ['#ff0000']); const level = Pool.level;
-  for (let i = 0; i < 400; i++) Pace.note(30, .1);
+  for (let i = 0; i < 400; i++) Pace.feel(30, .1);
   assert.equal(Pace.level, 2); assert.ok(Fluid.cap < cap && Acts.most < most + 1); Pool.fit(); assert.ok(Pool.cap < big * .5); assert.ok(Math.abs(Pool.level - level) < level * .25, 'Pegel ' + [level, Pool.level]); const m = Pool.mean(); assert.ok(m[0] > 200 && m[2] < 60, 'rot bleibt rot: ' + m);
   g.T.advance(1 / 60);
 });
