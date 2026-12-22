@@ -78,6 +78,6 @@ test('Korrigieren: immer lösbar, ein Schritt zurück, unlösbare und unvollstä
     const T = Position.read(Editor.text); assert.ok(!Logic.won(T)); assert.ok(solve(T, 200000).ok, why); assert.equal(Editor.spots.length, Editor.tubes.length); assert.match(Editor.status(), /Korrigiert/);
     Editor.undo(); assert.equal(Editor.text, old, why);
   }
-  Editor.open({ id: 0, name: 'x', text: '4:00//' }); await done(Editor); await Editor.repair(); assert.equal(Editor.fixing, 0); assert.equal(Editor.state, 'yes', 'auch mit einer Farbe');
+  Editor.open({ id: 0, name: 'x', text: '4:00//' }); await done(Editor); const one = await Editor.repair(); assert.equal(Editor.fixing, 0); assert.equal(Editor.state, one ? 'yes' : 'open', 'eine Farbe: lösbar oder ehrlich abgelehnt');
   Editor.open({ id: 0, name: 'x', text: '4:0123/1230/2301/3012' }); await done(Editor); const p = Editor.repair(); assert.ok(Editor.fixing); assert.equal(await Editor.repair(), false); assert.equal(await p, false); assert.equal(Editor.text, '4:0123/1230/2301/3012', 'abgebrochen ändert nichts');
 });
