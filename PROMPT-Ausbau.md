@@ -535,6 +535,12 @@ Ersetzt das frühere einzelne Maskottchen und die alte Beschreibung des Spiels *
 - Braun setzt sich langsam ab: Was alle drei Malfarben gemeinsam haben, verschwindet nach und nach, der Farbton bleibt. Grün, Orange und Lila bleiben also Mischfarben, nur Matsch entsteht keiner.
 - Nach zweieinhalb Minuten Dauerregen müssen noch mindestens 70 % der Farbe kräftig sein.
 
+## 31. Farbfluss: faire Sterne
+
+- **Sterngrenzen:** Auf dem Farbbalken sitzen die Sterne genau dort, wo sie verloren gehen. Beim Malen steht am Finger, wie viele Sterne es noch gibt und wie viel bis zum nächsten bleibt. Was einen Stern gekostet hat, wird gelb, was den zweiten gekostet hat, rot.
+- **Kein Trick mit Radieren:** Wird ein Strich gelöscht, gilt für jeden Klecks der Stand von vor diesem Strich. Farbe, die noch unterwegs ist oder sich irgendwo gesammelt hat, zählt dann auch nicht mehr.
+- **Kein Level löst sich selbst:** Ohne einen Strich zählt nichts. Jedes geprüfte Level wird mit echter Flüssigkeit ohne Rampen durchgespielt, dabei darf niemand satt werden.
+
 ## Stand
 
 | Etappe | Stand |

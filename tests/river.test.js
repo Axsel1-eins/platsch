@@ -18,7 +18,8 @@ test('Farbfluss: Level sind immer gleich, liegen im Bild und haben mit echter Fl
 
 test('Farbfluss: ohne Rampen gewinnt niemand, falsche Spielstände werden repariert', () => {
   const g = start({ width: 375, height: 760 }), { River, Touch } = g.T; g.stop(); Touch.on = false; let easy = 0;
-  for (const n of [2, 6, 13, 27]) { River.data.max = n; River.start(n); for (let t = 0; t < 6 * 120 && !River.won; t++) River.step(); if (River.won) easy++; }
+  for (const n of [2, 6, 11, 19, 42, 76, 160, 184, 191, 198, 219, 241]) { River.data.max = n; River.start(n); River.strokes = [[[0, 0]]]; for (let t = 0; t < 6 * 120; t++) River.step(); if (River.drinks.some(q => q.got > q.need * .06)) easy++; }
+  const k = River.map; River.start(6); River.drinks = River.drinks.slice(0, 1); River.drinks[0].x = River.pipes[0].x; for (let t = 0; t < 3 * 120; t++) River.step(); assert.ok(!River.won && River.drinks[0].got === 0, 'ohne einen Strich zählt nichts, selbst wenn die Farbe in den Mund fällt'); assert.ok(k);
   assert.equal(easy, 0, 'geschenkte Level');
   assert.deepEqual(JSON.parse(JSON.stringify(River.clean({ max: 1e9, stars: { 3: 2, 4: 9, x: 1, '-1': 3 } }))), { max: River.MOST, stars: { 3: 2 } });
   for (const bad of [null, 7, 'x', { max: 'viel', stars: 5 }]) assert.deepEqual(JSON.parse(JSON.stringify(River.clean(bad))), { max: 1, stars: {} });
@@ -53,4 +54,36 @@ test('Farbfluss: Antippen gibt einen Tipp statt einer Linie; er meldet sich einm
 test('Farbfluss: Ein satter Klecks macht den Mund zu, hungrige haben ihn offen, und jede Stimmung lässt sich zeichnen', () => {
   const g = start({ width: 375, height: 760 }), { River: R, Screens, Coach } = g.T; g.stop(); Coach.tick = () => {}; Screens.go('river'); Screens.reveal(); R.start(5); R.strokes = [R.map.way[0], R.map.way[1]].map(w => w.map(p => p.slice())); R.lay(); const [a, b] = R.drinks;
   for (let i = 0; i < 40 * 120 && a.got < a.need; i++) { R.step(); if (i % 60 === 0) g.T.render(); assert.ok(a.got >= a.need || a.shut === 0); } assert.ok(a.got >= a.need, 'satt'); for (let i = 0; i < 90; i++) R.step(); assert.equal(a.shut, 1); assert.equal(b.shut, 0); for (const y of [0, .5]) for (const j of [0, 2]) for (const s of [0, .5, 1]) { Object.assign(b, { yuck: y, joy: j, shut: s, sip: .2 }); g.T.render(); }
+});
+
+function play(level, o = {}) {                             // Farbfluss mit echtem Finger
+  const g = start({ width: 375, height: 760, ...o }), { River: R, Screens, Coach } = g.T; g.stop(); Coach.tick = () => {}; Screens.go('river'); Screens.reveal(); R.start(level);
+  const e = p => ({ clientX: p[0] * R.k + R.ox, clientY: p[1] * R.k + R.oy });
+  return Object.assign(g, { R, run(s, until) { for (let i = 0; i < s * 120 && !(until && until()); i++) R.step(); }, draw(w) { R.down(e(w[0])); for (let i = 1; i < w.length; i++) for (let k = 1; k <= 8; k++) R.move(e([w[i - 1][0] + (w[i][0] - w[i - 1][0]) * k / 8, w[i - 1][1] + (w[i][1] - w[i - 1][1]) * k / 8])); R.up(e(w[w.length - 1])); }, tap(p) { R.down(e(p)); R.up(e(p)); } });
+}
+
+test('Farbfluss: Wer einen Strich löscht, verliert, was darüber getrunken wurde; auch gesammelte Farbe zählt dann nicht mehr', () => {
+  for (const how of ['undo', 'wipe', 'tap']) {
+    const g = play(1), { R } = g, q = R.drinks[0], w = R.map.way[0]; g.draw(w); g.run(12, () => q.got > q.need * .8); assert.ok(q.got > q.need * .8, 'gefüllt'); if (how === 'tap') g.tap([(w[0][0] + w[1][0]) / 2, (w[0][1] + w[1][1]) / 2]); else R[how]();
+    assert.equal(R.strokes.length, 0, how); assert.equal(R.used, 0); assert.equal(q.got, 0, how + ': wieder leer'); assert.ok(q.seen > q.need * .5, 'der Bauch leert sich sichtbar'); g.T.render(1); g.run(4); assert.equal(q.got, 0, how + ': auch die Farbe von unterwegs zählt nicht'); assert.equal(q.seen, 0); assert.ok(!R.won && /wieder leer/.test(R.octo.text));
+  }
+  const g = play(1), { R } = g, q = R.drinks[0], w = R.map.way[0]; g.draw(w); g.draw([[190, 350], [215, 400], [268, 400], [290, 350]]); g.run(5); const held = [...R.tank.y.subarray(0, R.tank.n)].filter((y, i) => y > 340 && y < 404 && R.tank.x[i] > 185 && R.tank.x[i] < 295).length; assert.ok(held > 60, 'in der Schale: ' + held); R.erase(0); R.undo(); g.run(5); assert.equal(q.got, 0, 'der Trick mit der Schale geht nicht'); assert.ok(!R.won);
+  g.draw(w); g.run(15, () => R.won); assert.ok(R.won, 'danach geht es ganz normal'); assert.equal(R.stars, 3);
+});
+
+test('Farbfluss: Ein falscher Strich lässt sich zurücknehmen, ohne dass die anderen Kleckse leer werden; ältere Stände gelten mit', () => {
+  const g = play(5), { R } = g, [a, b] = R.drinks, way = R.map.way; g.draw(way[0]); g.draw(way[1]); g.run(20, () => a.got >= a.need); assert.ok(a.got >= a.need && b.got === 0); g.draw([[300, 440], [340, 445]]); g.run(.5); R.undo(); assert.equal(a.got, a.need, 'bleibt satt'); g.run(1); assert.equal(a.got, a.need);
+  g.draw(way[2]); g.run(.5); R.erase(0); assert.equal(a.got, 0, 'ohne den ersten Strich hätte er nichts bekommen'); g.run(1); R.undo(); assert.equal(a.got, 0, 'und das Zurücknehmen des letzten holt es nicht wieder'); assert.equal(b.got, 0);
+});
+
+test('Farbfluss: Mit einem zweiten Finger beim Malen gelöscht: kein unsichtbarer Strich bleibt übrig', () => {
+  for (const how of ['undo', 'wipe']) { const g = play(1), { R } = g, p = (x, y) => ({ clientX: x * R.k + R.ox, clientY: y * R.k + R.oy }); R.down(p(60, 250)); R.move(p(90, 260)); R.move(p(120, 270)); assert.ok(R.used > 50); R[how](); R.move(p(200, 300)); R.up(p(200, 300)); assert.equal(R.used, 0); assert.equal(R.strokes.length, 0); assert.equal(R.cur, null); }
+});
+
+test('Farbfluss: Man sieht, wie viel man bis zum nächsten verlorenen Stern malen darf', () => {
+  for (const n of [1, 5, 8, 48, 333]) {
+    const g = play(n), { R } = g, m = R.map, at = id => parseFloat(g.el(id).style.left), ink = () => parseFloat(g.el('rvInk').style.width); assert.ok(at('rvStar3') > at('rvStar2') + 8 && at('rvStar2') > 10 && at('rvStar3') < 92, n + ': ' + [at('rvStar2'), at('rvStar3')]);
+    for (const [used, stars, spare] of [[0, 3, 1], [m.three, 3, 0], [m.three + 1, 2, null], [m.two, 2, 0], [m.two + 1, 1, null], [m.ink, 1, 0]]) { R.used = used; R.show(); assert.equal(R.stars, stars); if (spare !== null) assert.equal(R.spare, spare); assert.equal(g.el('rvStar3').className, stars > 2 ? '' : 'off'); assert.equal(g.el('rvStar2').className, stars > 1 ? '' : 'off'); if (stars > 2) assert.ok(ink() >= at('rvStar3') - .2, 'Balken reicht bis zum Stern'); else assert.ok(ink() < at('rvStar3') + .1); }
+    R.used = 0; R.strokes = []; const e = p => ({ clientX: p[0] * R.k + R.ox, clientY: p[1] * R.k + R.oy }); let lost = 0, y = 60; R.down(e([10, y])); for (let i = 0, x = 10, d = 1; i < 900 && R.used < m.ink - 2; i++) { const s = R.stars; x += d * 12; if (x > 340 || x < 12) { d = -d; y += 9; } R.move(e([x, y])); if (R.stars < s) lost++; g.T.render(1); } assert.equal(lost, 2, 'zwei Sterne nacheinander'); assert.equal(R.fell.length, 2); R.up(e([10, y])); g.run(1.2); assert.equal(R.fell.length, 0); g.T.render(1); R.undo(); assert.equal(R.stars, 3); assert.equal(R.spare, 1);
+  }
 });

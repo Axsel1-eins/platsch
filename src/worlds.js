@@ -46,8 +46,8 @@ const Worlds = {
     m.name = this.title(n); m.say = this.words(m, n); this.finish(m);
     if (this.cache.size > 30) this.cache.clear(); this.cache.set(n, m); return m;
   },
-  // Bis Level 300 ist jede Lösung mit der echten Flüssigkeit nachgespielt. Wo der erste Entwurf knapp danebenging, steht hier, welcher es geworden ist.
-  SALT: { 20:1, 22:2, 30:1, 32:1, 52:2, 54:1, 57:6, 84:1, 85:1, 88:1, 102:1, 105:3, 106:1, 108:1, 110:1, 117:1, 128:1, 146:2, 161:1, 163:3, 170:1, 171:3, 173:1, 174:4, 177:3, 183:1, 184:3, 186:7, 212:1, 220:1, 237:1, 238:1, 242:1, 251:4, 252:1, 254:2, 258:2, 259:3, 269:3, 291:3, 292:1, 298:1, 299:1 },
+  // Bis Level 300 ist jedes Level mit der echten Flüssigkeit nachgespielt: einmal ohne Rampen (niemand darf satt werden), einmal mit der Lösung. Wo der erste Entwurf knapp danebenging, steht hier, welcher es geworden ist.
+  SALT: { 11:1, 19:1, 20:1, 22:2, 30:1, 32:1, 52:2, 54:1, 57:6, 76:1, 84:1, 85:1, 88:1, 102:1, 105:3, 106:1, 108:1, 110:1, 117:1, 128:1, 146:2, 150:1, 160:1, 161:1, 163:3, 170:1, 171:3, 173:1, 174:4, 177:3, 182:2, 183:1, 184:4, 186:7, 191:1, 192:1, 212:1, 220:1, 237:1, 238:1, 241:1, 242:1, 251:4, 252:1, 254:2, 258:2, 259:3, 269:3, 291:3, 292:1, 298:1, 299:1 },
   finish(m) {
     const len = m.way.reduce((a, w) => a + w.reduce((b, p, i) => i ? b + Math.hypot(p[0] - w[i - 1][0], p[1] - w[i - 1][1]) : 0, 0), 0);
     for (const k of ['fans', 'jumps', 'gates']) m[k] = m[k] || [];
@@ -168,6 +168,8 @@ const Worlds = {
       }
       if (best) m.walls.push(best);
     }
+    // Auch die Balken dürfen niemandem die Farbe von allein bringen: weder einem, der nur eine will, noch einem alle seine
+    for (const g of groups) if (g.xs.every(x => [-4, 0, 4].some(d => { const q = this.land(this.trace(x + d, m, []), g.top + 8); return q && Math.abs(q.x - g.x) < 34; }))) return null;
     // Zum Schluss mit allem noch einmal nachgerechnet
     for (const g of groups) for (const p of run(g, m.way)) { const q = this.land(p, g.top); if (!q || Math.abs(q.x - g.x) > 11) return null; }
     return m;

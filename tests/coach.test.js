@@ -24,7 +24,7 @@ test('Falsches Glas gewählt: Die Hand zeigt, wie man es zurückstellt; Überspr
 
 test('Farbfluss und Klecks: Tutorial nur in Level 1, der nächste Schritt kommt durchs Mitspielen', () => {
   const g = open('river'), { Coach, River } = g.T; River.start(1); g.run(.5); assert.match(g.say(), /Rampe/); const h = plain(Coach.lessons.river.steps[0].hand().drag); assert.ok(h.every(p => p[0] > 0 && p[0] < 375 && p[1] > 60 && p[1] < 700), 'Hand im Bild: ' + h);
-  River.strokes.push(plain(River.map.way[0])); River.lay(); g.run(.2); assert.match(g.say(), /rutscht/); g.run(30, () => {}); assert.ok(River.won); assert.equal(g.say(), ''); River.start(2); g.run(.5); assert.equal(g.say(), '');
+  River.strokes.push(plain(River.map.way[0])); River.lay(); g.run(.2); assert.match(g.say(), /Je weniger/); g.run(30, () => {}); assert.ok(River.won); assert.equal(g.say(), ''); River.start(2); g.run(.5); assert.equal(g.say(), '');
   const k = open('klecks'), { Klecks } = k.T; Klecks.start(1); k.run(.3); assert.match(k.say(), /Kleckse/); assert.equal(Klecks.pipes.length, 2, 'zwei Rohre mit derselben Farbe, sonst gibt es nichts zu ziehen'); k.run(4);
   const l = Klecks.list.filter(b => b.loose); assert.ok(l.length >= 2 && Math.abs(l[0].x - l[1].x) > 60); assert.ok(k.T.Coach.lessons.klecks.steps[0].hand().drag.length === 3);
   l[1].x = l[0].x; l[1].y = l[0].y - 24; k.run(.6); assert.match(k.say(), /Noch mehr/); const b = Klecks.list.reduce((a, q) => q.area > a.area ? q : a); b.area = 2700; k.run(.4); assert.match(k.say(), /zittert/); Klecks.pop(b); k.run(.3); assert.equal(k.say(), ''); assert.ok(Klecks.won);
