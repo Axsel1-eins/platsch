@@ -124,6 +124,7 @@ const Modes = {
     $('gaAt-river').textContent = stars ? Worlds.realm(Worlds.of(v.max)).name + ' · Level ' + v.max.toLocaleString('de-DE') + ' · ' + stars + '\u00a0★' : 'Neu: Level ohne Ende';
     const kl = Store.data.klecks; Klecks.poster($('gaPic-klecks')); $('gaAt-klecks').textContent = kl.fed ? num(kl.fed) + (kl.fed === 1 ? ' Gast' : ' Gäste') + ' satt · ' + Math.min(OPENS.length, kl.n) + (kl.n > 1 ? ' Strahlen' : ' Strahl') + ' offen' : 'Neu: Zusammenführen und füttern';
     const found = Store.data.isle.book.length; Isle.poster($('gaPic-isle')); $('gaAt-isle').textContent = found > 4 ? found + ' von ' + PAGES.length + ' Farben entdeckt' : 'Neu: Säen, gießen, Farben entdecken';
+    Bench.poster($('gaPic-rig'));
     $('moAt-race').textContent = d.race.best ? 'Dein Rekord: ' + this.solved(d.race.best) : 'Noch kein Rekord';
     const day = Store.data.duel.daily; $('moAt-duel').textContent = day.day === Wallet.today() && day.best ? 'Tagesrätsel geschafft' : 'Das Tagesrätsel wartet';
     $('moAt-mix').textContent = 'Auftrag ' + Store.data.mix.current.level.toLocaleString('de-DE');

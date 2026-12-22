@@ -6,10 +6,11 @@ Spiele aus flüssiger Farbe im Browser. Die Farbe schwappt, fließt und tropft n
 
 ## Was drin ist
 
+- **Labor**: die Physik zum Anfassen. Gieß Farbe, mal Wände, öffne Tore, halt die Zeit an und schau mit dem Röntgenblick hinein. Direkter Link: https://axsel1-eins.github.io/platsch/#labor
 - **Farbfluss**: Zeichne Rampen und lenke Farbe zu den durstigen Klecksen. Der Oktopus gibt Tipps. Unendlich viele Level, die immer schwerer werden, in neuen Welten mit Wind, Trampolinen, Sternentoren, Nebel, Magneten und Schwämmen.
 - **Klassiker**: Gieße gleiche Farben zusammen, bis jedes Glas nur noch eine Farbe enthält.
 - Startmenü zum Spielen: Die Farbe steigt, der Knopf schwimmt darauf wie Holz, bis er oben hinaustreibt. Neu laden bringt ihn zurück.
-- **Klecks**: Führ gleiche Farbtropfen zusammen, bis sie groß genug sind, und fütter damit die Oktopusse. Es gibt keine Level, nur ein Feld, auf dem es immer weitergeht: Satte Gäste schalten neue und stärkere Strahlen frei, und jede Farbe kommt in deine Sammlung.
+- **Klecks**: Tipp auf die Rohre, führ gleiche Kleckse auf dem Raster zusammen und fütter damit die Oktopusse. Jeder Klecks kostet Energie, die sich von selbst auflädt. Kein Level, kein Ende: Satte Gäste schalten neue Strahlen und Felder frei, und jede Farbe kommt in die Sammlung.
 - **Farbinsel**: deine eigene Insel. Lass Farbe regnen, zieh Pflanzen groß, setz Kleckse aus und entdecke 24 Farben für dein Farbbuch.
 - Tutorial: Im ersten Level jedes Spiels zeigt eine Hand, wie es geht.
 - Kleckse und Oktopus: Aus den Strahlen kommen lebendige Farbtropfen. Sie verschmelzen, bis der Riese platzt. Im Becken wohnt ein Oktopus.
@@ -37,6 +38,7 @@ Es gibt keine Zusatzpakete, nur Node.js ab Version 22.
 ```
 node build.js                      # baut index.html aus src/
 node --test "tests/*.test.js"      # alle Tests
+node tools/farbfluss.js            # rechnet neue Level für den Farbfluss, siehe Kopf der Datei
 ```
 
 `index.html` wird gebaut. Änderungen gehören in `src/`.

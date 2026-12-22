@@ -619,6 +619,50 @@ Prompt: „Das Spiel heißt Platsch, also soll auch die Adresse so heißen. Wer 
 - Neu: https://axsel1-eins.github.io/platsch/ . Unter dem alten Namen `water-sort-puzzle` liegt nur noch eine kleine Seite, die weiterleitet und den alten Speicher der App abmeldet.
 - Der Weg der Engine steht in `PLAN-Engine.md`.
 
+## 41. Farbfluss, der wirklich schwer wird
+
+Prompt: „Farbfluss ist immer noch ziemlich einfach. Schon nach den ersten Leveln soll man nachdenken müssen: mehr Kleckse auf einmal, gemischte Wünsche, versperrte Abkürzungen und wenig Farbe zum Malen. Jedes Level ist geprüft lösbar, und es wird nie wieder leichter.“
+
+- Gemessen wird die Schwierigkeit so: Ein Spieler, der nur zufällig Rampen malt, probiert es sehr oft. Je seltener er trifft, desto schwerer. Vorher lag der Wert von Level 6 bis 80 bei 9 und wuchs kaum. Jetzt beginnt er bei 13, liegt um Level 30 bei 21 und ab Level 100 bei 27 und mehr. Eine Stufe mehr heißt: halb so oft Glück.
+- Ab Level 15 warten meistens drei Kleckse, dazu bis zu fünf Rohre. Balken, Schwämme und Magnete stehen genau dort, wo sonst eine einfache Abkürzung wäre.
+- Die Farbe zum Malen wird knapper: am Anfang gut das Doppelte der Lösung, später nur noch gut die Hälfte mehr.
+- Die Level 6 bis 500 stehen fertig in `src/flows.js`, eine Zeile je Level. Gerechnet hat sie `tools/farbfluss.js` auf dem PC. Jedes wurde mehrmals mit echter Flüssigkeit und verschiedenem Zufall nachgespielt: ohne Rampen wird niemand satt, mit der Lösung gibt es drei Sterne.
+- Ab Level 501 kommen die schwersten 250 wieder, gespiegelt und in anderen Farben. Welche dieser Fassungen sicher gelingen, ist vorher geprüft (`TURNS`).
+- Die Level 1 bis 5 bleiben zum Lernen leicht. Fortschritt und Sterne bleiben erhalten.
+
+## 42. Labor
+
+Prompt: „Ich will vor allem unsere Physik herzeigen. Bau ein Labor: ein großes Becken, in dem man alles ausprobieren kann, mit fertigen Szenen und einem Röntgenblick, der zeigt, wie gerechnet wird. Das Startmenü bleibt, wie es ist.“
+
+- Direkter Link: https://axsel1-eins.github.io/platsch/#labor . In der Spielauswahl steht das Labor ganz oben.
+- **Werkzeuge**: Gießen in fünf Farben, Wände malen und löschen, Rühren, Leeren. Tore und Hähne lassen sich antippen.
+- **Szenen**: Dammbruch, Wasserfall, Mischwirbel, Sanduhr, die sich selbst umdreht, Schleuse und ein leeres Becken.
+- **Röntgen**: Farbe, einzelne Teilchen, Tempo, Druck oder das Gitter mit der Strömung in jeder Zelle. Oben links stehen Teilchen, Rechenzeit und Bilder je Sekunde.
+- **Zeit**: anhalten, einen Schritt weiter, Zeitlupe.
+- Neigen und Schütteln wirken auch hier. Eine Szene steht in Anteilen der Größe und passt so auf jeden Bildschirm.
+- Dünne Wände sind jetzt dicht: `Tank.twice` bewegt die Teilchen in zwei Hälften und schiebt sie im Gedränge nur ein kleines Stück. Vorher sickerte unter Druck etwas durch.
+- Die Tests würfeln immer gleich und rechnen immer mit voller Güte. So kommt auf GitHub dasselbe heraus wie zu Hause. Mit `SAAT=7` davor würfeln sie anders.
+
+## 43. Klecks mit Raster und Energie
+
+Prompt: „Klecks soll eher so sein wie Merge Fever: ein festes Raster, Rohre, die auf Antippen etwas hergeben, und Energie, die dabei weniger wird und sich mit der Zeit wieder auflädt.“
+
+- **Raster:** 7 mal 6 Felder. Am Anfang sind 20 offen, mit jedem vollen Balken gehen zwei weitere auf. Ein Klecks lässt sich auf ein freies Feld ziehen, auf einen gleichen (sie werden eins) oder auf einen anderen (sie tauschen).
+- **Rohre:** Es tropft nichts mehr von selbst. Ein Tipp auf ein Rohr bringt einen Klecks auf das nächste freie Feld und kostet eine Energie. Ab und zu kommt gleich ein größerer.
+- **Energie:** höchstens 100, alle 30 Sekunden kommt eine dazu, auch wenn das Spiel zu ist. Ein voller Balken schenkt 15, ein königlicher Gast 10. Für 100 Münzen gibt es 50 dazu, Münzen gibt es nur im Spiel.
+- **Gäste** bleiben, wie sie waren. Was jemand haben will, liegt auf einem grünen Feld.
+- **Besondere Zeiten** ab dem siebten Balken statt des Wetters: Doppelzeit, Glückszeit, Sparzeit, Goldzeit und Ladezeit.
+- Der Steg, das freie Rollen und das Wetter fallen weg. Kleckse federn auf ihrem Feld, neigen sich mit dem Handy und machen dem Finger Platz.
+- Alte Spielstände ziehen um: Strahlen, Gäste, Sammlung und die größten Kleckse bleiben.
+
+## 44. Strahlen aus Klumpen
+
+Prompt: „Die Strahlen wirken unecht, wie Stäbe. Sie sollen so klumpig fallen wie dort, wo man die Maus darunter hält.“
+
+- Jeder Strahl kommt zäh aus dem Rohr und zieht sich im Fallen zu Klumpen zusammen. Dazwischen bleibt ein dünner Faden, der irgendwann reißt. Kein Klumpen gleicht dem anderen.
+- Unten kommt die Farbe stoßweise an: Ein Klumpen platscht, dazwischen ist Ruhe. Im Mittel fließt gleich viel wie vorher (`Stream.pulse`), das Becken steigt also gleich schnell.
+- Das gilt überall, wo Strahlen fallen: im Startmenü, hinter den Menüs und im Mischlabor.
+
 ## Stand
 
 | Etappe | Stand |
@@ -639,6 +683,10 @@ Prompt: „Das Spiel heißt Platsch, also soll auch die Adresse so heißen. Wer 
 | Knopf zum Verschieben, mehr und dickere Strahlen auf großen Bildschirmen | fertig |
 | Farbfluss mit steigender Schwierigkeit, Nebel, Magneten und Schwämmen; alle Levelreihen abwechslungsreich und ohne Ende | fertig |
 | Klecks als ein Feld ohne Level, mit Sammlung; neue Adresse /platsch | fertig |
+| Farbfluss viel schwerer, mit vorgerechneten und nachgespielten Leveln | fertig |
+| Labor für die Physik: Szenen, Röntgenblick, Zeitlupe, eigener Link | fertig |
+| Klecks mit Raster und Energie | fertig |
+| Strahlen aus Klumpen | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

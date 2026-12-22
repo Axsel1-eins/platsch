@@ -25,9 +25,9 @@ class Basin extends Tank {
   hit(q, dt) {                                            // laufender Strahl: neue Teilchen mit seinem Schwung
     const p = paintOf(q.c), w = q.wide, x = q.foot, y = this.surface(x), v = Math.min(360, q.speed(y));
     if (!q.wet) { q.wet = true; this.splash(x, Math.min(300, 60 + w * 14), 6 + w * .6); }
-    q.due = Math.min(4, (q.due || 0) + Math.min(this.owed / this.area, w * 26 * Acts.size * dt / this.area));
+    q.due = Math.min(4, (q.due || 0) + Math.min(this.owed / this.area, w * 26 * Acts.size * dt * q.pulse / this.area));
     for (; q.due >= 1 && this.owed >= this.area; q.due--) { this.owed -= this.area; this.add1(x + rand(-.45, .45) * w, y - rand(2, 8), rand(-20, 20), v, p); }
-    if (Math.random() < dt * w * .35) this.kick(x, y, w * 1.2, 90 + w * 6);
+    if (Math.random() < dt * w * .35 * q.pulse) this.kick(x, y, w * 1.2, 90 + w * 6);
   }
   kick(x, y, r, force) {                                  // ein paar Tropfen springen hoch
     let left = 3; for (let k = 0; k < 40 && left; k++) { const i = Math.random() * this.n | 0; if (Math.abs(this.x[i] - x) < r * 2 && this.y[i] < y + 10) { this.vy[i] -= rand(.6, 1.2) * force * 1.6; this.vx[i] += rand(-.6, .6) * force; left--; } }

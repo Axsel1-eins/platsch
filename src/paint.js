@@ -38,10 +38,11 @@ const Paint = {
 };
 
 /* Farbstrahl im freien Fall. Wie bei echtem Wasser wird er nach unten schneller und darum dünner, denn überall fließt gleich viel.
-   Jede Unebenheit wandert mit dem Wasser hinunter und wächst dabei. Dünne Strahlen perlen, ein abgerissenes Ende zerfällt in Tropfen. */
+   Dabei zieht er sich zu Klumpen zusammen: Jeder gehört zu einem Stück Farbe, das zur selben Zeit aus dem Rohr kam, wandert mit ihm hinunter
+   und sammelt ein, was zwischen ihm und dem nächsten liegt. Übrig bleibt ein dünner Faden, der weiter unten oft reißt. */
 const FALL_G = 1000;
 class Stream {
-  constructor(x, y0, y1, w, c, v0 = 300) { this.x = x; this.y0 = y0; this.y1 = y1; this.w = w; this.c = c; this.v0 = v0; this.head = this.tail = y0; this.vh = this.vt = v0; this.on = true; this.f = rand(0, 6); }
+  constructor(x, y0, y1, w, c, v0 = 300) { this.x = x; this.y0 = y0; this.y1 = y1; this.w = w; this.c = c; this.v0 = v0; this.head = this.tail = y0; this.vh = this.vt = v0; this.on = true; this.f = rand(0, 6); this.age = 0; this.beat = Math.max(.07, 1.6 * w / v0); }      // beat: so viele Sekunden liegen zwischen zwei Klumpen
   get paint() { return this.far ? 'rgb(' + channels(ink(this.c)).map((v, i) => Math.round(lerp([38, 22, 84][i], v, .45))).join() + ')' : ink(this.c); }   // ferne Strahlen sind dunkler
   get landed() { return this.head >= this.y1; }
   get gone() { return !this.on && this.tail >= this.y1; }
@@ -60,37 +61,46 @@ class Stream {
   slim(y) { return Math.max(.46, Math.sqrt(this.v0 / this.speed(y))); }       // Breite gegenüber der Quelle
   get wide() { return this.w * this.slim(this.y1); }                          // Breite beim Auftreffen
   step(dt) {
-    this.vh += FALL_G * dt; this.head = Math.min(this.y1, this.head + this.vh * dt);
+    this.age += dt; this.vh += FALL_G * dt; this.head = Math.min(this.y1, this.head + this.vh * dt);
     if (this.on) { this.tail = this.y0; this.vt = this.v0; return; }
     this.vt += FALL_G * dt; this.tail = Math.min(this.y1, this.tail + this.vt * dt);
   }
-  edge(y, time) {                                         // Mitte und halbe Breite an der Stelle y
-    const v = this.speed(y), age = (v - this.v0) / FALL_G, grow = Math.min(1, age / .9), om = 2 * Math.PI * this.v0 / (3.1 * this.w), ph = om * (time - age) + this.f;
-    const amp = clamp(1.5 / this.w, .05, .34) * (.15 + .85 * grow);
-    let h = this.w / 2 * this.slim(y) * (1 + amp * (.68 * Math.sin(ph) + .32 * Math.sin(ph * 1.83 + 1.3)));
-    if (!this.on) {                                       // kurz hinter dem Abriss schnürt sich der Strahl zu Tropfen ab
-      const back = age - (this.vt - this.v0) / FALL_G, e = clamp(1 - back / .15, 0, 1);
-      h *= 1 - e + e * Math.max(0, .3 + 1.15 * Math.sin(ph * 1.35)); h *= Math.min(1, (y - this.tail) / 5);
-    }
+  luck(i, k) { const v = Math.sin(i * 127.1 + k * 311.7 + this.f * 74.7) * 43758.5453; return v - Math.floor(v); }      // fester Zufall je Klumpen
+  born(i) { return i + .5 + .62 * (this.luck(i, 1) - .5); }                   // wann Klumpen i aus dem Rohr kam, in Vielfachen von beat
+  grown(age) { const g = clamp((age - .04) / .4, 0, 1); return g * g * (3 - 2 * g); }      // 0: noch glatter Strahl, 1: ganz zu Klumpen geworden
+  edge(y) {                                               // der Strahl selbst, ohne Klumpen: Mitte und halbe Breite an der Stelle y
+    const v = this.speed(y), age = (v - this.v0) / FALL_G, s = (this.age - age) / this.beat, g = this.grown(age), thread = clamp((.24 + .5 * this.luck(Math.floor(s), 4) - age) / .1, 0, 1);
+    let h = this.w / 2 * this.slim(y) * (1 + .16 * Math.sin(s * 6.28 + this.f)) * lerp(1, .17 * thread, g);
+    if (!this.on) h *= clamp((y - this.tail) / (this.w * .5), 0, 1);           // rundes Ende, wo er abgerissen ist
     if (!this.landed) { const d = this.head - y, k = this.w * .8; if (d < k * 3) h *= d < k ? 1.22 * Math.sqrt(Math.max(0, 1 - (1 - d / k) ** 2)) : 1 + .22 * (1 - (d - k) / (2 * k)); }      // rundes, etwas dickeres vorderes Ende
-    return [this.at(y) + this.w * .13 * grow * Math.sin(3.1 * (time - age) + this.f), Math.max(0, h)];
+    return [this.at(y) + this.w * .3 * g * Math.sin(s * 2.1 + this.f), Math.max(0, h)];
   }
-  draw(c, time) {
-    const a = this.tail, b = this.head, len = b - a;
-    if (len < 1) return;
-    const n = Math.max(4, Math.ceil(len / (this.solid ? 3 : this.on && this.landed ? 9 : 6))), line = [];
-    for (let i = 0; i <= n; i++) { const y = a + len * i / n; line.push([y, ...this.edge(y, time)]); }
-    const side = (k, m) => line.forEach(([y, x, h], i) => i ? c.lineTo(x + h * k, y) : m ? c.moveTo(x + h * k, y) : c.lineTo(x + h * k, y)), back = k => { for (let i = n; i >= 0; i--) c.lineTo(line[i][1] + line[i][2] * k, line[i][0]); };
-    c.beginPath(); side(-1, true); back(1); c.closePath();
-    if (this.far) { c.fillStyle = this.paint; c.fill(); return; }
-    if (this.shade !== this.paint) { this.shade = this.paint; this.dark = mix(this.shade, '#12062e', .34); this.light = mix(this.shade, '#ffffff', .42); }
-    const bent = this.past && Math.abs(this.at(b) - this.x) > 3, g = bent ? null : c.createLinearGradient(this.x - this.w / 2, 0, this.x + this.w / 2, 0);     // rund wie eine Säule: links Licht, rechts Schatten
-    if (g) { g.addColorStop(0, this.dark); g.addColorStop(.2, this.shade); g.addColorStop(.36, this.light); g.addColorStop(.54, this.shade); g.addColorStop(1, this.dark); c.fillStyle = g; c.fill(); }
-    else {                                                // geschwungen: der Verlauf muss der Krümmung folgen, darum drei Lagen übereinander
-      c.fillStyle = this.dark; c.fill();
-      for (const [k0, k1, col] of [[-.72, .56, this.shade], [-.42, -.12, this.light]]) { c.fillStyle = col; c.beginPath(); side(k0, true); back(k1); c.closePath(); c.fill(); }
+  get lumps() {                                           // alle Klumpen, die gerade fallen: Mitte, halbe Breite und Länge, Neigung
+    const T = this.beat, now = this.age / T, old = (this.speed(this.y1) - this.v0) / FALL_G, young = this.on ? 0 : (this.vt - this.v0) / FALL_G, l = [];
+    for (let i = Math.max(0, Math.floor(now - old / T) - 1); i < now; i++) {
+      const age = (now - this.born(i)) * T; if (age < young || age < .05 || age > old + .03) continue; const g = this.grown(age), y = this.y0 + this.v0 * age + FALL_G / 2 * age * age, long = lerp(1, 1.7, this.luck(i, 5) ** 1.5), R = this.w * Math.sqrt(1.6 * (.4 + 1.2 * this.luck(i, 2)) / (4 * long)) * lerp(.5, 1, g), j = 1 + .13 * g * Math.sin(this.age * 13 + i * 2.4);
+      l.push({ i, x: this.at(y) + this.w * .3 * g * Math.sin((now - age / T) * 2.1 + this.f) + (this.luck(i, 3) - .5) * this.w * .45 * g, y, a: R * j, b: R * long / j, turn: (this.luck(i, 6) - .5) * 1.3 * g });
     }
-    if (this.w > 5) { c.save(); c.globalAlpha *= .5; c.fillStyle = '#fff'; c.beginPath(); side(-.46, true); for (let i = n; i >= 0; i--) { const q = line[i]; c.lineTo(q[1] + q[2] * (-.46 + .2 * Math.max(0, Math.sin(q[0] * .021 - time * 9 + this.f))), q[0]); } c.closePath(); c.fill(); c.restore(); }
+    return l;
+  }
+  get pulse() {                                           // so viel kommt gerade unten an, im Mittel 1: Klumpen platschen, dazwischen ist Ruhe
+    const age = (this.speed(this.y1) - this.v0) / FALL_G, s = (this.age - age) / this.beat, g = .88 * this.grown(age), i0 = Math.floor(s); let sum = 0; for (let i = i0 - 1; i <= i0 + 1; i++) sum += (.4 + 1.2 * this.luck(i, 2)) * Math.exp(-(((this.born(i) - s) / .17) ** 2)) / .301; return 1 - g + g * sum;
+  }
+  draw(c) {
+    const a = this.tail, b = this.head, len = b - a; if (len < 1) return;
+    const n = Math.max(4, Math.ceil(len / 6)), line = [], L = this.lumps; for (let i = 0; i <= n; i++) { const y = a + len * i / n; line.push([y, ...this.edge(y)]); }
+    const lay = (k, dx, dy, col) => {                     // Strahl und Klumpen als eine Fläche; k: wie breit, dx und dy: wohin verschoben
+      c.fillStyle = col; c.beginPath(); for (let i = 0; i <= n; i++) { const [y, x, h] = line[i], X = x + dx * h - h * k; if (i) c.lineTo(X, y + dy); else c.moveTo(X, y + dy); } for (let i = n; i >= 0; i--) { const [y, x, h] = line[i]; c.lineTo(x + dx * h + h * k, y + dy); } c.closePath();
+      for (const q of L) { const x = q.x + dx * q.a, y = q.y + dy * q.a / this.w * 2, u = Math.sin(q.turn), v = Math.cos(q.turn); c.moveTo(x + q.a * k * v, y + q.a * k * u); c.ellipse(x, y, q.a * k, q.b * k, q.turn, 0, Math.PI * 2, true); if (this.luck(q.i, 7) < .55) { const d = q.b * .8 * (this.luck(q.i, 8) < .5 ? -1 : 1), t = q.turn + .5, X = x - Math.sin(t) * d, Y = y + Math.cos(t) * d, r = q.a * .74 * k; c.moveTo(X + r, Y); c.arc(X, Y, r, 0, Math.PI * 2, true); } }      // gut die Hälfte trägt noch einen Buckel
+      c.fill();
+    };
+    const hit = this.solid && L.some(q => q.y + q.b * 1.6 > b); if (hit) { c.save(); c.beginPath(); c.rect(this.x - 400, a - 60, 800, b - a + 62); c.clip(); }      // auf der Taste geht ein Klumpen im Film auf
+    if (this.far) lay(1, 0, 0, this.paint); else {
+      if (this.shade !== this.paint) { this.shade = this.paint; this.dark = mix(this.shade, '#12062e', .27); this.light = mix(this.shade, '#ffffff', .5); }
+      lay(1, 0, 0, this.dark); lay(.89, -.06, -this.w * .03, this.shade);      // rund wie im Film auf der Taste: unten rechts dunkel, oben links Licht
+      if (this.w > 5) { c.fillStyle = this.light; c.beginPath(); for (const q of L) if (q.a > 3) { const u = Math.sin(q.turn), v = Math.cos(q.turn), x = q.x - q.a * .4 * v + q.b * .36 * u, y = q.y - q.b * .36 * v - q.a * .4 * u; c.moveTo(x, y); c.ellipse(x, y, q.a * .17, q.b * .27, q.turn + .3, 0, 7); } c.fill(); c.beginPath(); for (let i = 0; i <= n; i++) { const [y, x, h] = line[i], k = h > 3 ? h : 0; if (i) c.lineTo(x - k * .5, y); else c.moveTo(x - k * .5, y); } for (let i = n; i >= 0; i--) { const [y, x, h] = line[i], k = h > 3 ? h : 0; c.lineTo(x - k * (k ? .24 : .5), y); } c.closePath(); c.fill(); }
+    }
+    if (hit) c.restore();
   }
 }
 

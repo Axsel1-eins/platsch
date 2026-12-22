@@ -30,9 +30,9 @@ Rund 60 % der Zeit kostet es, Teilchen auseinanderzuschieben (`apart`), rund 20 
 
 ## Etappen
 
-### 1. Neue Adresse und Labor (klein)
+### 1. Neue Adresse und Labor (klein) – erledigt
 - **Neue Adresse:** erledigt. Die Seite steht unter https://axsel1-eins.github.io/platsch/ , die alte Adresse schickt Besucher dorthin.
-- Das **Labor** wird ein eigener Punkt in der Spielauswahl und bekommt den direkten Link https://axsel1-eins.github.io/platsch/#labor . Darin ist ein großes Becken, unten eine schmale Leiste mit Werkzeugen (gießen, Wand malen, rühren, leeren).
+- Das **Labor** steht in der Spielauswahl ganz oben und hat den direkten Link https://axsel1-eins.github.io/platsch/#labor . Darin ist ein großes Becken, unten eine schmale Leiste mit Werkzeugen (gießen, Wand malen, rühren, leeren).
 - **Röntgenblick**: umschalten zwischen Farbe, einzelnen Teilchen, Tempo, Druck und Gitter.
 - **Zeit**: anhalten, Zeitlupe, ein Schritt weiter.
 - **Fertige Szenen** zum Antippen: Dammbruch, Wasserfall, Mischwirbel, Sanduhr, Schleuse.

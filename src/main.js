@@ -334,8 +334,8 @@ for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () 
 canvas.addEventListener('pointerleave', () => { Special.hover(-1); Brush.at = null; });
 // Zeiger und Finger wirken auf jedem Bildschirm auf Becken, Strahlen und Tasten
 window.addEventListener('pointerdown', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Touch.down = true; }, { capture: true, passive: true });
-window.addEventListener('pointermove', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Reach.move(e); if (Screens.now === 'menu') { Jelly.drag(e.clientX, e.clientY); Menu.move(e.clientX, e.clientY); } if (Screens.now === 'river') River.move(e); if (Screens.now === 'isle') Isle.move(e); }, { passive: true });
-for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { Touch.down = false; Jelly.free(); River.up(); Klecks.up(e); Isle.up(e); Menu.lift(ev === 'pointerup' && e.target === canvas ? e.clientX : undefined, e.clientY); if (e.pointerType !== 'mouse') { Touch.lift(); Reach.leave(); Brush.at = null; } });
+window.addEventListener('pointermove', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Reach.move(e); if (Screens.now === 'menu') { Jelly.drag(e.clientX, e.clientY); Menu.move(e.clientX, e.clientY); } if (Screens.now === 'river') River.move(e); if (Screens.now === 'isle') Isle.move(e); if (Screens.now === 'rig') Rig.move(e); }, { passive: true });
+for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { Touch.down = false; Jelly.free(); River.up(); Klecks.up(e); Isle.up(e); Rig.up(); Menu.lift(ev === 'pointerup' && e.target === canvas ? e.clientX : undefined, e.clientY); if (e.pointerType !== 'mouse') { Touch.lift(); Reach.leave(); Brush.at = null; } });
 document.addEventListener('pointerleave', () => { Touch.lift(); Reach.leave(); });
 $('bPlay').addEventListener('pointerdown', e => { if (e.button) return; try { $('bPlay').setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Jelly.moved = false; if (!Prefs.calm && Prefs.effects) { Jelly.press(e.clientX, e.clientY); Sound.pick(); } });
 $('bPlay').addEventListener('dragstart', e => e.preventDefault());
@@ -347,6 +347,7 @@ canvas.addEventListener('pointerdown', e => {
   if (Screens.now === 'menu') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Menu.down(e.clientX, e.clientY); return; }
   if (Screens.now === 'river') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } River.down(e); return; }
   if (Screens.now === 'isle') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Isle.down(e); return; }
+  if (Screens.now === 'rig') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Rig.down(e); return; }
   if (Screens.now === 'klecks') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Klecks.down(e); return; }
   if (Screens.now === 'mixer') { Mixer.down(e.clientX); return; }
   if (Screens.now !== 'game') return;
@@ -390,7 +391,7 @@ window.addEventListener('keydown', e => {
   else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
   else Screens.back();
 });
-window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'klecks') Klecks.layout(); if (Screens.seen === 'isle') Isle.layout(); if (Screens.seen === 'levels') Overview.show(); });
+window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'klecks') Klecks.layout(); if (Screens.seen === 'isle') Isle.layout(); if (Screens.seen === 'rig') Rig.layout(); if (Screens.seen === 'levels') Overview.show(); });
 
 $('bPlay').onclick = e => { if (Jelly.moved && !(e && e.detail === 0)) Jelly.moved = false; else Menu.play(); };      // verschoben ist nicht gedrückt
 for (const [id, mode] of [['bClassic', 'classic'], ['gaRiver', 'river'], ['gaKlecks', 'klecks'], ['gaIsle', 'isle'], ['mo-race', 'race'], ['mo-blind', 'blind'], ['mo-few', 'few'], ['bMix', 'mix']]) $(id).onclick = () => Hub.open(mode);      // erst das Menü des Spiels
@@ -468,7 +469,9 @@ $('bGiveUp').onclick = () => Game.giveUp();
 $('bHome').onclick = $('bWinHome').onclick = () => Screens.home();
 $('isBack').onclick = () => Screens.back(); $('isBook').onclick = () => { Sound.pick(); Isle.book(); }; $('bkDone').onclick = () => $('vBook').classList.remove('on');
 for (const k of ['pour', 'seed', 'draw', 'blob', 'wipe']) $('is-' + k).onclick = () => Isle.use(k);
-$('klBack').onclick = () => Screens.back(); $('klTip').onclick = () => Klecks.tip(); $('klShelf').onclick = () => { Sound.pick(); Klecks.shelf(); }; $('kcDone').onclick = () => $('vShelf').classList.remove('on');
+$('gaRig').onclick = () => Screens.go('rig'); $('rgBack').onclick = () => Screens.back(); $('rgPause').onclick = () => Rig.pause(); $('rgStep').onclick = () => Rig.once(); $('rgSlow').onclick = () => { Rig.slow = !Rig.slow; Sound.pick(); Rig.show(); };
+for (const k of ['pour', 'wall', 'stir', 'scene', 'view', 'clear']) $('rg-' + k).onclick = () => Rig.use(k);
+$('klBack').onclick = () => Screens.back(); $('klTip').onclick = () => Klecks.tip(); $('klPow').onclick = () => Klecks.refill(); $('klShelf').onclick = () => { Sound.pick(); Klecks.shelf(); }; $('kcDone').onclick = () => $('vShelf').classList.remove('on');
 $('rvBack').onclick = () => Screens.back(); $('rvUndo').onclick = () => River.undo(); $('rvWipe').onclick = () => River.wipe(); $('rvNext').onclick = () => Finish.press('next'); $('rvAgain').onclick = () => Finish.press('again'); $('rvHome').onclick = () => Screens.back();
 $('rvTip').onclick = () => River.tip(); $('rvMap').onclick = () => { Sound.pick(); Atlas.show(River); }; $('rvPrev').onclick = () => Atlas.show(null, Atlas.page - 1); $('rvMore').onclick = () => Atlas.show(null, Atlas.page + 1); $('rvShut').onclick = () => $('vMap').classList.remove('on');
 for (const id of Object.keys(Settings.rows)) $(id).onclick = () => Settings.toggle(Settings.rows[id]);

@@ -465,6 +465,7 @@ function physicsStep() {
   if (Screens.seen === 'river') River.step();
   if (Screens.seen === 'klecks') Klecks.step();
   if (Screens.seen === 'isle') Isle.step();
+  if (Screens.seen === 'rig') Rig.step();
   if (Screens.seen === 'mixer') Mixer.step();
   if (Screens.seen === 'edit') Editor.step();
   Coach.tick(DT);

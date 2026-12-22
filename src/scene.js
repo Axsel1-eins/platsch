@@ -11,8 +11,8 @@ const SPRING = -14;                                       // hier oben, außerha
 class Jet extends Stream {
   constructor(x, y0, w, c, v0) { super(x, y0, y0, w, c, v0); this.debt = 0; this.side = 1; this.solid = null; this.y1 = this.aim(); }
   aim() { const q = Ledges.under(this); this.solid = q && q.o; return q ? q.y : Pool.surface(this.foot) + 5; }
-  edge(y, time) {                                         // am Aufprall wird der Strahl breit und geht in den Film über
-    const e = super.edge(y, time), d = this.y1 - y;
+  edge(y) {                                               // am Aufprall wird der Strahl breit und geht in den Film über
+    const e = super.edge(y), d = this.y1 - y;
     if (this.solid && this.landed && d < 15) e[1] *= 1 + 1.1 * (1 - d / 15) ** 2.4;
     return e;
   }
@@ -29,9 +29,9 @@ class Jet extends Stream {
     if (!this.landed || this.tail >= this.y1) return;
     if (!this.solid) { Pool.hit(this, dt); return; }
     const o = this.solid, r = Fluid.SIZE, v = Math.min(420, this.speed(this.y1)), half = this.wide / 2;
-    this.debt = Math.min(6, this.debt + this.w * this.v0 * .44 * dt / (r * r));
+    this.debt = Math.min(9, this.debt + this.w * this.v0 * .44 * dt * this.pulse / (r * r));
     if (o.ink) o.ink(this.c, this.w * this.v0 * .13 * dt, this.foot);
-    if (o.push) o.push(this.w * dt * 9, this.foot);
+    if (o.push) o.push(this.w * dt * 9 * this.pulse, this.foot);
     for (; this.debt >= 1; this.debt--) {                 // der Aufprall lenkt den Strahl nach beiden Seiten um
       const s = this.side = -this.side, up = Math.random() < .045;           // ab und zu springt ein Tropfen hoch
       if (up) Fluid.add(this.foot + s * (half + 4), this.y1 - r * 2.4, s * rand(50, 150), -rand(130, 270), this.c);

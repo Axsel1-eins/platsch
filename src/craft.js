@@ -169,6 +169,7 @@ const Share = {
   },
   arrive() {                                              // Seite über einen geteilten Link geöffnet
     const l = window.location, h = l && l.hash || '';
+    if (h === '#labor') { if (Screens.now === 'rig') return; Screens.record('replaceState', l.pathname + l.search); Screens.go('rig'); return; }
     if (!/^#(level|duell)=/.test(h) || Duel.on) return;
     Screens.record('replaceState', l.pathname + l.search);  // beim Neuladen nicht noch einmal fragen
     this.open(h);

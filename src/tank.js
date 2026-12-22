@@ -68,7 +68,7 @@ class Tank {
     if (!n) { this.den.fill(0); this.tops.fill(this.Y + this.h); return; }
     const movers = this.movers && this.movers.length ? this.movers : null; if (movers) this.calm = 0;
     if (this.calm > 40 && !f && this.gx === gx && this.gy === gy && !mix) return;          // ruht völlig: nichts zu rechnen
-    const slow = Math.exp(-this.drag * dt);
+    const slow = Math.exp(-this.drag * dt), way = this.twice ? dt / 2 : dt;
     for (let i = 0; i < n; i++) {
       vx[i] = vx[i] * slow + gx * dt; vy[i] = vy[i] * slow + gy * dt;
       if (f) {                                            // Finger oder Maus: schiebt weg und zieht mit
@@ -77,9 +77,10 @@ class Tank {
       }
       if (movers) for (const m of movers) { const dx = x[i] - m.x, dy = y[i] - m.y, d = dx * dx + dy * dy; if (d < m.r * m.r) { const k = m.k * (1 - Math.sqrt(d) / m.r); vx[i] += (m.vx - vx[i]) * k; vy[i] += (m.vy - vy[i]) * k; } }      // Kleckse und Tintos Arme nehmen Wasser mit
       const v = Math.hypot(vx[i], vy[i]); if (v > top) { vx[i] *= top / v; vy[i] *= top / v; } if (v > fast) fast = v;
-      x[i] += vx[i] * dt; y[i] += vy[i] * dt;
+      x[i] += vx[i] * way; y[i] += vy[i] * way;
     }
-    this.melt = mix * 4; this.keep(o); this.apart(mix); this.keep(o); if (this.part) this.clear(dt);
+    if (this.twice) { this.keep(o); for (let i = 0; i < n; i++) { x[i] += vx[i] * way; y[i] += vy[i] * way; } }      // in zwei Hälften, damit nichts durch eine dünne Wand springt
+    this.melt = mix * 4; this.keep(o); if (this.twice) this.gently(mix); else this.apart(mix); this.keep(o); if (this.part) this.clear(dt);
     this.toGrid(); this.solve(dt); this.toParts(); this.shore();
     this.calm = fast < 26 && gx === this.gx && gy === this.gy ? this.calm + 1 : 0; this.gx = gx; this.gy = gy; this.fresh = true;
   }
@@ -125,6 +126,10 @@ class Tank {
       }
     }
   }
+  gently(mix) {                                           // im Gedränge höchstens ein halbes Teilchen weit schieben, sonst drückt es sie durch die Wand
+    const { n, x, y, s } = this, q = this.held && this.held[0].length === this.cap ? this.held : (this.held = [new Float32Array(this.cap), new Float32Array(this.cap)]), [a, b] = q, most = s * .5; a.set(x); b.set(y); this.apart(mix);
+    for (let i = 0; i < n; i++) { const dx = x[i] - a[i], dy = y[i] - b[i], d = Math.hypot(dx, dy); if (d > most) { x[i] = a[i] + dx * most / d; y[i] = b[i] + dy * most / d; } }
+  }
   clear(dt) {                                             // gegen Braun: was alle drei Malfarben gemeinsam haben, setzt sich langsam ab, der Farbton bleibt; je Schritt ein Achtel
     const { n, r, ye, b } = this, k = Math.min(1, this.part * dt * 8); this.turn = ((this.turn | 0) + 1) % 8;
     for (let i = this.turn; i < n; i += 8) { const lo = Math.min(r[i], ye[i], b[i]); if (lo < .01) continue; const hi = Math.max(r[i], ye[i], b[i]), q = lo * k, up = hi / (hi - q || 1); r[i] = (r[i] - q) * up; ye[i] = (ye[i] - q) * up; b[i] = (b[i] - q) * up; }
@@ -150,7 +155,7 @@ class Tank {
     this.pu.set(u); this.pv.set(v);
   }
   solve(dt) {                                             // Druck: was in eine volle Zelle hineinfließt, muss wieder hinaus
-    const { u, v, den, wet, open, W, H, C, rest } = this, push = .12 * C / dt; let m = 0;
+    const { u, v, den, wet, open, W, H, C, rest } = this, push = .12 * C / dt, S = this.probe ? this.sum1 && this.sum1.length === W * H ? this.sum1.fill(0) : (this.sum1 = new Float32Array(W * H)) : null; let m = 0;      // probe: den Druck mitschreiben, für den Röntgenblick im Labor
     if (!this.list || this.list.length < W * H) this.list = new Int32Array(W * H);
     for (let odd = 0; odd < 2; odd++) for (let c = W; c < W * (H - 1); c++) if (wet[c] && (c % W + (c / W | 0) & 1) === odd) this.list[m++] = c;      // Schachbrett: der Reihe nach gerechnet, würde das Wasser zu einer Seite gedrückt
     if (this.loose) {                                     // nur drücken, nie saugen: freie Strahlen fallen gerade und reißen sauber ab
@@ -165,8 +170,9 @@ class Tank {
     for (let turn = 0; turn < 26; turn++) for (let z = 0; z < m; z++) {
       const c = this.list[z], l = open[c - 1], r = open[c + 1], t = open[c - W], b = open[c + W], k = l + r + t + b; if (!k) continue;
       let d = u[c + 1] - u[c] + v[c + W] - v[c]; const more = den[c] - rest; if (more > 0) d -= push * more;
-      const p = -d / k * 1.85; u[c] -= l * p; u[c + 1] += r * p; v[c] -= t * p; v[c + W] += b * p;
+      const p = -d / k * 1.85; u[c] -= l * p; u[c + 1] += r * p; v[c] -= t * p; v[c + W] += b * p; if (S) S[c] += p;
     }
+    if (S) { const o = this.head && this.head.length === W * H ? this.head : (this.head = new Float32Array(W * H)), q = C / dt; for (let c = 0; c < W * H; c++) o[c] += (Math.max(0, S[c]) * q - o[c]) * .25; }
   }
   toParts() {                                             // neuer Schwung zurück an die Teilchen: fast nur die Änderung, so bleiben Wirbel und Spritzer lebendig
     const { n, x, y, vx, vy, u, v, pu, pv, wu, wv, W, H, C, gx0, gy0 } = this, k = 1 / C, N = W * H, F = .92, top = this.vmax;
