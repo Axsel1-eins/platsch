@@ -41,33 +41,38 @@ class Jet extends Stream {
 }
 
 const Acts = {
-  front: [], rain: [], back: [], rest: [],                // einzelne Strahlen, freie auf die Taste, ferne dahinter, abgerissene Stücke
-  next: 1, nextBack: .3,
+  front: [], rain: [], side: [], back: [], rest: [],                // einzelne Strahlen, freie auf die Taste, ferne dahinter, abgerissene Stücke
+  next: 1, nextBack: .3, nextSide: .6, RISE: .0037, RUN: 1500,      // so viel vom Bildschirm füllt sich je Sekunde, davon läuft RUN schon über den Knopf
+  get size() { return Math.max(1, view.cw * view.ch / 3e5); },             // Fläche gegenüber einem Handy: so viel mehr muss herunterkommen, damit das Becken gleich schnell steigt
+  get thick() { return clamp(Math.sqrt(this.size), 1, 2); },
+  get mostSide() { return view.cw < 640 ? 0 : clamp(Math.round((view.cw - 300) / 190), 2, 9) - (Pace.level > 1 ? 1 : 0); },      // kräftige Strahlen neben dem Knopf, wo Platz ist
   get most() { return clamp(Math.round(view.cw / 150), 2, 4) - (Pace.level > 1 ? 1 : 0); },       // so viele freie Strahlen zugleich
-  get mostBack() { return clamp(Math.round(view.cw / 110), 3, 9); },   // so viele ferne Strahlen zugleich
+  get mostBack() { return clamp(Math.round(view.cw / 110), 3, 14); },   // so viele ferne Strahlen zugleich
 
-  reset() { this.front = []; this.rain = []; this.back = []; this.rest = []; this.next = .5; this.nextBack = .3; Fluid.clear(); Blobs.reset(); },      // nach einer Größenänderung ruhig neu beginnen
+  reset() { this.front = []; this.rain = []; this.side = []; this.back = []; this.rest = []; this.next = .5; this.nextBack = .3; this.nextSide = .4; Fluid.clear(); Blobs.reset(); },      // nach einer Größenänderung ruhig neu beginnen
   step() {
     this.drizzle();
-    for (const name of ['back', 'front', 'rain']) { for (const q of this[name]) q.step(DT); this[name] = this[name].filter(q => !q.gone); }
+    for (const name of ['back', 'side', 'front', 'rain']) { for (const q of this[name]) q.step(DT); this[name] = this[name].filter(q => !q.gone); }
     for (const q of this.rest) { q.y1 = Pool.surface(q.foot) + 5; if (q.landed && !q.gone) Pool.hit(q, DT); q.step(DT); }
     this.rest = this.rest.filter(q => !q.gone);
-    Fluid.cores = []; for (const list of [this.front, this.rain, this.back]) for (const q of list) if (q.solid && q.landed && q.tail < q.y1 - 12) { const d = q.foot - q.solid.x; Fluid.cores.push({ x: q.foot, y: q.y1, r: q.wide * .5, dir: q.solid.bx !== undefined ? 0 : Math.abs(d) < 14 ? 0 : Math.sign(d) }); }
+    Fluid.cores = []; for (const list of [this.front, this.rain, this.side, this.back]) for (const q of list) if (q.solid && q.landed && q.tail < q.y1 - 12) { const d = q.foot - q.solid.x; Fluid.cores.push({ x: q.foot, y: q.y1, r: q.wide * .5, dir: q.solid.bx !== undefined ? 0 : Math.abs(d) < 14 ? 0 : Math.sign(d) }); }
     Fluid.step(DT);
   },
   drizzle() {                                             // Strahlen auf die Taste und dünne, dunklere ganz hinten
-    for (const [list, flow] of [[this.rain, 34], [this.back, 12]]) for (const q of list) if (q.on) { q.left -= DT; Pool.add(q.w * flow * DT * Math.max(1, view.cw * view.ch / 3e5)); if (q.left <= 0) q.on = false; }
+    let sum = 0; for (const [list, flow] of [[this.rain, 34], [this.side, 12], [this.back, 12]]) for (const q of list) if (q.on) { q.left -= DT; sum += q.w * flow; if (q.left <= 0) q.on = false; }
+    if (sum) Pool.add(Math.min(sum * this.size, Math.max(200, view.cw * view.ch * this.RISE - this.RUN)) * DT);
     const b = Menu.rect;
     if (!b) return;
-    if ((this.next -= DT) <= 0) { this.next = rand(.6, 1.6); this.pour(this.rain, this.most, b.left + 30, b.right - 30, rand(8, 13), 60, rand(3, 6)); }
-    if ((this.nextBack -= DT) <= 0) { this.nextBack = rand(.25, .8); this.pour(this.back, this.mostBack, 6, view.cw - 6, rand(4, 8), 30, rand(3.5, 8)); }
+    if ((this.next -= DT) <= 0) { this.next = rand(.6, 1.6); this.pour(this.rain, this.most, b.left + 30, b.right - 30, rand(8, 13) * Math.min(1.7, this.thick), 60, rand(3, 6)); }
+    if ((this.nextSide -= DT) <= 0) { this.nextSide = rand(.3, .9); this.pour(this.side, this.mostSide, 20, view.cw - 20, rand(12, 20) * this.thick, 70, rand(4, 9)); }
+    if ((this.nextBack -= DT) <= 0) { this.nextBack = rand(.25, .8); this.pour(this.back, this.mostBack, 6, view.cw - 6, rand(4, 8) * this.thick, 30, rand(3.5, 8)); }
   },
   pour(list, most, from, to, w, gap, left) {              // neuer Strahl an einer freien Stelle, sonst später noch einmal
     if (list.length >= most || Fluid.n > Fluid.cap * .82) return;
     for (let i = 0; i < 9; i++) {
       const x = rand(from, to);
       if (!Ledges.clear(x, w) || list.some(q => Math.abs(q.x - x) < gap)) continue;
-      if (list === this.back && x > Menu.rect.left && x < Menu.rect.right) continue;      // ferne nur neben der Taste, sonst wird der Film dort trüb
+      if (list !== this.rain && x + w > Menu.rect.left && x - w < Menu.rect.right) continue;      // ferne nur neben der Taste, sonst wird der Film dort trüb
       const q = this.run(list, x, SPRING, w, Paint.strong()); q.left = left; q.far = list === this.back;
       return;
     }
@@ -150,7 +155,7 @@ const Menu = {
   draw(c) {
     c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
     if (!Prefs.effects) { Jelly.draw(c); return; }
-    const all = [...Acts.back, ...Acts.rest, ...Acts.rain, ...Acts.front], free = q => !q.solid || !q.landed; for (const q of all) if (free(q)) q.draw(c, Flows.time);
+    const all = [...Acts.back, ...Acts.rest, ...Acts.side, ...Acts.rain, ...Acts.front], free = q => !q.solid || !q.landed; for (const q of all) if (free(q)) q.draw(c, Flows.time);
     Blobs.riders(c); Blobs.far(c); Pool.draw(c, .97);
     Blobs.bathe(c);
     Jelly.draw(c); Ramps.draw(c); Fluid.draw(c);
@@ -160,7 +165,7 @@ const Menu = {
 
   /* ---- Finger und Maus: Strahl greifen, Kleckse werfen, Tinto ärgern, Rampe malen, im Becken rühren ---- */
   grab(x, y) {
-    let best = null, near = 26; for (const list of [Acts.rain, Acts.front, Acts.back]) for (const q of list) { const d = Math.abs(q.at(y) - x) - q.w / 2; if (q.on && d < near && y > q.tail && y < q.head + 20) { near = d; best = q; } }
+    let best = null, near = 26; for (const list of [Acts.rain, Acts.side, Acts.front, Acts.back]) for (const q of list) { const d = Math.abs(q.at(y) - x) - q.w / 2; if (q.on && d < near && y > q.tail && y < q.head + 20) { near = d; best = q; } }
     return best;
   },
   down(x, y) {

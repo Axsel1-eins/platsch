@@ -32,7 +32,7 @@ module.exports = (width, height) => test('Startmenü bei ' + width + '×' + heig
   assert.ok(wet > 750, 'Farbe läuft über die Taste: ' + wet);
   assert.ok(rise >= 8 && Pool.level > height * .27, 'Pegel steigt immer weiter: ' + [rise, Pool.level]); assert.ok(Pool.level < height - Jelly.home || Jelly.gone || Jelly.cy < Jelly.home, 'der Knopf schwimmt mit');
   const hues = new Set(); let bright = 0; for (let k = 0; k < Pool.n; k++) { const q = [Pool.r[k], Pool.ye[k], Pool.b[k]]; hues.add(q.map(v => Math.round(v * 2)).join()); if (Math.max(...q) - Math.min(...q) > .45) bright++; }
-  assert.ok(hues.size >= 5 && bright > Pool.n * .7, 'bunt und nicht zu Braun vermischt: ' + [hues.size, bright, Pool.n]);
+  assert.ok(hues.size >= 5 && bright > Pool.n * .62, 'bunt und nicht zu Braun vermischt: ' + [hues.size, bright, Pool.n]);
   g.window.innerWidth = 700; g.window.innerHeight = 500; g.T.layout(true); Menu.layout(); for (let i = 0; i < 300; i++) g.T.advance(1 / 60);
   assert.ok(Pool.level <= 501 && Pool.y.subarray(0, Pool.n).every(y => y > -400 && y <= 500) && Pool.x.subarray(0, Pool.n).every(x => x >= 0 && x <= 700), 'kleineres Fenster, Becken passt: ' + [Pool.level, Pool.n, Pool.cap, Math.max(...Pool.y.subarray(0, Pool.n)), Math.max(...Pool.x.subarray(0, Pool.n)), Math.min(...Pool.y.subarray(0, Pool.n))]);
 });

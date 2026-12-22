@@ -573,6 +573,13 @@ Prompt: „Wer ein Spiel antippt, landet zuerst in dessen eigenem kleinen Menü:
 - Angefangenes geht vor: „Weiter“ führt in das begonnene Level, sonst in das neueste.
 - Zeitrennen „Ohne Uhr“ läuft endlos, bringt aber weder Rekord noch Münzen. Nach Ablauf der Zeit kann man ohne Uhr am selben Rätsel weitermachen.
 
+## 36. Knopf zum Verschieben, Strahlen für große Bildschirme
+
+Prompt: „Der Knopf ‚Spielen‘ lässt sich mit Finger oder Maus greifen und durch das ganze Bild ziehen. Losgelassen fällt er ins Becken und schwimmt dort weiter. Nur ein kurzes Antippen startet das Spiel. Am Rechner fallen mehr und dickere Strahlen, damit sich das Becken dort genauso schnell füllt wie am Handy.“
+
+- `Jelly.drag` und `Jelly.carry`: Ab neun Bildpunkten gilt der Griff als Ziehen, und der folgende Klick wird geschluckt. Mit der Eingabetaste startet das Spiel immer.
+- `Acts.side`: kräftige Strahlen neben dem Knopf ab 640 Punkten Breite, höchstens neun. `Acts.RISE` legt fest, welcher Teil des Bildschirms sich je Sekunde füllt. Gemessen steigt das Becken in 40 Sekunden überall um 11 bis 20 Prozent, vorher waren es auf großen Bildschirmen nur 3.
+
 ## Stand
 
 | Etappe | Stand |
@@ -590,6 +597,7 @@ Prompt: „Wer ein Spiel antippt, landet zuerst in dessen eigenem kleinen Menü:
 | Kleckse und Oktopus im Farbfluss, Becken ohne Braun | fertig |
 | Klecks als Spiel zum Zusammenführen und Füttern, neue Sternanzeige, Oktopus mit kurzen Armen | fertig |
 | Eigenes Menü und Levelübersicht für jedes Spiel, Zeitrennen ohne Uhr | fertig |
+| Knopf zum Verschieben, mehr und dickere Strahlen auf großen Bildschirmen | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/water-sort-puzzle/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

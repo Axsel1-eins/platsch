@@ -334,10 +334,11 @@ for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () 
 canvas.addEventListener('pointerleave', () => { Special.hover(-1); Brush.at = null; });
 // Zeiger und Finger wirken auf jedem Bildschirm auf Becken, Strahlen und Tasten
 window.addEventListener('pointerdown', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Touch.down = true; }, { capture: true, passive: true });
-window.addEventListener('pointermove', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Reach.move(e); if (Screens.now === 'menu') Menu.move(e.clientX, e.clientY); if (Screens.now === 'river') River.move(e); if (Screens.now === 'isle') Isle.move(e); }, { passive: true });
+window.addEventListener('pointermove', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Reach.move(e); if (Screens.now === 'menu') { Jelly.drag(e.clientX, e.clientY); Menu.move(e.clientX, e.clientY); } if (Screens.now === 'river') River.move(e); if (Screens.now === 'isle') Isle.move(e); }, { passive: true });
 for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { Touch.down = false; Jelly.free(); River.up(); Klecks.up(e); Isle.up(e); Menu.lift(ev === 'pointerup' && e.target === canvas ? e.clientX : undefined, e.clientY); if (e.pointerType !== 'mouse') { Touch.lift(); Reach.leave(); Brush.at = null; } });
 document.addEventListener('pointerleave', () => { Touch.lift(); Reach.leave(); });
-$('bPlay').addEventListener('pointerdown', () => { if (!Prefs.calm && Prefs.effects) { Jelly.press(); Sound.pick(); } });
+$('bPlay').addEventListener('pointerdown', e => { if (e.button) return; try { $('bPlay').setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Jelly.moved = false; if (!Prefs.calm && Prefs.effects) { Jelly.press(e.clientX, e.clientY); Sound.pick(); } });
+$('bPlay').addEventListener('dragstart', e => e.preventDefault());
 for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => Special.release());
 canvas.addEventListener('pointerdown', e => {
   if (e.button) return;
@@ -391,7 +392,7 @@ window.addEventListener('keydown', e => {
 });
 window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'klecks') Klecks.layout(); if (Screens.seen === 'isle') Isle.layout(); if (Screens.seen === 'levels') Overview.show(); });
 
-$('bPlay').onclick = () => Menu.play();
+$('bPlay').onclick = e => { if (Jelly.moved && !(e && e.detail === 0)) Jelly.moved = false; else Menu.play(); };      // verschoben ist nicht gedrückt
 for (const [id, mode] of [['bClassic', 'classic'], ['gaRiver', 'river'], ['gaKlecks', 'klecks'], ['gaIsle', 'isle'], ['mo-race', 'race'], ['mo-blind', 'blind'], ['mo-few', 'few'], ['bMix', 'mix']]) $(id).onclick = () => Hub.open(mode);      // erst das Menü des Spiels
 $('huBack').onclick = () => Screens.back(); $('huStart').onclick = () => Hub.start(); $('huLevels').onclick = () => Hub.levels(); $('huTeach').onclick = () => Hub.teach(); $('huLuck').onclick = () => Hub.luck(); for (const i of [0, 1]) $('huMore' + i).onclick = () => Hub.cur.more[i][3]();
 $('bPauseLevels').onclick = $('bWinLevels').onclick = () => Overview.open(Game.free); $('rvLevelsAll').onclick = () => Overview.open(Finish.game === Klecks ? 'klecks' : 'river');

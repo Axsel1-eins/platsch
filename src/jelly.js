@@ -9,7 +9,7 @@
    ===================================================================== */
 const Jelly = {
   N: 84, over: 0, gone: false, line: 1e4, lean: 0, base: [], d: new Float32Array(84), v: new Float32Array(84), f: new Float32Array(84), tank: new Tank(),
-  cx: 0, cy: 0, w: 0, h: 0, r: 0, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, ax: 0, ay: 0, wait: 0, held: false, solid: null, tone: null, home: 0, homeX: 0, fx: 0, fy: 0, afloat: false, wet: 0, flow: [0, 0, 0], title: null,
+  cx: 0, cy: 0, w: 0, h: 0, r: 0, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, ax: 0, ay: 0, wait: 0, held: false, solid: null, tone: null, home: 0, homeX: 0, fx: 0, fy: 0, afloat: false, wet: 0, flow: [0, 0, 0], title: null, grip: null, moved: false,
 
   layout(rect) {
     const w = rect.width, h = rect.height, r = this.r = Math.min(w, h) * .5 * .92;
@@ -35,6 +35,7 @@ const Jelly = {
      Ist der ganze Bildschirm voll, treibt er oben hinaus und ist weg, bis jemand die Seite neu lädt. */
   swim(dt) {
     if (this.gone) return;
+    if (this.grip) { this.carry(dt); return; }
     if (!this.afloat) { if (Pool.level < 26) return; this.afloat = true; }                                   // bis Wasser da ist, wartet er an seinem Platz
     const { w, h, hw, hh, r } = this, G = 760, gx = Tilt.gx + Tilt.px / 2600, gy = Tilt.gy + Tilt.py / 2600, down = Tilt.gy >= 0, cos = Math.cos(this.a), sin = Math.sin(this.a), ex = Math.abs(hw * cos) + Math.abs(hh * sin) + r, ey = Math.abs(hw * sin) + Math.abs(hh * cos) + r;
     const side = k => { let sum = 0, n = 0; for (let i = 0; i < 6; i++) { const x = this.cx + k * (ex + 5 + i * 8); if (x > 3 && x < view.cw - 3) { sum += Pool.line(x, down); n++; } } return n > 1 ? sum / n : null; };
@@ -58,8 +59,21 @@ const Jelly = {
     if (this.cy > b) { this.cy = b; this.fy *= -.25; this.va -= (this.a * 60 + this.va * 6) * dt; } if (!this.over && this.cy < ey + 2) { this.cy = ey + 2; this.fy *= -.25; } this.cy = Math.max(this.cy, -h);
     if (Tilt.gy > .55 && Pool.n >= Pool.most * .98 && Pool.n > Pool.cap * .85) this.over += dt * 11;
     if (this.cy < -h * .62) this.leave();
-    const m = Menu.rect; if (m) { m.top = this.cy - h / 2; m.bottom = this.cy + h / 2; m.left = this.cx - w / 2; m.right = this.cx + w / 2; }
+    this.box();
   },
+  /* Mit Finger oder Maus gegriffen: Er hängt weich am Zeiger. Losgelassen fällt er und schwimmt dort weiter. */
+  drag(x, y) {
+    const q = this.from; if (!this.held || !q || this.gone) return;
+    if (!this.grip) { if (Math.hypot(x - q[0], y - q[1]) < 9) return; this.grip = { dx: this.cx - q[0], dy: this.cy - q[1], x, y }; this.moved = true; }
+    this.grip.x = x; this.grip.y = y;
+  },
+  carry(dt) {
+    const g = this.grip, k = Math.min(1, dt * 26), top = 1700, l = Math.min(view.cw / 2, this.w / 2 + 4), u = this.h / 2 + 4, x = clamp(g.x + g.dx, l, view.cw - l), y = clamp(g.y + g.dy, u, view.ch - u);
+    this.fx += (clamp((x - this.cx) * 15, -top, top) - this.fx) * k; this.fy += (clamp((y - this.cy) * 15, -top, top) - this.fy) * k;
+    this.va += ((clamp(this.fx * .00022, -.24, .24) - this.a) * 90 - this.va * 13) * dt; this.a = clamp(this.a + this.va * dt, -.34, .34);
+    this.cx = clamp(this.cx + this.fx * dt, l, view.cw - l); this.cy = clamp(this.cy + this.fy * dt, u, view.ch - u); this.wet = Math.min(1, Pool.at(this.cx, this.cy + this.h / 2 + 6)); this.line = 1e4; this.lean = 0; this.box();
+  },
+  box() { const m = Menu.rect; if (m) { m.top = this.cy - this.h / 2; m.bottom = this.cy + this.h / 2; m.left = this.cx - this.w / 2; m.right = this.cx + this.w / 2; } },
   drift() {                                               // wie schnell und in welche Drehung das Wasser rund um ihn fließt
     const b = this.solid, o = [0, 0], X = this.w / 2 + 34, q = this.flow; let n = 0, u = 0, v = 0, z = 0, zz = 1; if (!this.afloat || this.gone) return;
     for (let i = 0; i < Pool.n; i++) { const dx = Pool.x[i] - b.x, dy = Pool.y[i] - b.y; if (dx > X || dx < -X || dy > X || dy < -X || Fluid.gap(b, Pool.x[i], Pool.y[i], o) > 34) continue; n++; u += Pool.vx[i]; v += Pool.vy[i]; z += dx * Pool.vy[i] - dy * Pool.vx[i]; zz += dx * dx + dy * dy; }
@@ -87,7 +101,7 @@ const Jelly = {
     const p = Touch, near = p.on && !this.held ? p : null, { N, base, d, v, f } = this; let sum = 0;
     // als Ganzes: federt an seinen Platz zurück, rutscht beim Neigen ein kleines Stück
     const goalX = Tilt.gx * 7 + clamp(Tilt.px * .004, -6, 6), goalY = (Tilt.gy - 1) * 4 + clamp(Tilt.py * .004, -6, 6) + (this.held ? 5 : 0); const wx = this.vx + this.fx, wy = this.vy + this.fy; this.swim(dt); if (this.gone) return;
-    if (this.held) this.va += clamp((p.x - this.cx) / this.w, -.5, .5) * 5 * dt;
+    if (this.held && !this.grip) this.va += clamp((p.x - this.cx) / this.w, -.5, .5) * 5 * dt;
     this.vx += ((goalX - this.x) * 190 - this.vx * 7) * dt; this.vy += ((goalY - this.y) * 190 - this.vy * 7) * dt;
     this.x = clamp(this.x + this.vx * dt, -10, 10); this.y = clamp(this.y + this.vy * dt, -10, 10);
     this.ax = lerp(this.ax, (this.vx + this.fx - wx) / dt, .2); this.ay = lerp(this.ay, (this.vy + this.fy - wy) / dt, .2);
@@ -108,8 +122,11 @@ const Jelly = {
       t.step(1 / 60, gx * cos + gy * sin, gy * cos - gx * sin, .004 + Tilt.shake * .05 + (this.held ? .03 : 0));
     }
   },
-  press() { this.held = true; this.vy += 150; this.fy += 150; if (this.afloat) this.va += clamp(((Touch.x || this.cx) - this.cx) / this.w, -.5, .5) * 1.6; this.poke(Touch.x || this.cx, Touch.y || this.cy, 230, 34); Blobs.hop(330); },
-  free() { if (this.held) { this.held = false; this.vy -= 120; } },
+  press(x, y) { this.held = true; this.moved = false; this.grip = null; this.from = x === undefined ? null : [x, y]; this.vy += 150; this.fy += 150; if (this.afloat) this.va += clamp(((Touch.x || this.cx) - this.cx) / this.w, -.5, .5) * 1.6; this.poke(Touch.x || this.cx, Touch.y || this.cy, 230, 34); Blobs.hop(330); },
+  free() {
+    if (this.held) { this.held = false; if (!this.grip) this.vy -= 120; }
+    if (this.grip) { this.grip = null; this.afloat = true; this.fx = clamp(this.fx, -520, 520); this.fy = clamp(this.fy, -520, 620); Sound.glug(.3); }      // mit dem Schwung der Hand
+  },
   top(x) {                                                // Oberkante an der Stelle x, für alles, was darauf sitzt
     let best = 1e9, y = -this.h / 2; for (let i = 0; i < this.N; i++) { const b = this.base[i], q = Math.abs(b[0] + this.cx - x); if (b[3] < -.2 && q < best) { best = q; y = b[1] - this.d[i]; } }
     return this.cy + this.y + y + Math.sin(this.a) * (x - this.cx);
