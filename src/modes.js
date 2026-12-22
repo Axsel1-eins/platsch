@@ -45,7 +45,16 @@ const MODES = {
   race: { name: 'Zeitrennen' }, blind: { name: 'Blindmodus' }, few: { name: 'Wenige Züge' }, mix: { name: 'Mischlabor' }
 };
 const Modes = {
-  last: null,
+  last: null, tone: [92, 60, 190],
+  poster(cv) {                                            // Bild von Farbfluss, einmal vorausberechnet
+    if (cv.width === 440 || !cv.getContext) return;
+    const c = cv.getContext('2d'), R = River, keep = [R.level, Store.data.river]; cv.width = 440; cv.height = 500;
+    R.demo = Worlds.finish({ name: '', say: '', walls: [], ink: 900, pipes: [[112, 'gelb'], [248, 'blau']], drinks: [[180, 236, ['gelb', 'blau']]], way: [[[80, 96], [164, 152]], [[280, 96], [196, 152]]] }); R.start(1);
+    for (const v of R.map.way) { R.strokes.push(v); R.block(...v[0], ...v[1], R.R); }
+    const quiet = Sound.on; Sound.on = false; for (let i = 0; i < 170; i++) R.step(); Sound.on = quiet; const q = R.drinks[0]; q.got = q.need * .55; q.blink = 1; q.yuck = 0; q.sip = .2; q.s = 0; q.look = [-.5, -.7];
+    c.setTransform(1.92, 0, 0, 1.92, 220 - 180 * 1.92, -94); R.scene(c); c.setTransform(1, 0, 0, 1, 0, 0);
+    R.demo = null; R.tank.n = 0; R.tank.fresh = true; R.strokes = []; R.level = keep[0];
+  },
   fresh() { return { blind: this.track(null), few: this.track(null), race: { best: 0, day: '', coins: 0 } }; },
   track(m) {                                              // gespeicherte Levelreihe prüfen
     const d = { current: Store.beginMix(1), max: 1, results: {} }, c = m && m.current;
@@ -97,7 +106,11 @@ const Modes = {
 
   show() {
     const d = Store.data.modes;
-    for (const k of ['race', 'blind', 'few', 'mix', 'duel']) Pics.draw($('moPic-' + k), 'mode.' + k, 92, 104);
+    for (const k of ['classic', 'race', 'blind', 'few', 'mix', 'duel']) Pics.draw($('moPic-' + k), 'mode.' + k, 62, 70);
+    const run = Store.data.current, v = River.data, stars = Object.values(v.stars).reduce((a, b) => a + b, 0), bg = hexOf(this.tone);
+    $('sModes').style.background = 'linear-gradient(180deg, ' + mix(bg, '#1d0f45', .42) + 'e8, ' + mix(bg, '#12082f', .8) + 'f0)';      // im Ton des Knopfes, der gerade geplatzt ist
+    $('moAt-classic').textContent = 'Level ' + run.level.toLocaleString('de-DE'); this.poster($('gaPic-river'));
+    $('gaAt-river').textContent = stars ? Worlds.realm(Worlds.of(v.max)).name + ' · Level ' + v.max.toLocaleString('de-DE') + ' · ' + stars + ' ★' : 'Neu: Level ohne Ende';
     $('moAt-race').textContent = d.race.best ? 'Dein Rekord: ' + this.solved(d.race.best) : 'Noch kein Rekord';
     const day = Store.data.duel.daily; $('moAt-duel').textContent = day.day === Wallet.today() && day.best ? 'Tagesrätsel geschafft' : 'Das Tagesrätsel wartet';
     $('moAt-mix').textContent = 'Auftrag ' + Store.data.mix.current.level.toLocaleString('de-DE');

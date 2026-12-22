@@ -16,29 +16,6 @@ const Pace = {
   }
 };
 
-/* Neigung des Handys: x von -1 (links unten) bis 1 (rechts unten). Ohne Sensor bleibt sie 0.
-   Ob ein Gerät um Erlaubnis bittet, sieht man ihm vorher nicht an. Darum zählt nur, ob wirklich Werte kommen. */
-const Tilt = {
-  raw: 0, now: 0, on: false, live: false, asked: false,
-  get x() { return Screens.seen === 'mixer' ? 0 : this.now; },                // im Mischlabor kippt man von Hand
-  read(e) {
-    if (typeof e.gamma !== 'number' || typeof e.beta !== 'number') return;      // Rechner ohne Sensor melden einmal null
-    this.live = true;
-    const g = e.gamma * Math.PI / 180, b = e.beta * Math.PI / 180, x = Math.cos(b) * Math.sin(g), y = Math.sin(b), a = ((window.screen && window.screen.orientation && window.screen.orientation.angle) || 0) * Math.PI / 180;
-    this.raw = clamp(x * Math.cos(a) + y * Math.sin(a), -.6, .6);
-  },
-  listen() { if (!this.on) { this.on = true; window.addEventListener('deviceorientation', e => this.read(e)); } },
-  init() { if (Store.data.settings.tilt !== false) this.listen(); },
-  async ask() {                                           // beim Einschalten in den Einstellungen, das iPhone fragt dann nach
-    const E = window.DeviceOrientationEvent; let ok = true; this.asked = true;
-    if (!this.live && E && typeof E.requestPermission === 'function') try { ok = await E.requestPermission() === 'granted'; } catch (e) { ok = false; }
-    if (ok) this.listen();
-    return ok;
-  },
-  again() { if (Store.data.settings.tilt === true && !this.live && !this.asked) this.ask(); },        // das iPhone vergisst die Erlaubnis beim Schließen
-  step(dt) { const goal = Prefs.tilt && !Prefs.calm ? this.raw : 0; this.now += (goal - this.now) * Math.min(1, dt * 7); if (Math.abs(this.now) < 1e-4) this.now = 0; }
-};
-
 const Fluid = {
   MAX: 1100, SIZE: 5.6, H: 12.5,                          // höchstens so viele Teilchen, ihr Abstand in Ruhe, Reichweite der Kräfte
   REST: 1.55, STIFF: 26000, NEAR: 46000, VISC: 9, STICK: 3600, MIX: .12, PASS: 300, FAST: 160,           // PASS und FAST: Tempo durch einen Strahl hindurch und Höchsttempo auf der Taste
@@ -68,10 +45,10 @@ const Fluid = {
 
   step(dt) {
     this.fit();
-    const n = this.n, { x, y, px, py, vx, vy } = this, gx = 1000 * Tilt.x;
+    const n = this.n, { x, y, px, py, vx, vy } = this, gx = 1000 * Tilt.gx + Tilt.px, gy = 1000 * Tilt.gy + Tilt.py;
     if (!n) return;
     for (let i = 0; i < n; i++) {
-      vx[i] += gx * dt; vy[i] += 1000 * dt;
+      vx[i] += gx * dt; vy[i] += gy * dt;
       const v = Math.hypot(vx[i], vy[i]); if (v > 1300) { vx[i] *= 1300 / v; vy[i] *= 1300 / v; }
       px[i] = x[i]; py[i] = y[i]; x[i] += vx[i] * dt; y[i] += vy[i] * dt;
     }
@@ -84,8 +61,9 @@ const Fluid = {
     for (let i = 0; i < n; i++) { vx[i] = (x[i] - px[i]) / dt; vy[i] = (y[i] - py[i]) / dt; }
     this.blend(m, dt);
     for (let i = this.n - 1; i >= 0; i--) {               // im Becken gehört die Farbe zur Strömung
-      if (y[i] > view.ch + 30) this.drop(i);
-      else if (y[i] > Pool.y(x[i]) - 1) { Pool.take(x[i], [this.r[i], this.ye[i], this.b[i]], vx[i], vy[i], this.SIZE); this.drop(i); }
+      const e = this.SIZE, out = y[i] > view.ch - e || y[i] < e && gy < 0 && y[i] < -20 + e || (gx > 500 ? x[i] > view.cw - e : gx < -500 && x[i] < e);
+      if (y[i] < -60 && gy >= 0) continue;
+      if (out || Pool.wetAt(x[i], y[i])) { Pool.take(x[i], y[i], [this.r[i], this.ye[i], this.b[i]], vx[i], vy[i]); this.drop(i); }
     }
   },
   pairs() {                                               // alle Paare in Reichweite, gefunden über ein Suchgitter
@@ -130,7 +108,8 @@ const Fluid = {
   // Abstand eines Punktes von einem festen Körper (negativ = innen) und die Richtung nach außen
   gap(o, x, y, out) {
     let dx, dy, R = o.r;
-    if (o.w === undefined) { dx = x - o.x; dy = y - o.y; } else { dx = x - clamp(x, o.x - o.w, o.x + o.w); dy = y - clamp(y, o.y - o.h, o.y + o.h); }        // Rechteck mit runden Ecken: Kern und Radius
+    if (o.bx !== undefined) { const ux = o.bx - o.ax, uy = o.by - o.ay, t = clamp(((x - o.ax) * ux + (y - o.ay) * uy) / (ux * ux + uy * uy || 1), 0, 1); dx = x - o.ax - ux * t; dy = y - o.ay - uy * t; }       // Rampe: Strecke mit runden Enden
+    else if (o.w === undefined) { dx = x - o.x; dy = y - o.y; } else { dx = x - clamp(x, o.x - o.w, o.x + o.w); dy = y - clamp(y, o.y - o.h, o.y + o.h); }        // Rechteck mit runden Ecken: Kern und Radius
     const d = Math.hypot(dx, dy);
     if (d < 1e-4) { out[0] = 0; out[1] = -1; return -R - Math.min(o.w !== undefined ? y - (o.y - o.h) : 0, R); }
     out[0] = dx / d; out[1] = dy / d;
@@ -149,7 +128,7 @@ const Fluid = {
         const ux = (b.vx || 0) * dt, uy = (b.vy || 0) * dt, mx = x[i] - px[i] - ux, my = y[i] - py[i] - uy, along = -mx * o[1] + my * o[0], away = mx * o[0] + my * o[1];
         const t = along * slip, e = Math.max(0, away) * .2;                   // kein Trampolin: vom Aufprall bleibt nur, was die Wand entlang geht
         px[i] = x[i] - ux - (-o[1] * t + o[0] * e); py[i] = y[i] - uy - (o[0] * t + o[1] * e);
-        if (b.push) b.push(-o[1] * d);
+        if (b.push) b.push(-o[1] * d, x[i]);
       }
       if (x[i] < s) x[i] = s; else if (x[i] > view.cw - s) x[i] = view.cw - s;
     }
@@ -228,4 +207,9 @@ function paintRgb(r, y, b, peak, out) {
   r = (r - lo) * up; y = (y - lo) * up; b = (b - lo) * up;
   const top = Math.max(r, y, b), m = Math.min(y, b), c0 = r + y - m, c1 = y + m, c2 = 2 * (b - m), s = Math.max(c0, c1, c2) / (top || 1) || 1, white = 1 - Math.min(1, top + lo);
   out[0] = clamp((c0 / s + white) * 255, 0, 255); out[1] = clamp((c1 / s + white) * 255, 0, 255); out[2] = clamp((c2 / s + white) * 255, 0, 255);
+}
+/* Leuchten: Eine Mischung aus vielen Farben würde braun oder beige. Hier bleibt nur ihr Farbton, kräftig und hell. k: 0 gar nicht, 1 ganz */
+function vividRgb(o, k) {
+  const hi = Math.max(o[0], o[1], o[2]), lo = Math.min(o[0], o[1], o[2]) * .8, m = 246 / Math.max(12, hi - lo);
+  for (let i = 0; i < 3; i++) o[i] = lerp(o[i], clamp((o[i] - lo) * m, 0, 255), k); return o;
 }

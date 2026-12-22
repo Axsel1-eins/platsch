@@ -40,3 +40,10 @@ test('Winziger Rundungsrest beim letzten Tropfen lässt den Guss nicht abstürze
     assert.ok(near < 1e-9 && hi < .029, 'Grenzfall eingekreist: ' + hi);
   } finally { Math.random = random; }
 });
+
+test('Beim Gießen fliegen Tropfen, und alle Gläser werden bis zum Schluss gezeichnet', () => {
+  const g = start(), { T } = g; g.stop(); g.WS.loadPosition('4:0011/1122/2200////'); let drops = 0;      // fallen dabei Fehler an, bricht das Zeichnen mitten im Bild ab
+  for (const [a, b] of [[0, 3], [1, 4], [2, 5]]) { T.Game.tap(a); T.Game.tap(b); }
+  for (let i = 0; i < 400; i++) { T.advance(1 / 60); drops = Math.max(drops, ...T.glasses.map(q => q.drops.length)); }
+  assert.ok(drops > 0, 'Tropfen: ' + drops); assert.equal(T.pours.length, 0);
+});

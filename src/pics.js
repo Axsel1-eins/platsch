@@ -26,6 +26,7 @@ const Pics = {
   mode(c, key, w, h) {                                    // Spielmodi: ein Glas und rechts unten, worum es geht
     const k = (h - 6) / 182, x = w * .68, y = h * .66, r = h * .2;
     if (key === 'duel') { this.tube(c, {}, w * .3, 7 * k + 3, k, [2, 2, 0, 5]); this.tube(c, {}, w * .72, 7 * k + 3, k, [5, 5, 5]); return; }
+    if (key === 'classic') { this.tube(c, {}, w * .3, 7 * k + 3, k, [0, 3, 3]); this.tube(c, {}, w * .72, 7 * k + 3, k, [2, 2, 2, 2]); return; }
     if (key === 'mix') {
       const hex = '#ff8a1f'; this.tube(c, {}, w * .5, 7 * k + 3, k, [], false, { c: -1, v: 2.6, hex, fill: shaded(hex), light: glow(hex) });
       for (const [d, col] of [[-1, 0], [1, 2]]) { c.fillStyle = COLORS[col]; c.beginPath(); c.arc(w * .5 + d * w * .3, h * .34, h * .1, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2; c.stroke(); }

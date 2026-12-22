@@ -462,6 +462,7 @@ function finishTransfers() { for (const m of transfers) { m.done(); if (m.spin) 
 function physicsStep() {
   stepNo++;
   if (Screens.seen === 'menu') Menu.step();
+  if (Screens.seen === 'river') River.step();
   if (Screens.seen === 'mixer') Mixer.step();
   if (Screens.seen === 'edit') Editor.step();
   Look.step(); Look.stepFx(DT);

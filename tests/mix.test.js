@@ -61,7 +61,7 @@ test('Mischlabor spielen: Rezepttafel, Aufträge, rückgängig, eigener Fortschr
   assert.equal(Store.data.mix.max, 2); assert.equal(Store.data.mix.results[1].stars, 3); assert.equal(JSON.stringify(Store.data.current), own); assert.equal(Store.data.max, 1);
   Game.next(); assert.equal(Game.free + Game.level, 'mix2'); assert.equal(g.WS.state().mode, 'mix');
   assert.equal((await g.WS.autoplay({ delay: 0 })).status, 'won');
-  Screens.home(); g.el('bPlay').onclick(); assert.equal(Game.free, ''); assert.equal(g.el('orders').hidden, true);
+  Screens.home(); g.el('bClassic').onclick(); assert.equal(Game.free, ''); assert.equal(g.el('orders').hidden, true);
   const code = Store.write(); assert.deepEqual(Store.readCode(code), Store.data); g.stop();
   g = start({ storage: { 'reagenz-sortierer-v2': JSON.stringify({ v: 2, current: { level: 3 }, mix: { max: 'x', current: { level: -4, moves: [1, [9, 9], ['a']] }, results: { 1: 5 } } }) } }); t.after(() => g.stop());
   g.T.Screens.playTrack('mix'); assert.equal(g.T.Game.level, 1); assert.equal(g.T.Game.hist.length, 0);

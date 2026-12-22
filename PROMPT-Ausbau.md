@@ -409,6 +409,41 @@ Wenige Elemente, viel Ruhe: weißer Titel, eine große Taste „Spielen“, daru
 - Wischt man im Level über Gläser, schwappen sie. Die Spielregeln ändern sich dadurch nicht.
 - „Weniger Bewegung“ und „Effekte aus“ halten alles an.
 
+## 23. „Platsch“: neuer Name, Farbfluss und Wasser, das überall hinläuft
+
+### Name und Aufbau
+
+- Das Spiel heißt jetzt **Platsch**. „Water Sort“ ist der Name des alten Spiels. Adresse und Spielstand bleiben.
+- Das Startmenü zeigt nur den Titel und einen großen Knopf „Spielen“, dazu klein am Rand Münzen und Einstellungen.
+- „Spielen“ öffnet die Übersicht: neue Spiele groß oben, die alten klein unter „Klassiker“, dazu Shop und Bauen. Nichts geht verloren.
+- Die Seite dreht sich nicht mit, soweit das Gerät es erlaubt.
+
+### Wasser
+
+- Das Becken besteht aus Tausenden Teilchen auf einem Gitter (`src/tank.js`). Es läuft beim Neigen in jede Richtung, auch nach oben. Schütteln wirbelt alles auf und mischt die Farben. Die Strahlen fallen immer gerade.
+- Gezeichnet wird auf der Grafikkarte (`src/dye.js`), scharf statt verschwommen. Ohne Grafikkarte zeichnet der Prozessor.
+- Farben mischen sich, aber nicht zu leicht. Sie bleiben leuchtend, damit nicht schnell Braun oder Beige entsteht. Ein Linien- oder Rauschmuster darf nie zu sehen sein.
+- Wird das Gerät langsam oder das Fenster anders, bleibt das Becken gleich voll.
+
+### Knopf und Titel
+
+- Der Pegel steigt ohne Ende. Der Knopf „Spielen“ schwimmt immer auf wie ein Stück Holz: Er taucht zum Teil ein, kippt mit den Wellen und schnellt hoch, wenn man ihn untertaucht. Am Ende treibt er oben hinaus. Erst Neuladen bringt ihn zurück.
+- Der Knopf ist ein weiches Glas, das sich mit den Farben der Strahlen füllt. Seine Schrift ist immer weiß.
+- Knöpfe, Becken, Strahlen und das Maskottchen Klecks reagieren auf Maus und Finger. Strahlen lassen sich greifen und ziehen.
+- Die Buchstaben des Titels bewegen sich nur, wenn der Zeiger darauf oder ganz nah ist.
+
+### Farbfluss
+
+Man zeichnet mit begrenzter Tinte Rampen und lenkt Farbstrahlen in Gläser. Jedes Glas will eine bestimmte Farbe.
+
+- Unendlich viele Level aus einer berechneten Lösung. Jedes hat dadurch sicher mindestens einen Weg. Der Tipp zeigt die Rampen nacheinander.
+- Je zehn Level bilden eine Welt mit eigener Farbe und Besonderheit: Wind, Trampoline, Sternentore, Mischen mit Weiß. Danach entstehen neue Welten mit je zwei Besonderheiten.
+- Bis zu drei Sterne nach verbrauchter Tinte, Münzen für jeden Sieg, eine Zugabe für jede geschaffte Welt.
+
+### Später
+
+*Klecks* (ein rollender Farbtropfen färbt eine graue Welt), *Farbinsel* (Sandkasten), Farbbuch mit gemischten Farben und ein Ton für jede Farbe.
+
 ## Stand
 
 | Etappe | Stand |
@@ -419,6 +454,7 @@ Wenige Elemente, viel Ruhe: weißer Titel, eine große Taste „Spielen“, daru
 | Glasformen, Shop mit Bildern, freies Mischlabor mit Rohr, Bau-Sandbox mit Korrektur, Startmenü nur mit Farbpool | fertig |
 | Bessere Physik für Strahlen, Becken und Gläser, Spielmodi Zeitrennen, Blindmodus und Wenige Züge | fertig |
 | Eigene Flüssigkeits-Engine, ruhiges Startmenü mit schwimmenden Blasen, Finger und Neigen | fertig |
+| Platsch: neues Startmenü mit schwimmendem Knopf, Becken aus Teilchen, Farbfluss mit unendlich vielen Leveln | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/water-sort-puzzle/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

@@ -283,6 +283,15 @@ function drawStream(p, a, B) {
   }
 }
 
+// Fliegender Tropfen: rund, bei Tempo in Flugrichtung gestreckt, mit Lichtpunkt
+function drawDrop(c, x, y, vx, vy, r, col) {
+  const s = Math.min(1.7, 1 + Math.hypot(vx, vy) / 700);
+  c.save(); c.translate(x, y); c.rotate(Math.atan2(vy, vx || 1e-3)); c.scale(s, 1 / Math.sqrt(s));
+  c.fillStyle = col; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
+  c.restore();
+  if (r > 1.5) { c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(x - r * .3, y - r * .35, r * .28, 0, 7); c.fill(); }
+}
+
 function drawGlass(g, a, idx) {
   const x = lerp(g.ox, g.x, a), y = lerp(g.oy, g.y, a), th = lerp(g.oth, g.th, a), be = th - lerp(g.ophe, g.phe, a);
   const nx = Math.sin(be), ny = Math.cos(be), sel = Game.sel === idx || g.mark, S = use(g), hint = Game.hint && (Game.hint.a === idx || Game.hint.b === idx);
@@ -345,7 +354,7 @@ function render(a) {
   }
   Flows.draw(ctx);
   if (Screens.seen !== 'game') {
-    Look.draw(a); Editor.draw(a); Mixer.draw(ctx, a);
+    Look.draw(a); Editor.draw(a); Mixer.draw(ctx, a); River.draw(ctx);
     if (Screens.seen !== 'menu') return;
     Menu.draw(ctx);
     return;

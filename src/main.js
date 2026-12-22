@@ -328,18 +328,23 @@ const Brush = {                                           // über die Gläser w
     if (Math.abs(v) > .15) g.phiV = clamp(g.phiV - clamp(v, -2, 2) * .5, -4, 4);
   }
 };
-canvas.addEventListener('pointermove', e => { if (Screens.now === 'menu') Menu.move(e.clientX, e.clientY); else if (Screens.now === 'game') Brush.move(e); if (e.pointerType === 'mouse') Special.hover(Screens.now === 'game' && !Screens.timer ? glassAt(e) : -1); });
+canvas.addEventListener('pointermove', e => { if (Screens.now === 'game') Brush.move(e); if (e.pointerType === 'mouse') Special.hover(Screens.now === 'game' && !Screens.timer ? glassAt(e) : -1); });
 window.addEventListener('pointermove', e => Mixer.drag(e.clientX));
 for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => Mixer.up());
-canvas.addEventListener('pointerleave', () => { Special.hover(-1); Menu.lift(); Brush.at = null; });
-for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { if (e.pointerType !== 'mouse') { Menu.lift(); Brush.at = null; } });
-for (const id of Buoys.ids) $(id).addEventListener('pointerdown', () => Buoys.dip(id));
+canvas.addEventListener('pointerleave', () => { Special.hover(-1); Brush.at = null; });
+// Zeiger und Finger wirken auf jedem Bildschirm auf Becken, Strahlen und Tasten
+window.addEventListener('pointerdown', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Touch.down = true; }, { capture: true, passive: true });
+window.addEventListener('pointermove', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Reach.move(e); if (Screens.now === 'menu') Menu.move(e.clientX, e.clientY); if (Screens.now === 'river') River.move(e); }, { passive: true });
+for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { Touch.down = false; Jelly.free(); River.up(); Menu.lift(ev === 'pointerup' && e.target === canvas ? e.clientX : undefined, e.clientY); if (e.pointerType !== 'mouse') { Touch.lift(); Reach.leave(); Brush.at = null; } });
+document.addEventListener('pointerleave', () => { Touch.lift(); Reach.leave(); });
+$('bPlay').addEventListener('pointerdown', () => { if (!Prefs.calm && Prefs.effects) { Jelly.press(); Sound.pick(); } });
 for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => Special.release());
 canvas.addEventListener('pointerdown', e => {
   if (e.button) return;
   e.preventDefault();
   if (Screens.timer) return;
-  if (Screens.now === 'menu') { Menu.tap(e.clientX, e.clientY); Menu.move(e.clientX, e.clientY); return; }
+  if (Screens.now === 'menu') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Menu.down(e.clientX, e.clientY); return; }
+  if (Screens.now === 'river') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } River.down(e); return; }
   if (Screens.now === 'mixer') { Mixer.down(e.clientX); return; }
   if (Screens.now !== 'game') return;
   Special.hide();
@@ -375,17 +380,19 @@ window.addEventListener('keydown', e => {
   else if ($('vCode').classList.contains('on')) $('vCode').classList.remove('on');
   else if ($('vDuel').classList.contains('on')) $('bDEnd').onclick();
   else if ($('vRace').classList.contains('on')) Race.done();
+  else if ($('vRiver').classList.contains('on')) River.again();
+  else if ($('vMap').classList.contains('on')) $('vMap').classList.remove('on');
   else if (Duel.waiting) Duel.quit();
   else if (['vRecipes', 'vDaily', 'vLook', 'vGlass'].some(id => $(id).classList.contains('on'))) { for (const id of ['vRecipes', 'vDaily', 'vLook', 'vGlass']) $(id).classList.remove('on'); }
   else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
   else Screens.back();
 });
-window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'levels') Overview.show(); });
+window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'levels') Overview.show(); });
 
-$('bPlay').onclick = () => Screens.play();
+$('bPlay').onclick = () => Menu.play();
+$('bClassic').onclick = () => Screens.play();
 $('bLevels').onclick = $('bPauseLevels').onclick = $('bWinLevels').onclick = () => Screens.go('levels');
 $('bMix').onclick = () => Screens.go('mixer');
-$('bModes').onclick = () => Screens.go('modes');
 $('mo-race').onclick = $('bRaAgain').onclick = () => Race.start();
 for (const k of ['blind', 'few']) $('mo-' + k).onclick = () => Screens.playTrack(k);
 $('bRaDone').onclick = () => Race.done();
@@ -456,6 +463,9 @@ $('bPause').onclick = () => Screens.pause(true);
 $('bResume').onclick = () => Screens.pause(false);
 $('bGiveUp').onclick = () => Game.giveUp();
 $('bHome').onclick = $('bWinHome').onclick = () => Screens.home();
+$('gaRiver').onclick = () => { River.level = River.data.max; Screens.go('river'); };
+$('rvBack').onclick = () => Screens.back(); $('rvUndo').onclick = () => River.undo(); $('rvWipe').onclick = () => River.wipe(); $('rvNext').onclick = () => River.next(); $('rvAgain').onclick = () => River.again(); $('rvHome').onclick = () => Screens.back();
+$('rvTip').onclick = () => River.tip(); $('rvMap').onclick = () => { Sound.pick(); River.book(); }; $('rvPrev').onclick = () => River.book(River.page - 1); $('rvMore').onclick = () => River.book(River.page + 1); $('rvShut').onclick = () => $('vMap').classList.remove('on');
 for (const id of Object.keys(Settings.rows)) $(id).onclick = () => Settings.toggle(Settings.rows[id]);
 for (const l of Store.LABELS) $('oLabel-' + l).onclick = () => Settings.label(l);
 document.addEventListener('pointerdown', e => Paint.splash(e), { passive: true });
@@ -474,7 +484,7 @@ function advance(dt) {
   let q = 0, fill = 0;
   for (const p of pours) if (p.flow > 0) { q = Math.max(q, p.flow / QMAX); fill = volume(p.B) / CAP; }
   Sound.flow(q, fill);
-  Tilt.step(dt); Flows.step(dt); Duel.step(); Race.step(dt);
+  Tilt.step(dt); Touch.step(dt); Flows.step(dt); Duel.step(); Race.step(dt);
   render(acc / DT);
   stepConfetti(dt);
   Pace.note(performance.now() - began, dt);

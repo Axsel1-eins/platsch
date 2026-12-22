@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d0f45">
-<title>Water Sort Puzzle</title>
+<title>Platsch – Spiele aus flüssiger Farbe</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -44,15 +44,9 @@
 <main class="screen" id="sMenu" hidden>
   <div id="menuTop"><span class="coins" id="tCoinBox"><i></i><span id="tCoins">0</span></span><span class="corner"><button id="bSettings" type="button" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500a2.500 2.500 0 1 0 .01 0M8 14.500a2.500 2.500 0 1 0 .01 0"/></svg></button><button id="bGift" type="button" aria-label="Tägliche Belohnung"><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-5-7-4-6-1 .5 1 3 1 6 1zM12 7c2-5 7-4 6-1-.5 1-3 1-6 1z"/></svg></button></span></div>
   <div id="menuCol">
-    <h1><span>Water Sort</span> <small>Puzzle</small></h1>
-    <button class="big" id="bPlay" type="button"><b id="tPlay">Spielen</b><small id="tPlaySub"></small></button>
+    <h1 id="title" aria-label="Platsch"><i aria-hidden="true">P</i><i aria-hidden="true">l</i><i aria-hidden="true">a</i><i aria-hidden="true">t</i><i aria-hidden="true">s</i><i aria-hidden="true">c</i><i aria-hidden="true">h</i></h1>
+    <button id="bPlay" type="button"><b id="plText">Spielen</b></button>
   </div>
-  <nav id="buoys" aria-label="Weitere Ziele">
-    <button id="bModes" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.500 13v7M13 16.500h7"/></svg><span>Modi</span></button>
-    <button id="bLevels" type="button"><svg viewBox="0 0 24 24"><path d="M4 20v-5h5v-5h5V5h6"/></svg><span>Level</span></button>
-    <button id="bBuild" type="button"><svg viewBox="0 0 24 24"><path d="m14 6 4 4M4 20l1-5L16 4l4 4L9 19z"/></svg><span>Bauen</span></button>
-    <button id="bShop" type="button"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V7a3 3 0 0 1 6 0v1"/></svg><span>Shop</span></button>
-  </nav>
 </main>
 
 <main class="screen sheet" id="sLevels" hidden>
@@ -167,15 +161,32 @@
 </div>
 
 <main class="screen sheet" id="sModes" hidden>
-  <div class="bar"><button class="back" id="bMoBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Spielmodi</h2></div>
-  <div class="opts">
-    <button class="mode" id="mo-race" type="button"><canvas id="moPic-race" aria-hidden="true"></canvas><span><b>Zeitrennen</b><small>Löse so viele Rätsel, wie du schaffst. Jedes bringt neue Sekunden, und jedes zweite wird größer.</small><em id="moAt-race"></em></span></button>
-    <button class="mode" id="mo-blind" type="button"><canvas id="moPic-blind" aria-hidden="true"></canvas><span><b>Blindmodus</b><small>Du siehst nur die oberste Farbe. Was darunter liegt, zeigt sich erst beim Ausgießen. Rückgängig ist kostenlos.</small><em id="moAt-blind"></em></span></button>
-    <button class="mode" id="mo-few" type="button"><canvas id="moPic-few" aria-hidden="true"></canvas><span><b>Wenige Züge</b><small>Die Züge sind gezählt. Plane gut, denn viel mehr als die kürzeste Lösung bekommst du nicht.</small><em id="moAt-few"></em></span></button>
-    <button class="mode" id="bMix" type="button"><canvas id="moPic-mix" aria-hidden="true"></canvas><span><b>Mischlabor</b><small>Lass Grundfarben aus dem Rohr laufen, mische frei oder erfülle Aufträge.</small><em id="moAt-mix"></em></span></button>
-    <button class="mode" id="bDuel" type="button"><canvas id="moPic-duel" aria-hidden="true"></canvas><span><b>Duelle</b><small>Das Rätsel des Tages und Läufe gegen Freunde per Link.</small><em id="moAt-duel"></em></span></button>
-    <p class="note">Im Zeitrennen gibt es 5 Münzen je Rätsel, höchstens 100 am Tag. Im Blindmodus, bei „Wenige Züge“ und bei Aufträgen gibt es Münzen wie in normalen Leveln.</p>
+  <div class="bar"><button class="back" id="bMoBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Spiele</h2></div>
+  <div class="opts wide">
+    <button class="hero" id="gaRiver" type="button"><canvas id="gaPic-river" aria-hidden="true"></canvas><span><b>Farbfluss</b><small>Mal Rampen, misch die Farben unterwegs und gib den durstigen Gläsern, was sie wollen.</small><em id="gaAt-river"></em></span></button>
+    <p class="note soon">In Arbeit: <b>Klecks</b>, der Farbtropfen auf Reisen, und <b>Farbinsel</b>, deine eigene Insel zum Gießen.</p>
+    <h3>Klassiker</h3>
+    <div class="tiles">
+      <button class="tile" id="bClassic" type="button"><canvas id="moPic-classic" aria-hidden="true"></canvas><b>Sortieren</b><small id="moAt-classic"></small></button>
+      <button class="tile" id="bLevels" type="button"><svg viewBox="0 0 24 24"><path d="M4 20v-5h5v-5h5V5h6"/></svg><b>Alle Level</b><small>Übersicht</small></button>
+      <button class="tile" id="mo-race" type="button"><canvas id="moPic-race" aria-hidden="true"></canvas><b>Zeitrennen</b><small id="moAt-race"></small></button>
+      <button class="tile" id="mo-blind" type="button"><canvas id="moPic-blind" aria-hidden="true"></canvas><b>Blindmodus</b><small id="moAt-blind"></small></button>
+      <button class="tile" id="mo-few" type="button"><canvas id="moPic-few" aria-hidden="true"></canvas><b>Wenige Züge</b><small id="moAt-few"></small></button>
+      <button class="tile" id="bMix" type="button"><canvas id="moPic-mix" aria-hidden="true"></canvas><b>Mischlabor</b><small id="moAt-mix"></small></button>
+      <button class="tile" id="bDuel" type="button"><canvas id="moPic-duel" aria-hidden="true"></canvas><b>Duelle</b><small id="moAt-duel"></small></button>
+    </div>
+    <h3>Werkstatt</h3>
+    <div class="tiles">
+      <button class="tile" id="bBuild" type="button"><svg viewBox="0 0 24 24"><path d="m14 6 4 4M4 20l1-5L16 4l4 4L9 19z"/></svg><b>Bauen</b><small>Eigene Level</small></button>
+      <button class="tile" id="bShop" type="button"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V7a3 3 0 0 1 6 0v1"/></svg><b>Shop</b><small>Boni und Looks</small></button>
+    </div>
   </div>
+</main>
+
+<main class="screen" id="sRiver" hidden>
+  <div class="bar"><button class="back" id="rvBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="grow"><h2 id="rvName"></h2><div id="rvBar" role="img" aria-label="Übrige Farbe zum Malen"><i id="rvInk"></i></div></div><button class="back" id="rvMap" type="button" aria-label="Welten und Level"><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg></button></div>
+  <p id="rvSay"></p>
+  <div id="rvTools"><button class="tool" id="rvUndo" type="button"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Zurück</button><button class="tool" id="rvTip" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.2.9 2V16h5.4v-.2c0-.8.3-1.5.9-2A6 6 0 0 0 12 3z"/></svg>Tipp</button><button class="tool" id="rvWipe" type="button"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>Alles weg</button></div>
 </main>
 
 <main class="screen sheet" id="sDuel" hidden>
@@ -205,6 +216,25 @@
     <div id="wCoins" hidden></div>
     <p id="wWhy"></p>
     <div class="row"><button class="main" id="bNext" type="button">Nächstes Level</button><button id="bWinLevels" type="button">Levelübersicht</button><button id="bWinHome" type="button">Startmenü</button></div>
+  </div>
+</div>
+
+<div class="veil" id="vRiver" role="dialog" aria-modal="true" aria-labelledby="rvTitle">
+  <div class="card">
+    <h2 id="rvTitle">Alle sind satt!</h2>
+    <div class="stars" id="rvStars" role="img"></div>
+    <p id="rvText"></p>
+    <div id="rvCoins"></div>
+    <div class="row"><button class="main" id="rvNext" type="button">Nächstes Level</button><button id="rvAgain" type="button">Nochmal</button><button id="rvHome" type="button">Alle Spiele</button></div>
+  </div>
+</div>
+
+<div class="veil" id="vMap" role="dialog" aria-modal="true" aria-labelledby="rvWorld">
+  <div class="card">
+    <div class="turn"><button id="rvPrev" type="button" aria-label="Vorige Welt"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2 id="rvWorld"></h2><button id="rvMore" type="button" aria-label="Nächste Welt"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+    <p id="rvSum"></p>
+    <div id="rvLevels"><button id="rvLv1" type="button">1</button><button id="rvLv2" type="button">2</button><button id="rvLv3" type="button">3</button><button id="rvLv4" type="button">4</button><button id="rvLv5" type="button">5</button><button id="rvLv6" type="button">6</button><button id="rvLv7" type="button">7</button><button id="rvLv8" type="button">8</button><button id="rvLv9" type="button">9</button><button id="rvLv10" type="button">10</button></div>
+    <div class="row"><button class="main" id="rvShut" type="button">Weiterspielen</button></div>
   </div>
 </div>
 

@@ -1,0 +1,46 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert');
+const { menu } = require('./fluid');
+
+test('Der Knopf schwimmt wie Holz: kommt nach dem Untertauchen hoch, ein Teil schaut heraus, zuletzt treibt er hinaus', () => {
+  for (const [w, h] of [[375, 760], [1280, 800]]) {
+    const g = menu(w, h), { Jelly, Pool, Menu } = g.T, home = Jelly.cy; g.run(1); assert.ok(Math.abs(Jelly.cy - home) < 1, 'ohne Wasser bleibt er am Platz');
+    Pool.fill(h * .7); g.run(8); const at = Jelly.cy; assert.ok(at < home - 40, 'schwimmt auf: ' + [home, at]);
+    const line = Pool.surface(Jelly.cx - Jelly.w / 2 - 14); assert.ok(at - Jelly.h / 2 < line && at + Jelly.h / 2 > line - 6, 'halb im Wasser: ' + [at, line]);
+    Jelly.cy += 70; Jelly.fy = 0; let low = Jelly.cy; g.run(.5); assert.ok(Jelly.cy < low - 20, 'untergetaucht schnellt er hoch: ' + (low - Jelly.cy)); g.run(5); assert.ok(Math.abs(Jelly.cy - at) < 16, 'und beruhigt sich: ' + [at, Jelly.cy]);
+    Pool.fill(h * .97); for (let i = 0; i < 30 && !Jelly.gone; i++) g.run(1, () => { for (let k = 0; k < 6 && Pool.n < Pool.most; k++) Pool.add1(Math.random() * w, h * .5, 0, 0, [1, 0, 0]); });      // es läuft immer etwas nach
+    assert.ok(Jelly.gone, 'treibt hinaus: ' + Jelly.cy); assert.equal(g.el('bPlay').style.visibility, 'hidden');
+    Menu.layout(); g.run(1); assert.ok(Jelly.gone && Jelly.cy < -100, 'bleibt weg bis zum Neuladen');
+  }
+});
+
+test('Neigen in jede Richtung und Schütteln: das ganze Becken läuft dorthin, die Strahlen fallen gerade', async () => {
+  const g = menu(), { Tilt, Pool, Settings, Store, Acts } = g.T; let answer = 'denied', asked = 0;
+  const heart = () => { let x = 0, y = 0; for (let k = 0; k < Pool.n; k++) { x += Pool.x[k]; y += Pool.y[k]; } return [x / Pool.n, y / Pool.n]; };
+  g.window.DeviceOrientationEvent = Object.assign(function () {}, { requestPermission: async () => { asked++; return answer; } });       // auch Chrome kennt diese Frage inzwischen
+  Tilt.read({ beta: null, gamma: null }); assert.equal(Tilt.live, false); g.run(1); assert.deepEqual([Tilt.gx, Tilt.gy], [0, 1], 'ohne Sensor bleibt alles gerade');
+  Settings.toggle('tilt'); await new Promise(r => setTimeout(r, 5)); assert.equal(asked, 1); assert.equal(Store.data.settings.tilt, null, 'abgelehnt: nichts gespeichert');
+  Pool.fill(200); g.run(1); const rest = heart(); assert.ok(Math.abs(rest[0] - 187) < 8);
+  Tilt.read({ beta: 20, gamma: 60 }); assert.ok(Tilt.live); const q = Acts.run(Acts.front, 60, -14, 9, 1); g.run(3); assert.ok(heart()[0] > 235, 'läuft nach rechts: ' + heart()); assert.ok(Math.abs(q.foot - q.x) < 6, 'Strahl fällt gerade');
+  Tilt.read({ beta: 20, gamma: -60 }); g.run(3); assert.ok(heart()[0] < 140, 'nach links: ' + heart());
+  Tilt.read({ beta: -80, gamma: 0 }); g.run(4); assert.ok(heart()[1] < 330, 'auf dem Kopf nach oben: ' + heart());
+  for (let k = 0; k < Pool.n; k++) assert.ok(Pool.x[k] >= 0 && Pool.x[k] <= 375 && Pool.y[k] >= 0 && Pool.y[k] <= 760, 'bleibt im Bild');
+  Tilt.read({ beta: 80, gamma: 0 }); g.run(8); const speed = () => { let s = 0; for (let k = 0; k < Pool.n; k++) s += Math.hypot(Pool.vx[k], Pool.vy[k]); return s / Pool.n; }, calm = speed();
+  for (let i = 0; i < 40; i++) { Tilt.move({ acceleration: { x: 26 * Math.sin(i * .45), y: 20 * Math.cos(i * .37) } }); g.run(1 / 60); } assert.ok(Tilt.shake > .4 && speed() > calm * 3, 'Schütteln wirbelt auf: ' + [calm, speed()]); g.run(5); assert.ok(Tilt.shake < .05 && speed() < 90, 'dann beruhigt es sich: ' + speed());
+  Settings.toggle('tilt'); await new Promise(r => setTimeout(r, 5)); assert.equal(Store.data.settings.tilt, false); g.run(3); assert.ok(Math.abs(Tilt.gx) < .01);
+  answer = 'granted'; Tilt.live = false; Settings.toggle('tilt'); await new Promise(r => setTimeout(r, 5)); assert.equal(asked, 2); assert.equal(Store.data.settings.tilt, true);
+});
+
+test('Das Wasser wird nicht mehr oder weniger, und die Farben mischen sich nur langsam', () => {
+  const g = menu(), { Pool, Jelly } = g.T; Jelly.gone = true; Jelly.leave(); Pool.fill(260, ['#ff0000', '#0000ff']); g.run(4); const n = Pool.n;      // so lange braucht Klecks, bis er hineingeplumpst ist und gespritzt hat
+  let pure = 0; g.run(6); assert.equal(Pool.n, n); for (let k = 0; k < n; k++) if (Math.max(Pool.r[k], Pool.b[k]) > .85) pure++; assert.ok(pure > n * .8, 'nach zehn Sekunden noch rein: ' + pure + ' von ' + n);
+  const area = Pool.n * Pool.area / 375; let top = 0; for (let x = 20; x < 360; x += 20) top += (760 - Pool.surface(x)) / 17; assert.ok(Math.abs(top - area) < 26, 'Pegel passt zur Menge: ' + [top, area]);
+});
+
+test('Langsames Gerät: weniger Teilchen und gröberes Becken, die Farbe und der Pegel bleiben', () => {
+  const g = menu(), { Pace, Fluid, Pool, Acts } = g.T; Pace.level = 0; Pace.time = 0; Pool.fit(); const cap = Fluid.cap, most = Acts.most, big = Pool.cap;
+  Pool.fill(200, ['#ff0000']); const level = Pool.level;
+  for (let i = 0; i < 400; i++) Pace.note(30, .1);
+  assert.equal(Pace.level, 2); assert.ok(Fluid.cap < cap && Acts.most < most + 1); Pool.fit(); assert.ok(Pool.cap < big * .5); assert.ok(Math.abs(Pool.level - level) < level * .25, 'Pegel ' + [level, Pool.level]); const m = Pool.mean(); assert.ok(m[0] > 200 && m[2] < 60, 'rot bleibt rot: ' + m);
+  g.T.advance(1 / 60);
+});

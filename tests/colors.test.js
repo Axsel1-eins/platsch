@@ -78,7 +78,7 @@ test('Strahlen außerhalb des Menüs versiegen und kommen in anderen Farben wied
 
 test('Weniger Bewegung und Effekte aus halten den Farbkreislauf an', () => {
   const g = start(), { Pool, Settings } = g.T; g.stop();
-  const pic = () => JSON.stringify([Pool.level, Pool.h, Pool.ink]);
+  const pic = () => JSON.stringify([Pool.n, Array.from(Pool.x.subarray(0, 40)), Array.from(Pool.y.subarray(0, 40)), Pool.mean()]);
   for (let i = 0; i < 200; i++) g.T.advance(1 / 60);
   for (const name of ['calm', 'effects']) { Settings.toggle(name); const p = pic(); for (let i = 0; i < 600; i++) g.T.advance(1 / 60); assert.equal(pic(), p, name); Settings.toggle(name); }
 });
@@ -92,6 +92,6 @@ test('Farben mischen sich wie beim Malen', () => {
 });
 
 test('Dickere Strahlen wühlen das Becken stärker auf', () => {
-  const height = w => { const g = start(), { Pool, Acts, advance } = g.T; g.stop(); Pool.fit(); Pool.level = Pool.want = Pool.high * .7; Acts.drizzle = () => {}; Pool.h.fill(0); Pool.v.fill(0); Acts.run(Acts.front, 180, 300, w, 1); let top = 0; for (let i = 0; i < 180; i++) { advance(1 / 60); top = Math.max(top, ...Pool.h.map(Math.abs)); } return top; };
-  const thin = height(5), thick = height(24); assert.ok(thin > 1 && thick > thin * 1.5 && thick > 10, thin + ' ' + thick);
+  const stir = w => { const g = start({ width: 375, height: 760 }), { Pool, Acts, Jelly, advance } = g.T; g.stop(); Acts.drizzle = () => {}; g.el('bPlay').getBoundingClientRect = () => ({ left: 37, right: 337, top: 330, bottom: 422, width: 300, height: 92 }); g.T.Menu.layout(); Pool.fill(160); for (let i = 0; i < 90; i++) advance(1 / 60); Acts.run(Acts.front, 20, 300, w, 1); let sum = 0; for (let i = 0; i < 120; i++) { Pool.owed = 9e3; advance(1 / 60); for (let k = 0; k < Pool.n; k++) sum += Pool.vx[k] ** 2 + Pool.vy[k] ** 2; } return sum / 120 / Pool.n; };
+  const thin = stir(4), thick = stir(20); assert.ok(thin > 1 && thick > thin * 1.5, thin + ' ' + thick);
 });

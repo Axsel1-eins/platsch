@@ -1,12 +1,15 @@
-# Water Sort Puzzle
+# Platsch
 
-Ein Farbsortierspiel im Browser: Gieße gleiche Farben zusammen, bis jedes Glas nur noch eine Farbe enthält. Die Flüssigkeit schwappt, fließt und tropft nach einer eigenen Physik-Engine. Mit dem Finger oder durch Neigen des Handys greifst du hinein.
+Spiele aus flüssiger Farbe im Browser. Die Farbe schwappt, fließt und tropft nach einer eigenen Physik-Engine. Mit dem Finger, durch Neigen oder Schütteln des Handys greifst du hinein.
 
 **Spielen:** `index.html` öffnen. Mehr braucht es nicht, auch kein Internet.
 
 ## Was drin ist
 
-- Unendlich viele Level aus Formeln, jedes vom Solver als lösbar bewiesen. Die nächsten 100 liegen immer bereit.
+- **Farbfluss**: Zeichne Rampen und lenke Farbe in die richtigen Gläser. Unendlich viele Level in immer neuen Welten mit Wind, Trampolinen, Sternentoren und Mischaufgaben.
+- **Klassiker**: Gieße gleiche Farben zusammen, bis jedes Glas nur noch eine Farbe enthält.
+- Startmenü zum Spielen: Die Farbe steigt, der Knopf schwimmt darauf wie Holz, bis er oben hinaustreibt. Neu laden bringt ihn zurück.
+- Unendlich viele Klassiker-Level aus Formeln, jedes vom Solver als lösbar bewiesen. Die nächsten 100 liegen immer bereit.
 - Bis zu 24 Farben mit Mustern, Symbolen oder Buchstaben als Hilfe
 - Spezialgläser: Schloss, Filter, Ventil und Zentrifuge
 - Spielmodi: Zeitrennen gegen die Uhr, Blindmodus mit verdeckten Farben und Wenige Züge mit knapper Zuggrenze

@@ -1,11 +1,12 @@
 {
-  "name": "Water Sort Puzzle",
-  "short_name": "Water Sort",
-  "description": "Farben sortieren mit echter Flüssigkeit, unendlich vielen Leveln und eigenem Leveleditor.",
+  "name": "Platsch",
+  "short_name": "Platsch",
+  "description": "Spiele aus flüssiger Farbe: Farbfluss, Farben sortieren und Mischlabor, mit unendlich vielen Leveln.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0b0f30",
   "theme_color": "#24134f",
   "icons": [

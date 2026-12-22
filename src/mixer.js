@@ -140,7 +140,7 @@ const Mixer = {
   step() {
     const g = this.g, s = this.s;
     if (this.open || this.jet) this.wheel += (this.open ? 5 : 0) * DT;
-    for (const q of this.falls) { q.y1 = Pool.y(q.x) + 5; if (q.landed && !q.gone) Pool.hit(q, DT); q.step(DT); }
+    for (const q of this.falls) { q.y1 = Pool.surface(q.x) + 5; if (q.landed && !q.gone) Pool.hit(q, DT); q.step(DT); }
     this.falls = this.falls.filter(q => !q.gone);
     if (!g || !this.glass) return;
     g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe;
@@ -159,7 +159,7 @@ const Mixer = {
     if (!(Math.abs(this.ang) > .15 && over > 0 && all > 1e-5)) { if (this.out) { this.out.on = false; this.out = null; } return; }
     const q = Math.min(QMAX * .7, WEIR * Math.pow(over, 1.5) + Q_MIN), dv = Math.min(all, q * DT / UNIT), hex = this.hex(this.glass.parts);
     const x = (g.x + dir * (R + 3) * Math.cos(this.ang)) * s, y = (g.y + dir * R * Math.sin(this.ang)) * s;
-    if (!this.out) { this.out = new Stream(x, y, Pool.y(x) + 5, 8 * s, hex); this.falls.push(this.out); }
+    if (!this.out) { this.out = new Stream(x, y, Pool.surface(x) + 5, 8 * s, hex); this.falls.push(this.out); }
     this.out.x = x; this.out.y0 = y; this.out.c = hex; this.out.w = (4 + 9 * Math.sqrt(q / QMAX)) * s;
     this.lose(dv);
     if ((this.gl = (this.gl || 0) + dv) > .2) { this.gl = 0; Sound.glug(.3); }
@@ -174,7 +174,7 @@ const Mixer = {
     const j = this.jet;
     if (!j) { this.over(false); return; }
     if (!on) j.on = false;
-    j.y1 = this.ang ? Pool.y(j.x) + 5 : Math.max(j.y0 + 2, (g.y + levelFor(0, 1, this.units * UNIT) + 3) * s); j.step(DT);
+    j.y1 = this.ang ? Pool.surface(j.x) + 5 : Math.max(j.y0 + 2, (g.y + levelFor(0, 1, this.units * UNIT) + 3) * s); j.step(DT);
     if (j.gone) { this.jet = null; this.over(false); return; }
     if (!j.landed || this.ang) { this.over(false); return; }
     const dv = this.RATE * DT / this.glass.ml * CAP;
