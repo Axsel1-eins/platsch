@@ -40,3 +40,10 @@ test('Ein Strahl trifft auch die gekippte Taste, „Weniger Bewegung“ lässt s
   for (const x of [15, 40, 100, 150, 190]) { const y = Ledges.height(o, x); assert.ok(y !== null && Math.abs(Fluid.gap(o, x, y, out)) < .6, 'Oberkante bei ' + x + ': ' + [y, Fluid.gap(o, x, y, out)]); } assert.equal(Ledges.height(o, 300), null); assert.ok(Ledges.height(o, 160) > Ledges.height(o, 40) + 20);
   const q = start({ width: 375, height: 760 }); q.stop(); q.T.Store.data.settings.calm = true; q.T.Menu.layout(); const y = q.T.Jelly.cy; for (let i = 0; i < 120; i++) q.T.advance(1 / 60); assert.equal(q.T.Jelly.cy, y); assert.equal(q.T.Jelly.a, 0);
 });
+
+test('Die Schrift klebt am Knopf: Kein weicher Übergang lässt sie beim Fallen hinterherhängen', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8'), own = css.match(/#bPlay \{[^}]*\}/g).join(' '); assert.match(own, /transition: none/);      // für alle anderen Tasten gilt „transform .1s“
+  const g = menu(375, 760), { Jelly: J, Pool } = g.T; Pool.fill(200); g.run(5); J.cy = 90; J.fy = 0; let fast = 0, far = 0;
+  g.run(1.2, () => { J.words(); fast = Math.max(fast, J.fy); const [x, y] = g.el('bPlay').style.transform.match(/-?[\d.]+(?=px)/g).map(Number), [u, v] = g.el('plText').style.transform.match(/-?[\d.]+(?=px)/g).map(Number); far = Math.max(far, Math.abs(J.home + y + v - J.cy), Math.abs(J.homeX + x + u - J.cx)); });
+  assert.ok(fast > 300, 'er fällt: ' + fast); assert.ok(far < 16, 'und die Schrift bleibt im Glas: ' + far);
+});
