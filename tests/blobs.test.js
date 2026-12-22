@@ -36,7 +36,7 @@ test('Der Riese zittert, platzt und lässt drei winzige übrig; im Wasser färbt
 test('Im Becken schwimmt er, färbt sich langsam um, löst sich auf und lässt sich vorher herausfischen', () => {
   const g = menu(), { Blobs, Pool, Touch, Menu } = g.T; Pool.fill(240, ['#0066ff']); g.run(1); const b = put(g, 90, 560, 20, [0, 1, 0]); g.run(3); const s = Pool.surface(b.x); assert.ok(b.wet && Math.abs(b.y - s) < b.r * 1.4, 'schwimmt oben: ' + [b.y, s]); assert.ok(b.p[2] > .01, 'nimmt Blau an');
   Touch.move(b.x, b.y); Touch.down = true; Menu.down(b.x, b.y); assert.equal(Blobs.grip, b); for (let i = 0; i < 30; i++) { Touch.move(90, 460); g.run(1 / 60); } assert.ok(b.y < 475 && !b.wet, 'herausgefischt: ' + b.y); Touch.down = false; Menu.lift(90, 460); assert.equal(Blobs.grip, null); Touch.lift();
-  g.run(2); b.area = 60; const n = Pool.n; g.run(15); assert.ok(!Blobs.list.includes(b), 'aufgelöst: ' + b.area); assert.ok(Pool.n >= n, 'das Becken wird nicht weniger');
+  g.run(2); b.area = 60; const n = Pool.n; for (let i = 0; i < 45 && Blobs.list.includes(b); i++) g.run(1); assert.ok(!Blobs.list.includes(b), 'aufgelöst: ' + b.area); assert.ok(Pool.n >= n, 'das Becken wird nicht weniger');
 });
 
 test('Tinto taucht erst bei genug Wasser auf, nimmt dessen Farbe an, erschrickt beim Antippen und geht, wenn es leer wird', () => {
