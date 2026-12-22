@@ -1,7 +1,7 @@
 'use strict';
 // Der Knopf „Spielen“ lässt sich mit Finger und Maus verschieben
 const test = require('node:test'), assert = require('node:assert');
-const { menu } = require('./fluid');
+const { menu, middle } = require('./fluid');
 const down = (g, x, y) => { g.T.Touch.move(x, y); g.T.Jelly.press(x, y); };
 const to = (g, x, y) => { g.T.Touch.move(x, y); g.T.Jelly.drag(x, y); }, up = g => { g.T.Jelly.free(); g.el('bPlay').onclick({ detail: 1 }); };
 
@@ -12,7 +12,8 @@ test('Greifen, ziehen, loslassen: er folgt der Hand, schwimmt dort weiter, und d
     for (let i = 1; i <= 12; i++) { to(g, sx + (goal[0] + 40 - sx) * i / 12, sy + (goal[1] + 5 - sy) * i / 12); g.run(1 / 30); }
     g.run(.8); assert.ok(J.grip && Math.hypot(J.cx - goal[0], J.cy - goal[1]) < 8, 'liegt in der Hand: ' + [J.cx, J.cy]); assert.ok(Math.abs(Menu.rect.top - (J.cy - J.h / 2)) < 1, 'Strahlen treffen ihn dort');
     up(g); assert.equal(Screens.now, 'menu', 'verschoben ist nicht gedrückt'); g.run(5);
-    const x = J.cx, line = Pool.surface(clampx(J.cx + J.w / 2 + 16, w)); assert.ok(Math.abs(x - goal[0]) < 90, 'bleibt in der Nähe: ' + x); assert.ok(J.cy + J.h / 2 > line - 14 && J.cy - J.h / 2 < line + 6, 'schwimmt wieder: ' + [J.cy, line]);
+    const x = J.cx, wet = []; g.run(1, () => { for (const s of [-1, 1]) wet.push(Pool.surface(clampx(J.cx + s * (J.w / 2 + 16), w))); }); const line = middle(wet);      // im schmalen Spalt schwappt es, darum der mittlere Stand einer Sekunde
+    assert.ok(Math.abs(x - goal[0]) < 90, 'bleibt in der Nähe: ' + x); assert.ok(J.cy + J.h / 2 > line - 14 && J.cy - J.h / 2 < line + 6, 'schwimmt wieder: ' + [J.cy, line]);
     down(g, J.cx, J.cy); to(g, J.cx + 3, J.cy + 2); g.run(.05); up(g); assert.equal(Screens.now, 'modes', 'kurz angetippt startet er');
   }
 });
