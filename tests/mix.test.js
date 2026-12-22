@@ -46,7 +46,7 @@ test('Solver im Mischlabor stimmt mit einer vollständigen Suche überein', () =
 test('Mischlabor spielen: Rezepttafel, Aufträge, rückgängig, eigener Fortschritt', async t => {
   let g = start(); let { Game, Screens, Store, Lab } = g.T;
   g.WS.speed(10); const own = JSON.stringify(Store.data.current);
-  g.el('bMix').onclick(); Screens.reveal(); assert.equal(Screens.now, 'mixer'); g.el('mxJobs').onclick(); Screens.reveal(); assert.equal(Game.free, 'mix'); assert.ok(g.el('vRecipes').classList.contains('on')); g.el('bRecipesOk').onclick();
+  g.el('bMix').onclick(); g.el('huStart').onclick(); Screens.reveal(); assert.equal(Screens.now, 'mixer'); g.el('mxJobs').onclick(); Screens.reveal(); assert.equal(Game.free, 'mix'); assert.ok(g.el('vRecipes').classList.contains('on')); g.el('bRecipesOk').onclick();
   assert.equal(g.el('orders').hidden, false); assert.equal(Lab.chips.length, Game.tubes.orders.length);
   const path = g.T.solve(Game.tubes, 20000).path, i = path.findIndex(m => m.mix || 0), first = g.WS.exportPosition();
   let mixed = false;
@@ -61,7 +61,7 @@ test('Mischlabor spielen: Rezepttafel, Aufträge, rückgängig, eigener Fortschr
   assert.equal(Store.data.mix.max, 2); assert.equal(Store.data.mix.results[1].stars, 3); assert.equal(JSON.stringify(Store.data.current), own); assert.equal(Store.data.max, 1);
   Game.next(); assert.equal(Game.free + Game.level, 'mix2'); assert.equal(g.WS.state().mode, 'mix');
   assert.equal((await g.WS.autoplay({ delay: 0 })).status, 'won');
-  Screens.home(); g.el('bClassic').onclick(); assert.equal(Game.free, ''); assert.equal(g.el('orders').hidden, true);
+  Screens.home(); g.el('bClassic').onclick(); g.el('huStart').onclick(); assert.equal(Game.free, ''); assert.equal(g.el('orders').hidden, true);
   const code = Store.write(); assert.deepEqual(Store.readCode(code), Store.data); g.stop();
   g = start({ storage: { 'reagenz-sortierer-v2': JSON.stringify({ v: 2, current: { level: 3 }, mix: { max: 'x', current: { level: -4, moves: [1, [9, 9], ['a']] }, results: { 1: 5 } } }) } }); t.after(() => g.stop());
   g.T.Screens.playTrack('mix'); assert.equal(g.T.Game.level, 1); assert.equal(g.T.Game.hist.length, 0);

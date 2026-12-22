@@ -257,6 +257,11 @@
   #bkList { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 7px; max-height: 50vh; overflow-y: auto; margin-bottom: 10px; } #bkList button { min-width: 0; padding: 8px 5px 9px; border: 0; border-radius: 15px; background: rgba(255, 255, 255, .05); color: #b7a9e0; display: flex; flex-direction: column; align-items: center; } #bkList button.got { background: rgba(255, 255, 255, .13); color: #fff; } #bkList b { font-size: 14px; } #bkList small { font-size: 12px; line-height: 1.25; opacity: .85; } #bkList .drip { width: 30px; height: 30px; margin: 7px 0 8px; font-style: normal; font-weight: 900; display: grid; place-items: center; background: rgba(255, 255, 255, .1); } #bkList .drip span { transform: rotate(-45deg); font-size: 17px; line-height: 1; } body:has(#sIsle:not([hidden])) #toast { bottom: calc(158px + env(safe-area-inset-bottom)); }
   .hero.is { background: linear-gradient(120deg, #15347f, #3d5fd0 50%, #c564c9); }
   .hero.kl { background: linear-gradient(120deg, #0d5f6e, #1f8a6b 55%, #7fae2a); }
+  .bar h2 small { display: block; font-size: 14px; font-weight: 650; color: #d3c9f7; } .one { display: inline-block; width: 19px; height: 19px; margin-right: 6px; vertical-align: -3px; background: #ffd23e; -webkit-mask: var(--star) center / contain no-repeat; mask: var(--star) center / contain no-repeat; }
+  #huTop { display: flex; flex-direction: column; align-items: center; text-align: center; } #huPic { border-radius: 24px; position: static; width: min(54vw, 232px); height: auto; filter: drop-shadow(0 12px 20px rgba(8, 2, 30, .4)); } #huText { margin: 10px 0 14px; max-width: 340px; font-size: 16.5px; line-height: 1.4; font-weight: 600; color: #f0eaff; }
+  #huStats { display: flex; gap: 8px; margin-bottom: 12px; } #huStats div { flex: 1; min-width: 0; padding: 9px 4px 10px; text-align: center; border-radius: 16px; background: rgba(14, 6, 40, .42); } #huStats div[hidden] { display: none; } #huStats b { display: block; font-size: 21px; line-height: 1.15; font-weight: 900; color: #fff; } #huStats small { font-size: 12.5px; font-weight: 650; color: #d3c9f7; }
+  .go { width: 100%; min-height: 78px; margin-bottom: 12px; padding: 10px; border: 0; border-radius: 24px; background: linear-gradient(180deg, #ffe06a, #ffb52b); color: #3a1c00; box-shadow: 0 7px 0 #b86a08, 0 16px 26px rgba(8, 2, 30, .4); } .go b { display: block; font-size: 28px; line-height: 1.1; font-weight: 900; } .go small { display: block; margin-top: 2px; font-size: 15px; font-weight: 750; opacity: .85; } .go:active { transform: translateY(5px); box-shadow: 0 2px 0 #b86a08, 0 6px 12px rgba(8, 2, 30, .4); }
+  #huSide .tiles { grid-template-columns: repeat(2, 1fr); } #huSide .tile { min-height: 96px; background: rgba(14, 6, 40, .5); } #huSide .tile[hidden] { display: none; } #huSide .tile.flat { grid-column: 1 / -1; min-height: 58px; flex-direction: row; gap: 9px; } #huSide .tile.flat svg { margin: 0; } #huSide .tile.flat small { margin: 0; } #huSide .tile svg { width: 30px; height: 30px; margin: 3px 0 6px; }
   .soon { margin: 0 6px 4px; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 9px; }
   .tile { min-height: 128px; padding: 10px 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 18px; background: rgba(28, 13, 66, .66); } .tile canvas { position: static; } .tile svg { width: 38px; height: 38px; margin: 16px 0; stroke-width: 1.6; color: #ffe08a; } .tile b { font-size: 15px; font-weight: 800; } .tile small { margin-top: 2px; font-size: 12.5px; line-height: 1.25; color: #d3c9f7; }
@@ -275,7 +280,8 @@
   .big3::before { content: ""; position: absolute; left: 50%; top: 46%; width: 330px; height: 330px; margin: -165px; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 214, 80, .3) 0 12deg, transparent 12deg 30deg); -webkit-mask: radial-gradient(#000 12%, transparent 66%); mask: radial-gradient(#000 12%, transparent 66%); animation: stRays 16s linear infinite; pointer-events: none; } .big3[data-stars="1"]::before { opacity: .25; } .big3[data-stars="2"]::before { opacity: .55; } .big3 svg { position: relative; }
   @keyframes stWave { to { transform: translateX(20px); } } @keyframes stBack { 0% { transform: scale(.3); } } @keyframes stGone { 40% { transform: scale(1.3); } } @keyframes stLow { 0%, 100% { transform: rotate(-7deg) scale(1.06); } 50% { transform: rotate(7deg) scale(1.06); } } @keyframes stOn { 0% { opacity: 0; } 100% { opacity: 1; } } @keyframes stRays { to { transform: rotate(360deg); } }
   @keyframes stFall { 0% { opacity: 1; transform: translateY(0); } 25% { opacity: 1; transform: translateY(-9px) rotate(-20deg); } 100% { opacity: 0; transform: translateY(80px) rotate(160deg) scale(.7); } } @keyframes stLand { 0% { opacity: 0; transform: translateY(-60px) scale(3) rotate(-70deg); } 60% { opacity: 1; } 99% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-  .tri { display: block; width: calc(var(--tri, 14px) * 3); height: var(--tri, 14px); background: linear-gradient(90deg, #ffd23e calc(var(--n, 0) * 33.340%), rgba(255, 255, 255, .24) 0); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M18.22 5.86Q20.00 2.80 21.78 5.86L25.23 11.79Q25.95 13.01 27.33 13.31L34.03 14.76Q37.50 15.51 35.14 18.16L30.57 23.27Q29.62 24.33 29.77 25.74L30.46 32.56Q30.82 36.09 27.57 34.66L21.30 31.89Q20.00 31.32 18.70 31.89L12.43 34.66Q9.18 36.09 9.54 32.56L10.23 25.74Q10.38 24.33 9.43 23.27L4.86 18.16Q2.50 15.51 5.97 14.76L12.67 13.31Q14.05 13.01 14.77 11.79Z'/%3E%3C/svg%3E") 0 0 / 33.340% 100% repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M18.22 5.86Q20.00 2.80 21.78 5.86L25.23 11.79Q25.95 13.01 27.33 13.31L34.03 14.76Q37.50 15.51 35.14 18.16L30.57 23.27Q29.62 24.33 29.77 25.74L30.46 32.56Q30.82 36.09 27.57 34.66L21.30 31.89Q20.00 31.32 18.70 31.89L12.43 34.66Q9.18 36.09 9.54 32.56L10.23 25.74Q10.38 24.33 9.43 23.27L4.86 18.16Q2.50 15.51 5.97 14.76L12.67 13.31Q14.05 13.01 14.77 11.79Z'/%3E%3C/svg%3E") 0 0 / 33.340% 100% repeat-x; } .tri[data-n="1"] { --n: 1; } .tri[data-n="2"] { --n: 2; } .tri[data-n="3"] { --n: 3; }
+  :root { --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M18.22 5.86Q20.00 2.80 21.78 5.86L25.23 11.79Q25.95 13.01 27.33 13.31L34.03 14.76Q37.50 15.51 35.14 18.16L30.57 23.27Q29.62 24.33 29.77 25.74L30.46 32.56Q30.82 36.09 27.57 34.66L21.30 31.89Q20.00 31.32 18.70 31.89L12.43 34.66Q9.18 36.09 9.54 32.56L10.23 25.74Q10.38 24.33 9.43 23.27L4.86 18.16Q2.50 15.51 5.97 14.76L12.67 13.31Q14.05 13.01 14.77 11.79Z'/%3E%3C/svg%3E"); }
+  .tri { display: block; width: calc(var(--tri, 14px) * 3); height: var(--tri, 14px); background: linear-gradient(90deg, #ffd23e calc(var(--n, 0) * 33.340%), rgba(255, 255, 255, .24) 0); -webkit-mask: var(--star) 0 0 / 33.340% 100% repeat-x; mask: var(--star) 0 0 / 33.340% 100% repeat-x; } .tri[data-n="1"] { --n: 1; } .tri[data-n="2"] { --n: 2; } .tri[data-n="3"] { --n: 3; }
   #sKlecks .bar, #klTools { width: 100%; max-width: 620px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
   #klTools { margin-top: auto; padding: 0 14px max(12px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; } #klSay { flex: 1; margin: 0; font-size: 15px; line-height: 1.35; font-weight: 650; color: #efe8ff; text-shadow: 0 1px 6px rgba(14, 4, 40, .9); } #klSay[hidden] { display: block; visibility: hidden; } #klTools .tool { flex: 0 0 78px; }
   #rvInfo { display: flex; align-items: center; gap: 12px; margin-top: 2px; } #sRiver h2 { line-height: 1.15; } #rvBar { --st: 32px; } #rvLeft { font-size: 13.5px; line-height: 1.2; font-weight: 700; color: #e4dcff; } #rvLeft[data-low="true"] { color: #ff9dab; }
@@ -311,7 +317,9 @@
   .card { max-height: 100%; overflow-x: hidden; overflow-y: auto; }
 
   @media (max-height: 620px) and (min-width: 640px) { #vDaily .card { width: min(100%, 690px); display: grid; grid-template-columns: 302px 1fr; column-gap: 20px; align-content: center; } #dKind, #dTitle, #vDaily p, #dList, #vDaily .row { grid-column: 2; } #vDaily #dStage { grid-column: 1; grid-row: 1 / 6; align-self: center; } }
+  @media (max-height: 620px) and (min-width: 560px), (min-width: 760px) { #huBody { display: grid; grid-template-columns: minmax(180px, .8fr) 1.2fr; gap: 26px; align-content: center; } #huTop { justify-content: center; } #huPic { width: min(30vw, 250px, 52vh); } }
   @media (max-height: 480px) {
+    #huBody { padding-top: 0; padding-bottom: 10px; } #huSide .tiles { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 7px; } #huSide .tile, #huSide .tile.flat { grid-column: auto; min-height: 70px; padding: 6px 2px; flex-direction: column; gap: 0; } #huSide .tile b { font-size: 12.5px; } #huSide .tile svg, #huSide .tile.flat svg { margin: 1px 0 5px; } #huStats div { padding: 6px 4px; } #huText { font-size: 15px; margin-bottom: 0; } #huSide .tile small { display: none; } .go { min-height: 60px; }
     #menuCol { gap: 46px; padding-top: 30px; } #title { font-size: 54px; } #bPlay { min-height: 70px; } #bPlay b { font-size: 26px; }
     .big { min-height: 50px; } .big b { font-size: 19px; } .two { gap: 8px; }
     .veil { padding: 8px; }
@@ -377,7 +385,7 @@
 </main>
 
 <main class="screen sheet" id="sLevels" hidden>
-  <div class="bar"><button class="back" id="bLvBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Levelübersicht</h2><div class="sum" aria-label="Sterne gesamt">★ <span id="lvStars">0</span></div></div>
+  <div class="bar"><button class="back" id="bLvBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Levelübersicht<small id="lvMode"></small></h2><div class="sum" aria-label="Sterne gesamt"><i class="one"></i><span id="lvStars">0</span></div></div>
   <div id="lvList"><div id="lvGrid"></div></div>
 </main>
 
@@ -497,7 +505,6 @@
     <h3>Klassiker</h3>
     <div class="tiles">
       <button class="tile" id="bClassic" type="button"><canvas id="moPic-classic" aria-hidden="true"></canvas><b>Sortieren</b><small id="moAt-classic"></small></button>
-      <button class="tile" id="bLevels" type="button"><svg viewBox="0 0 24 24"><path d="M4 20v-5h5v-5h5V5h6"/></svg><b>Alle Level</b><small>Übersicht</small></button>
       <button class="tile" id="mo-race" type="button"><canvas id="moPic-race" aria-hidden="true"></canvas><b>Zeitrennen</b><small id="moAt-race"></small></button>
       <button class="tile" id="mo-blind" type="button"><canvas id="moPic-blind" aria-hidden="true"></canvas><b>Blindmodus</b><small id="moAt-blind"></small></button>
       <button class="tile" id="mo-few" type="button"><canvas id="moPic-few" aria-hidden="true"></canvas><b>Wenige Züge</b><small id="moAt-few"></small></button>
@@ -508,6 +515,18 @@
     <div class="tiles">
       <button class="tile" id="bBuild" type="button"><svg viewBox="0 0 24 24"><path d="m14 6 4 4M4 20l1-5L16 4l4 4L9 19z"/></svg><b>Bauen</b><small>Eigene Level</small></button>
       <button class="tile" id="bShop" type="button"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V7a3 3 0 0 1 6 0v1"/></svg><b>Shop</b><small>Boni und Looks</small></button>
+    </div>
+  </div>
+</main>
+
+<main class="screen sheet" id="sHub" hidden>
+  <div class="bar"><button class="back" id="huBack" type="button" aria-label="Zurück zu allen Spielen"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2 id="huTitle"></h2></div>
+  <div class="opts wide" id="huBody">
+    <div id="huTop"><canvas id="huPic" aria-hidden="true"></canvas><p id="huText"></p></div>
+    <div id="huSide">
+      <div id="huStats"><div id="huStat0"><b id="huN0"></b><small id="huL0"></small></div><div id="huStat1"><b id="huN1"></b><small id="huL1"></small></div><div id="huStat2"><b id="huN2"></b><small id="huL2"></small></div></div>
+      <button class="go" id="huStart" type="button"><b id="huGo"></b><small id="huAt"></small></button>
+      <div class="tiles"><button class="tile" id="huLevels" type="button"></button><button class="tile" id="huMore0" type="button"></button><button class="tile" id="huLuck" type="button"></button><button class="tile" id="huMore1" type="button"></button><button class="tile" id="huTeach" type="button"></button></div>
     </div>
   </div>
 </main>
@@ -579,7 +598,7 @@
     <div class="stars" id="rvStars" role="img"></div>
     <p id="rvText"></p>
     <div id="rvCoins"></div>
-    <div class="row"><button class="main" id="rvNext" type="button">Nächstes Level</button><button id="rvAgain" type="button">Nochmal</button><button id="rvHome" type="button">Alle Spiele</button></div>
+    <div class="row"><button class="main" id="rvNext" type="button">Nächstes Level</button><button id="rvAgain" type="button">Nochmal</button><button id="rvLevelsAll" type="button">Levelübersicht</button><button id="rvHome" type="button">Menü</button></div>
   </div>
 </div>
 
@@ -666,7 +685,7 @@
     <h2 id="raTitle"></h2>
     <p id="raText"></p>
     <div id="raCoins" hidden></div>
-    <div class="row"><button class="main" id="bRaAgain" type="button">Nochmal</button><button id="bRaDone" type="button">Fertig</button></div>
+    <div class="row"><button class="main" id="bRaAgain" type="button">Nochmal</button><button id="bRaCalm" type="button">Ohne Uhr weiter</button><button id="bRaDone" type="button">Fertig</button></div>
   </div>
 </div>
 
@@ -2879,7 +2898,7 @@ const Pics = {
     if (key === 'classic') { this.tube(c, {}, w * .3, 7 * k + 3, k, [0, 3, 3]); this.tube(c, {}, w * .72, 7 * k + 3, k, [2, 2, 2, 2]); return; }
     if (key === 'mix') {
       const hex = '#ff8a1f'; this.tube(c, {}, w * .5, 7 * k + 3, k, [], false, { c: -1, v: 2.6, hex, fill: shaded(hex), light: glow(hex) });
-      for (const [d, col] of [[-1, 0], [1, 2]]) { c.fillStyle = COLORS[col]; c.beginPath(); c.arc(w * .5 + d * w * .3, h * .34, h * .1, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2; c.stroke(); }
+      for (const [d, col] of [[-1, '#ff2f45'], [1, '#ffd21f']]) { c.fillStyle = col; c.beginPath(); c.arc(w * .5 + d * w * .3, h * .34, h * .1, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2; c.stroke(); }
       return;
     }
     this.tube(c, {}, w * .36, 7 * k + 3, k, key === 'blind' ? [1, 1, 1, 0] : key === 'race' ? [4, 7, 7, 3] : [2, 2, 2], false, null, key === 'blind' ? 3 : 0);
@@ -4247,10 +4266,10 @@ const Modes = {
     const d = Store.data.modes;
     for (const k of ['classic', 'race', 'blind', 'few', 'mix', 'duel']) Pics.draw($('moPic-' + k), 'mode.' + k, 62, 70);
     const run = Store.data.current, v = River.data, stars = Object.values(v.stars).reduce((a, b) => a + b, 0), bg = hexOf(this.tone);
-    $('sModes').style.background = 'linear-gradient(180deg, ' + mix(bg, '#1d0f45', .42) + 'e8, ' + mix(bg, '#12082f', .8) + 'f0)';      // im Ton des Knopfes, der gerade geplatzt ist
+    $('sModes').style.background = 'linear-gradient(180deg, ' + veil(mix(bg, '#1d0f45', .55), .9) + ', ' + veil(mix(bg, '#12082f', .82), .94) + ')';      // im Ton des Knopfes, der gerade geplatzt ist
     $('moAt-classic').textContent = 'Level ' + run.level.toLocaleString('de-DE'); this.poster($('gaPic-river'));
-    $('gaAt-river').textContent = stars ? Worlds.realm(Worlds.of(v.max)).name + ' · Level ' + v.max.toLocaleString('de-DE') + ' · ' + stars + ' ★' : 'Neu: Level ohne Ende';
-    const kl = Store.data.klecks, ks = Object.values(kl.stars).reduce((a, b) => a + b, 0); Klecks.poster($('gaPic-klecks')); $('gaAt-klecks').textContent = ks ? Klecks.world((kl.max - 1) / 10 | 0).name + ' · Level ' + kl.max.toLocaleString('de-DE') + ' · ' + ks + ' ★' : 'Neu: Zusammenführen und füttern';
+    $('gaAt-river').textContent = stars ? Worlds.realm(Worlds.of(v.max)).name + ' · Level ' + v.max.toLocaleString('de-DE') + ' · ' + stars + '\u00a0★' : 'Neu: Level ohne Ende';
+    const kl = Store.data.klecks, ks = Object.values(kl.stars).reduce((a, b) => a + b, 0); Klecks.poster($('gaPic-klecks')); $('gaAt-klecks').textContent = ks ? Klecks.world((kl.max - 1) / 10 | 0).name + ' · Level ' + kl.max.toLocaleString('de-DE') + ' · ' + ks + '\u00a0★' : 'Neu: Zusammenführen und füttern';
     const found = Store.data.isle.book.length; Isle.poster($('gaPic-isle')); $('gaAt-isle').textContent = found > 4 ? found + ' von ' + PAGES.length + ' Farben entdeckt' : 'Neu: Säen, gießen, Farben entdecken';
     $('moAt-race').textContent = d.race.best ? 'Dein Rekord: ' + this.solved(d.race.best) : 'Noch kein Rekord';
     const day = Store.data.duel.daily; $('moAt-duel').textContent = day.day === Wallet.today() && day.best ? 'Tagesrätsel geschafft' : 'Das Tagesrätsel wartet';
@@ -4264,16 +4283,19 @@ const Modes = {
    und steht, solange ein Rätsel fertig ist, eine Frage offen ist oder Pause gedrückt wurde. */
 const Race = {
   START: 60, GAIN: 5, COINS: 5, DAY: 100,                 // Sekunden zu Beginn und je Farbe, Münzen je Rätsel und höchstens am Tag
-  on: false, running: false, left: 0, score: 0, seed: 1, shown: -1,
+  on: false, running: false, left: 0, score: 0, seed: 1, shown: -1, calm: false,      // calm: ohne Uhr, dafür ohne Rekord und Münzen
 
-  start() {
+  start(calm = false) {
     Runner.stop('race'); Api.speed = 1; $('vRace').classList.remove('on');
-    this.on = true; this.running = false; this.left = this.START; this.score = 0; this.shown = -1; this.seed = 1 + Math.floor(Math.random() * 99999999);
+    this.on = true; this.calm = !!calm; this.running = false; this.left = this.START; this.score = 0; this.shown = -1; this.seed = 1 + Math.floor(Math.random() * 99999999);
     this.open(); Screens.go('game');
   },
   open() {
     const q = Modes.mixed(Modes.colors('race', this.score), this.seed * 10 + this.score);
     Game.open({ level: this.score + 1, free: 'race', tubes: q.tubes, par: q.path.length, name: MODES.race.name });
+  },
+  more() {                                                // nach dem Ende ohne Uhr am selben Rätsel weiter
+    $('vRace').classList.remove('on'); this.on = this.calm = true; this.running = false; Sound.pick(); if (Game.won) this.open(); else { this.line(); Game.ui(); Game.checkStuck(); }
   },
   get held() { return !!Ask.cancel || $('vPause').classList.contains('on'); },
   step(dt) {
@@ -4282,6 +4304,7 @@ const Race = {
     document.body.classList.toggle('covered', held);      // in der Pause ist das Rätsel nicht zu sehen
     if (held || Game.won) return;
     if (!this.running) { if (!Game.hist.length) return; this.running = true; }
+    if (this.calm) return;
     this.left = Math.max(0, this.left - dt);
     const sec = Math.ceil(this.left);
     if (sec !== this.shown) { this.shown = sec; this.line(); if (sec && sec <= 5) Sound.pick(); }
@@ -4289,13 +4312,14 @@ const Race = {
   },
   line() {
     const s = Math.ceil(this.left), e = $('tMoves');
+    if (this.calm) { e.textContent = Modes.solved(this.score) + ', ohne Uhr'; e.classList.toggle('low', false); return; }
     e.textContent = 'Zeit ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' · ' + this.score + ' gelöst';
     e.classList.toggle('low', this.on && s <= 10);
   },
   solved() {
     if (!this.on) return;
     const more = this.GAIN * Game.colors;
-    this.score++; this.left += more; this.line(); toast('+' + more + ' Sekunden');
+    this.score++; if (!this.calm) { this.left += more; toast('+' + more + ' Sekunden'); } this.line();
     Game.timer = setTimeout(() => { if (this.on && Screens.now === 'game') this.open(); }, 700);
   },
   book() {                                                // Rekord und Münzen gutschreiben
@@ -4307,17 +4331,17 @@ const Race = {
   },
   finish() {
     if (!this.on) return;
-    const n = this.score, b = this.book();
+    const n = this.score, calm = this.calm, b = calm ? { coins: 0, record: false, old: 0 } : this.book();
     this.stop(); Game.drop(); this.line();
-    $('raTitle').textContent = b.record ? 'Neuer Rekord!' : 'Zeit vorbei!';
+    $('bRaCalm').hidden = calm; $('raTitle').textContent = calm ? 'Schön gespielt!' : b.record ? 'Neuer Rekord!' : 'Zeit vorbei!';
     $('raText').textContent = Modes.solved(n) + '.' + (b.record ? b.old ? ' Vorher waren es ' + b.old + '.' : '' : b.old ? ' Dein Rekord: ' + b.old + '.' : '');
-    $('raCoins').hidden = !n; $('raCoins').textContent = b.coins ? '+' + coinText(b.coins) : 'Für heute hast du alle Münzen aus dem Zeitrennen.';
+    $('raCoins').hidden = !n || calm; $('raCoins').textContent = b.coins ? '+' + coinText(b.coins) : 'Für heute hast du alle Münzen aus dem Zeitrennen.';
     $('vPause').classList.remove('on'); $('vStuck').classList.remove('on'); $('vRace').classList.add('on'); $('bRaAgain').focus({ preventScroll: true });
-    if (b.record) { Sound.win(); burstConfetti(); } else Sound.bad();
+    if (b.record || calm) { Sound.win(); burstConfetti(); } else Sound.bad();
   },
   stop() { this.on = false; clearTimeout(Game.timer); document.body.classList.remove('covered'); },
-  leave() { if (this.on) { this.book(); this.stop(); } },                      // verlassen: was gelöst ist, zählt
-  async quit() { if (await Ask.open('Zeitrennen beenden?', 'Bisher ' + Modes.solved(this.score) + '. Das zählt auch, wenn du jetzt aufhörst.', 'Beenden', 'Weiterspielen') && this.on) this.finish(); },
+  leave() { if (this.on) { if (!this.calm) this.book(); this.stop(); } },                      // verlassen: was gelöst ist, zählt
+  async quit() { if (await Ask.open('Zeitrennen beenden?', 'Bisher ' + Modes.solved(this.score) + '. ' + (this.calm ? 'Ohne Uhr gibt es keinen Rekord.' : 'Das zählt auch, wenn du jetzt aufhörst.'), 'Beenden', 'Weiterspielen') && this.on) this.finish(); },
   done() { $('vRace').classList.remove('on'); Screens.back(); }
 };
 
@@ -7380,7 +7404,7 @@ const Coach = {
    von Browser und Handy zum vorherigen Bildschirm führt.
    ===================================================================== */
 const Screens = {
-  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit', 'duel', 'mixer', 'modes', 'river', 'klecks', 'isle'], stack: ['menu'],
+  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit', 'duel', 'mixer', 'modes', 'river', 'klecks', 'isle', 'hub'], stack: ['menu'],
   seen: 'menu', timer: 0,                                 // seen: was gerade zu sehen ist, hinkt beim Wechsel kurz hinterher
   get now() { return this.stack[this.stack.length - 1]; },
 
@@ -7433,7 +7457,7 @@ const Screens = {
     clearTimeout(this.timer); this.timer = 0;
     document.body.classList.remove('turning');
     document.body.dataset.screen = s;
-    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit'], ['sDuel', 'duel'], ['sMixer', 'mixer'], ['sModes', 'modes'], ['sRiver', 'river'], ['sKlecks', 'klecks'], ['sIsle', 'isle']]) $(id).hidden = s !== name;
+    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit'], ['sDuel', 'duel'], ['sMixer', 'mixer'], ['sModes', 'modes'], ['sRiver', 'river'], ['sKlecks', 'klecks'], ['sIsle', 'isle'], ['sHub', 'hub']]) $(id).hidden = s !== name;
     Paint.buttons();
     if (s === 'menu') Menu.show(); else Menu.lift();
     if (s === 'levels') Overview.show();
@@ -7444,6 +7468,7 @@ const Screens = {
     if (s === 'duel') Duel.show();
     if (s === 'mixer') Mixer.show();
     if (s === 'modes') Modes.show();
+    if (s === 'hub') Hub.show();
     if (s === 'river') River.start(River.level);
     if (s === 'klecks') Klecks.start();
     if (s === 'isle') Isle.start();
@@ -7477,51 +7502,6 @@ const Ask = {
       $('bAskYes').onclick = () => end(true); $('bAskNo').onclick = () => end(false);
       $('vAsk').classList.add('on'); $(no === null ? 'bAskYes' : 'bAskNo').focus({ preventScroll: true });
     });
-  }
-};
-
-/* Levelübersicht: nur sichtbare Reihen stehen im Dokument, so bleibt sie auch bei Tausenden Leveln schnell. */
-const Overview = {
-  CELL: 84, cols: 4, count: 0, cells: new Map(), from: -1, to: -1,
-  show() {
-    const list = $('lvList'), d = Store.data;
-    let stars = 0;
-    for (const k of Object.keys(d.results)) if (!d.results[k].engine) stars += d.results[k].stars;
-    $('lvStars').textContent = stars.toLocaleString('de-DE');
-    for (const c of this.cells.values()) c.remove();
-    this.cells.clear(); this.from = this.to = -1;
-    this.cols = Math.max(3, Math.min(10, Math.floor((list.clientWidth - 24) / this.CELL)));
-    this.count = Math.min(LEVEL_MAX, Math.max(this.count, Math.min(d.max, 300000) + 60));
-    this.size();
-    list.scrollTop = Math.max(0, (Math.floor((d.current.level - 1) / this.cols) + .5) * this.CELL - list.clientHeight / 2);
-    this.draw();
-  },
-  size() { $('lvGrid').style.height = Math.ceil(this.count / this.cols) * this.CELL + 'px'; $('lvGrid').style.width = this.cols * this.CELL + 'px'; },
-  draw() {
-    if (Screens.seen !== 'levels') return;
-    const list = $('lvList'), end = Math.ceil(this.count / this.cols);
-    if (list.scrollTop + list.clientHeight * 2 > end * this.CELL && this.count < 400000) { this.count += 60; this.size(); }
-    const from = Math.max(0, Math.floor(list.scrollTop / this.CELL) - 2), to = Math.min(Math.ceil(this.count / this.cols), from + Math.ceil(list.clientHeight / this.CELL) + 5);
-    if (from === this.from && to === this.to) return;
-    this.from = from; this.to = to;
-    for (const [n, c] of this.cells) { const row = Math.floor((n - 1) / this.cols); if (row < from || row >= to) { c.remove(); this.cells.delete(n); } }
-    for (let n = from * this.cols + 1; n <= Math.min(this.count, to * this.cols); n++) if (!this.cells.has(n)) this.cells.set(n, this.cell(n));
-  },
-  cell(n) {
-    const d = Store.data, r = d.results[n], open = n <= d.max, boss = n % 10 === 0, b = document.createElement('button');
-    b.type = 'button'; b.disabled = !open;
-    b.className = 'lv' + (boss ? ' boss' : '') + (r ? ' done' : '') + (n === d.current.level ? ' now' : '');
-    b.style.left = (n - 1) % this.cols * this.CELL + 'px'; b.style.top = Math.floor((n - 1) / this.cols) * this.CELL + 'px';
-    const zone = COLORS[VIVID[Math.floor((n - 1) / 10) % VIVID.length]];           // alle zehn Level eine neue Farbe
-    b.style.setProperty('--zone', mix(zone, '#1b0f45', .62)); b.style.setProperty('--zone-line', zone);
-    const add = (cls, text) => { const s = document.createElement('span'); s.className = cls; s.textContent = text; b.appendChild(s); return s; };
-    add('n', String(n));
-    if (r) { add(r.engine ? 'st tri eng' : 'st tri', '').dataset.n = String(r.stars); add('mv', r.engine ? 'Engine' : r.moves + ' Züge'); }
-    else add('mv', open ? 'offen' : boss ? 'Boss' : '');
-    b.setAttribute('aria-label', (boss ? 'Boss-Level ' : 'Level ') + n + (r ? ', geschafft in ' + r.moves + ' Zügen, ' + r.stars + ' von 3 Sternen' + (r.engine ? ', mit Engine' : '') : open ? ', offen' : ', gesperrt'));
-    b.onclick = () => Screens.playLevel(n);
-    $('lvGrid').appendChild(b);
-    return b;
   }
 };
 
@@ -7570,6 +7550,113 @@ const Settings = {
   async wipe() {
     if (!await Ask.open('Fortschritt löschen?', 'Alle Level, Sterne, Münzen, Skins, eigenen Level und Einstellungen gehen verloren. Das lässt sich nicht rückgängig machen.', 'Löschen')) return;
     this.replace(Store.fresh()); toast('Der Fortschritt ist gelöscht.');
+  }
+};
+
+/* =====================================================================
+   MENÜ JE SPIEL  –  jeder Modus hat seinen eigenen kleinen Startplatz
+   Bild, eigene Zahlen, ein großer Knopf zum Weiterspielen, darunter
+   Levelübersicht, Tutorial und was nur dieses Spiel hat.
+   Series: gemeinsame Sicht auf alle Levelreihen, für Menü und Übersicht
+   ===================================================================== */
+const Series = {
+  of(mode) {
+    const G = mode === 'river' ? River : mode === 'klecks' ? Klecks : null;
+    if (G) return { max: G.data.max, now: G.data.max, sum: Object.values(G.data.stars).reduce((a, b) => a + b, 0), done: Object.keys(G.data.stars).length, find: n => G.data.stars[n] ? { stars: G.data.stars[n], note: '' } : null, zone: n => G.world((n - 1) / 10 | 0), play: n => { G.level = n; Screens.go(mode); } };
+    const box = mode === 'classic' ? Store.data : Store.track(mode), l = Object.values(box.results);
+    return { max: box.max, now: box.current.level, sum: l.reduce((a, r) => a + (r.engine ? 0 : r.stars), 0), done: l.length, find: n => { const r = box.results[n]; return r ? { stars: r.stars, engine: r.engine, note: r.engine ? 'Engine' : r.moves + ' Züge' } : null; }, zone: null, play: n => mode === 'classic' ? Screens.playLevel(n) : this.track(mode, n) };
+  },
+  track(mode, n) { const box = Store.track(mode); if (n > box.max) return; if (box.current.level !== n) { box.current = Store.beginMix(n); Store.flush(); Game.loadTrack(mode); } else if (Game.won || Game.free !== mode) Game.loadTrack(mode); Screens.go('game'); },
+  has(mode) { return ['classic', 'river', 'klecks', ...TRACKS].includes(mode); }
+};
+
+const veil = (rgb, a) => rgb.replace('rgb(', 'rgba(').replace(')', ', ' + a + ')');       // Farbe durchscheinend machen
+const num = n => n.toLocaleString('de-DE');
+const HUB_ICONS = {
+  levels: '<path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/>', teach: '<path d="M12 21a9 9 0 1 0-9-9c0 1.600.4 3 1.100 4.300L3 21l4.700-1.100A9 9 0 0 0 12 21z"/><path d="M9.700 9.500a2.400 2.400 0 1 1 3.500 2.200c-.8.4-1.200.9-1.200 1.700M12 16.300v.1"/>',
+  luck: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.500 8.500v.1M15.500 8.500v.1M12 12v.1M8.500 15.500v.1M15.500 15.500v.1"/>', calm: '<path d="M7 9c-3.500 0-5 1.300-5 3s1.500 3 4 3c5 0 7-6 12-6 2.500 0 4 1.300 4 3s-1.500 3-4 3c-5 0-7-6-11-6z"/>',
+  book: '<path d="M12 6c-2-1.700-5-2-8-1.500v13c3-.5 6-.2 8 1.500 2-1.700 5-2 8-1.500v-13C17 4 14 4.300 12 6zM12 6v13"/>', jobs: '<path d="M6 4h12v16H6zM9 9h6M9 13h6M9 17h3"/>', shop: '<path d="M5 8h14l-1 12H6zM9 8V7a3 3 0 0 1 6 0v1"/>', wipe: '<path d="M4 12a8 8 0 1 0 2.600-5.900M4 3v5h5"/>'
+};
+const HUBS = {
+  classic: { name: 'Sortieren', tone: ['#3a2c9c', '#6a45d6'], text: 'Gieß um, bis in jedem Glas nur noch eine Farbe ist.', lesson: 'sort', start: () => Screens.play(), at: () => { const c = Store.data.current; return 'Level ' + num(c.level) + (c.moves.length ? ', angefangen' : ''); }, more: [['shop', 'Shop', 'Boni und Looks', () => Screens.go('shop')]] },
+  river: { name: 'Farbfluss', tone: ['#6a2f9c', '#c2457f'], text: 'Mal Rampen und lenk die Farben zu den durstigen Klecksen.', lesson: 'river', start: () => Series.of('river').play(River.data.max), at: () => 'Level ' + num(River.data.max) + ', ' + Worlds.realm(Worlds.of(River.data.max)).name, more: [] },
+  klecks: { name: 'Klecks', tone: ['#0d5f6e', '#4c9a3f'], text: 'Führ gleiche Kleckse zusammen und fütter damit die Oktopusse.', lesson: 'klecks', start: () => { const r = Klecks.data.run; Series.of('klecks').play(r ? r.level : Klecks.data.max); }, at: () => { const r = Klecks.data.run, n = r ? r.level : Klecks.data.max; return 'Level ' + num(n) + (r ? ', angefangen' : ', ' + Klecks.world((n - 1) / 10 | 0).name); }, more: [] },
+  isle: { name: 'Farbinsel', tone: ['#15347f', '#a35ccf'], text: 'Deine eigene Insel. Hier gibt es kein Ziel, nur Farbe.', lesson: 'isle', start: () => Screens.go('isle'), at: () => 'Zur Insel', stats: () => { const d = Isle.data; return [[d.book.length + ' / ' + PAGES.length, 'Farben'], [String(d.plants.length), d.plants.length === 1 ? 'Pflanze' : 'Pflanzen'], [String(d.blobs.length), d.blobs.length === 1 ? 'Klecks' : 'Kleckse']]; }, more: [['book', 'Farbbuch', 'Was du entdeckt hast', () => { Sound.pick(); Isle.book(); }]] },
+  race: { name: 'Zeitrennen', tone: ['#8a2348', '#d8583f'], text: 'Löse Rätsel um die Wette mit der Uhr. Jedes bringt neue Sekunden.', lesson: 'race', start: () => Race.start(), at: () => '60 Sekunden, und los', stats: () => { const r = Store.data.modes.race; return [[r.best ? num(r.best) : '–', 'Rekord'], [(r.day === Wallet.today() ? r.coins : 0) + ' / ' + Race.DAY, 'Münzen heute']]; }, more: [['calm', 'Ohne Uhr', 'Endlos und in Ruhe', () => Race.start(true)]] },
+  blind: { name: 'Blindmodus', tone: ['#23264f', '#5a4f9e'], text: 'Du siehst nur die oberste Farbe. Was liegt wohl darunter?', lesson: 'blind', more: [] },
+  few: { name: 'Wenige Züge', tone: ['#7a3a12', '#d98a2b'], text: 'Jeder Zug zählt. Schaffst du es, bevor sie ausgehen?', lesson: 'few', more: [] },
+  mix: { name: 'Mischlabor', tone: ['#1c5a8a', '#3fae8f'], text: 'Misch frei drauflos oder erledige Aufträge mit Grundfarben.', lesson: 'mix', start: () => Screens.go('mixer'), at: () => 'Frei mischen', more: [['jobs', 'Aufträge', '', () => Series.track('mix', Hub.due('mix'))]] }
+};
+
+const Hub = {
+  mode: 'classic',
+  open(mode) { this.mode = mode; Screens.go('hub'); },
+  get cur() { return HUBS[this.mode]; },
+  show() {
+    const m = this.mode, q = this.cur, levels = Series.has(m), s = levels && Series.of(m), pic = $('huPic'), c = pic.getContext('2d'), stats = q.stats ? q.stats() : [[num(s.done), 'geschafft'], [num(s.sum), 'Sterne'], [num(s.max), m === 'mix' ? 'Auftrag offen' : 'höchstes Level']];
+    $('sHub').style.background = 'linear-gradient(172deg, ' + veil(mix(q.tone[0], '#12082f', .1), .93) + ', ' + veil(mix(q.tone[1], '#1a0b40', .38), .9) + ')'; $('huTitle').textContent = q.name; $('huText').textContent = q.text;
+    if (['river', 'klecks', 'isle'].includes(m)) { const from = $('gaPic-' + m); (m === 'river' ? Modes : m === 'klecks' ? Klecks : Isle).poster(from); pic.width = 440; pic.height = 500; pic.style.width = ''; pic.style.height = ''; c.drawImage(from, 0, 0); } else Pics.draw(pic, 'mode.' + m, 168, 190);
+    for (let i = 0; i < 3; i++) { $('huN' + i).textContent = stats[i] ? stats[i][0] : ''; $('huL' + i).textContent = stats[i] ? stats[i][1] : ''; $('huStat' + i).hidden = !stats[i]; }
+    $('huAt').textContent = q.at ? q.at() : this.at(m); $('huGo').textContent = (levels && m !== 'mix' && (s.done || s.max > 1)) || m === 'isle' ? 'Weiter' : 'Start';
+    this.tile('huLevels', levels && ['levels', m === 'mix' ? 'Alle Aufträge' : 'Levelübersicht', 'Bis ' + num(s.max) + ' offen']); this.tile('huTeach', ['teach', 'So geht’s', 'Kurzes Tutorial']); this.tile('huLuck', levels && s.max > 2 && ['luck', 'Zufallslevel', 'Irgendeins von dir']);
+    let shown = 0;
+    for (const i of [0, 1]) { const x = q.more[i]; this.tile('huMore' + i, x && [x[0], x[1], m === 'mix' && x[0] === 'jobs' ? this.at('mix').replace('Level', 'Auftrag') : x[2]]); }
+    for (const id of ['huLevels', 'huMore0', 'huLuck', 'huMore1']) if (!$(id).hidden) shown++;
+    $('huTeach').classList.toggle('flat', shown % 2 === 0);      // bleibt eins allein, wird es ein breiter Streifen
+  },
+  due(m) { const box = Store.track(m); return box.current.moves.length ? box.current.level : box.max; },      // Angefangenes zuerst, sonst das neueste
+  at(m) { return 'Level ' + num(this.due(m)) + (Store.track(m).current.moves.length ? ', angefangen' : ''); },
+  tile(id, q) { const b = $(id); b.hidden = !q; if (q) b.innerHTML = '<svg viewBox="0 0 24 24">' + HUB_ICONS[q[0]] + '</svg><b>' + q[1] + '</b><small>' + q[2] + '</small>'; },
+  start() { const q = this.cur; if (q.start) q.start(); else Series.track(this.mode, this.due(this.mode)); },
+  levels() { Overview.open(this.mode); },
+  luck() { const s = Series.of(this.mode); s.play(1 + Math.floor(Math.random() * s.max)); },
+  teach() {                                               // Tutorial noch einmal, immer im ersten Level
+    const m = this.mode, id = this.cur.lesson; Store.data.taught = Store.data.taught.filter(q => q !== id && !(m === 'mix' && q === 'mixer')); Store.flush(); Coach.off = ''; Coach.id = '';
+    if (m === 'klecks') { Klecks.data.run = Klecks.data.run && Klecks.data.run.level === 1 ? null : Klecks.data.run; Series.of(m).play(1); } else if (m === 'mix') Screens.go('mixer'); else if (Series.has(m)) { Series.of(m).play(1); if (Game.hist.length && m !== 'river') Game.restart(); } else this.start();
+  }
+};
+
+/* Levelübersicht: nur sichtbare Reihen stehen im Dokument, so bleibt sie auch bei Tausenden Leveln schnell. */
+const Overview = {
+  CELL: 84, mode: 'classic', cols: 4, count: 0, cells: new Map(), from: -1, to: -1,
+  open(mode) { this.mode = Series.has(mode) ? mode : 'classic'; this.count = 0; Screens.go('levels'); },
+  show() {
+    const list = $('lvList'), s = this.set = Series.of(this.mode);
+    $('lvStars').textContent = num(s.sum); $('lvMode').textContent = HUBS[this.mode].name;
+    for (const c of this.cells.values()) c.remove();
+    this.cells.clear(); this.from = this.to = -1;
+    this.cols = Math.max(3, Math.min(10, Math.floor((list.clientWidth - 24) / this.CELL)));
+    this.count = Math.min(LEVEL_MAX, Math.max(this.count, Math.min(s.max, 300000) + 60));
+    this.size();
+    list.scrollTop = Math.max(0, (Math.floor((s.now - 1) / this.cols) + .5) * this.CELL - list.clientHeight / 2);
+    this.draw();
+  },
+  size() { $('lvGrid').style.height = Math.ceil(this.count / this.cols) * this.CELL + 'px'; $('lvGrid').style.width = this.cols * this.CELL + 'px'; },
+  draw() {
+    if (Screens.seen !== 'levels' || !this.set) return;
+    const list = $('lvList'), end = Math.ceil(this.count / this.cols);
+    if (list.scrollTop + list.clientHeight * 2 > end * this.CELL && this.count < 400000) { this.count += 60; this.size(); }
+    const from = Math.max(0, Math.floor(list.scrollTop / this.CELL) - 2), to = Math.min(Math.ceil(this.count / this.cols), from + Math.ceil(list.clientHeight / this.CELL) + 5);
+    if (from === this.from && to === this.to) return;
+    this.from = from; this.to = to;
+    for (const [n, c] of this.cells) { const row = Math.floor((n - 1) / this.cols); if (row < from || row >= to) { c.remove(); this.cells.delete(n); } }
+    for (let n = from * this.cols + 1; n <= Math.min(this.count, to * this.cols); n++) if (!this.cells.has(n)) this.cells.set(n, this.cell(n));
+  },
+  cell(n) {
+    const s = this.set, r = s.find(n), open = n <= s.max, world = s.zone && s.zone(n), boss = n % 10 === 0, b = document.createElement('button');
+    b.type = 'button'; b.disabled = !open;
+    b.className = 'lv' + (boss && !world ? ' boss' : '') + (r ? ' done' : '') + (n === s.now ? ' now' : '');
+    b.style.left = (n - 1) % this.cols * this.CELL + 'px'; b.style.top = Math.floor((n - 1) / this.cols) * this.CELL + 'px';
+    const zone = world ? '' : COLORS[VIVID[Math.floor((n - 1) / 10) % VIVID.length]];           // alle zehn Level eine neue Farbe
+    b.style.setProperty('--zone', world ? 'hsl(' + world.hue + ' 45% 30%)' : mix(zone, '#1b0f45', .62)); b.style.setProperty('--zone-line', world ? 'hsl(' + world.hue + ' 80% 66%)' : zone);
+    const add = (cls, text) => { const e = document.createElement('span'); e.className = cls; e.textContent = text; b.appendChild(e); return e; };
+    add('n', num(n));
+    if (r) { add(r.engine ? 'st tri eng' : 'st tri', '').dataset.n = String(r.stars); add('mv', r.note); }
+    else add('mv', open ? 'offen' : boss ? world ? '' : 'Boss' : '');
+    b.setAttribute('aria-label', (boss && !world ? 'Boss-Level ' : 'Level ') + n + (r ? ', geschafft' + (r.note && !r.engine ? ' in ' + r.note.replace('Züge', 'Zügen') : '') + ', ' + r.stars + ' von 3 Sternen' + (r.engine ? ', mit Engine' : '') : open ? ', offen' : ', gesperrt'));
+    b.onclick = () => { if (open) s.play(n); };
+    $('lvGrid').appendChild(b);
+    return b;
   }
 };
 
@@ -8203,10 +8290,10 @@ const Game = {
     if (this.free === 'duel') { Duel.stop(); this.load(); Screens.back(); return; }
     if (this.free === 'race') { Race.finish(); return; }
     if (this.hist.length && !Wallet.free) Wallet.data.streak = 0;
-    if (TRACKS.includes(this.free)) { Store.track(this.free).current = Store.beginMix(this.level); const mix = this.free === 'mix'; this.load(); if (mix) Screens.home(); else Screens.back(); return; }
+    if (TRACKS.includes(this.free)) { Store.track(this.free).current = Store.beginMix(this.level); this.load(); Screens.back(); return; }
     if (this.free === 'own') { this.load(); Screens.back(); return; }
     if (!this.free) Store.data.current = Store.begin(this.level);
-    this.load(); Screens.go('levels');
+    this.load(); Overview.open('classic');
   },
   toggleSound() { Sound.on = !Sound.on; if (Sound.on) Sound.unlock(); this.save(); this.ui(); }
 };
@@ -8301,11 +8388,10 @@ window.addEventListener('keydown', e => {
 window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'klecks') Klecks.layout(); if (Screens.seen === 'isle') Isle.layout(); if (Screens.seen === 'levels') Overview.show(); });
 
 $('bPlay').onclick = () => Menu.play();
-$('bClassic').onclick = () => Screens.play();
-$('bLevels').onclick = $('bPauseLevels').onclick = $('bWinLevels').onclick = () => Screens.go('levels');
-$('bMix').onclick = () => Screens.go('mixer');
-$('mo-race').onclick = $('bRaAgain').onclick = () => Race.start();
-for (const k of ['blind', 'few']) $('mo-' + k).onclick = () => Screens.playTrack(k);
+for (const [id, mode] of [['bClassic', 'classic'], ['gaRiver', 'river'], ['gaKlecks', 'klecks'], ['gaIsle', 'isle'], ['mo-race', 'race'], ['mo-blind', 'blind'], ['mo-few', 'few'], ['bMix', 'mix']]) $(id).onclick = () => Hub.open(mode);      // erst das Menü des Spiels
+$('huBack').onclick = () => Screens.back(); $('huStart').onclick = () => Hub.start(); $('huLevels').onclick = () => Hub.levels(); $('huTeach').onclick = () => Hub.teach(); $('huLuck').onclick = () => Hub.luck(); for (const i of [0, 1]) $('huMore' + i).onclick = () => Hub.cur.more[i][3]();
+$('bPauseLevels').onclick = $('bWinLevels').onclick = () => Overview.open(Game.free); $('rvLevelsAll').onclick = () => Overview.open(Finish.game === Klecks ? 'klecks' : 'river');
+$('bRaAgain').onclick = () => Race.start(Race.calm); $('bRaCalm').onclick = () => Race.more();
 $('bRaDone').onclick = () => Race.done();
 $('mxJobs').onclick = () => Screens.playTrack('mix');
 BASES.forEach((b, k) => { $('mxBase' + k).onclick = () => Mixer.choose(k); });
@@ -8375,10 +8461,9 @@ $('bPause').onclick = () => Screens.pause(true);
 $('bResume').onclick = () => Screens.pause(false);
 $('bGiveUp').onclick = () => Game.giveUp();
 $('bHome').onclick = $('bWinHome').onclick = () => Screens.home();
-$('gaRiver').onclick = () => { River.level = River.data.max; Screens.go('river'); };
-$('gaIsle').onclick = () => Screens.go('isle'); $('isBack').onclick = () => Screens.back(); $('isBook').onclick = () => { Sound.pick(); Isle.book(); }; $('bkDone').onclick = () => $('vBook').classList.remove('on');
+$('isBack').onclick = () => Screens.back(); $('isBook').onclick = () => { Sound.pick(); Isle.book(); }; $('bkDone').onclick = () => $('vBook').classList.remove('on');
 for (const k of ['pour', 'seed', 'draw', 'blob', 'wipe']) $('is-' + k).onclick = () => Isle.use(k);
-$('gaKlecks').onclick = () => { Klecks.level = Klecks.data.max; Screens.go('klecks'); }; $('klBack').onclick = () => Screens.back(); $('klAgain').onclick = () => Klecks.restart(); $('klTip').onclick = () => Klecks.tip(); $('klMap').onclick = () => { Sound.pick(); Atlas.show(Klecks); };
+$('klBack').onclick = () => Screens.back(); $('klAgain').onclick = () => Klecks.restart(); $('klTip').onclick = () => Klecks.tip(); $('klMap').onclick = () => { Sound.pick(); Atlas.show(Klecks); };
 $('rvBack').onclick = () => Screens.back(); $('rvUndo').onclick = () => River.undo(); $('rvWipe').onclick = () => River.wipe(); $('rvNext').onclick = () => Finish.press('next'); $('rvAgain').onclick = () => Finish.press('again'); $('rvHome').onclick = () => Screens.back();
 $('rvTip').onclick = () => River.tip(); $('rvMap').onclick = () => { Sound.pick(); Atlas.show(River); }; $('rvPrev').onclick = () => Atlas.show(null, Atlas.page - 1); $('rvMore').onclick = () => Atlas.show(null, Atlas.page + 1); $('rvShut').onclick = () => $('vMap').classList.remove('on');
 for (const id of Object.keys(Settings.rows)) $(id).onclick = () => Settings.toggle(Settings.rows[id]);

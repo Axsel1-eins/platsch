@@ -108,10 +108,10 @@ const Modes = {
     const d = Store.data.modes;
     for (const k of ['classic', 'race', 'blind', 'few', 'mix', 'duel']) Pics.draw($('moPic-' + k), 'mode.' + k, 62, 70);
     const run = Store.data.current, v = River.data, stars = Object.values(v.stars).reduce((a, b) => a + b, 0), bg = hexOf(this.tone);
-    $('sModes').style.background = 'linear-gradient(180deg, ' + mix(bg, '#1d0f45', .42) + 'e8, ' + mix(bg, '#12082f', .8) + 'f0)';      // im Ton des Knopfes, der gerade geplatzt ist
+    $('sModes').style.background = 'linear-gradient(180deg, ' + veil(mix(bg, '#1d0f45', .55), .9) + ', ' + veil(mix(bg, '#12082f', .82), .94) + ')';      // im Ton des Knopfes, der gerade geplatzt ist
     $('moAt-classic').textContent = 'Level ' + run.level.toLocaleString('de-DE'); this.poster($('gaPic-river'));
-    $('gaAt-river').textContent = stars ? Worlds.realm(Worlds.of(v.max)).name + ' · Level ' + v.max.toLocaleString('de-DE') + ' · ' + stars + ' ★' : 'Neu: Level ohne Ende';
-    const kl = Store.data.klecks, ks = Object.values(kl.stars).reduce((a, b) => a + b, 0); Klecks.poster($('gaPic-klecks')); $('gaAt-klecks').textContent = ks ? Klecks.world((kl.max - 1) / 10 | 0).name + ' · Level ' + kl.max.toLocaleString('de-DE') + ' · ' + ks + ' ★' : 'Neu: Zusammenführen und füttern';
+    $('gaAt-river').textContent = stars ? Worlds.realm(Worlds.of(v.max)).name + ' · Level ' + v.max.toLocaleString('de-DE') + ' · ' + stars + '\u00a0★' : 'Neu: Level ohne Ende';
+    const kl = Store.data.klecks, ks = Object.values(kl.stars).reduce((a, b) => a + b, 0); Klecks.poster($('gaPic-klecks')); $('gaAt-klecks').textContent = ks ? Klecks.world((kl.max - 1) / 10 | 0).name + ' · Level ' + kl.max.toLocaleString('de-DE') + ' · ' + ks + '\u00a0★' : 'Neu: Zusammenführen und füttern';
     const found = Store.data.isle.book.length; Isle.poster($('gaPic-isle')); $('gaAt-isle').textContent = found > 4 ? found + ' von ' + PAGES.length + ' Farben entdeckt' : 'Neu: Säen, gießen, Farben entdecken';
     $('moAt-race').textContent = d.race.best ? 'Dein Rekord: ' + this.solved(d.race.best) : 'Noch kein Rekord';
     const day = Store.data.duel.daily; $('moAt-duel').textContent = day.day === Wallet.today() && day.best ? 'Tagesrätsel geschafft' : 'Das Tagesrätsel wartet';
@@ -125,16 +125,19 @@ const Modes = {
    und steht, solange ein Rätsel fertig ist, eine Frage offen ist oder Pause gedrückt wurde. */
 const Race = {
   START: 60, GAIN: 5, COINS: 5, DAY: 100,                 // Sekunden zu Beginn und je Farbe, Münzen je Rätsel und höchstens am Tag
-  on: false, running: false, left: 0, score: 0, seed: 1, shown: -1,
+  on: false, running: false, left: 0, score: 0, seed: 1, shown: -1, calm: false,      // calm: ohne Uhr, dafür ohne Rekord und Münzen
 
-  start() {
+  start(calm = false) {
     Runner.stop('race'); Api.speed = 1; $('vRace').classList.remove('on');
-    this.on = true; this.running = false; this.left = this.START; this.score = 0; this.shown = -1; this.seed = 1 + Math.floor(Math.random() * 99999999);
+    this.on = true; this.calm = !!calm; this.running = false; this.left = this.START; this.score = 0; this.shown = -1; this.seed = 1 + Math.floor(Math.random() * 99999999);
     this.open(); Screens.go('game');
   },
   open() {
     const q = Modes.mixed(Modes.colors('race', this.score), this.seed * 10 + this.score);
     Game.open({ level: this.score + 1, free: 'race', tubes: q.tubes, par: q.path.length, name: MODES.race.name });
+  },
+  more() {                                                // nach dem Ende ohne Uhr am selben Rätsel weiter
+    $('vRace').classList.remove('on'); this.on = this.calm = true; this.running = false; Sound.pick(); if (Game.won) this.open(); else { this.line(); Game.ui(); Game.checkStuck(); }
   },
   get held() { return !!Ask.cancel || $('vPause').classList.contains('on'); },
   step(dt) {
@@ -143,6 +146,7 @@ const Race = {
     document.body.classList.toggle('covered', held);      // in der Pause ist das Rätsel nicht zu sehen
     if (held || Game.won) return;
     if (!this.running) { if (!Game.hist.length) return; this.running = true; }
+    if (this.calm) return;
     this.left = Math.max(0, this.left - dt);
     const sec = Math.ceil(this.left);
     if (sec !== this.shown) { this.shown = sec; this.line(); if (sec && sec <= 5) Sound.pick(); }
@@ -150,13 +154,14 @@ const Race = {
   },
   line() {
     const s = Math.ceil(this.left), e = $('tMoves');
+    if (this.calm) { e.textContent = Modes.solved(this.score) + ', ohne Uhr'; e.classList.toggle('low', false); return; }
     e.textContent = 'Zeit ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' · ' + this.score + ' gelöst';
     e.classList.toggle('low', this.on && s <= 10);
   },
   solved() {
     if (!this.on) return;
     const more = this.GAIN * Game.colors;
-    this.score++; this.left += more; this.line(); toast('+' + more + ' Sekunden');
+    this.score++; if (!this.calm) { this.left += more; toast('+' + more + ' Sekunden'); } this.line();
     Game.timer = setTimeout(() => { if (this.on && Screens.now === 'game') this.open(); }, 700);
   },
   book() {                                                // Rekord und Münzen gutschreiben
@@ -168,16 +173,16 @@ const Race = {
   },
   finish() {
     if (!this.on) return;
-    const n = this.score, b = this.book();
+    const n = this.score, calm = this.calm, b = calm ? { coins: 0, record: false, old: 0 } : this.book();
     this.stop(); Game.drop(); this.line();
-    $('raTitle').textContent = b.record ? 'Neuer Rekord!' : 'Zeit vorbei!';
+    $('bRaCalm').hidden = calm; $('raTitle').textContent = calm ? 'Schön gespielt!' : b.record ? 'Neuer Rekord!' : 'Zeit vorbei!';
     $('raText').textContent = Modes.solved(n) + '.' + (b.record ? b.old ? ' Vorher waren es ' + b.old + '.' : '' : b.old ? ' Dein Rekord: ' + b.old + '.' : '');
-    $('raCoins').hidden = !n; $('raCoins').textContent = b.coins ? '+' + coinText(b.coins) : 'Für heute hast du alle Münzen aus dem Zeitrennen.';
+    $('raCoins').hidden = !n || calm; $('raCoins').textContent = b.coins ? '+' + coinText(b.coins) : 'Für heute hast du alle Münzen aus dem Zeitrennen.';
     $('vPause').classList.remove('on'); $('vStuck').classList.remove('on'); $('vRace').classList.add('on'); $('bRaAgain').focus({ preventScroll: true });
-    if (b.record) { Sound.win(); burstConfetti(); } else Sound.bad();
+    if (b.record || calm) { Sound.win(); burstConfetti(); } else Sound.bad();
   },
   stop() { this.on = false; clearTimeout(Game.timer); document.body.classList.remove('covered'); },
-  leave() { if (this.on) { this.book(); this.stop(); } },                      // verlassen: was gelöst ist, zählt
-  async quit() { if (await Ask.open('Zeitrennen beenden?', 'Bisher ' + Modes.solved(this.score) + '. Das zählt auch, wenn du jetzt aufhörst.', 'Beenden', 'Weiterspielen') && this.on) this.finish(); },
+  leave() { if (this.on) { if (!this.calm) this.book(); this.stop(); } },                      // verlassen: was gelöst ist, zählt
+  async quit() { if (await Ask.open('Zeitrennen beenden?', 'Bisher ' + Modes.solved(this.score) + '. ' + (this.calm ? 'Ohne Uhr gibt es keinen Rekord.' : 'Das zählt auch, wenn du jetzt aufhörst.'), 'Beenden', 'Weiterspielen') && this.on) this.finish(); },
   done() { $('vRace').classList.remove('on'); Screens.back(); }
 };

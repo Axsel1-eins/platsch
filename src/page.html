@@ -50,7 +50,7 @@
 </main>
 
 <main class="screen sheet" id="sLevels" hidden>
-  <div class="bar"><button class="back" id="bLvBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Levelübersicht</h2><div class="sum" aria-label="Sterne gesamt">★ <span id="lvStars">0</span></div></div>
+  <div class="bar"><button class="back" id="bLvBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Levelübersicht<small id="lvMode"></small></h2><div class="sum" aria-label="Sterne gesamt"><i class="one"></i><span id="lvStars">0</span></div></div>
   <div id="lvList"><div id="lvGrid"></div></div>
 </main>
 
@@ -170,7 +170,6 @@
     <h3>Klassiker</h3>
     <div class="tiles">
       <button class="tile" id="bClassic" type="button"><canvas id="moPic-classic" aria-hidden="true"></canvas><b>Sortieren</b><small id="moAt-classic"></small></button>
-      <button class="tile" id="bLevels" type="button"><svg viewBox="0 0 24 24"><path d="M4 20v-5h5v-5h5V5h6"/></svg><b>Alle Level</b><small>Übersicht</small></button>
       <button class="tile" id="mo-race" type="button"><canvas id="moPic-race" aria-hidden="true"></canvas><b>Zeitrennen</b><small id="moAt-race"></small></button>
       <button class="tile" id="mo-blind" type="button"><canvas id="moPic-blind" aria-hidden="true"></canvas><b>Blindmodus</b><small id="moAt-blind"></small></button>
       <button class="tile" id="mo-few" type="button"><canvas id="moPic-few" aria-hidden="true"></canvas><b>Wenige Züge</b><small id="moAt-few"></small></button>
@@ -181,6 +180,18 @@
     <div class="tiles">
       <button class="tile" id="bBuild" type="button"><svg viewBox="0 0 24 24"><path d="m14 6 4 4M4 20l1-5L16 4l4 4L9 19z"/></svg><b>Bauen</b><small>Eigene Level</small></button>
       <button class="tile" id="bShop" type="button"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V7a3 3 0 0 1 6 0v1"/></svg><b>Shop</b><small>Boni und Looks</small></button>
+    </div>
+  </div>
+</main>
+
+<main class="screen sheet" id="sHub" hidden>
+  <div class="bar"><button class="back" id="huBack" type="button" aria-label="Zurück zu allen Spielen"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2 id="huTitle"></h2></div>
+  <div class="opts wide" id="huBody">
+    <div id="huTop"><canvas id="huPic" aria-hidden="true"></canvas><p id="huText"></p></div>
+    <div id="huSide">
+      <div id="huStats"><div id="huStat0"><b id="huN0"></b><small id="huL0"></small></div><div id="huStat1"><b id="huN1"></b><small id="huL1"></small></div><div id="huStat2"><b id="huN2"></b><small id="huL2"></small></div></div>
+      <button class="go" id="huStart" type="button"><b id="huGo"></b><small id="huAt"></small></button>
+      <div class="tiles"><button class="tile" id="huLevels" type="button"></button><button class="tile" id="huMore0" type="button"></button><button class="tile" id="huLuck" type="button"></button><button class="tile" id="huMore1" type="button"></button><button class="tile" id="huTeach" type="button"></button></div>
     </div>
   </div>
 </main>
@@ -252,7 +263,7 @@
     <div class="stars" id="rvStars" role="img"></div>
     <p id="rvText"></p>
     <div id="rvCoins"></div>
-    <div class="row"><button class="main" id="rvNext" type="button">Nächstes Level</button><button id="rvAgain" type="button">Nochmal</button><button id="rvHome" type="button">Alle Spiele</button></div>
+    <div class="row"><button class="main" id="rvNext" type="button">Nächstes Level</button><button id="rvAgain" type="button">Nochmal</button><button id="rvLevelsAll" type="button">Levelübersicht</button><button id="rvHome" type="button">Menü</button></div>
   </div>
 </div>
 
@@ -339,7 +350,7 @@
     <h2 id="raTitle"></h2>
     <p id="raText"></p>
     <div id="raCoins" hidden></div>
-    <div class="row"><button class="main" id="bRaAgain" type="button">Nochmal</button><button id="bRaDone" type="button">Fertig</button></div>
+    <div class="row"><button class="main" id="bRaAgain" type="button">Nochmal</button><button id="bRaCalm" type="button">Ohne Uhr weiter</button><button id="bRaDone" type="button">Fertig</button></div>
   </div>
 </div>
 

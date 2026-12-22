@@ -4,7 +4,7 @@
    von Browser und Handy zum vorherigen Bildschirm führt.
    ===================================================================== */
 const Screens = {
-  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit', 'duel', 'mixer', 'modes', 'river', 'klecks', 'isle'], stack: ['menu'],
+  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit', 'duel', 'mixer', 'modes', 'river', 'klecks', 'isle', 'hub'], stack: ['menu'],
   seen: 'menu', timer: 0,                                 // seen: was gerade zu sehen ist, hinkt beim Wechsel kurz hinterher
   get now() { return this.stack[this.stack.length - 1]; },
 
@@ -57,7 +57,7 @@ const Screens = {
     clearTimeout(this.timer); this.timer = 0;
     document.body.classList.remove('turning');
     document.body.dataset.screen = s;
-    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit'], ['sDuel', 'duel'], ['sMixer', 'mixer'], ['sModes', 'modes'], ['sRiver', 'river'], ['sKlecks', 'klecks'], ['sIsle', 'isle']]) $(id).hidden = s !== name;
+    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit'], ['sDuel', 'duel'], ['sMixer', 'mixer'], ['sModes', 'modes'], ['sRiver', 'river'], ['sKlecks', 'klecks'], ['sIsle', 'isle'], ['sHub', 'hub']]) $(id).hidden = s !== name;
     Paint.buttons();
     if (s === 'menu') Menu.show(); else Menu.lift();
     if (s === 'levels') Overview.show();
@@ -68,6 +68,7 @@ const Screens = {
     if (s === 'duel') Duel.show();
     if (s === 'mixer') Mixer.show();
     if (s === 'modes') Modes.show();
+    if (s === 'hub') Hub.show();
     if (s === 'river') River.start(River.level);
     if (s === 'klecks') Klecks.start();
     if (s === 'isle') Isle.start();
@@ -101,51 +102,6 @@ const Ask = {
       $('bAskYes').onclick = () => end(true); $('bAskNo').onclick = () => end(false);
       $('vAsk').classList.add('on'); $(no === null ? 'bAskYes' : 'bAskNo').focus({ preventScroll: true });
     });
-  }
-};
-
-/* Levelübersicht: nur sichtbare Reihen stehen im Dokument, so bleibt sie auch bei Tausenden Leveln schnell. */
-const Overview = {
-  CELL: 84, cols: 4, count: 0, cells: new Map(), from: -1, to: -1,
-  show() {
-    const list = $('lvList'), d = Store.data;
-    let stars = 0;
-    for (const k of Object.keys(d.results)) if (!d.results[k].engine) stars += d.results[k].stars;
-    $('lvStars').textContent = stars.toLocaleString('de-DE');
-    for (const c of this.cells.values()) c.remove();
-    this.cells.clear(); this.from = this.to = -1;
-    this.cols = Math.max(3, Math.min(10, Math.floor((list.clientWidth - 24) / this.CELL)));
-    this.count = Math.min(LEVEL_MAX, Math.max(this.count, Math.min(d.max, 300000) + 60));
-    this.size();
-    list.scrollTop = Math.max(0, (Math.floor((d.current.level - 1) / this.cols) + .5) * this.CELL - list.clientHeight / 2);
-    this.draw();
-  },
-  size() { $('lvGrid').style.height = Math.ceil(this.count / this.cols) * this.CELL + 'px'; $('lvGrid').style.width = this.cols * this.CELL + 'px'; },
-  draw() {
-    if (Screens.seen !== 'levels') return;
-    const list = $('lvList'), end = Math.ceil(this.count / this.cols);
-    if (list.scrollTop + list.clientHeight * 2 > end * this.CELL && this.count < 400000) { this.count += 60; this.size(); }
-    const from = Math.max(0, Math.floor(list.scrollTop / this.CELL) - 2), to = Math.min(Math.ceil(this.count / this.cols), from + Math.ceil(list.clientHeight / this.CELL) + 5);
-    if (from === this.from && to === this.to) return;
-    this.from = from; this.to = to;
-    for (const [n, c] of this.cells) { const row = Math.floor((n - 1) / this.cols); if (row < from || row >= to) { c.remove(); this.cells.delete(n); } }
-    for (let n = from * this.cols + 1; n <= Math.min(this.count, to * this.cols); n++) if (!this.cells.has(n)) this.cells.set(n, this.cell(n));
-  },
-  cell(n) {
-    const d = Store.data, r = d.results[n], open = n <= d.max, boss = n % 10 === 0, b = document.createElement('button');
-    b.type = 'button'; b.disabled = !open;
-    b.className = 'lv' + (boss ? ' boss' : '') + (r ? ' done' : '') + (n === d.current.level ? ' now' : '');
-    b.style.left = (n - 1) % this.cols * this.CELL + 'px'; b.style.top = Math.floor((n - 1) / this.cols) * this.CELL + 'px';
-    const zone = COLORS[VIVID[Math.floor((n - 1) / 10) % VIVID.length]];           // alle zehn Level eine neue Farbe
-    b.style.setProperty('--zone', mix(zone, '#1b0f45', .62)); b.style.setProperty('--zone-line', zone);
-    const add = (cls, text) => { const s = document.createElement('span'); s.className = cls; s.textContent = text; b.appendChild(s); return s; };
-    add('n', String(n));
-    if (r) { add(r.engine ? 'st tri eng' : 'st tri', '').dataset.n = String(r.stars); add('mv', r.engine ? 'Engine' : r.moves + ' Züge'); }
-    else add('mv', open ? 'offen' : boss ? 'Boss' : '');
-    b.setAttribute('aria-label', (boss ? 'Boss-Level ' : 'Level ') + n + (r ? ', geschafft in ' + r.moves + ' Zügen, ' + r.stars + ' von 3 Sternen' + (r.engine ? ', mit Engine' : '') : open ? ', offen' : ', gesperrt'));
-    b.onclick = () => Screens.playLevel(n);
-    $('lvGrid').appendChild(b);
-    return b;
   }
 };
 

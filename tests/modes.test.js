@@ -45,7 +45,7 @@ test('Level der Modi 1 bis 60: lösbar, Zuggrenze reicht, überall gleich, schne
 
 test('Blindmodus: nur Gesehenes ist sichtbar, Wissen bleibt beim Zurücknehmen, Hilfen kosten nichts', t => {
   let g = start(); const { Game, Store, Screens, shownLayers, solve } = g.T; g.stop();
-  Screens.go('modes'); Screens.reveal(); g.el('mo-blind').onclick(); Screens.reveal();
+  Screens.go('modes'); Screens.reveal(); g.el('mo-blind').onclick(); Screens.reveal(); g.el('huStart').onclick(); Screens.reveal();
   assert.equal(Game.free + Game.level, 'blind1'); Store.data.wallet.bag.undo = Store.data.wallet.bag.restart = 0;
   const check = () => g.T.glasses.forEach((x, i) => {
     const t = Game.tubes[i], f = Game.fog[i], S = shownLayers(x); let top = t.length; while (top && t[top - 1] === t[t.length - 1]) top--;
@@ -68,7 +68,7 @@ test('Blindmodus: nur Gesehenes ist sichtbar, Wissen bleibt beim Zurücknehmen, 
 
 test('Wenige Züge: Grenze, Fenster am Ende, Neustart kostenlos, Tipp bleibt im Rahmen', async t => {
   const g = start(), { Game, Store, Screens, Logic, Wallet, Modes } = g.T; t.after(() => g.stop());
-  Screens.go('modes'); Screens.reveal(); g.el('mo-few').onclick(); Screens.reveal();
+  Screens.go('modes'); Screens.reveal(); g.el('mo-few').onclick(); Screens.reveal(); g.el('huStart').onclick(); Screens.reveal();
   assert.equal(Game.free, 'few'); const limit = Game.limit; assert.equal(g.el('tMoves').textContent, 'Noch ' + limit + ' Züge');
   const bag = Store.data.wallet.bag, back = () => { for (let a = 0; a < Game.tubes.length; a++) for (let b = 0; b < Game.tubes.length; b++) if (a !== b && !Logic.closed(Game.tubes, a) && Logic.legal(Game.tubes, a, b)) { const N = Logic.copy(Game.tubes); Logic.move(N, a, b, Logic.amount(N, a, b)); if (!Logic.won(N) && Logic.hasMoves(N)) return { a, b }; } return null; };
   while (Game.left > 0) { const m = back(); assert.ok(m); play(g, m); }
@@ -89,7 +89,7 @@ test('Wenige Züge: Grenze, Fenster am Ende, Neustart kostenlos, Tipp bleibt im 
 
 test('Zeitrennen: Uhr, Pause, neue Sekunden, Sperre, Rekord und Tagesgrenze', async () => {
   const g = start(), { Race, Game, Store, Screens, solve, Prefs } = g.T, at = async s => { for (let i = 0; i < s * 60; i++) g.T.advance(1 / 60); }; g.stop();
-  Screens.go('modes'); Screens.reveal(); g.el('mo-race').onclick(); Screens.reveal();
+  Screens.go('modes'); Screens.reveal(); g.el('mo-race').onclick(); Screens.reveal(); g.el('huStart').onclick(); Screens.reveal();
   assert.ok(Race.on); assert.throws(() => g.WS.state(), { code: 'locked-online' }); await assert.rejects(g.WS.solve(), { code: 'locked-online' });
   assert.ok(g.el('bHint').disabled && g.el('bExtra').disabled); assert.match(g.el('tMoves').textContent, /1:00/);
   await at(3); assert.equal(Race.left, 60, 'steht bis zum ersten Zug');

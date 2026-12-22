@@ -16,7 +16,8 @@ Spiele aus flüssiger Farbe im Browser. Die Farbe schwappt, fließt und tropft n
 - Unendlich viele Klassiker-Level aus Formeln, jedes vom Solver als lösbar bewiesen. Die nächsten 100 liegen immer bereit.
 - Bis zu 24 Farben mit Mustern, Symbolen oder Buchstaben als Hilfe
 - Spezialgläser: Schloss, Filter, Ventil und Zentrifuge
-- Spielmodi: Zeitrennen gegen die Uhr, Blindmodus mit verdeckten Farben und Wenige Züge mit knapper Zuggrenze
+- Jedes Spiel hat sein eigenes Menü mit Start, Levelübersicht, Zufallslevel und Tutorial
+- Spielmodi: Zeitrennen gegen die Uhr oder ohne Uhr, Blindmodus mit verdeckten Farben und Wenige Züge mit knapper Zuggrenze
 - Mischlabor: Grundfarben mischen und Aufträge erfüllen
 - Münzen, tägliche Belohnung und Shop, alles ohne echtes Geld
 - Umkleide mit neun frei kombinierbaren Skin-Plätzen

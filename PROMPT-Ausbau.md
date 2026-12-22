@@ -565,6 +565,14 @@ Ersetzt Abschnitt 25.
 - Kein Oktopus greift quer über das Feld. Er fasst nur an, was höchstens drei Kopfbreiten entfernt ist, und schwimmt sonst zuerst hin.
 - Einen Strahl zieht er nur ein kleines Stück zur Seite, einen Klecks wirft er nur bis zum Nachbarn.
 
+## 35. Eigenes Menü für jedes Spiel
+
+Prompt: „Wer ein Spiel antippt, landet zuerst in dessen eigenem kleinen Menü: ein großes Bild, eigene Farben, drei Zahlen und ein großer Knopf zum Starten oder Weiterspielen. Darunter liegen die Levelübersicht, ein Zufallslevel, das Tutorial und was nur dieses Spiel hat, zum Beispiel das Farbbuch der Insel oder das Zeitrennen ohne Uhr. Jede Levelreihe bekommt ihre eigene Levelübersicht mit Sternen.“
+
+- `HUBS` in `hub.js` beschreibt jedes Spiel in einer Zeile, `Series` zeigt alle Levelreihen auf dieselbe Art. Eine Übersicht reicht so für Sortieren, Blindmodus, Wenige Züge, Aufträge, Farbfluss und Klecks.
+- Angefangenes geht vor: „Weiter“ führt in das begonnene Level, sonst in das neueste.
+- Zeitrennen „Ohne Uhr“ läuft endlos, bringt aber weder Rekord noch Münzen. Nach Ablauf der Zeit kann man ohne Uhr am selben Rätsel weitermachen.
+
 ## Stand
 
 | Etappe | Stand |
@@ -581,6 +589,7 @@ Ersetzt Abschnitt 25.
 | Farbinsel mit Farbbuch | fertig |
 | Kleckse und Oktopus im Farbfluss, Becken ohne Braun | fertig |
 | Klecks als Spiel zum Zusammenführen und Füttern, neue Sternanzeige, Oktopus mit kurzen Armen | fertig |
+| Eigenes Menü und Levelübersicht für jedes Spiel, Zeitrennen ohne Uhr | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/water-sort-puzzle/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

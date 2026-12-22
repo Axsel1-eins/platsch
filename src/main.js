@@ -294,10 +294,10 @@ const Game = {
     if (this.free === 'duel') { Duel.stop(); this.load(); Screens.back(); return; }
     if (this.free === 'race') { Race.finish(); return; }
     if (this.hist.length && !Wallet.free) Wallet.data.streak = 0;
-    if (TRACKS.includes(this.free)) { Store.track(this.free).current = Store.beginMix(this.level); const mix = this.free === 'mix'; this.load(); if (mix) Screens.home(); else Screens.back(); return; }
+    if (TRACKS.includes(this.free)) { Store.track(this.free).current = Store.beginMix(this.level); this.load(); Screens.back(); return; }
     if (this.free === 'own') { this.load(); Screens.back(); return; }
     if (!this.free) Store.data.current = Store.begin(this.level);
-    this.load(); Screens.go('levels');
+    this.load(); Overview.open('classic');
   },
   toggleSound() { Sound.on = !Sound.on; if (Sound.on) Sound.unlock(); this.save(); this.ui(); }
 };
@@ -392,11 +392,10 @@ window.addEventListener('keydown', e => {
 window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'klecks') Klecks.layout(); if (Screens.seen === 'isle') Isle.layout(); if (Screens.seen === 'levels') Overview.show(); });
 
 $('bPlay').onclick = () => Menu.play();
-$('bClassic').onclick = () => Screens.play();
-$('bLevels').onclick = $('bPauseLevels').onclick = $('bWinLevels').onclick = () => Screens.go('levels');
-$('bMix').onclick = () => Screens.go('mixer');
-$('mo-race').onclick = $('bRaAgain').onclick = () => Race.start();
-for (const k of ['blind', 'few']) $('mo-' + k).onclick = () => Screens.playTrack(k);
+for (const [id, mode] of [['bClassic', 'classic'], ['gaRiver', 'river'], ['gaKlecks', 'klecks'], ['gaIsle', 'isle'], ['mo-race', 'race'], ['mo-blind', 'blind'], ['mo-few', 'few'], ['bMix', 'mix']]) $(id).onclick = () => Hub.open(mode);      // erst das Menü des Spiels
+$('huBack').onclick = () => Screens.back(); $('huStart').onclick = () => Hub.start(); $('huLevels').onclick = () => Hub.levels(); $('huTeach').onclick = () => Hub.teach(); $('huLuck').onclick = () => Hub.luck(); for (const i of [0, 1]) $('huMore' + i).onclick = () => Hub.cur.more[i][3]();
+$('bPauseLevels').onclick = $('bWinLevels').onclick = () => Overview.open(Game.free); $('rvLevelsAll').onclick = () => Overview.open(Finish.game === Klecks ? 'klecks' : 'river');
+$('bRaAgain').onclick = () => Race.start(Race.calm); $('bRaCalm').onclick = () => Race.more();
 $('bRaDone').onclick = () => Race.done();
 $('mxJobs').onclick = () => Screens.playTrack('mix');
 BASES.forEach((b, k) => { $('mxBase' + k).onclick = () => Mixer.choose(k); });
@@ -466,10 +465,9 @@ $('bPause').onclick = () => Screens.pause(true);
 $('bResume').onclick = () => Screens.pause(false);
 $('bGiveUp').onclick = () => Game.giveUp();
 $('bHome').onclick = $('bWinHome').onclick = () => Screens.home();
-$('gaRiver').onclick = () => { River.level = River.data.max; Screens.go('river'); };
-$('gaIsle').onclick = () => Screens.go('isle'); $('isBack').onclick = () => Screens.back(); $('isBook').onclick = () => { Sound.pick(); Isle.book(); }; $('bkDone').onclick = () => $('vBook').classList.remove('on');
+$('isBack').onclick = () => Screens.back(); $('isBook').onclick = () => { Sound.pick(); Isle.book(); }; $('bkDone').onclick = () => $('vBook').classList.remove('on');
 for (const k of ['pour', 'seed', 'draw', 'blob', 'wipe']) $('is-' + k).onclick = () => Isle.use(k);
-$('gaKlecks').onclick = () => { Klecks.level = Klecks.data.max; Screens.go('klecks'); }; $('klBack').onclick = () => Screens.back(); $('klAgain').onclick = () => Klecks.restart(); $('klTip').onclick = () => Klecks.tip(); $('klMap').onclick = () => { Sound.pick(); Atlas.show(Klecks); };
+$('klBack').onclick = () => Screens.back(); $('klAgain').onclick = () => Klecks.restart(); $('klTip').onclick = () => Klecks.tip(); $('klMap').onclick = () => { Sound.pick(); Atlas.show(Klecks); };
 $('rvBack').onclick = () => Screens.back(); $('rvUndo').onclick = () => River.undo(); $('rvWipe').onclick = () => River.wipe(); $('rvNext').onclick = () => Finish.press('next'); $('rvAgain').onclick = () => Finish.press('again'); $('rvHome').onclick = () => Screens.back();
 $('rvTip').onclick = () => River.tip(); $('rvMap').onclick = () => { Sound.pick(); Atlas.show(River); }; $('rvPrev').onclick = () => Atlas.show(null, Atlas.page - 1); $('rvMore').onclick = () => Atlas.show(null, Atlas.page + 1); $('rvShut').onclick = () => $('vMap').classList.remove('on');
 for (const id of Object.keys(Settings.rows)) $(id).onclick = () => Settings.toggle(Settings.rows[id]);

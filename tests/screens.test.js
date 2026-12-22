@@ -12,14 +12,15 @@ const solveLevel = async g => {                            // spielt das offene 
 test('Navigation: Menü, Übersicht, Spiel, Einstellungen und Zurück', async t => {
   const g = start(), { Screens, Game } = g.T; t.after(() => g.stop());
   assert.equal(Screens.now, 'menu');
-  g.el('bLevels').onclick(); assert.equal(Screens.now, 'levels');
+  g.el('bClassic').onclick(); g.el('huLevels').onclick(); assert.equal(Screens.now, 'levels');
   Screens.playLevel(1); assert.equal(Screens.now, 'game');
   g.el('bPause').onclick(); assert.ok(g.el('vPause').classList.contains('on'));
   g.el('bPauseSettings').onclick(); assert.equal(Screens.now, 'settings'); assert.ok(!g.el('vPause').classList.contains('on'));
   g.history.back(); assert.equal(Screens.now, 'game');
   g.history.back(); assert.equal(Screens.now, 'levels');
+  g.history.back(); assert.equal(Screens.now, 'hub');
   g.history.back(); assert.equal(Screens.now, 'menu');
-  g.el('bClassic').onclick(); Screens.go('settings'); Screens.home(); assert.equal(Screens.now, 'menu');
+  g.el('bClassic').onclick(); g.el('huStart').onclick(); Screens.go('settings'); Screens.home(); assert.equal(Screens.now, 'menu');
   Screens.playLevel(5); assert.equal(Screens.now, 'menu', 'gesperrte Level öffnen sich nicht'); assert.equal(Game.level, 1);
 });
 
@@ -31,7 +32,7 @@ test('Ohne Browserverlauf funktioniert die Navigation trotzdem', () => {
 test('Lösen schaltet frei, Wiederholen und Aufgeben verlieren keinen Fortschritt', async t => {
   const g = start(), { Screens, Game, Store } = g.T; t.after(() => g.stop());
   g.WS.speed(10);
-  g.el('bClassic').onclick(); await solveLevel(g);
+  g.el('bClassic').onclick(); g.el('huStart').onclick(); await solveLevel(g);
   assert.equal(Store.data.max, 2); assert.equal(Store.data.results[1].stars, 3);
   Game.next(); assert.equal(Game.level, 2);
   await solveLevel(g); Game.next(); assert.equal(Game.level, 3);
@@ -47,10 +48,10 @@ test('Lösen schaltet frei, Wiederholen und Aufgeben verlieren keinen Fortschrit
 
 test('Sieg, während man ins Menü geht: Weiterspielen öffnet das nächste Level', async t => {
   const g = start(), { Screens, Game } = g.T; t.after(() => g.stop());
-  g.WS.speed(10); g.el('bClassic').onclick(); await solveLevel(g);
+  g.WS.speed(10); g.el('bClassic').onclick(); g.el('huStart').onclick(); await solveLevel(g);
   Screens.home(); await wait(750);
   assert.ok(!g.el('vWin').classList.contains('on'), 'kein Gewinnfenster über dem Menü');
-  g.el('bClassic').onclick(); assert.equal(Game.level, 2); assert.equal(Game.won, false);
+  g.el('bClassic').onclick(); g.el('huStart').onclick(); assert.equal(Game.level, 2); assert.equal(Game.won, false);
 });
 
 test('Verlassen des Spielfelds stoppt die Engine, die API holt es zurück', async t => {
@@ -96,11 +97,11 @@ test('Levelübersicht zeigt nur sichtbare Zellen, auch bei Level 5000', () => {
 test('Aus dem Level zurück zum letzten Bildschirm und zur Levelübersicht, ohne Fortschritt zu verlieren', async t => {
   const g = start(), { Screens, Game } = g.T; t.after(() => g.stop());
   g.WS.speed(10);
-  g.el('bPlay').onclick(); g.el('bClassic').onclick(); const m = g.WS.legalMoves()[0]; await g.WS.move(m.from, m.to); const mine = g.WS.exportPosition();
-  g.el('bBack').onclick(); assert.equal(Screens.now, 'modes');
-  g.el('bLevels').onclick(); Screens.playLevel(1); assert.equal(g.WS.exportPosition(), mine);
-  g.el('bBack').onclick(); assert.equal(Screens.now, 'levels'); g.el('bLvBack').onclick(); assert.equal(Screens.now, 'modes');
-  g.el('bClassic').onclick(); g.el('bPause').onclick(); g.el('bPauseLevels').onclick(); assert.equal(Screens.now, 'levels'); assert.ok(!g.el('vPause').classList.contains('on'));
+  g.el('bPlay').onclick(); g.el('bClassic').onclick(); g.el('huStart').onclick(); const m = g.WS.legalMoves()[0]; await g.WS.move(m.from, m.to); const mine = g.WS.exportPosition();
+  g.el('bBack').onclick(); assert.equal(Screens.now, 'hub');
+  g.el('huLevels').onclick(); Screens.playLevel(1); assert.equal(g.WS.exportPosition(), mine);
+  g.el('bBack').onclick(); assert.equal(Screens.now, 'levels'); g.el('bLvBack').onclick(); assert.equal(Screens.now, 'hub');
+  g.el('huStart').onclick(); g.el('bPause').onclick(); g.el('bPauseLevels').onclick(); assert.equal(Screens.now, 'levels'); assert.ok(!g.el('vPause').classList.contains('on'));
   Screens.playLevel(1); assert.equal(Screens.now, 'game'); assert.equal(g.WS.exportPosition(), mine);
   await solveLevel(g); g.el('bWinLevels').onclick(); assert.equal(Screens.now, 'levels');
   Screens.back(); assert.equal(Screens.now, 'game'); assert.equal(Game.level, 2);
@@ -117,6 +118,6 @@ test('Zweiter Tab: dessen Fortschritt wird übernommen und nicht überschrieben'
 test('Der große Knopf öffnet die Übersicht in seiner Farbe, von dort geht es in jedes Spiel', () => {
   const g = start(), { Screens, Modes, Jelly, Pool } = g.T; g.stop();
   Jelly.fill('#1f6bff', 4000, Jelly.cx); g.el('bPlay').onclick(); assert.equal(Screens.now, 'modes'); assert.ok(Modes.tone[2] > Modes.tone[0], 'blau gefüllt, blaue Übersicht: ' + Modes.tone);
-  for (const [id, to] of [['gaRiver', 'river'], ['bClassic', 'game'], ['bMix', 'mixer'], ['bShop', 'shop'], ['bBuild', 'build'], ['bLevels', 'levels'], ['bDuel', 'duel']]) { g.el(id).onclick(); assert.equal(Screens.now, to, id); Screens.go('modes'); }
+  for (const [id, to] of [['gaRiver', 'hub'], ['bClassic', 'hub'], ['bMix', 'hub'], ['bShop', 'shop'], ['bBuild', 'build'], ['bDuel', 'duel']]) { g.el(id).onclick(); assert.equal(Screens.now, to, id); Screens.back(); }
   Screens.home(); assert.equal(Screens.now, 'menu'); assert.ok(Pool.depot.length + Pool.n <= Pool.cap * .55 + 1);
 });
