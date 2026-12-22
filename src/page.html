@@ -96,7 +96,8 @@
   <div class="bar"><button class="back" id="bShBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Shop</h2><span class="coins"><i></i><span id="shCoins">0</span></span></div>
   <div class="opts">
     <div id="shList"></div>
-    <button class="opt plain" id="bShLook" type="button"><span>Umkleide<small>Skins für Gläser, Farben, Hintergrund und mehr</small></span></button>
+    <button class="opt plain" id="bShLook" type="button"><span>Umkleide<small>Alles vor dem Kauf anprobieren und kombinieren</small></span></button>
+    <div id="shSkins"></div>
     <h3>So bekommst du Münzen</h3>
     <p class="note">Neues Level: 20, dazu 10 je Stern. Boss-Level zählen doppelt. Eine Siegesserie bringt bis zu 10 extra. Jeden Tag wartet im Startmenü ein Geschenk.</p>
   </div>
@@ -127,7 +128,7 @@
       <div class="seed"><label for="gSeed">Startzahl<small>Gleiche Zahl, gleiches Level</small></label><input id="gSeed" type="number" min="1" max="999999999" inputmode="numeric"><button id="bSeed" type="button">Zufall</button></div>
       <button class="act" id="bMake" type="button">Level erstellen</button>
       <p class="note" id="gNote" role="status"></p>
-      <div class="acts" id="gDone" hidden><button id="bGPlay" type="button">Spielen</button><button id="bGSave" type="button">Speichern</button><button id="bGShare" type="button">Teilen</button></div>
+      <div class="acts" id="gDone" hidden><button id="bGPlay" type="button">Spielen</button><button id="bGEdit" type="button">Bearbeiten</button><button id="bGSave" type="button">Speichern</button><button id="bGShare" type="button">Teilen</button></div>
     </div>
     <h3>Meine Level</h3>
     <p class="note" id="myEmpty">Hier erscheinen Level, die du baust, speicherst oder geteilt bekommst.</p>
@@ -136,16 +137,42 @@
 </main>
 
 <main class="screen sheet" id="sEdit" hidden>
-  <div class="bar"><button class="back" id="bEdBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><input id="eName" maxlength="24" autocomplete="off" placeholder="Name des Levels" aria-label="Name des Levels"></div>
-  <div class="opts wide">
-    <p id="eState" role="status"></p>
-    <div id="eGlasses"></div>
-    <div class="acts"><button id="bEAdd" type="button">+ Glas</button><button id="bEDrop" type="button">− Glas</button><button id="bEUndo" type="button">Rückgängig</button><button id="bEFill" type="button">Rest auffüllen</button><button id="bEClear" type="button">Leeren</button></div>
-    <div id="eColors"></div>
-    <div class="acts tools"><button id="eToolX" type="button">Entfernen</button><button id="eToolL" type="button">Schloss</button><button id="eToolF" type="button">Filter</button><button id="eToolV" type="button">Ventil</button><button id="eToolZ" type="button">Zentrifuge</button></div>
-    <div class="two"><button class="act" id="bEPlay" type="button">Probespielen</button><button class="act soft" id="bEShare" type="button">Teilen</button></div>
+  <div class="bar"><button class="back" id="bEdBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><input id="eName" maxlength="24" autocomplete="off" placeholder="Name des Levels" aria-label="Name des Levels"><button class="back" id="bEShare" type="button" aria-label="Teilen"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/></svg></button><button class="act" id="bEPlay" type="button">Testen</button></div>
+  <div id="eCheck"><p id="eState" role="status"></p><button class="act" id="bEFix" type="button">Korrigieren</button></div>
+  <div id="eStage">
+    <canvas id="eBoard" aria-label="Bauplatz: antippen zum Bauen, ziehen zum Verschieben"></canvas>
+    <div class="float l"><button id="bEUndo" type="button" aria-label="Rückgängig"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="bERedo" type="button" aria-label="Wiederholen"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div>
+    <div class="float r"><button id="bEIn" type="button" aria-label="Vergrößern"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="bEOut" type="button" aria-label="Verkleinern"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="bEFit" type="button" aria-label="Alles zeigen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+  </div>
+  <div id="eDock">
+    <div id="eTabs" role="tablist"><button id="eTabB" type="button" role="tab">Bauen</button><button id="eTabS" type="button" role="tab">Bearbeiten</button><button id="eTabX" type="button" role="tab">Löschen</button></div>
+    <div id="ePaneB"><div id="eColors"></div><div class="acts tools"><button id="eToolG" type="button">Glas</button><button id="eToolL" type="button">Schloss</button><button id="eToolF" type="button">Filter</button><button id="eToolV" type="button">Ventil</button><button id="eToolZ" type="button">Zentrifuge</button></div></div>
+    <div id="ePaneS" hidden><p class="note" id="eHint"></p><div class="acts"><button id="bECopy" type="button">Verdoppeln</button><button id="bEFlip" type="button">Umdrehen</button><button id="bEDrain" type="button">Leeren</button><button id="bEKill" type="button">Glas löschen</button><button id="bEOrder" type="button">Alle ordnen</button></div></div>
+    <div id="ePaneX" hidden><p class="note">Jedes Antippen nimmt die oberste Farbe weg, danach das Spezialglas und zuletzt das leere Glas.</p><div class="acts"><button id="bEClear" type="button">Alle Gläser leeren</button></div></div>
   </div>
 </main>
+
+<main class="screen" id="sMixer" hidden>
+  <div class="bar" id="mxBar"><button class="back" id="mxBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Mischlabor</h2><button id="mxUndo" class="back" type="button" aria-label="Rückgängig"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="mxJobs" type="button">Aufträge</button></div>
+  <div id="mxBases" role="group" aria-label="Farbe im Rohr"><button id="mxBase0" type="button"><i style="background:#ee1c2e"></i>Rot</button><button id="mxBase1" type="button"><i style="background:#ffdf1f"></i>Gelb</button><button id="mxBase2" type="button"><i style="background:#2350f5"></i>Blau</button><button id="mxBase3" type="button"><i style="background:#fffaff"></i>Weiß</button><button id="mxBase4" type="button"><i style="background:#120a1c"></i>Schwarz</button></div>
+  <div id="mxStage"></div>
+  <div id="mxTools">
+    <div id="mxShelf" aria-label="Abgestellte Gläser" hidden></div>
+    <p id="mxInfo" role="status"></p>
+    <button class="act" id="mxRun" type="button"></button>
+    <label id="mxTiltRow"><span>Kippen</span><input id="mxTilt" type="range" min="-100" max="100" step="1" value="0"></label>
+    <div class="acts"><button id="mxPour" type="button">Alles ausgießen</button><button id="mxSwap" type="button">Glas austauschen</button></div>
+  </div>
+</main>
+
+<div class="veil" id="vGlass" role="dialog" aria-modal="true" aria-labelledby="gzTitle">
+  <div class="card">
+    <h2 id="gzTitle">Such dir ein Glas aus</h2>
+    <label class="slide"><span>Größe</span><b id="gzMl"></b><input id="gzSize" type="range" min="100" max="1000" step="50"></label>
+    <div id="gzShapes"></div>
+    <div class="row"><button class="main" id="gzYes" type="button">Glas nehmen</button><button id="gzNo" type="button">Abbrechen</button></div>
+  </div>
+</div>
 
 <main class="screen sheet" id="sDuel" hidden>
   <div class="bar"><button class="back" id="bDuBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Duelle</h2></div>

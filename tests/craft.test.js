@@ -27,15 +27,15 @@ test('Editor: Hinweise, drei Ergebnisse, Spezialgläser, Rückgängig, Selbstsic
   const done = async () => { for (let i = 0; i < 400 && Editor.state === 'wait'; i++) await wait(10); return Editor.state; };
   Editor.open(null); assert.equal(Store.data.mine.length, 0, 'leeres Level wird nicht gespeichert'); assert.equal(Editor.state, 'empty');
   const put = (c, i) => { Editor.color = c; Editor.tool = 0; Editor.tap(i); };
-  put(0, 0); put(0, 0); assert.match(Editor.status(), /^Cyan: noch 2 Einheiten$/); assert.equal(Store.data.mine.length, 1); assert.equal(Editor.state, 'open');
+  put(0, 0); put(0, 0); assert.match(Editor.status(), /Cyan: noch 2$/); assert.equal(Store.data.mine.length, 1); assert.equal(Editor.state, 'open');
   put(1, 0); put(1, 0); put(1, 1); put(1, 1); assert.match(Editor.status(), /noch 2/); put(0, 0); assert.equal(Editor.tubes[0].length, 4, 'volles Glas nimmt nichts'); put(0, 1); put(0, 1);
   assert.equal(await done(), 'yes'); assert.ok(Editor.par > 0); assert.equal(Store.data.mine[0].par, Editor.par);
-  Editor.dropGlass(); Editor.dropGlass(); assert.equal(Editor.tubes.length, 2); assert.equal(await done(), 'no'); assert.equal(Store.data.mine[0].par, 0); Editor.dropGlass(); assert.equal(Editor.tubes.length, 2);
+  Editor.removeGlass(3); Editor.removeGlass(2); assert.equal(Editor.tubes.length, 2); assert.equal(await done(), 'no'); assert.equal(Store.data.mine[0].par, 0); Editor.removeGlass(0); assert.equal(Editor.tubes.length, 2);
   Editor.undo(); Editor.undo(); assert.equal(Editor.tubes.length, 4); assert.equal(await done(), 'yes');
   Editor.tool = 'L'; Editor.tap(2); assert.equal(Editor.tubes.kinds[2], 'L1'); Editor.tap(2); assert.equal(Editor.tubes.kinds[2], 'L2'); Editor.tool = 'Z'; Editor.tap(0); assert.equal(Editor.tubes.kinds[0], 'Z');
   Editor.tool = 'F'; Editor.color = 3; Editor.tap(0); assert.equal(Editor.tubes.kinds[0], 'Z', 'Filter nur, wenn der Inhalt passt'); Editor.tap(3); assert.equal(Editor.tubes.kinds[3], 'F3'); put(0, 3); assert.equal(Editor.tubes[3].length, 0);
   assert.equal(Mine.clean(Store.data.mine)[0].text, Editor.text);
-  Editor.clear(); assert.equal(Editor.state, 'empty'); put(0, 0); put(5, 1); Editor.fill(); assert.equal(Editor.missing().length, 0);
+  Editor.clear(); assert.equal(Editor.state, 'empty'); put(0, 0); put(5, 1); assert.equal(await Editor.repair(), true); assert.equal(Editor.missing().length, 0); assert.equal(Editor.state, 'yes');
   Editor.LIMIT = 1; Editor.open({ id: 0, name: 'x', text: '4:0123/0123/0123/0123//' }); assert.equal(await done(), 'unknown'); assert.match(Editor.status(), /Nicht entschieden/); assert.equal(g.el('bEShare').disabled, true);
   Editor.rename('  \u202eNeu\u0000 '); assert.equal(Editor.name, 'Neu');
 });

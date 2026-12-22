@@ -15,12 +15,13 @@ function mix(hex, to, k) {
   return 'rgb(' + ch(16) + ',' + ch(8) + ',' + ch(0) + ')';
 }
 const LIGHT = COLORS.map(c => mix(c, '#ffffff', .5));
-const FILL = COLORS.map(c => {
+const shaded = c => {
   const g = ctx.createLinearGradient(-R, 0, R, 0);
   g.addColorStop(0, mix(c, '#12062e', .2)); g.addColorStop(.24, mix(c, '#ffffff', .13));
   g.addColorStop(.6, c); g.addColorStop(1, mix(c, '#12062e', .24));
   return g;
-});
+};
+const FILL = COLORS.map(shaded);
 const GLASS_BACK = (() => {
   const g = ctx.createLinearGradient(-R, 0, R, 0);
   g.addColorStop(0, 'rgba(205,215,255,.20)'); g.addColorStop(.3, 'rgba(190,200,255,.07)');
@@ -32,13 +33,27 @@ const CORK = (() => {
   g.addColorStop(0, '#94602f'); g.addColorStop(.35, '#dda768'); g.addColorStop(1, '#8c5829');
   return g;
 })();
-const tubePath = off => {
-  const p = new Path2D(), r = R + off;
-  p.moveTo(-r, 0); p.lineTo(-r, CY); p.arc(0, CY, r, Math.PI, 0, true); p.lineTo(r, 0);
+// Umriss einer Form, um off nach außen versetzt; mit cut unterhalb von y = cut
+function outline(shape, off, cut) {
+  const p = new Path2D(), wall = shape.wall, n = wall.length, side = [];
+  for (let i = 0; i < n; i++) {
+    const a = wall[Math.max(0, i - 1)], b = wall[Math.min(n - 1, i + 1)], dx = i === n - 1 ? -1 : b[0] - a[0], dy = i === n - 1 ? 0 : b[1] - a[1], d = Math.hypot(dx, dy) || 1;
+    if (!cut || wall[i][1] >= cut) side.push([Math.max(0, wall[i][0] + dy / d * off), i ? wall[i][1] - dx / d * off : 0]);
+  }
+  if (cut) side.unshift([(() => { const old = G; pickShape(shape); const v = halfAt(cut); pickShape(old); return v; })() + off, cut]);
+  side.forEach((q, i) => i ? p.lineTo(-q[0], q[1]) : p.moveTo(-q[0], q[1]));
+  for (let i = side.length - 2; i >= 0; i--) p.lineTo(side[i][0], side[i][1]);
   return p;
-};
-const INNER = tubePath(1.6), OUTER = tubePath(2.2);
-INNER.closePath();
+}
+for (const q of Object.values(SHAPES)) {
+  q.inner = outline(q, 1.6); q.inner.closePath(); q.outer = outline(q, 2.2); q.band = outline(q, 3.5, 8);
+  pickShape(q);
+  const streak = (d, gap, y0, y1) => { const p = new Path2D(); for (let y = y0; y <= y1; y += 4) { const x = d * (halfAt(y) - gap); if (y === y0) p.moveTo(x, y); else p.lineTo(x, y); } return p; };
+  q.shine = [[streak(-1, 7.8, 18, 138), 4.6, .34], [streak(-1, 12.8, 22, 92), 1.6, .2], [streak(1, 5, 14, 146), 2, .2]];   // Glanzlichter folgen der Wand
+}
+pickShape(SHAPES.klar);
+// Farbe aus der Tabelle oder, im Mischlabor, frei gemischt als #rrggbb
+const ink = c => typeof c === 'string' ? c : COLORS[c], glow = c => typeof c === 'string' ? mix(c, '#ffffff', .5) : LIGHT[c];
 const pill = (c, x, y, w, h) => {
   const r = Math.min(w, h) / 2;
   c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.arc(x + w - r, y + r, r, -Math.PI / 2, Math.PI / 2);
@@ -46,19 +61,7 @@ const pill = (c, x, y, w, h) => {
   c.lineTo(x + r, y + h); c.arc(x + r, y + r, r, Math.PI / 2, Math.PI * 1.5); c.closePath();
 };
 
-/* Anordnung in 1 bis 5 Reihen. Es wird immer Platz für das Extra-Glas
-   mitgerechnet, damit sich die Größe beim Hinzufügen nicht ändert. */
-function layout(snap) {
-  view.cw = Math.max(1, window.innerWidth); view.ch = Math.max(1, window.innerHeight);
-  view.dpr = clamp(window.devicePixelRatio || 1, 1, 3);
-  const pw = Math.round(view.cw * view.dpr), ph = Math.round(view.ch * view.dpr);
-  if (canvas.width !== pw || canvas.height !== ph) {
-    canvas.width = pw; canvas.height = ph;
-    confCanvas.width = Math.round(view.cw); confCanvas.height = Math.round(view.ch);
-    paintBackground(pw, ph);
-  }
-  const topPx = document.querySelector('header').offsetHeight, botPx = document.querySelector('footer').offsetHeight;
-  const n = glasses.length, plan = n + (Game.extra ? 0 : 1), aw = view.cw, ah = Math.max(80, view.ch - topPx - botPx);
+function placeRows(n, plan, topPx, aw, ah) {
   let best = null;
   for (let r = 1; r <= 5; r++) {
     const cols = Math.ceil(plan / r), s = Math.min(aw / Math.max(2 * REACH + 4, cols * 64 + 14), ah / (HEAD + r * 174 + (r - 1) * 40 + 16), 2);
@@ -75,11 +78,37 @@ function layout(snap) {
       const g = glasses[i];
       g.hx = view.w / 2 + (k - (cnt - 1) / 2) * gapX;
       g.hy = y0 + r * (174 + gapY);
-      if (snap) {
-        g.fresh = 3;
-        if (g.role !== 'src') { g.bx = g.x = g.ox = g.hx; g.by = g.y = g.oy = g.hy - g.lift; g.vx = g.vy = 0; }
-      }
     }
+  }
+}
+function placeSpots(n, topPx, aw, ah) {                   // selbst gebaute Level: die Gläser stehen, wo sie hingestellt wurden
+  const at = Game.spots;
+  while (at.length < n) at.push(Spots.free(at, 9, 6));
+  const xs = at.map(p => p[0]), ys = at.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const W = (x1 - x0) * Spots.DX, H = (y1 - y0) * Spots.DY;
+  view.s = Math.min(aw / Math.max(2 * REACH + 4, W + 78), ah / (HEAD + H + 190), 2);
+  view.w = aw / view.s; view.h = view.ch / view.s; view.top = topPx / view.s;
+  const top = view.top + Math.max(HEAD, (ah / view.s - H - 174) / 2);
+  glasses.forEach((g, i) => { g.hx = view.w / 2 + (at[i][0] - (x0 + x1) / 2) * Spots.DX; g.hy = top + (at[i][1] - y0) * Spots.DY; });
+}
+/* Anordnung in 1 bis 5 Reihen. Es wird immer Platz für das Extra-Glas
+   mitgerechnet, damit sich die Größe beim Hinzufügen nicht ändert. */
+function layout(snap) {
+  view.cw = Math.max(1, window.innerWidth); view.ch = Math.max(1, window.innerHeight);
+  view.dpr = clamp(window.devicePixelRatio || 1, 1, 3);
+  const pw = Math.round(view.cw * view.dpr), ph = Math.round(view.ch * view.dpr);
+  if (canvas.width !== pw || canvas.height !== ph) {
+    canvas.width = pw; canvas.height = ph;
+    confCanvas.width = Math.round(view.cw); confCanvas.height = Math.round(view.ch);
+    paintBackground(pw, ph);
+  }
+  const topPx = document.querySelector('header').offsetHeight, botPx = document.querySelector('footer').offsetHeight;
+  const n = glasses.length, plan = n + (Game.extra ? 0 : 1), aw = view.cw, ah = Math.max(80, view.ch - topPx - botPx);
+  if (Game.spots) placeSpots(n, topPx, aw, ah);
+  else placeRows(n, plan, topPx, aw, ah);
+  if (snap) for (const g of glasses) {
+    g.fresh = 3;
+    if (g.role !== 'src') { g.bx = g.x = g.ox = g.hx; g.by = g.y = g.oy = g.hy - g.lift; g.vx = g.vy = 0; }
   }
   if (snap) for (const p of pours) {                      // laufende Güsse an die neue Anordnung anpassen
     if (p.phase === 'end') continue;
@@ -96,22 +125,25 @@ function layout(snap) {
 
 function paintBackground(w, h) {
   bg.width = w; bg.height = h;
-  const c = bg.getContext('2d'), rnd = rng(4711), m = Math.max(w, h);
+  const rnd = rng(4711);
+  paintScene(bg.getContext('2d'), w, h, Look.of('back'), w / view.cw, rnd);
+  motes = [];
+  for (let i = 0; i < 16; i++) motes.push({ x: rnd(), y: rnd(), r: 1 + rnd() * 2, f: rnd() * 6.28, v: .4 + rnd() * .7 });
+}
+function paintScene(c, w, h, key, u, rnd) {               // u: Gerätepixel je Einheit, für kleine Bilder kleiner
+  const m = Math.max(w, h), sky = Look.sky[key];
   let g = c.createLinearGradient(0, 0, w * .25, h);
-  const key = Look.of('back'), sky = Look.sky[key];
   g.addColorStop(0, sky[0]); g.addColorStop(.45, sky[1]); g.addColorStop(1, sky[2]);
   c.fillStyle = g; c.fillRect(0, 0, w, h);
   g = c.createRadialGradient(w * .5, h * .42, 0, w * .5, h * .42, m * .5);
   g.addColorStop(0, 'rgba(' + sky[3] + ',.30)'); g.addColorStop(1, 'rgba(' + sky[3] + ',0)');
   c.fillStyle = g; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 70; i++) {
-    const x = rnd() * w, y = rnd() * h, r = (.5 + rnd() * 1.1) * w / view.cw;
+    const x = rnd() * w, y = rnd() * h, r = (.5 + rnd() * 1.1) * u;
     c.fillStyle = 'rgba(214,204,255,' + (.10 + rnd() * .28) + ')';
     c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
   }
-  Look.scenery(c, w, h, rnd, key);
-  motes = [];
-  for (let i = 0; i < 16; i++) motes.push({ x: rnd(), y: rnd(), r: 1 + rnd() * 2, f: rnd() * 6.28, v: .4 + rnd() * .7 });
+  Look.scenery(c, w, h, rnd, key, u);
 }
 
 const lvls = [];
@@ -137,7 +169,7 @@ function drawLiquid(g, nx, ny) {
     if (i === n - 1) crest(0); else { pt(-260, lvls[i], true); pt(260, lvls[i]); }
     const low = i ? lvls[i - 1] + 1.5 : 400;
     pt(260, low); pt(-260, low); ctx.closePath();
-    ctx.fillStyle = FILL[g.layers[i].c]; ctx.fill();
+    ctx.fillStyle = g.layers[i].fill || FILL[g.layers[i].c]; ctx.fill();
     const pat = marks.pattern && g.layers[i].c >= PLAIN ? patternOf(g.layers[i].c, ctx) : null;
     if (pat) {                                            // Muster liegt waagrecht wie die Flüssigkeit
       ctx.save(); ctx.rotate(Math.atan2(uy, ux)); ctx.scale(1 / TILE_K, 1 / TILE_K);
@@ -166,7 +198,7 @@ function drawLiquid(g, nx, ny) {
       }
     }
   }
-  ctx.beginPath(); crest(thick / 2); ctx.strokeStyle = LIGHT[g.layers[n - 1].c]; ctx.lineWidth = thick; ctx.stroke();
+  ctx.beginPath(); crest(thick / 2); ctx.strokeStyle = g.layers[n - 1].light || LIGHT[g.layers[n - 1].c]; ctx.lineWidth = thick; ctx.stroke();
 }
 
 function drawStream(p, a, B) {
@@ -190,11 +222,11 @@ function drawStream(p, a, B) {
       }
       ctx.beginPath(); L.forEach((s, i) => i ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]));
       for (let i = n - 1; i >= 0; i--) ctx.lineTo(Q[i][0], Q[i][1]);
-      ctx.closePath(); ctx.fillStyle = COLORS[p.c]; ctx.fill();
+      ctx.closePath(); ctx.fillStyle = ink(p.c); ctx.fill();
       const e = run[n - 1], f = run[0];                   // runde Enden
       ctx.beginPath(); ctx.arc(e.x, e.y, e.w / 2, 0, 7); ctx.arc(f.x, f.y, f.w / 2, 0, 7); ctx.fill();
       ctx.beginPath(); run.forEach((s, i) => i ? ctx.lineTo(s.x - s.w * .16, s.y) : ctx.moveTo(s.x - s.w * .16, s.y));
-      ctx.strokeStyle = LIGHT[p.c]; ctx.globalAlpha = .55; ctx.lineWidth = 1.1; ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = glow(p.c); ctx.globalAlpha = .55; ctx.lineWidth = 1.1; ctx.stroke(); ctx.globalAlpha = 1;
     }
     run = [];
   };
@@ -216,24 +248,24 @@ function drawStream(p, a, B) {
   }
   flush();
   if (pinch > .5) for (const m of mid) if (m) {
-    ctx.fillStyle = COLORS[p.c]; ctx.beginPath(); ctx.arc(m.x / m.n, m.y / m.n, Math.max(1.5, m.w * .36) * pinch, 0, 7); ctx.fill();
+    ctx.fillStyle = ink(p.c); ctx.beginPath(); ctx.arc(m.x / m.n, m.y / m.n, Math.max(1.5, m.w * .36) * pinch, 0, 7); ctx.fill();
   }
 }
 
 function drawGlass(g, a, idx) {
   const x = lerp(g.ox, g.x, a), y = lerp(g.oy, g.y, a), th = lerp(g.oth, g.th, a), be = th - lerp(g.ophe, g.phe, a);
-  const nx = Math.sin(be), ny = Math.cos(be), sel = Game.sel === idx, hint = Game.hint && (Game.hint.a === idx || Game.hint.b === idx);
+  const nx = Math.sin(be), ny = Math.cos(be), sel = Game.sel === idx || g.mark, S = use(g), hint = Game.hint && (Game.hint.a === idx || Game.hint.b === idx);
   ctx.save();
   ctx.globalAlpha = g.alpha;
   ctx.translate(x, y); ctx.rotate(th);
   if (sel || hint) {                                      // Hervorhebung
     ctx.strokeStyle = hint ? 'rgba(255,214,70,' + (.35 + .25 * Math.sin(clock * 6)) + ')' : 'rgba(190,170,255,.32)';
-    ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.stroke(OUTER);
+    ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.stroke(S.outer);
   }
-  ctx.fillStyle = GLASS_BACK; ctx.fill(OUTER);
+  ctx.fillStyle = GLASS_BACK; ctx.fill(S.outer);
   if (g.role === 'dst' && g.pour) drawStream(g.pour, a, g);
 
-  ctx.save(); ctx.clip(INNER);
+  ctx.save(); ctx.clip(S.inner);
   drawLiquid(g, nx, ny);
   Look.liquid(ctx, g, nx, ny);
   for (const b of g.bubbles) {
@@ -242,7 +274,7 @@ function drawGlass(g, a, idx) {
     ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = .5; ctx.stroke();
   }
   Special.whirl(g);
-  for (const d of g.drops) { ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fillStyle = COLORS[d.c]; ctx.fill(); }
+  for (const d of g.drops) { ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fillStyle = ink(d.c); ctx.fill(); }
   ctx.restore();
 
   if (g.cork) {
@@ -281,7 +313,7 @@ function render(a) {
   }
   Flows.draw(ctx);
   if (Screens.seen !== 'game') {
-    Look.draw(a);
+    Look.draw(a); Editor.draw(a); Mixer.draw(ctx, a);
     if (Screens.seen !== 'menu') return;
     Menu.draw(ctx, a);
     return;

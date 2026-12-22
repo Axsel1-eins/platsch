@@ -51,7 +51,7 @@ const Paint = {
 /* Farbstrahl: durchgehend, ohne Tropfenform. Er fällt von y0 bis y1; versiegt die Quelle, fällt sein Ende nach. */
 class Stream {
   constructor(x, y0, y1, w, c) { this.x = x; this.y0 = y0; this.y1 = y1; this.w = w; this.c = c; this.head = this.tail = y0; this.vh = this.vt = 60; this.on = true; this.f = rand(0, 6); }
-  get paint() { return this.far ? 'rgb(' + channels(COLORS[this.c]).map((v, i) => Math.round(lerp([38, 22, 84][i], v, .45))).join() + ')' : COLORS[this.c]; }   // ferne Strahlen sind dunkler
+  get paint() { return this.far ? 'rgb(' + channels(ink(this.c)).map((v, i) => Math.round(lerp([38, 22, 84][i], v, .45))).join() + ')' : ink(this.c); }   // ferne Strahlen sind dunkler
   get landed() { return this.head >= this.y1; }
   get gone() { return !this.on && this.tail >= this.y1; }
   step(dt) {
@@ -115,6 +115,7 @@ const Flows = {
     Pool.step(dt);
     const all = 5200;                                     // Farbe je Strahl als Fläche in Pixeln
     if (Screens.seen !== 'menu') for (const t of this.tanks) {
+      if (Screens.seen === 'mixer' && t.state === 'flow') { t.state = 'wait'; t.wait = 1; if (t.stream) t.stream.on = false; }      // im Labor läuft nur das Rohr
       if (t.stream) {
         this.land(t.stream, dt);
         t.stream.w = t.w * (.4 + .6 * Math.min(1, t.level * 3));                      // fast leer: der Strahl wird dünn
@@ -124,7 +125,7 @@ const Flows = {
       if (t.state === 'flow') {
         t.level -= dt / t.drain; Pool.add(all * dt / t.drain);
         if (t.level <= 0) { t.level = 0; t.stream.on = false; t.state = 'wait'; t.wait = rand(1.6, 5); }
-      } else if ((t.wait -= dt) <= 0 && !t.stream) {
+      } else if (Screens.seen !== 'mixer' && (t.wait -= dt) <= 0 && !t.stream) {
         const old = t.c; while (t.c === old) t.c = Paint.next();
         t.state = 'flow'; t.level = 1; t.drain = rand(9, 17); t.stream = this.source(t); }
     }

@@ -12,7 +12,8 @@ Ein Farbsortierspiel im Browser: Gieße gleiche Farben zusammen, bis jedes Glas 
 - Mischlabor: Grundfarben mischen und Aufträge erfüllen
 - Münzen, tägliche Belohnung und Shop, alles ohne echtes Geld
 - Umkleide mit neun frei kombinierbaren Skin-Plätzen
-- Levelgenerator, Leveleditor und Teilen per Link. Das ganze Level steckt im Link, es wird nichts hochgeladen.
+- Freies Mischlabor: Grundfarben aus dem Rohr laufen lassen, mischen, kippen.
+- Levelgenerator, Bau-Sandbox mit Lösbarkeitsprüfung und Korrektur, Teilen per Link. Das ganze Level steckt im Link, es wird nichts hochgeladen.
 - Duelle per Link für bis zu acht Spieler gegen aufgezeichnete Läufe und jeden Tag ein neues Tagesrätsel
 - Schnittstelle für eigene Engines, siehe [ENGINE.md](ENGINE.md)
 

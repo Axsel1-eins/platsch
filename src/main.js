@@ -7,6 +7,7 @@ const ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/
 const Game = {
   level: 1, tubes: [], start: [], hist: [], extra: false, sel: -1, hint: null, plan: null, won: false, queue: [], timer: 0,
   free: '',            // '' = eigener Fortschritt, 'replay' = altes Level nochmals, 'level' oder 'position' = frei geladen, 'own' = selbst gebaut oder geteilt, 'duel' = Duell oder Tagesrätsel
+  spots: null,         // Plätze der Gläser in einem Level aus der Sandbox
   name: '', own: 0,    // Name und Eintrag eines eigenen Levels
   get loose() { return ['position', 'own', 'duel'].includes(this.free); },
   prize: null,         // Münzen für den letzten Sieg
@@ -33,6 +34,7 @@ const Game = {
     const made = this.free === 'mix' ? mixLevel(o.level) : o.tubes ? { tubes: Logic.copy(o.tubes), par: o.par || 0, boss: false } : Levels.get(o.level, o.formula);
     this.start = made.tubes; this.par = made.par; this.boss = made.boss; this.formula = formulaOf(o.formula);
     this.colors = new Set(this.start.flat()).size;        // bestimmt, ob Muster oder Zeichen helfen
+    this.spots = o.at ? Spots.read(o.at, this.start.length) : null;
     if (o.extra) this.start.push([]);
     this.extra = !!o.extra || this.free === 'duel' || this.start.length >= Position.MAX_GLASSES;
     this.reset();
@@ -305,6 +307,8 @@ function glassAt(e) {                                     // nächstes Glas unte
   return best;
 }
 canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') Special.hover(Screens.now === 'game' && !Screens.timer ? glassAt(e) : -1); });
+window.addEventListener('pointermove', e => Mixer.drag(e.clientX));
+for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => Mixer.up());
 canvas.addEventListener('pointerleave', () => Special.hover(-1));
 for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => Special.release());
 canvas.addEventListener('pointerdown', e => {
@@ -312,6 +316,7 @@ canvas.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (Screens.timer) return;
   if (Screens.now === 'menu') { Menu.tap(e.clientX, e.clientY); return; }
+  if (Screens.now === 'mixer') { Mixer.down(e.clientX); return; }
   if (Screens.now !== 'game') return;
   Special.hide();
   const x = e.clientX / view.s, y = e.clientY / view.s;
@@ -332,7 +337,12 @@ $('bSound').onclick = () => Game.toggleSound();
 $('bNext').onclick = () => { if (!Game.won || !$('vWin').classList.contains('on')) return; Game.next(); };
 $('bEngine').onclick = () => Runner.stop('stopped');
 window.addEventListener('keydown', e => {
-  if (Screens.now === 'edit' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && e.target !== $('eName')) { e.preventDefault(); Editor.undo(); }
+  const z = (e.ctrlKey || e.metaKey) && e.key.toLowerCase();
+  if (Screens.now === 'edit' && e.target !== $('eName') && !Ask.cancel) {
+    if (z === 'z' || z === 'y') { e.preventDefault(); if (z === 'y' || e.shiftKey) Editor.redo(); else Editor.undo(); }
+    if (e.key === 'Delete' && Editor.sel >= 0) Editor.removeGlass(Editor.sel);
+  }
+  if (Screens.now === 'mixer' && z === 'z') { e.preventDefault(); Mixer.undo(); }
   if (Screens.now === 'game' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (Game.hist.length && !Game.won && !Ask.cancel) $('bUndo').onclick(); }
 });
 window.addEventListener('keydown', e => {
@@ -341,15 +351,29 @@ window.addEventListener('keydown', e => {
   else if ($('vCode').classList.contains('on')) $('vCode').classList.remove('on');
   else if ($('vDuel').classList.contains('on')) $('bDEnd').onclick();
   else if (Duel.waiting) Duel.quit();
-  else if (['vRecipes', 'vDaily', 'vLook'].some(id => $(id).classList.contains('on'))) { for (const id of ['vRecipes', 'vDaily', 'vLook']) $(id).classList.remove('on'); }
+  else if (['vRecipes', 'vDaily', 'vLook', 'vGlass'].some(id => $(id).classList.contains('on'))) { for (const id of ['vRecipes', 'vDaily', 'vLook', 'vGlass']) $(id).classList.remove('on'); }
   else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
   else Screens.back();
 });
-window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'levels') Overview.show(); });
+window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'levels') Overview.show(); });
 
 $('bPlay').onclick = () => Screens.play();
 $('bLevels').onclick = $('bPauseLevels').onclick = $('bWinLevels').onclick = () => Screens.go('levels');
-$('bMix').onclick = () => Screens.playMix();
+$('bMix').onclick = () => Screens.go('mixer');
+$('mxJobs').onclick = () => Screens.playMix();
+BASES.forEach((b, k) => { $('mxBase' + k).onclick = () => Mixer.choose(k); });
+{
+  const run = $('mxRun'), tilt = $('mxTilt'), rest = () => { tilt.value = '0'; if (!Mixer.empty) Mixer.tilt(0); };
+  run.addEventListener('pointerdown', e => { if (e.button) return; try { run.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Mixer.flow(true); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) run.addEventListener(ev, () => Mixer.flow(false));
+  run.addEventListener('contextmenu', e => e.preventDefault());
+  run.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); Mixer.flow(true); } }); run.addEventListener('keyup', () => Mixer.flow(false));
+  tilt.addEventListener('input', () => { const v = +tilt.value; Mixer.tilt(Math.abs(v) < 5 ? 0 : v / 100); });
+  for (const ev of ['pointerup', 'pointercancel', 'blur']) tilt.addEventListener(ev, rest);      // loslassen stellt das Glas wieder auf
+}
+$('mxPour').onclick = () => Mixer.pour(); $('mxSwap').onclick = () => Mixer.ask(); $('mxUndo').onclick = () => Mixer.undo();
+$('gzSize').oninput = () => { Mixer.draft.ml = +$('gzSize').value; $('gzMl').textContent = Mixer.draft.ml + ' ml'; };
+$('gzYes').onclick = () => Mixer.take(); $('gzNo').onclick = () => $('vGlass').classList.remove('on');
 $('bShop').onclick = () => Screens.go('shop');
 $('bLook').onclick = $('bShLook').onclick = () => Screens.go('look');
 $('bGift').onclick = () => Wallet.openDaily();
@@ -366,15 +390,23 @@ $('gExtras').onclick = () => { Craft.set({ extras: !Craft.extras }); Sound.pick(
 [0, 1, 2].forEach(i => { $('gHard' + i).onclick = () => { Craft.set({ hard: i }); Sound.pick(); }; });
 $('bMake').onclick = () => Craft.press();
 $('bGPlay').onclick = () => { const q = Craft.result; if (q) Mine.play(q.text, q.par, Craft.name()); };
+$('bGEdit').onclick = () => { const q = Craft.result; if (q) Editor.open({ id: 0, name: Craft.name(), text: q.text }); };
 $('bGSave').onclick = () => { const q = Craft.result; if (q && Mine.add(q.text, q.par, Craft.name())) { Craft.result = null; Craft.note = 'Gespeichert unter „Meine Level“.'; Craft.show(); Mine.show(); Sound.cling(); } };
 $('bGShare').onclick = () => { const q = Craft.result; if (q) Share.show(q.text, Craft.name()); };
 $('bNew').onclick = () => Editor.open(null);
 $('bPaste').onclick = () => Share.ask();
 $('eName').onchange = () => { Editor.rename($('eName').value); $('eName').value = Editor.name; };
-$('bEUndo').onclick = () => Editor.undo(); $('bEAdd').onclick = () => Editor.addGlass(); $('bEDrop').onclick = () => Editor.dropGlass();
-$('bEFill').onclick = () => Editor.fill(); $('bEClear').onclick = () => Editor.clear();
-$('bEPlay').onclick = () => Editor.play(); $('bEShare').onclick = () => { if (Editor.state === 'yes') Share.show(Editor.text, Editor.name); };
-for (const k of ['X', 'L', 'F', 'V', 'Z']) $('eTool' + k).onclick = () => Editor.pick(k);
+$('bEUndo').onclick = () => Editor.undo(); $('bERedo').onclick = () => Editor.redo(); $('bEFix').onclick = () => Editor.repair();
+$('bECopy').onclick = () => Editor.copyGlass(); $('bEFlip').onclick = () => Editor.flip(); $('bEDrain').onclick = () => Editor.drain(); $('bEKill').onclick = () => { if (Editor.sel >= 0) Editor.removeGlass(Editor.sel); };
+$('bEOrder').onclick = () => Editor.order(); $('bEClear').onclick = () => Editor.clear();
+$('bEIn').onclick = () => Editor.zoom(1.3); $('bEOut').onclick = () => Editor.zoom(1 / 1.3); $('bEFit').onclick = () => Editor.fit();
+$('bEPlay').onclick = () => Editor.play(); $('bEShare').onclick = () => { if (Editor.state === 'yes') Share.show(Editor.text, Editor.name, Editor.at); };
+$('eTabB').onclick = () => Editor.pick(0); $('eTabS').onclick = () => Editor.pick('S'); $('eTabX').onclick = () => Editor.pick('X');
+for (const k of ['G', 'L', 'F', 'V', 'Z']) $('eTool' + k).onclick = () => Editor.pick(Editor.tool === k ? 0 : k);
+$('eBoard').addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); try { $('eBoard').setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Editor.down(e); });
+$('eBoard').addEventListener('pointermove', e => Editor.drag(e));
+$('eBoard').addEventListener('pointerup', e => Editor.up(e)); $('eBoard').addEventListener('pointercancel', e => Editor.up(e, true));
+$('eBoard').addEventListener('wheel', e => { e.preventDefault(); const p = Editor.at2(e); Editor.zoom(Math.exp(-clamp(e.deltaY, -200, 200) * .0016), p[0], p[1]); }, { passive: false });
 window.addEventListener('hashchange', () => Share.arrive());
 $('bRecipes').onclick = () => Lab.recipes();
 $('bRecipesOk').onclick = () => $('vRecipes').classList.remove('on');
@@ -389,7 +421,7 @@ $('bDuPaste').onclick = () => Share.ask();
 for (const m of ['z', 's']) $('duMode-' + m).onclick = () => { Duel.mode = m; Sound.pick(); Duel.show(); };
 $('bDSend').onclick = () => Duel.send();
 $('bDEnd').onclick = () => { Duel.nick(); Duel.leave(); };
-$('bDuBack').onclick = $('bShBack').onclick = $('bBdBack').onclick = $('bEdBack').onclick = $('bLkBack').onclick = $('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
+$('bDuBack').onclick = $('mxBack').onclick = $('bShBack').onclick = $('bBdBack').onclick = $('bEdBack').onclick = $('bLkBack').onclick = $('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
 $('lvList').addEventListener('scroll', () => Overview.draw(), { passive: true });
 $('bPause').onclick = () => Screens.pause(true);
 $('bResume').onclick = () => Screens.pause(false);

@@ -10,7 +10,7 @@ const Store = {
     return {
       v: 2, sound: true, settings: { effects: true, calm: null, labels: 'auto' },
       current: this.begin(1), max: 1, known: [], results: {}, mix: { current: this.beginMix(1), max: 1, results: {} },
-      wallet: Wallet.fresh(), own: [], look: Look.fresh(), looks: Look.cleanSaved(null, []), wild: false, mine: [], duel: Duel.clean(null)
+      wallet: Wallet.fresh(), own: [], look: Look.fresh(), looks: Look.cleanSaved(null, []), wild: false, lab: Mixer.clean(null), mine: [], duel: Duel.clean(null)
     };
   },
   begin(level) { return { level: Math.min(level, LEVEL_MAX), formula: LEVEL_FORMULA, extra: false, moves: [], engine: false }; },
@@ -57,7 +57,7 @@ const Store = {
       d.mix.results = this.results(m.results, d.mix.max);
     }
     d.wallet = Wallet.clean(s.wallet, d.results);
-    d.own = Look.cleanOwn(s.own); d.look = Look.clean(s.look, d.own); d.looks = Look.cleanSaved(s.looks, d.own); d.wild = s.wild === true; d.mine = Mine.clean(s.mine); d.duel = Duel.clean(s.duel);
+    d.own = Look.cleanOwn(s.own); d.look = Look.clean(s.look, d.own); d.looks = Look.cleanSaved(s.looks, d.own); d.wild = s.wild === true; d.lab = Mixer.clean(s.lab); d.wallet.coins = Math.min(MAX_COINS, d.wallet.coins + Look.refund(s.own)); d.mine = Mine.clean(s.mine); d.duel = Duel.clean(s.duel);
     return d;
   },
   load() {
@@ -88,7 +88,7 @@ const Store = {
 
 const Prefs = {
   get effects() { return Store.data.settings.effects; },
-  get marks() { return marksFor(Screens.seen === 'game' ? Game.colors : 0, Store.data.settings.labels); },
+  get marks() { return marksFor(Screens.seen === 'game' ? Game.colors : Screens.seen === 'edit' ? Editor.colors : 0, Store.data.settings.labels); },
   get calm() {                                            // ohne eigene Wahl gilt die Einstellung des Geräts
     const c = Store.data.settings.calm;
     return c === null ? !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) : c;

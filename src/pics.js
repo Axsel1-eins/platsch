@@ -1,0 +1,79 @@
+/* =====================================================================
+   BILDER  –  kleine Vorschau zu allem, was es im Shop gibt.
+   Gezeichnet wird mit denselben Funktionen wie im Spiel.
+   ===================================================================== */
+const Pics = {
+  BONUS: {                                                // zwei Farben der Scheibe und das Zeichen darauf
+    undo: ['#5b8cff', '#1c2fb0', 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3'],
+    hint: ['#ffb62e', '#b34a00', 'M9 18h6M10 21h4M8.500 15c0-2-2.500-3-2.500-6.500a6 6 0 0 1 12 0C18 12 15.500 13 15.500 15z'],
+    restart: ['#3ddc84', '#0a6b4a', 'M4 12a8 8 0 1 0 2.600-5.900M4 3v5h5']
+  },
+  make(id, w, h, jar) { const cv = make('canvas', 'pic'); cv.setAttribute('aria-hidden', 'true'); this.draw(cv, id, w, h, jar); return cv; },
+  draw(cv, id, w, h, jar) {                                    // id: 'bonus.undo' oder ein Teil wie 'glass.kelch'
+    const c = cv.getContext('2d'), d = view.dpr, [slot, key] = id.split('.');
+    cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    c.setTransform(d, 0, 0, d, 0, 0); c.lineCap = c.lineJoin = 'round';
+    if (slot === 'bonus') this.bonus(c, key, w, h); else this[slot](c, key || jar, w, h);
+  },
+  // Ein stehendes Glas mit einem anderen Teil an einem Platz; x, y: Mitte der Öffnung
+  tube(c, look, x, y, k, tubes, cork, layer) {
+    const main = ctx, shape = G, g = newGlass(tubes);
+    Look.force = Object.assign(Look.fresh(), look); ctx = c;
+    g.cork = cork ? 1 : 0; g.corkY = 0; g.phi = .09; if (layer) g.layers = [layer];
+    c.save(); c.translate(x, y); c.scale(k, k);
+    try { stepLiquid(g); g.phiV = 0; drawGlass(g, 1, -2); } finally { c.restore(); ctx = main; Look.force = null; pickShape(shape); }
+  },
+  glass(c, key, w, h) { const k = (h - 6) / 182; this.tube(c, { glass: key }, w / 2, 7 * k + 3, k, [0, 3, 2, 1]); },
+  jar(c, q, w, h) { const k = (h - 4) / 182, hex = Mixer.hex(q.parts); this.tube(c, { glass: q.shape }, w / 2, 7 * k + 2, k, [], false, { c: -1, v: Mixer.sum(q.parts) / q.ml * CAP, hex, fill: shaded(hex), light: glow(hex) }); },
+  rim(c, key, w, h) { const k = w / 66; this.tube(c, { rim: key }, w / 2, 17 * k, k, [0, 0, 0, 0]); },
+  cap(c, key, w, h) { const k = w / 66; this.tube(c, { cap: key }, w / 2, 26 * k, k, [6, 6, 6, 6], true); },
+  liquid(c, key, w, h) { const k = w / 62; this.tube(c, { liquid: key }, w / 2, -48 * k, k, key === 'lava' ? [3, 3, 6, 6] : [4, 4, 7, 7]); },
+  palette(c, key, w, h) {
+    const n = 4, m = 3, s = Math.min(w / (n + .4), h / (m + .4));
+    for (let i = 0; i < n * m; i++) { c.beginPath(); c.arc(w / 2 + (i % n - (n - 1) / 2) * s, h / 2 + (Math.floor(i / n) - (m - 1) / 2) * s, s * .42, 0, 7); c.fillStyle = Look.tint(key, BASE_COLORS[i]); c.fill(); }
+  },
+  pour(c, key, w, h) {
+    const k = w / 92;
+    c.fillStyle = COLORS[1]; pill(c, w / 2 - 4 * k, -12, 8 * k, h * .75); c.fill();
+    this.tube(c, {}, w / 2, h * .44, k, [1, 1, 1, 1]);
+    if (key === 'ohne') return;
+    c.save(); c.scale(k, k);
+    Look.drawFx(c, [[-25, -6], [20, -14], [-14, -23], [31, 0], [-34, 9], [10, -30]].map(([x, y], i) => ({ kind: key, x: w / 2 / k + x, y: h * .44 / k + y, t: .1 + i * .06, c: ['#fff3a0', LIGHT[1], '#ffffff'][i % 3], n: i % 2 ? '♪' : '♫' })));
+    c.restore();
+  },
+  win(c, key, w, h) {
+    const rnd = rng(9);
+    if (key === 'feuer') for (const [x, y, z, col] of [[.32, .4, .3, 2], [.72, .3, .2, 0], [.68, .74, .19, 1]]) for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, q = h * z * (i % 2 ? 1.25 : .75); c.fillStyle = i % 4 ? COLORS[col] : '#fff'; Look.star(c, w * x + Math.cos(a) * q, h * y + Math.sin(a) * q, 5); }
+    else for (let i = 0; i < 24; i++) {
+      c.fillStyle = COLORS[i % 9];
+      if (key === 'regen') { pill(c, (i * .618 % 1) * (w - 6), rnd() * h * .9 - 6, 4 + rnd() * 2, 22); c.fill(); }
+      else { c.save(); c.translate(rnd() * w, rnd() * h); c.rotate(rnd() * 6); c.fillRect(-4, -2.2, 8, 4.4); c.restore(); }
+    }
+  },
+  back(c, key, w, h) { c.save(); this.frame(c, w, h); paintScene(c, w, h, key, .42, rng(4711)); c.restore(); },
+  pool(c, key, w, h) {
+    c.save(); this.frame(c, w, h); c.fillStyle = '#24134f'; c.fillRect(0, 0, w, h);
+    const g = c.createLinearGradient(0, 0, w, 0), d = h * .66;
+    for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, 'rgb(' + Look.tide(channels(COLORS[[0, 5, 2, 3, 1, 7, 4][i]]), i / 6, key).map(Math.round).join() + ')');
+    c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w; x += 4) c.lineTo(x, h - d - 4 * Math.sin(x / w * 9)); c.lineTo(w, h); c.closePath(); c.fillStyle = g; c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.6; c.beginPath(); for (let x = 0; x <= w; x += 4) { const y = h - d - 4 * Math.sin(x / w * 9); if (x) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke();
+    Look.inPool(c, key, w, h, d * .9); c.restore();
+  },
+  frame(c, w, h) { c.beginPath(); c.moveTo(9, 0); c.arcTo(w, 0, w, h, 9); c.arcTo(w, h, 0, h, 9); c.arcTo(0, h, 0, 0, 9); c.arcTo(0, 0, w, 0, 9); c.closePath(); c.clip(); },
+  bonus(c, key, w, h) {
+    const r = Math.min(w, h) / 2 - 3, x = w / 2, y = h / 2;
+    if (key === 'extra') {
+      const k = (h - 4) / 182; this.tube(c, {}, x - 9, 7 * k + 2, k, [0, 0]);
+      c.fillStyle = '#35c46b'; c.beginPath(); c.arc(x + 15, y + 8, 12, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3.4; c.beginPath(); c.moveTo(x + 9, y + 8); c.lineTo(x + 21, y + 8); c.moveTo(x + 15, y + 2); c.lineTo(x + 15, y + 14); c.stroke();
+      return;
+    }
+    const [light, dark, path] = this.BONUS[key], g = c.createRadialGradient(x - r * .4, y - r * .5, r * .1, x, y, r * 1.1), p = new Path2D(path);
+    g.addColorStop(0, light); g.addColorStop(1, dark);
+    c.fillStyle = 'rgba(8,2,30,.45)'; c.beginPath(); c.arc(x, y + 2, r, 0, 7); c.fill();
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2; c.stroke();
+    c.save(); c.translate(x, y); c.scale(r / 15.5, r / 15.5); c.translate(-12, -12);
+    c.strokeStyle = 'rgba(20,6,50,.45)'; c.lineWidth = 5.4; c.stroke(p);
+    if (key === 'hint') { c.fillStyle = '#fff6b8'; c.fill(p); }
+    c.strokeStyle = '#fff'; c.lineWidth = 2.6; c.stroke(p); c.restore();
+  }
+};

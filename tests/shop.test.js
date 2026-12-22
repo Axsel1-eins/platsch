@@ -50,9 +50,9 @@ test('Tägliche Belohnung: Reihe, ausgelassene Tage, zurückgestellte Uhr', () =
 });
 
 test('Skins: anprobieren, kaufen, Looks, Würfeln, kaputter Spielstand', () => {
-  const g = start({ storage: save({ wallet: { coins: 1000, bag: { undo: -3, hint: 'x', restart: 2 } }, own: ['glass.neon', 'rim.gibtsnicht', 7, 'glass.neon', '__proto__'], look: { glass: 'neon', rim: 'gold', cap: 'constructor', back: null }, looks: [{ name: 'Ä'.repeat(40), look: { glass: 'kristall' } }, 5] }) });
+  const g = start({ storage: save({ wallet: { coins: 1000, bag: { undo: -3, hint: 'x', restart: 2 } }, own: ['glass.kelch', 'rim.gibtsnicht', 7, 'glass.kelch', '__proto__'], look: { glass: 'kelch', rim: 'gold', cap: 'constructor', back: null }, looks: [{ name: 'Ä'.repeat(40), look: { glass: 'kristall' } }, 5] }) });
   const { Look, Store, Wallet, Screens, Flows } = g.T; g.stop();
-  assert.deepEqual(Store.data.own, ['glass.neon']); assert.deepEqual([Store.data.look.glass, Store.data.look.rim, Store.data.look.cap], ['neon', 'rund', 'korken']); assert.equal(Store.data.looks[0].look.glass, 'klar'); assert.equal(Store.data.looks[1], null); assert.deepEqual(Wallet.data.bag, { undo: 0, hint: 0, restart: 2, extra: 0 });
+  assert.deepEqual(Store.data.own, ['glass.kelch']); assert.deepEqual([Store.data.look.glass, Store.data.look.rim, Store.data.look.cap], ['kelch', 'rund', 'korken']); assert.equal(Store.data.looks[0].look.glass, 'klar'); assert.equal(Store.data.looks[1], null); assert.deepEqual(Wallet.data.bag, { undo: 0, hint: 0, restart: 2, extra: 0 });
   Screens.go('look'); Screens.reveal();
   Look.wear('rim', 'gold'); assert.equal(Look.of('rim'), 'gold'); assert.equal(Store.data.look.rim, 'rund'); Look.wear('cap', 'stein'); assert.equal(g.el('bLkBuy').disabled, true, '350 und 700 sind zu viel'); Look.buy(); assert.equal(Wallet.data.coins, 1000);
   Look.wear('cap', 'korken'); Look.buy(); assert.equal(Wallet.data.coins, 650); assert.equal(Store.data.look.rim, 'gold'); assert.ok(Look.owns('rim.gold'));

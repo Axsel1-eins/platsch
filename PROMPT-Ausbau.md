@@ -73,7 +73,7 @@ Preise: Rückgängig 15, Neustart 20, Tipp 40, Extra-Glas 80, Skins 200 bis 1500
 - **Niemand darf festsitzen:** „Aufgeben“ ist immer kostenlos und führt zur Levelübersicht, von dort beginnt das Level neu. Der Neustart-Bonus ist nur der schnelle Weg ohne Verlust der Siegesserie.
 - Ein Bonus wird erst abgezogen, wenn er wirklich gewirkt hat. Ein Tipp ohne Ergebnis kostet nichts.
 - Verpasste Tage setzen die 7-Tage-Reihe nur um einen Tag zurück. Eine zurückgestellte Uhr gibt keine zweite Belohnung.
-- **Skins:** Glasformen als reine Optik (Klassisch, Laborkolben-Rand, Kristall, Neon), Farbpaletten (Standard, Pastell, Kontrast), Hintergründe (Nacht, Labor, Unterwasser, Weltraum), Korken, Gieß-Effekte (Funken, Dampf), Siegeffekte. Alle Teile sind frei kombinierbar, siehe Abschnitt 13. Mit Vorschau vor dem Kauf. In jeder Palette bleiben alle Farben klar unterscheidbar.
+- **Skins:** Glasformen (Abschnitt 20), Farbpaletten (Standard, Pastell, Kontrast), Hintergründe (Nacht, Labor, Unterwasser, Weltraum), Korken, Gieß-Effekte (Funken, Dampf), Siegeffekte. Alle Teile sind frei kombinierbar, siehe Abschnitt 13. Mit Vorschau vor dem Kauf. In jeder Palette bleiben alle Farben klar unterscheidbar.
 - Kein Echtgeld, keine Werbung, keine Zufallskisten.
 
 ## 6. Editor und Generator
@@ -83,6 +83,7 @@ Preise: Rückgängig 15, Neustart 20, Tipp 40, Extra-Glas 80, Skins 200 bis 1500
 - Mischt neu, bis der Solver eine Lösung beweist, mit Fortschritt und Abbrechen. Findet er in 10 Sekunden nichts, erklärt er das und schlägt ein Glas mehr vor. Nie ein ungeprüftes Level ausgeben.
 
 **Editor**
+- Gebaut wird in der Sandbox aus Abschnitt 20.
 - Farbe wählen und in Gläser tippen, Gläser hinzufügen und entfernen, Rückgängig im Editor kostenlos, Probespielen.
 - Zeigt laufend, was fehlt, z. B. „Rot: noch 2 Einheiten“. Jede Farbe braucht genau 4 Einheiten.
 - Lösbarkeit mit drei klaren Ergebnissen: **lösbar** (mit Zugzahl), **unlösbar**, **nicht entschieden** (Suchlimit erreicht). Nur bewiesen lösbare Level dürfen gespeichert als „fertig“, geteilt oder veröffentlicht werden. Entwürfe lassen sich immer speichern.
@@ -238,8 +239,8 @@ Gute Idee, wenn jede Fähigkeit eindeutig, ohne Zufall und am Glas sofort erkenn
 
 | Platz | Beispiele |
 |---|---|
-| Glas | Klassisch, Kristall, Neon, Milchglas, Holzfassung |
-| Rand | Rund, Gold, Gezackt, Laborkolben |
+| Glasform | Reagenzglas, Becher, Kelch, Kolben, Sanduhr, Tropfen, Welle, Diamant |
+| Rand | Rund, Gold, Gezackt, Ausgestellt |
 | Verschluss | Korken, Kronkorken, Edelstein, Schleife |
 | Flüssigkeit | Glatt, Glitzer, Perlmutt, Lava-Leuchten |
 | Farbpalette | Standard, Pastell, Kontrast |
@@ -319,6 +320,36 @@ Auftrag: Der Teil des Online-Modus, der ohne Konto und ohne Server geht, kommt v
 - Tagesrätsel: ein Level je Kalendertag, für alle gleich, einmal täglich 40 Münzen. Der eigene Rekord läuft beim nächsten Versuch mit.
 - Grenze: Ob jemand vorher geübt hat, lässt sich ohne Server nicht erkennen. Das prüfen erst die Live-Partien aus Abschnitt 7.
 
+## 20. Glasformen, Shop mit Bildern, freies Mischlabor, Bau-Sandbox
+
+### Glasformen statt Materialien
+
+- Milchglas, Holzfassung, Neon und Kristall entfallen. Wer sie gekauft hat, bekommt die Münzen einmalig zurück.
+- Jede Form hat eine eigene Wand, der auch Flüssigkeit, Blasen, Strahl und Glanzlichter folgen. In jede passen genau vier Einheiten, die Regeln ändern sich nicht.
+- Öffnung und Höhe sind bei allen gleich, damit jeder Rand und jeder Verschluss passt. Jede Form muss sich ganz ausgießen lassen.
+
+### Shop mit Bildern
+
+- Zu jedem Bonus und jedem Skin steht ein Bild, gezeichnet mit denselben Funktionen wie im Spiel. Dieselben Bilder zeigt die Umkleide.
+- Skins stehen nach Plätzen sortiert im Shop. Vor dem Kauf wird gefragt, ein gekauftes Teil wird sofort angelegt, eigene Teile lassen sich dort wechseln.
+
+### Freies Mischlabor
+
+- Keine Vorgaben. Zuerst sucht man ein Glas aus: Größe von 100 bis 1000 ml und Form.
+- Oben sitzen Rohre mit Rot, Gelb, Blau, Weiß und Schwarz. Farbe wählen, Knopf halten: solange er gedrückt ist, läuft sie herunter. Zu viel läuft über den Rand.
+- Es gibt keine Schichten. Alles im Glas vermischt sich zu einer Farbe, angezeigt werden Menge, Name und Anteile. Eine Mischung ist nie heller als ihre Zutaten.
+- Das Glas lässt sich in beide Richtungen kippen, mit dem Regler oder durch Ziehen am Glas. Je nach Neigung fließt ein bisschen oder alles heraus. „Alles ausgießen“ leert es ganz.
+- „Glas austauschen“ stellt ein gefülltes Glas ins Regal (höchstens fünf), von dort kann man es zurückholen. Rückgängig ist kostenlos, der Stand wird gespeichert.
+- Der Modus mit Rezepten aus Abschnitt 16 bleibt über „Aufträge“ erreichbar.
+
+### Bau-Sandbox
+
+- Ein großes Raster zum Schieben und Zoomen. Gläser stehen frei, wo man sie hinsetzt, aber nie übereinander.
+- Drei Reiter: **Bauen** (24 Farben, Glas, Schloss, Filter, Ventil, Zentrifuge), **Bearbeiten** (auswählen, verdoppeln, umdrehen, leeren, löschen, ordnen) und **Löschen**. Ziehen verschiebt in jedem Reiter. Rückgängig und Wiederholen ohne Kosten.
+- Der Solver prüft nach jeder Änderung und zeigt immer eines davon: lösbar in n Zügen, unlösbar, nicht entschieden, unvollständig mit den fehlenden Farben.
+- **Korrigieren** ändert so wenig wie möglich, in dieser Reihenfolge: fehlende Farben ergänzen, zwei Einheiten tauschen, ein Glas hinzufügen, ein Spezialglas entfernen, neu mischen. Übernommen wird nur, was der Solver als lösbar beweist. Es sagt, was geändert wurde, lässt sich abbrechen und mit einem Schritt zurücknehmen. Findet es nichts, sagt es das ehrlich.
+- Die Plätze der Gläser stehen auch im Teilen-Link und gelten beim Spielen.
+
 ## Stand
 
 | Etappe | Stand |
@@ -326,6 +357,7 @@ Auftrag: Der Teil des Online-Modus, der ohne Konto und ohne Server geht, kommt v
 | Engine-API, Menü, Levelübersicht, unendliche Level, Farben, Spezialgläser, Mischlabor | fertig |
 | Münzen, Boni, tägliche Belohnung, Shop, Skins | fertig |
 | Generator, Editor, eigene Level, Teilen per Link | fertig |
+| Glasformen, Shop mit Bildern, freies Mischlabor mit Rohr, Bau-Sandbox mit Korrektur | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/water-sort-puzzle/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

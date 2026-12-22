@@ -4,7 +4,7 @@
    von Browser und Handy zum vorherigen Bildschirm führt.
    ===================================================================== */
 const Screens = {
-  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit', 'duel'], stack: ['menu'],
+  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit', 'duel', 'mixer'], stack: ['menu'],
   seen: 'menu', timer: 0,                                 // seen: was gerade zu sehen ist, hinkt beim Wechsel kurz hinterher
   get now() { return this.stack[this.stack.length - 1]; },
 
@@ -37,8 +37,9 @@ const Screens = {
 
   show(first) {                                           // Spielzustand sofort, das Bild wechselt hinter dem Farbvorhang
     const s = this.now;
-    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel']) $(id).classList.remove('on');
+    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass']) $(id).classList.remove('on');
     if (Ask.cancel) Ask.cancel();
+    if (s !== 'mixer' && Mixer.data) { Mixer.stop(); Mixer.held = false; }
     if (s !== 'build' && Craft.busy) { Craft.stop(); Craft.note = ''; }
     if (s !== 'game' && Game.free === 'duel') { Duel.stop(); Game.load(); }
     if (s !== 'game') { clearTimeout(Game.timer); confetti = []; Game.drop(); Runner.stop('left-game'); }
@@ -54,7 +55,7 @@ const Screens = {
     clearTimeout(this.timer); this.timer = 0;
     document.body.classList.remove('turning');
     document.body.dataset.screen = s;
-    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit'], ['sDuel', 'duel']]) $(id).hidden = s !== name;
+    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit'], ['sDuel', 'duel'], ['sMixer', 'mixer']]) $(id).hidden = s !== name;
     Paint.buttons();
     if (s === 'menu') { Paint.title(); Menu.show(); }
     if (s === 'levels') Overview.show();
@@ -63,6 +64,8 @@ const Screens = {
     if (s === 'build') { Craft.show(); Mine.show(); }
     if (s === 'edit') Editor.show();
     if (s === 'duel') Duel.show();
+    if (s === 'mixer') Mixer.show();
+    if (s === 'shop') Wallet.skins = '';
     Wallet.show();
     Curtain.open();
     if (s === 'game' && !Lab.introduce()) Special.introduce();
@@ -82,12 +85,12 @@ const Screens = {
 /* Rückfrage mit zwei Knöpfen; eine neue ersetzt die alte. */
 const Ask = {
   cancel: null,
-  open(title, text, yes, no) {
+  open(title, text, yes, no, pic) {
     if (this.cancel) this.cancel();
     return new Promise(done => {
       const end = ok => { this.cancel = null; $('vAsk').classList.remove('on'); $('bAskYes').onclick = $('bAskNo').onclick = null; done(ok); };
       this.cancel = () => end(false);
-      $('aIcon').hidden = !title.startsWith('Neu: '); $('aTitle').textContent = title; $('aText').textContent = text;
+      $('aIcon').hidden = !pic && !title.startsWith('Neu: '); $('aIcon').classList.toggle('wide', !!pic); if (pic) Pics.draw($('aIcon'), pic, 132, 111); $('aTitle').textContent = title; $('aText').textContent = text;
       $('bAskYes').textContent = yes; $('bAskNo').textContent = no || 'Abbrechen'; $('bAskNo').hidden = no === null;
       $('bAskYes').onclick = () => end(true); $('bAskNo').onclick = () => end(false);
       $('vAsk').classList.add('on'); $(no === null ? 'bAskYes' : 'bAskNo').focus({ preventScroll: true });
@@ -102,7 +105,7 @@ const Menu = {
     const d = Store.data, run = d.current.moves.length > 0;
     $('tPlay').textContent = d.current.level === 1 && !run ? 'Spielen' : 'Weiterspielen';
     $('tPlaySub').textContent = 'Level ' + d.current.level.toLocaleString('de-DE');
-    $('tMixSub').textContent = 'Level ' + d.mix.current.level.toLocaleString('de-DE');
+    $('tMixSub').textContent = 'Frei mischen';
     if (!this.glasses.length) this.glasses = [[0, 0, 7], [2, 3, 3], [1, 8, 8, 1], [5, 9], [6, 6, 2, 2], [4, 0, 4]].map(newGlass);
     this.layout();
   },

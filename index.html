@@ -178,11 +178,27 @@
   .mine { margin-bottom: 9px; padding: 12px 14px 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); } .mine b, .mine small { display: block; overflow-wrap: anywhere; } .mine b { font-size: 17px; } .mine small { margin-top: 2px; font-size: 14px; color: var(--ink-soft); }
   .opts.wide { width: min(100%, 760px); }
   #eState { min-height: 44px; margin: 0 0 12px; padding: 11px 14px; border-radius: 12px; background: rgba(28, 13, 66, .88); border-left: 5px solid #8d7fd0; font-size: 15.5px; font-weight: 650; } #eState[data-state="yes"] { border-color: #35c46b; } #eState[data-state="no"] { border-color: #ff4d6a; } #eState[data-state="unknown"], #eState[data-state="wait"] { border-color: #ffd23e; }
-  #eGlasses { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 16px 8px; justify-items: center; }
-  .eg { position: relative; overflow: visible; display: flex; flex-direction: column-reverse; width: 44px; height: 128px; padding: 3px; border-radius: 5px 5px 21px 21px; background: rgba(12, 6, 36, .5); border: 2px solid rgba(226, 232, 255, .75); }
-  .eg span { height: 28px; display: grid; place-items: center; font: 800 13px system-ui, sans-serif; } .eg span:first-child { border-radius: 0 0 16px 16px; }
-  .ek { position: absolute; inset: auto; left: 5px; bottom: -13px; width: 30px; height: 30px; pointer-events: none; }
-  #eColors { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 7px; margin: 6px 0; } .ec { position: relative; min-height: 48px; padding: 0 0 12px; font-size: 14px; font-weight: 800; border: 2px solid transparent; } .ec.on { outline: 3px solid #fff; outline-offset: 1px; }
+  .pic { position: static; inset: auto; flex: none; margin: 0 auto 5px; } .ware .pic { margin: 0; } .ware .grow { flex: 1; min-width: 0; }
+  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  #aIcon.wide { width: 132px; height: 111px; }
+  #sEdit { background: rgba(18, 9, 50, .8); }
+  #sEdit .bar .act { min-height: 46px; }
+  #eCheck { flex: none; display: flex; align-items: stretch; gap: 8px; padding: 0 12px 8px; } #eCheck #eState { flex: 1; min-width: 0; margin: 0; padding: 8px 12px; display: flex; align-items: center; font-size: 14.5px; line-height: 1.3; }
+  #eStage { flex: 1; min-height: 0; position: relative; } #eBoard { touch-action: none; cursor: grab; } #eBoard:active { cursor: grabbing; }
+  .float { position: absolute; top: 8px; display: flex; flex-direction: column; gap: 7px; } .float.l { left: 8px; } .float.r { right: 8px; } .float button { width: 44px; height: 44px; display: grid; place-items: center; background: rgba(44, 28, 96, .9); }
+  #eDock { flex: none; padding: 8px 12px max(10px, env(safe-area-inset-bottom)); background: rgba(28, 13, 66, .95); border-top: 1px solid var(--line); } #eDock .note { margin: 8px 2px; } #eDock .acts { margin: 8px 0 0; }
+  #eTabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; } #eTabs button { min-height: 44px; font-size: 15px; font-weight: 750; } #eTabs button[aria-selected="true"] { background: #ffd23e; color: #2b1a02; }
+  #ePaneB .tools { display: grid; grid-template-columns: 1fr 1.15fr .9fr .95fr 1.4fr; gap: 5px; } #ePaneB .tools button { min-width: 0; padding: 0 2px; font-size: 13.5px; }
+  #sMixer { pointer-events: none; display: flex; flex-direction: column; } #sMixer button, #sMixer input, #mxTools { pointer-events: auto; } #mxStage { flex: 1; min-height: 0; }
+  #mxJobs { min-height: 46px; padding: 0 14px; font-size: 15px; font-weight: 700; }
+  #mxTools { width: min(100%, 560px); margin: 0 auto; padding: 8px 14px max(12px, env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; background: rgba(28, 13, 66, .9); } #mxTools .acts { margin: 6px 0 0; }
+  #mxInfo { min-height: 40px; margin: 0 0 6px; display: grid; place-items: center; font-size: 15px; line-height: 1.3; font-weight: 650; text-align: center; font-variant-numeric: tabular-nums; }
+  #mxRun { width: 100%; min-height: 54px; font-size: 18px; touch-action: none; } #mxRun[aria-pressed="true"] { background: #35c46b; color: #06240f; }
+  #mxTiltRow { display: flex; align-items: center; gap: 12px; font-weight: 700; } #mxTilt { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: #ffd23e; touch-action: none; }
+  #mxShelf { display: flex; justify-content: center; gap: 6px; margin-bottom: 6px; } #mxShelf button { padding: 2px 5px; } #mxShelf .pic { margin: 0; }
+  #mxBases { width: min(100%, 560px); margin: 0 auto 14px; padding: 0 14px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; } #mxBases button { min-height: 60px; padding: 5px 2px; font-size: 13.5px; font-weight: 700; } #mxBases i { display: block; width: 26px; height: 26px; margin: 0 auto 3px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .8); } #mxBases [aria-pressed="true"] { background: #f3efff; color: #24134f; } #mxBases [aria-pressed="true"] i { border-color: #24134f; }
+  #gzShapes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; } #gzShapes button { min-height: 0; padding: 6px 1px; flex: none; } #gzShapes small { font-size: 11.5px; }
+  #eColors { display: grid; grid-template-rows: repeat(2, 46px); grid-auto-flow: column; grid-auto-columns: minmax(46px, 1fr); gap: 6px; margin: 5px -3px 0; padding: 4px; overflow-x: auto; } .ec { position: relative; min-height: 46px; padding: 0 0 12px; font-size: 14px; font-weight: 800; border: 2px solid transparent; } .ec.on { outline: 3px solid #fff; outline-offset: 1px; }
   .ec em { position: absolute; left: 3px; right: 3px; bottom: 3px; border-radius: 6px; background: rgba(12, 6, 36, .8); color: #fff; font: 700 11px/15px system-ui, sans-serif; } .ec .part { background: #fff; color: #a3001f; }
   * { scrollbar-color: rgba(180, 165, 255, .45) transparent; }
   .big { min-height: 72px; }
@@ -257,6 +273,9 @@
     .tool { flex: 0 1 136px; flex-direction: row; min-height: 40px; gap: 7px; padding: 4px 8px; }
     .tool svg { width: 18px; height: 18px; }
     #toast { bottom: 56px; }
+    #sEdit .bar, #mxBar { padding-top: 6px; padding-bottom: 6px; } #sEdit { display: grid; grid-template: auto auto 1fr / 1fr min(46%, 380px); } #sEdit[hidden] { display: none; } #sEdit .bar { grid-column: span 2; } #eCheck { grid-column: 1; } #eStage { grid-column: 1; } #eDock { grid-column: 2; grid-row: 2 / 4; overflow-y: auto; }
+    #sMixer { display: grid; grid-template: auto auto 1fr / 1fr min(44%, 380px); } #mxBar { grid-column: 1 / 3; } #mxBases { grid-column: 1; margin-bottom: 14px; } #mxBases button { min-height: 44px; } #mxBases i { width: 14px; height: 14px; } #mxStage { grid-column: 1; } #mxTools { grid-column: 2; grid-row: 2 / 4; border-radius: 18px 0 0 0; overflow-y: auto; }
+    #vGlass .card { width: min(100%, 640px); } #gzShapes { grid-template-columns: repeat(8, 1fr); }
   }
   @media (prefers-reduced-motion: reduce) { .card, #toast, .veil, button { transition: none; } .tool:hover svg, #bGift.ready { animation: none; } }
 </style>
@@ -345,7 +364,8 @@
   <div class="bar"><button class="back" id="bShBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Shop</h2><span class="coins"><i></i><span id="shCoins">0</span></span></div>
   <div class="opts">
     <div id="shList"></div>
-    <button class="opt plain" id="bShLook" type="button"><span>Umkleide<small>Skins für Gläser, Farben, Hintergrund und mehr</small></span></button>
+    <button class="opt plain" id="bShLook" type="button"><span>Umkleide<small>Alles vor dem Kauf anprobieren und kombinieren</small></span></button>
+    <div id="shSkins"></div>
     <h3>So bekommst du Münzen</h3>
     <p class="note">Neues Level: 20, dazu 10 je Stern. Boss-Level zählen doppelt. Eine Siegesserie bringt bis zu 10 extra. Jeden Tag wartet im Startmenü ein Geschenk.</p>
   </div>
@@ -376,7 +396,7 @@
       <div class="seed"><label for="gSeed">Startzahl<small>Gleiche Zahl, gleiches Level</small></label><input id="gSeed" type="number" min="1" max="999999999" inputmode="numeric"><button id="bSeed" type="button">Zufall</button></div>
       <button class="act" id="bMake" type="button">Level erstellen</button>
       <p class="note" id="gNote" role="status"></p>
-      <div class="acts" id="gDone" hidden><button id="bGPlay" type="button">Spielen</button><button id="bGSave" type="button">Speichern</button><button id="bGShare" type="button">Teilen</button></div>
+      <div class="acts" id="gDone" hidden><button id="bGPlay" type="button">Spielen</button><button id="bGEdit" type="button">Bearbeiten</button><button id="bGSave" type="button">Speichern</button><button id="bGShare" type="button">Teilen</button></div>
     </div>
     <h3>Meine Level</h3>
     <p class="note" id="myEmpty">Hier erscheinen Level, die du baust, speicherst oder geteilt bekommst.</p>
@@ -385,16 +405,42 @@
 </main>
 
 <main class="screen sheet" id="sEdit" hidden>
-  <div class="bar"><button class="back" id="bEdBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><input id="eName" maxlength="24" autocomplete="off" placeholder="Name des Levels" aria-label="Name des Levels"></div>
-  <div class="opts wide">
-    <p id="eState" role="status"></p>
-    <div id="eGlasses"></div>
-    <div class="acts"><button id="bEAdd" type="button">+ Glas</button><button id="bEDrop" type="button">− Glas</button><button id="bEUndo" type="button">Rückgängig</button><button id="bEFill" type="button">Rest auffüllen</button><button id="bEClear" type="button">Leeren</button></div>
-    <div id="eColors"></div>
-    <div class="acts tools"><button id="eToolX" type="button">Entfernen</button><button id="eToolL" type="button">Schloss</button><button id="eToolF" type="button">Filter</button><button id="eToolV" type="button">Ventil</button><button id="eToolZ" type="button">Zentrifuge</button></div>
-    <div class="two"><button class="act" id="bEPlay" type="button">Probespielen</button><button class="act soft" id="bEShare" type="button">Teilen</button></div>
+  <div class="bar"><button class="back" id="bEdBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><input id="eName" maxlength="24" autocomplete="off" placeholder="Name des Levels" aria-label="Name des Levels"><button class="back" id="bEShare" type="button" aria-label="Teilen"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/></svg></button><button class="act" id="bEPlay" type="button">Testen</button></div>
+  <div id="eCheck"><p id="eState" role="status"></p><button class="act" id="bEFix" type="button">Korrigieren</button></div>
+  <div id="eStage">
+    <canvas id="eBoard" aria-label="Bauplatz: antippen zum Bauen, ziehen zum Verschieben"></canvas>
+    <div class="float l"><button id="bEUndo" type="button" aria-label="Rückgängig"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="bERedo" type="button" aria-label="Wiederholen"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div>
+    <div class="float r"><button id="bEIn" type="button" aria-label="Vergrößern"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="bEOut" type="button" aria-label="Verkleinern"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="bEFit" type="button" aria-label="Alles zeigen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+  </div>
+  <div id="eDock">
+    <div id="eTabs" role="tablist"><button id="eTabB" type="button" role="tab">Bauen</button><button id="eTabS" type="button" role="tab">Bearbeiten</button><button id="eTabX" type="button" role="tab">Löschen</button></div>
+    <div id="ePaneB"><div id="eColors"></div><div class="acts tools"><button id="eToolG" type="button">Glas</button><button id="eToolL" type="button">Schloss</button><button id="eToolF" type="button">Filter</button><button id="eToolV" type="button">Ventil</button><button id="eToolZ" type="button">Zentrifuge</button></div></div>
+    <div id="ePaneS" hidden><p class="note" id="eHint"></p><div class="acts"><button id="bECopy" type="button">Verdoppeln</button><button id="bEFlip" type="button">Umdrehen</button><button id="bEDrain" type="button">Leeren</button><button id="bEKill" type="button">Glas löschen</button><button id="bEOrder" type="button">Alle ordnen</button></div></div>
+    <div id="ePaneX" hidden><p class="note">Jedes Antippen nimmt die oberste Farbe weg, danach das Spezialglas und zuletzt das leere Glas.</p><div class="acts"><button id="bEClear" type="button">Alle Gläser leeren</button></div></div>
   </div>
 </main>
+
+<main class="screen" id="sMixer" hidden>
+  <div class="bar" id="mxBar"><button class="back" id="mxBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Mischlabor</h2><button id="mxUndo" class="back" type="button" aria-label="Rückgängig"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="mxJobs" type="button">Aufträge</button></div>
+  <div id="mxBases" role="group" aria-label="Farbe im Rohr"><button id="mxBase0" type="button"><i style="background:#ee1c2e"></i>Rot</button><button id="mxBase1" type="button"><i style="background:#ffdf1f"></i>Gelb</button><button id="mxBase2" type="button"><i style="background:#2350f5"></i>Blau</button><button id="mxBase3" type="button"><i style="background:#fffaff"></i>Weiß</button><button id="mxBase4" type="button"><i style="background:#120a1c"></i>Schwarz</button></div>
+  <div id="mxStage"></div>
+  <div id="mxTools">
+    <div id="mxShelf" aria-label="Abgestellte Gläser" hidden></div>
+    <p id="mxInfo" role="status"></p>
+    <button class="act" id="mxRun" type="button"></button>
+    <label id="mxTiltRow"><span>Kippen</span><input id="mxTilt" type="range" min="-100" max="100" step="1" value="0"></label>
+    <div class="acts"><button id="mxPour" type="button">Alles ausgießen</button><button id="mxSwap" type="button">Glas austauschen</button></div>
+  </div>
+</main>
+
+<div class="veil" id="vGlass" role="dialog" aria-modal="true" aria-labelledby="gzTitle">
+  <div class="card">
+    <h2 id="gzTitle">Such dir ein Glas aus</h2>
+    <label class="slide"><span>Größe</span><b id="gzMl"></b><input id="gzSize" type="range" min="100" max="1000" step="50"></label>
+    <div id="gzShapes"></div>
+    <div class="row"><button class="main" id="gzYes" type="button">Glas nehmen</button><button id="gzNo" type="button">Abbrechen</button></div>
+  </div>
+</div>
 
 <main class="screen sheet" id="sDuel" hidden>
   <div class="bar"><button class="back" id="bDuBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Duelle</h2></div>
@@ -1072,7 +1118,7 @@ const Store = {
     return {
       v: 2, sound: true, settings: { effects: true, calm: null, labels: 'auto' },
       current: this.begin(1), max: 1, known: [], results: {}, mix: { current: this.beginMix(1), max: 1, results: {} },
-      wallet: Wallet.fresh(), own: [], look: Look.fresh(), looks: Look.cleanSaved(null, []), wild: false, mine: [], duel: Duel.clean(null)
+      wallet: Wallet.fresh(), own: [], look: Look.fresh(), looks: Look.cleanSaved(null, []), wild: false, lab: Mixer.clean(null), mine: [], duel: Duel.clean(null)
     };
   },
   begin(level) { return { level: Math.min(level, LEVEL_MAX), formula: LEVEL_FORMULA, extra: false, moves: [], engine: false }; },
@@ -1119,7 +1165,7 @@ const Store = {
       d.mix.results = this.results(m.results, d.mix.max);
     }
     d.wallet = Wallet.clean(s.wallet, d.results);
-    d.own = Look.cleanOwn(s.own); d.look = Look.clean(s.look, d.own); d.looks = Look.cleanSaved(s.looks, d.own); d.wild = s.wild === true; d.mine = Mine.clean(s.mine); d.duel = Duel.clean(s.duel);
+    d.own = Look.cleanOwn(s.own); d.look = Look.clean(s.look, d.own); d.looks = Look.cleanSaved(s.looks, d.own); d.wild = s.wild === true; d.lab = Mixer.clean(s.lab); d.wallet.coins = Math.min(MAX_COINS, d.wallet.coins + Look.refund(s.own)); d.mine = Mine.clean(s.mine); d.duel = Duel.clean(s.duel);
     return d;
   },
   load() {
@@ -1150,7 +1196,7 @@ const Store = {
 
 const Prefs = {
   get effects() { return Store.data.settings.effects; },
-  get marks() { return marksFor(Screens.seen === 'game' ? Game.colors : 0, Store.data.settings.labels); },
+  get marks() { return marksFor(Screens.seen === 'game' ? Game.colors : Screens.seen === 'edit' ? Editor.colors : 0, Store.data.settings.labels); },
   get calm() {                                            // ohne eigene Wahl gilt die Einstellung des Geräts
     const c = Store.data.settings.calm;
     return c === null ? !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) : c;
@@ -1162,11 +1208,7 @@ const Prefs = {
    Lokale Koordinaten: Ursprung Mitte der Öffnung, y nach unten.
    ===================================================================== */
 const R = 20, CY = 150, DEPTH = CY + R, FULL_Y = 30;
-const PX = [], PY = [];
-PX.push(-R); PY.push(0);
-for (let i = 0; i <= 18; i++) { const w = Math.PI - Math.PI * i / 18; PX.push(R * Math.cos(w)); PY.push(CY + R * Math.sin(w)); }
-PX.push(R); PY.push(0);
-const PN = PX.length;
+let PX, PY, PN, UNIT, BRIM, G;                            // Umriss, Fläche einer Einheit und Fassungsvermögen der gerade benutzten Form G
 
 // Fläche des Polygons auf der Seite p·n >= c (n zeigt in die Flüssigkeit)
 function areaBelow(nx, ny, c) {
@@ -1188,7 +1230,47 @@ function areaBelow(nx, ny, c) {
   if (first) return 0;
   return Math.abs(sum + lx * fy - fx * ly) / 2;
 }
-const UNIT = areaBelow(0, 1, FULL_Y) / CAP;              // Fläche einer Einheit
+
+/* Glasformen. Jede hat oben dieselbe Öffnung und dieselbe Höhe, darunter eine eigene Wand. In jede passen genau vier Einheiten.
+   Die Wand darf nach unten nur flach breiter werden, sonst bliebe beim Ausgießen Farbe in der Schulter liegen. */
+const smooth = list => {                                  // Punkte [x, y, Radius] zu einer Wand mit runden Ecken
+  const out = [];
+  list.forEach((p, i) => {
+    const a = list[i - 1], b = list[i + 1];
+    if (!a || !b || !p[2]) { out.push([p[0], p[1]]); return; }
+    const to = q => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.min(p[2], d * .49) / d; return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]; };
+    const u = to(a), v = to(b);
+    for (let k = 0; k <= 6; k++) { const t = k / 6, m = 1 - t; out.push([m * m * u[0] + 2 * m * t * p[0] + t * t * v[0], m * m * u[1] + 2 * m * t * p[1] + t * t * v[1]]); }
+  });
+  return out;
+};
+const belly = (r, n) => Array.from({ length: n + 1 }, (_, i) => [r * Math.cos(Math.PI / 2 * i / n), DEPTH - r + r * Math.sin(Math.PI / 2 * i / n)]);      // runder Boden
+const WALLS = {
+  klar: [[R, 0], ...belly(R, 9)],
+  becher: smooth([[R, 0], [23, 14, 8], [23, DEPTH, 9], [0, DEPTH]]),
+  kelch: smooth([[R, 0], [24, 30, 24], [22, 92, 40], [6, 163, 14], [6, DEPTH], [0, DEPTH]]),
+  erlen: smooth([[R, 0], [14, 13, 8], [14, 58, 22], [27, 118, 20], [27, DEPTH, 11], [0, DEPTH]]),
+  sanduhr: smooth([[R, 0], [23, 14, 10], [23, 42, 20], [10, 88, 18], [25, 136, 20], [25, DEPTH, 14], [0, DEPTH]]),
+  tropfen: smooth([[R, 0], [12, 14, 9], [12, 44, 22], [26, 100, 26], ...belly(26, 9)]),
+  welle: [...Array.from({ length: 29 }, (_, i) => [R + 2.6 - 2.6 * Math.cos(i * 5 * 2 * Math.PI / 46.67), i * 5]), ...smooth([[R, 141], [24, 156, 8], [16, DEPTH, 10], [0, DEPTH]])],
+  diamant: smooth([[R, 0], [15, 12, 2], [15, 34, 2], [27, 74, 2], [27, 116, 2], [10, DEPTH, 2], [0, DEPTH]])
+};
+const SHAPES = {};
+function pickShape(q) { if (q !== G) { G = q; PX = q.px; PY = q.py; PN = q.px.length; UNIT = q.unit; BRIM = q.brim; } return q; }
+for (const key of Object.keys(WALLS)) {
+  const wall = WALLS[key], both = [...wall.map(p => [-p[0], p[1]]), ...wall.slice(0, -1).reverse()];
+  const q = SHAPES[key] = pickShape({ key, wall, px: both.map(p => p[0]), py: both.map(p => p[1]), unit: 1, brim: 1, tilt: 0, wide: Math.max(...wall.map(p => p[0])) });
+  UNIT = q.unit = areaBelow(0, 1, FULL_Y) / CAP; BRIM = q.brim = areaBelow(0, 1, 1) / q.unit;
+  let a = 90; while (a < 150 && areaBelow(Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180), R * Math.sin(a * Math.PI / 180)) > .01) a++;
+  q.tilt = (a + 12) * Math.PI / 180;                      // so weit gekippt läuft alles heraus
+}
+pickShape(SHAPES.klar);
+const use = g => pickShape(SHAPES[Look.of('glass', g)]);  // vor jeder Rechnung an einem Glas dessen Form einsetzen
+function halfAt(y) {                                      // halbe innere Breite in Höhe y
+  const wall = G.wall;
+  for (let i = 1; i < wall.length; i++) if (wall[i][1] >= y) { const a = wall[i - 1], b = wall[i]; return b[1] - a[1] < 1e-9 ? b[0] : a[0] + (b[0] - a[0]) * clamp((y - a[1]) / (b[1] - a[1]), 0, 1); }
+  return 0;
+}
 
 // Bisektion: Lage der Schnittlinie, unter der genau `area` liegt
 function levelFor(nx, ny, area) {
@@ -1214,17 +1296,20 @@ function chordAt(nx, ny, c) {
   chord.a = a; chord.b = b;
 }
 
-const MAX_TILT = 102 * Math.PI / 180;
 // Kippwinkel, bei dem der ruhende Pegel gerade die Ausgusskante erreicht
 function spillAngle(area) {
-  let lo = 0, hi = MAX_TILT;
+  let lo = 0, hi = G.tilt;
   for (let i = 0; i < 24; i++) {
     const m = (lo + hi) / 2;
     if (areaBelow(Math.sin(m), Math.cos(m), R * Math.sin(m)) > area) lo = m; else hi = m;
   }
   return (lo + hi) / 2;
 }
-const bottomY = x => CY + Math.sqrt(Math.max(0, R * R - x * x));
+function bottomY(x) {                                     // tiefste Stelle im Glas an der Stelle x
+  const wall = G.wall; x = Math.abs(x);
+  for (let i = wall.length - 1; i > 0; i--) { const a = wall[i - 1], b = wall[i], lo = Math.min(a[0], b[0]), hi = Math.max(a[0], b[0]); if (x >= lo && x <= hi && hi > lo) return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); }
+  return CY;
+}
 
 /* =====================================================================
    PHYSIK  –  stellt den Spielstand dar, entscheidet nichts
@@ -1290,6 +1375,7 @@ function kick(g, x, amount) {                            // Impuls auf die Oberf
 }
 
 function stepLiquid(g) {
+  use(g);
   // Beschleunigung der Flüssigkeitsmitte; Drehung ist dadurch mit enthalten
   const qx = g.x - 105 * Math.sin(g.th), qy = g.y + 105 * Math.cos(g.th);
   const vx = (qx - g.qx) / DT, vy = (qy - g.qy) / DT;
@@ -1337,7 +1423,7 @@ function stepLiquid(g) {
   for (let i = g.drops.length - 1; i >= 0; i--) {
     const d = g.drops[i];
     d.vy += GRAV * DT; d.x += d.vx * DT; d.y += d.vy * DT;
-    const lim = R - d.r;
+    const lim = Math.max(0, halfAt(d.y) - d.r);
     if (d.x > lim) { d.x = lim; d.vx = -Math.abs(d.vx) * .5; }
     if (d.x < -lim) { d.x = -lim; d.vx = Math.abs(d.vx) * .5; }
     if (d.y < 6) { d.y = 6; d.vy = Math.abs(d.vy) * .3; }
@@ -1350,11 +1436,9 @@ function stepLiquid(g) {
     b.v += (-b.up - b.v) * 5 * DT;
     const side = Math.sin(b.t * 13 + b.f) * 9;
     b.x += (g.nx * b.v + g.ny * side) * DT; b.y += (g.ny * b.v - g.nx * side) * DT;
-    if (b.y > CY) {
-      const m = Math.hypot(b.x, b.y - CY), lim = R - b.r - 1;
-      if (m > lim) { b.x *= lim / m; b.y = CY + (b.y - CY) * lim / m; }
-    }
-    b.x = clamp(b.x, -R + b.r + 1, R - b.r - 1);
+    b.y = Math.min(b.y, DEPTH - b.r - 1);
+    const lim = Math.max(0, halfAt(b.y) - b.r - 1);
+    b.x = clamp(b.x, -lim, lim);
     if (b.t > 2.5 || b.x * g.nx + b.y * g.ny - g.c + waveAt(g, b.x, b.y) < b.r) {
       if (b.t < 2.5) kick(g, b.x, b.r * 7);
       g.bubbles.splice(i, 1);
@@ -1400,6 +1484,7 @@ function pickDir(src, dst) {                             // +1: steht links vom 
 
 function startPour(ai, bi, c, n, onDone, onEnd) {
   const A = glasses[ai], B = glasses[bi], dir = pickDir(A, B);
+  use(A);
   A.lift = 0; A.wig = 0; B.wig = 0; B.lift = 0;
   A.alpha = B.alpha = 1; A.delay = B.delay = 0;           // Einblenden abbrechen, sonst bliebe das Glas unsichtbar
   const p = {
@@ -1420,8 +1505,8 @@ function placeByLip(g, dir, ang, px, py, bound) {
   g.x = px - dir * R * Math.cos(ang);
   g.y = py - R * Math.sin(ang);
   if (bound) {                                           // im Bild halten
-    const s = Math.sin(g.th), c = Math.cos(g.th), bx = g.x - CY * s, by = g.y + CY * c, e = 27 * Math.abs(c) + 4 * Math.abs(s);
-    const x0 = Math.min(bx - 24, g.x - e), x1 = Math.max(bx + 24, g.x + e);
+    const s = Math.sin(g.th), c = Math.cos(g.th), bx = g.x - CY * s, by = g.y + CY * c, e = 27 * Math.abs(c) + 4 * Math.abs(s), wide = use(g).wide + 4;
+    const x0 = Math.min(bx - wide, g.x - e), x1 = Math.max(bx + wide, g.x + e);
     if (x0 < 1) g.x += 1 - x0; else if (x1 > view.w - 1) g.x -= x1 - view.w + 1;
     const y0 = Math.min(by - 24, g.y - 27 * Math.abs(s) - 4);
     if (y0 < view.top + 1) g.y += view.top + 1 - y0;
@@ -1441,7 +1526,7 @@ function stepPourPose(p) {
     const goal = 1.2 + 5.6 * clamp(p.left / .28, 0, 1);
     const want = p.h > 0 ? clamp((goal - p.h) * .28, .03, 1.5) : 2;
     p.om += (want - p.om) * .2;
-    p.ang = Math.min(MAX_TILT, p.ang + p.om * DT);
+    p.ang = Math.min(use(A).tilt, p.ang + p.om * DT);
     placeByLip(A, p.dir, p.ang, tx, ty, false);
   } else if (p.phase === 'back') {
     const T = .40 + Math.hypot(A.hx - B.hx, A.hy - B.hy) / 2000;
@@ -1457,7 +1542,7 @@ function stepPourPose(p) {
 
 function stepPourFlow(p) {
   const A = p.A, B = p.B, dir = p.dir;
-  p.flow = 0;
+  p.flow = 0; use(A);
   if (p.phase === 'pour') {
     p.h = dir * R * A.nx - A.c;                           // Überlaufhöhe über der Ausgusskante
     let q = p.h > 0 ? Math.min(QMAX, WEIR * Math.pow(p.h, 1.5) + Q_MIN) : 0;
@@ -1468,6 +1553,7 @@ function stepPourFlow(p) {
       const top = A.layers[A.layers.length - 1];
       top.v -= dv; p.left -= dv;
       if (top.v < 1e-7) A.layers.pop();
+      use(B);
       const vy = 20, drop = Math.max(8, surfaceY(B, 0) + HOVER_Y), fall = (Math.sqrt(vy * vy + 2 * GRAV * drop) - vy) / GRAV;
       p.vx += (30 + 16 * q / QMAX - p.vx) * .03;             // träge, damit der Strahl nicht knickt
       p.parcels.push({
@@ -1485,6 +1571,7 @@ function stepPourFlow(p) {
   }
   if (p.ended) p.tEnd += DT;
 
+  use(B);
   let inAir = false;
   for (let i = 0; i < p.parcels.length; i++) {
     const q = p.parcels[i];
@@ -1555,6 +1642,8 @@ function finishTransfers() { for (const m of transfers) { m.done(); if (m.spin) 
 function physicsStep() {
   stepNo++;
   if (Screens.seen === 'menu') Menu.step();
+  if (Screens.seen === 'mixer') Mixer.step();
+  if (Screens.seen === 'edit') Editor.step();
   Look.step(); Look.stepFx(DT);
   for (const g of glasses) { g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe; }
   for (const g of glasses) if (g.role !== 'src') stepIdle(g);
@@ -1671,7 +1760,7 @@ const blend = (a, b, t) => {
   const k = Math.max(1, (lerp(Math.max(...a), Math.max(...b), t) - low) / (top - low));
   return p.map(v => Math.min(1, low + (v - low) * k));
 };
-const paintOf = c => toPaint(channels(COLORS[c]).map(v => v / 255));
+const paintOf = c => toPaint(channels(ink(c)).map(v => v / 255));
 const luminance = hex => {
   const [r, g, b] = channels(hex).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
   return .2126 * r + .7152 * g + .0722 * b;
@@ -1754,12 +1843,13 @@ function mix(hex, to, k) {
   return 'rgb(' + ch(16) + ',' + ch(8) + ',' + ch(0) + ')';
 }
 const LIGHT = COLORS.map(c => mix(c, '#ffffff', .5));
-const FILL = COLORS.map(c => {
+const shaded = c => {
   const g = ctx.createLinearGradient(-R, 0, R, 0);
   g.addColorStop(0, mix(c, '#12062e', .2)); g.addColorStop(.24, mix(c, '#ffffff', .13));
   g.addColorStop(.6, c); g.addColorStop(1, mix(c, '#12062e', .24));
   return g;
-});
+};
+const FILL = COLORS.map(shaded);
 const GLASS_BACK = (() => {
   const g = ctx.createLinearGradient(-R, 0, R, 0);
   g.addColorStop(0, 'rgba(205,215,255,.20)'); g.addColorStop(.3, 'rgba(190,200,255,.07)');
@@ -1771,13 +1861,27 @@ const CORK = (() => {
   g.addColorStop(0, '#94602f'); g.addColorStop(.35, '#dda768'); g.addColorStop(1, '#8c5829');
   return g;
 })();
-const tubePath = off => {
-  const p = new Path2D(), r = R + off;
-  p.moveTo(-r, 0); p.lineTo(-r, CY); p.arc(0, CY, r, Math.PI, 0, true); p.lineTo(r, 0);
+// Umriss einer Form, um off nach außen versetzt; mit cut unterhalb von y = cut
+function outline(shape, off, cut) {
+  const p = new Path2D(), wall = shape.wall, n = wall.length, side = [];
+  for (let i = 0; i < n; i++) {
+    const a = wall[Math.max(0, i - 1)], b = wall[Math.min(n - 1, i + 1)], dx = i === n - 1 ? -1 : b[0] - a[0], dy = i === n - 1 ? 0 : b[1] - a[1], d = Math.hypot(dx, dy) || 1;
+    if (!cut || wall[i][1] >= cut) side.push([Math.max(0, wall[i][0] + dy / d * off), i ? wall[i][1] - dx / d * off : 0]);
+  }
+  if (cut) side.unshift([(() => { const old = G; pickShape(shape); const v = halfAt(cut); pickShape(old); return v; })() + off, cut]);
+  side.forEach((q, i) => i ? p.lineTo(-q[0], q[1]) : p.moveTo(-q[0], q[1]));
+  for (let i = side.length - 2; i >= 0; i--) p.lineTo(side[i][0], side[i][1]);
   return p;
-};
-const INNER = tubePath(1.6), OUTER = tubePath(2.2);
-INNER.closePath();
+}
+for (const q of Object.values(SHAPES)) {
+  q.inner = outline(q, 1.6); q.inner.closePath(); q.outer = outline(q, 2.2); q.band = outline(q, 3.5, 8);
+  pickShape(q);
+  const streak = (d, gap, y0, y1) => { const p = new Path2D(); for (let y = y0; y <= y1; y += 4) { const x = d * (halfAt(y) - gap); if (y === y0) p.moveTo(x, y); else p.lineTo(x, y); } return p; };
+  q.shine = [[streak(-1, 7.8, 18, 138), 4.6, .34], [streak(-1, 12.8, 22, 92), 1.6, .2], [streak(1, 5, 14, 146), 2, .2]];   // Glanzlichter folgen der Wand
+}
+pickShape(SHAPES.klar);
+// Farbe aus der Tabelle oder, im Mischlabor, frei gemischt als #rrggbb
+const ink = c => typeof c === 'string' ? c : COLORS[c], glow = c => typeof c === 'string' ? mix(c, '#ffffff', .5) : LIGHT[c];
 const pill = (c, x, y, w, h) => {
   const r = Math.min(w, h) / 2;
   c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.arc(x + w - r, y + r, r, -Math.PI / 2, Math.PI / 2);
@@ -1785,19 +1889,7 @@ const pill = (c, x, y, w, h) => {
   c.lineTo(x + r, y + h); c.arc(x + r, y + r, r, Math.PI / 2, Math.PI * 1.5); c.closePath();
 };
 
-/* Anordnung in 1 bis 5 Reihen. Es wird immer Platz für das Extra-Glas
-   mitgerechnet, damit sich die Größe beim Hinzufügen nicht ändert. */
-function layout(snap) {
-  view.cw = Math.max(1, window.innerWidth); view.ch = Math.max(1, window.innerHeight);
-  view.dpr = clamp(window.devicePixelRatio || 1, 1, 3);
-  const pw = Math.round(view.cw * view.dpr), ph = Math.round(view.ch * view.dpr);
-  if (canvas.width !== pw || canvas.height !== ph) {
-    canvas.width = pw; canvas.height = ph;
-    confCanvas.width = Math.round(view.cw); confCanvas.height = Math.round(view.ch);
-    paintBackground(pw, ph);
-  }
-  const topPx = document.querySelector('header').offsetHeight, botPx = document.querySelector('footer').offsetHeight;
-  const n = glasses.length, plan = n + (Game.extra ? 0 : 1), aw = view.cw, ah = Math.max(80, view.ch - topPx - botPx);
+function placeRows(n, plan, topPx, aw, ah) {
   let best = null;
   for (let r = 1; r <= 5; r++) {
     const cols = Math.ceil(plan / r), s = Math.min(aw / Math.max(2 * REACH + 4, cols * 64 + 14), ah / (HEAD + r * 174 + (r - 1) * 40 + 16), 2);
@@ -1814,11 +1906,37 @@ function layout(snap) {
       const g = glasses[i];
       g.hx = view.w / 2 + (k - (cnt - 1) / 2) * gapX;
       g.hy = y0 + r * (174 + gapY);
-      if (snap) {
-        g.fresh = 3;
-        if (g.role !== 'src') { g.bx = g.x = g.ox = g.hx; g.by = g.y = g.oy = g.hy - g.lift; g.vx = g.vy = 0; }
-      }
     }
+  }
+}
+function placeSpots(n, topPx, aw, ah) {                   // selbst gebaute Level: die Gläser stehen, wo sie hingestellt wurden
+  const at = Game.spots;
+  while (at.length < n) at.push(Spots.free(at, 9, 6));
+  const xs = at.map(p => p[0]), ys = at.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const W = (x1 - x0) * Spots.DX, H = (y1 - y0) * Spots.DY;
+  view.s = Math.min(aw / Math.max(2 * REACH + 4, W + 78), ah / (HEAD + H + 190), 2);
+  view.w = aw / view.s; view.h = view.ch / view.s; view.top = topPx / view.s;
+  const top = view.top + Math.max(HEAD, (ah / view.s - H - 174) / 2);
+  glasses.forEach((g, i) => { g.hx = view.w / 2 + (at[i][0] - (x0 + x1) / 2) * Spots.DX; g.hy = top + (at[i][1] - y0) * Spots.DY; });
+}
+/* Anordnung in 1 bis 5 Reihen. Es wird immer Platz für das Extra-Glas
+   mitgerechnet, damit sich die Größe beim Hinzufügen nicht ändert. */
+function layout(snap) {
+  view.cw = Math.max(1, window.innerWidth); view.ch = Math.max(1, window.innerHeight);
+  view.dpr = clamp(window.devicePixelRatio || 1, 1, 3);
+  const pw = Math.round(view.cw * view.dpr), ph = Math.round(view.ch * view.dpr);
+  if (canvas.width !== pw || canvas.height !== ph) {
+    canvas.width = pw; canvas.height = ph;
+    confCanvas.width = Math.round(view.cw); confCanvas.height = Math.round(view.ch);
+    paintBackground(pw, ph);
+  }
+  const topPx = document.querySelector('header').offsetHeight, botPx = document.querySelector('footer').offsetHeight;
+  const n = glasses.length, plan = n + (Game.extra ? 0 : 1), aw = view.cw, ah = Math.max(80, view.ch - topPx - botPx);
+  if (Game.spots) placeSpots(n, topPx, aw, ah);
+  else placeRows(n, plan, topPx, aw, ah);
+  if (snap) for (const g of glasses) {
+    g.fresh = 3;
+    if (g.role !== 'src') { g.bx = g.x = g.ox = g.hx; g.by = g.y = g.oy = g.hy - g.lift; g.vx = g.vy = 0; }
   }
   if (snap) for (const p of pours) {                      // laufende Güsse an die neue Anordnung anpassen
     if (p.phase === 'end') continue;
@@ -1835,22 +1953,25 @@ function layout(snap) {
 
 function paintBackground(w, h) {
   bg.width = w; bg.height = h;
-  const c = bg.getContext('2d'), rnd = rng(4711), m = Math.max(w, h);
+  const rnd = rng(4711);
+  paintScene(bg.getContext('2d'), w, h, Look.of('back'), w / view.cw, rnd);
+  motes = [];
+  for (let i = 0; i < 16; i++) motes.push({ x: rnd(), y: rnd(), r: 1 + rnd() * 2, f: rnd() * 6.28, v: .4 + rnd() * .7 });
+}
+function paintScene(c, w, h, key, u, rnd) {               // u: Gerätepixel je Einheit, für kleine Bilder kleiner
+  const m = Math.max(w, h), sky = Look.sky[key];
   let g = c.createLinearGradient(0, 0, w * .25, h);
-  const key = Look.of('back'), sky = Look.sky[key];
   g.addColorStop(0, sky[0]); g.addColorStop(.45, sky[1]); g.addColorStop(1, sky[2]);
   c.fillStyle = g; c.fillRect(0, 0, w, h);
   g = c.createRadialGradient(w * .5, h * .42, 0, w * .5, h * .42, m * .5);
   g.addColorStop(0, 'rgba(' + sky[3] + ',.30)'); g.addColorStop(1, 'rgba(' + sky[3] + ',0)');
   c.fillStyle = g; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 70; i++) {
-    const x = rnd() * w, y = rnd() * h, r = (.5 + rnd() * 1.1) * w / view.cw;
+    const x = rnd() * w, y = rnd() * h, r = (.5 + rnd() * 1.1) * u;
     c.fillStyle = 'rgba(214,204,255,' + (.10 + rnd() * .28) + ')';
     c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
   }
-  Look.scenery(c, w, h, rnd, key);
-  motes = [];
-  for (let i = 0; i < 16; i++) motes.push({ x: rnd(), y: rnd(), r: 1 + rnd() * 2, f: rnd() * 6.28, v: .4 + rnd() * .7 });
+  Look.scenery(c, w, h, rnd, key, u);
 }
 
 const lvls = [];
@@ -1876,7 +1997,7 @@ function drawLiquid(g, nx, ny) {
     if (i === n - 1) crest(0); else { pt(-260, lvls[i], true); pt(260, lvls[i]); }
     const low = i ? lvls[i - 1] + 1.5 : 400;
     pt(260, low); pt(-260, low); ctx.closePath();
-    ctx.fillStyle = FILL[g.layers[i].c]; ctx.fill();
+    ctx.fillStyle = g.layers[i].fill || FILL[g.layers[i].c]; ctx.fill();
     const pat = marks.pattern && g.layers[i].c >= PLAIN ? patternOf(g.layers[i].c, ctx) : null;
     if (pat) {                                            // Muster liegt waagrecht wie die Flüssigkeit
       ctx.save(); ctx.rotate(Math.atan2(uy, ux)); ctx.scale(1 / TILE_K, 1 / TILE_K);
@@ -1905,7 +2026,7 @@ function drawLiquid(g, nx, ny) {
       }
     }
   }
-  ctx.beginPath(); crest(thick / 2); ctx.strokeStyle = LIGHT[g.layers[n - 1].c]; ctx.lineWidth = thick; ctx.stroke();
+  ctx.beginPath(); crest(thick / 2); ctx.strokeStyle = g.layers[n - 1].light || LIGHT[g.layers[n - 1].c]; ctx.lineWidth = thick; ctx.stroke();
 }
 
 function drawStream(p, a, B) {
@@ -1929,11 +2050,11 @@ function drawStream(p, a, B) {
       }
       ctx.beginPath(); L.forEach((s, i) => i ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]));
       for (let i = n - 1; i >= 0; i--) ctx.lineTo(Q[i][0], Q[i][1]);
-      ctx.closePath(); ctx.fillStyle = COLORS[p.c]; ctx.fill();
+      ctx.closePath(); ctx.fillStyle = ink(p.c); ctx.fill();
       const e = run[n - 1], f = run[0];                   // runde Enden
       ctx.beginPath(); ctx.arc(e.x, e.y, e.w / 2, 0, 7); ctx.arc(f.x, f.y, f.w / 2, 0, 7); ctx.fill();
       ctx.beginPath(); run.forEach((s, i) => i ? ctx.lineTo(s.x - s.w * .16, s.y) : ctx.moveTo(s.x - s.w * .16, s.y));
-      ctx.strokeStyle = LIGHT[p.c]; ctx.globalAlpha = .55; ctx.lineWidth = 1.1; ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = glow(p.c); ctx.globalAlpha = .55; ctx.lineWidth = 1.1; ctx.stroke(); ctx.globalAlpha = 1;
     }
     run = [];
   };
@@ -1955,24 +2076,24 @@ function drawStream(p, a, B) {
   }
   flush();
   if (pinch > .5) for (const m of mid) if (m) {
-    ctx.fillStyle = COLORS[p.c]; ctx.beginPath(); ctx.arc(m.x / m.n, m.y / m.n, Math.max(1.5, m.w * .36) * pinch, 0, 7); ctx.fill();
+    ctx.fillStyle = ink(p.c); ctx.beginPath(); ctx.arc(m.x / m.n, m.y / m.n, Math.max(1.5, m.w * .36) * pinch, 0, 7); ctx.fill();
   }
 }
 
 function drawGlass(g, a, idx) {
   const x = lerp(g.ox, g.x, a), y = lerp(g.oy, g.y, a), th = lerp(g.oth, g.th, a), be = th - lerp(g.ophe, g.phe, a);
-  const nx = Math.sin(be), ny = Math.cos(be), sel = Game.sel === idx, hint = Game.hint && (Game.hint.a === idx || Game.hint.b === idx);
+  const nx = Math.sin(be), ny = Math.cos(be), sel = Game.sel === idx || g.mark, S = use(g), hint = Game.hint && (Game.hint.a === idx || Game.hint.b === idx);
   ctx.save();
   ctx.globalAlpha = g.alpha;
   ctx.translate(x, y); ctx.rotate(th);
   if (sel || hint) {                                      // Hervorhebung
     ctx.strokeStyle = hint ? 'rgba(255,214,70,' + (.35 + .25 * Math.sin(clock * 6)) + ')' : 'rgba(190,170,255,.32)';
-    ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.stroke(OUTER);
+    ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.stroke(S.outer);
   }
-  ctx.fillStyle = GLASS_BACK; ctx.fill(OUTER);
+  ctx.fillStyle = GLASS_BACK; ctx.fill(S.outer);
   if (g.role === 'dst' && g.pour) drawStream(g.pour, a, g);
 
-  ctx.save(); ctx.clip(INNER);
+  ctx.save(); ctx.clip(S.inner);
   drawLiquid(g, nx, ny);
   Look.liquid(ctx, g, nx, ny);
   for (const b of g.bubbles) {
@@ -1981,7 +2102,7 @@ function drawGlass(g, a, idx) {
     ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = .5; ctx.stroke();
   }
   Special.whirl(g);
-  for (const d of g.drops) { ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fillStyle = COLORS[d.c]; ctx.fill(); }
+  for (const d of g.drops) { ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fillStyle = ink(d.c); ctx.fill(); }
   ctx.restore();
 
   if (g.cork) {
@@ -2020,7 +2141,7 @@ function render(a) {
   }
   Flows.draw(ctx);
   if (Screens.seen !== 'game') {
-    Look.draw(a);
+    Look.draw(a); Editor.draw(a); Mixer.draw(ctx, a);
     if (Screens.seen !== 'menu') return;
     Menu.draw(ctx, a);
     return;
@@ -2206,8 +2327,32 @@ const Wallet = {
     }
     if (Screens.seen === 'shop') this.shop();
   },
-  rows: null,
+  rows: null, skins: '',
+  async want(id) {                                        // Skin im Shop angetippt
+    const p = PARTS[id], have = this.data.coins, put = () => { Store.data.look[p.slot] = p.key; Store.flush(); Look.apply(); this.shop(); };
+    if (Look.owns(id)) { put(); Sound.pick(); toast('„' + p.name + '“ ist angelegt.'); return; }
+    if (have < p.price) { await Ask.open('„' + p.name + '“', 'Kostet ' + coinText(p.price) + '. Dir fehlen noch ' + coinText(p.price - have) + '.', 'Alles klar', null, id); return; }
+    if (!await Ask.open('„' + p.name + '“ kaufen?', SLOTS[p.slot].name + ' für ' + coinText(p.price) + '. Du hast ' + have.toLocaleString('de-DE') + '.', 'Kaufen', '', id)) return;
+    if (Look.owns(id) || !this.pay(p.price)) return;
+    Store.data.own.push(id); put(); Sound.cling(); toast('„' + p.name + '“ gehört dir und ist angelegt.');
+  },
+  shelf() {                                               // Regale mit Bildern, nur bei einer Änderung neu gebaut
+    const d = Store.data, key = [d.own.join(), JSON.stringify(d.look)].join('/'), box = $('shSkins');
+    if (key === this.skins) return;
+    this.skins = key; box.textContent = '';
+    for (const slot of Object.keys(SLOTS)) {
+      box.appendChild(make('h3', '', SLOTS[slot].name));
+      const row = make('div', 'shelf');
+      for (const [k, name, price] of SLOTS[slot].parts) {
+        const id = slot + '.' + k, on = d.look[slot] === k, b = make('button', 'part' + (on ? ' on' : ''));
+        b.appendChild(Pics.make(id, 88, 74)); b.appendChild(make('b', '', name)); b.appendChild(make('small', '', on ? 'Angelegt' : Look.owns(id) ? 'Gehört dir' : price + ' ●'));
+        b.onclick = () => this.want(id); row.appendChild(b);
+      }
+      box.appendChild(row);
+    }
+  },
   shop() {
+    this.shelf();
     if (!this.rows) {
       this.rows = {};
       for (const k of Object.keys(BONUS)) {
@@ -2216,7 +2361,7 @@ const Wallet = {
         buy.setAttribute('aria-label', BONUS[k].name + ' für ' + coinText(BONUS[k].price) + ' kaufen'); buy.textContent = BONUS[k].price + ' ●';
         buy.onclick = () => this.buy(k);
         for (const e of [b, t, n]) left.appendChild(e);
-        row.appendChild(left); row.appendChild(buy); $('shList').appendChild(row);
+        left.className = 'grow'; row.appendChild(Pics.make('bonus.' + k, 64, 64)); row.appendChild(left); row.appendChild(buy); $('shList').appendChild(row);
         this.rows[k] = { n, buy };
       }
     }
@@ -2226,11 +2371,12 @@ const Wallet = {
 
 /* =====================================================================
    SKINS  –  neun unabhängige Plätze, jede Kombination ist erlaubt.
-   Teile ändern nur die Zeichnung, nie Volumen, Geometrie oder Regeln.
+   Teile ändern nur das Bild. In jedes Glas passen vier Einheiten, egal
+   welche Form es hat, die Regeln bleiben gleich.
    ===================================================================== */
 const SLOTS = {
-  glass: { name: 'Glas', parts: [['klar', 'Klassisch', 0], ['milch', 'Milchglas', 300], ['holz', 'Holzfassung', 400], ['neon', 'Neon', 500], ['kristall', 'Kristall', 600]] },
-  rim: { name: 'Rand', parts: [['rund', 'Rund', 0], ['zacken', 'Gezackt', 250], ['kolben', 'Laborkolben', 300], ['gold', 'Gold', 350]] },
+  glass: { name: 'Glasform', parts: [['klar', 'Reagenzglas', 0], ['becher', 'Becher', 250], ['kelch', 'Kelch', 300], ['erlen', 'Kolben', 400], ['sanduhr', 'Sanduhr', 500], ['tropfen', 'Tropfen', 500], ['welle', 'Welle', 550], ['diamant', 'Diamant', 650]] },
+  rim: { name: 'Rand', parts: [['rund', 'Rund', 0], ['zacken', 'Gezackt', 250], ['kolben', 'Ausgestellt', 300], ['gold', 'Gold', 350]] },
   cap: { name: 'Verschluss', parts: [['korken', 'Korken', 0], ['kron', 'Kronkorken', 250], ['schleife', 'Schleife', 300], ['stein', 'Edelstein', 700]] },
   liquid: { name: 'Flüssigkeit', parts: [['glatt', 'Glatt', 0], ['glitzer', 'Glitzer', 500], ['perle', 'Perlmutt', 600], ['lava', 'Lava-Leuchten', 800]] },
   palette: { name: 'Farben', parts: [['standard', 'Standard', 0], ['pastell', 'Pastell', 400], ['kontrast', 'Kontrast', 400]] },
@@ -2242,10 +2388,11 @@ const SLOTS = {
 const PARTS = {};
 for (const slot of Object.keys(SLOTS)) for (const [key, name, price] of SLOTS[slot].parts) PARTS[slot + '.' + key] = { id: slot + '.' + key, slot, key, name, price };
 const isPart = id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(PARTS, id);
+const RETIRED = { 'glass.milch': 300, 'glass.holz': 400, 'glass.neon': 500, 'glass.kristall': 600 };       // frühere Glasmaterialien, der Kaufpreis kommt zurück
 const BASE_COLORS = COLORS.slice();
 
 const Look = {
-  trial: {}, slot: 'glass', glass: null, spin: 0, fx: [], tabs: [],
+  force: null, trial: {}, slot: 'glass', glass: null, spin: 0, fx: [], tabs: [],
 
   fresh() { return Object.fromEntries(Object.keys(SLOTS).map(s => [s, SLOTS[s].parts[0][0]])); },
   owns(id) { return isPart(id) && (PARTS[id].price === 0 || Store.data.own.includes(id)); },
@@ -2259,7 +2406,10 @@ const Look = {
   gift() { return Object.values(PARTS).filter(p => p.price > 0 && !this.owns(p.id)).sort((a, b) => a.price - b.price)[0] || null; },
 
   // Welches Teil gilt gerade? Bei „Bunt gemischt“ bekommt jedes Spielglas ein anderes eigenes Teil.
+  refund(list) { return Array.isArray(list) ? [...new Set(list)].reduce((n, id) => n + (typeof id === 'string' && Object.prototype.hasOwnProperty.call(RETIRED, id) ? RETIRED[id] : 0), 0) : 0; },
   of(slot, g) {
+    if (slot === 'glass' && g && g.shape) return g.shape;  // Glas aus dem Mischlabor
+    if (this.force) return this.force[slot];              // Bild eines einzelnen Teils
     if (Screens.seen === 'look' && (!g || g === this.glass)) return this.trial[slot] || Store.data.look[slot];
     if (Store.data.wild && g && g.no !== undefined && (slot === 'glass' || slot === 'rim' || slot === 'cap')) {
       const own = SLOTS[slot].parts.filter(p => this.owns(slot + '.' + p[0]));
@@ -2270,10 +2420,11 @@ const Look = {
 
   shade(key) {                                            // Farbpalette in die gemeinsamen Farbtabellen schreiben
     BASE_COLORS.forEach((hex, i) => {
-      COLORS[i] = key === 'pastell' ? this.hex(channels(hex).map(v => lerp(v, 255, .2))) : key === 'kontrast' ? this.vivid(hex) : hex;
+      COLORS[i] = this.tint(key, hex);
       LIGHT[i] = mix(COLORS[i], '#ffffff', .5); patternCache[i] = null;
     });
   },
+  tint(key, hex) { return key === 'pastell' ? this.hex(channels(hex).map(v => lerp(v, 255, .2))) : key === 'kontrast' ? this.vivid(hex) : hex; },
   hex(rgb) { return '#' + rgb.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join(''); },   // alle Farbtabellen erwarten #rrggbb
   vivid(hex) {                                            // kräftiger: weg vom Grau, Helles heller, Dunkles dunkler
     const p = channels(hex), mid = (p[0] + p[1] + p[2]) / 3, lum = luminance(hex) > .3 ? 1.06 : .9;
@@ -2289,26 +2440,7 @@ const Look = {
     if (!first) { Paint.buttons(); Lab.key = ''; Lab.sync(); }
   },
 
-  /* ---- Glas, Rand, Verschluss: im Koordinatensystem des Glases ---- */
-  walls: {
-    klar(c) { c.strokeStyle = 'rgba(226,232,255,.80)'; c.lineWidth = 1.7; c.stroke(OUTER); },
-    milch(c) { c.strokeStyle = 'rgba(238,242,255,.34)'; c.lineWidth = 6; c.stroke(OUTER); c.strokeStyle = 'rgba(250,251,255,.9)'; c.lineWidth = 2.2; c.stroke(OUTER); },
-    neon(c) { for (const [w, a] of [[10, .13], [6, .24], [3, .95]]) { c.strokeStyle = 'rgba(70,255,226,' + a + ')'; c.lineWidth = w; c.stroke(OUTER); } c.strokeStyle = '#fff'; c.lineWidth = 1; c.stroke(OUTER); },
-    kristall(c) {
-      c.strokeStyle = 'rgba(200,238,255,.95)'; c.lineWidth = 2.6; c.stroke(OUTER);
-      c.strokeStyle = 'rgba(255,255,255,.42)'; c.lineWidth = 1; c.beginPath();
-      for (let y = 34; y < 128; y += 31) { c.moveTo(-20, y); c.lineTo(0, y + 15); c.lineTo(20, y); c.moveTo(-20, y + 30); c.lineTo(0, y + 15); c.lineTo(20, y + 30); }
-      c.stroke();
-      c.fillStyle = 'rgba(255,255,255,' + (.5 + .45 * Math.sin(Prefs.calm ? 0 : clock * 3)) + ')'; Look.star(c, 17, 30, 5); Look.star(c, -18, 112, 4);
-    },
-    holz(c) {
-      c.strokeStyle = 'rgba(226,232,255,.7)'; c.lineWidth = 1.6; c.stroke(OUTER); c.lineCap = 'butt';
-      for (const [w, s] of [[7, '#4b2a10'], [4.6, '#a8692f'], [1.2, '#d99a58']]) { c.strokeStyle = s; c.lineWidth = w; c.beginPath(); c.arc(0, CY, 23.6, Math.PI - .15, .15, true); c.stroke(); }
-      c.fillStyle = '#a8692f'; c.strokeStyle = '#4b2a10'; c.lineWidth = 1.2;
-      for (const x of [-26.5, 21.5]) { c.beginPath(); c.rect(x, 16, 5, CY - 14); c.fill(); c.stroke(); }
-      c.lineCap = 'round';
-    }
-  },
+  /* ---- Rand, Verschluss: im Koordinatensystem des Glases. Die Formen stehen in physics.js ---- */
   rims: {
     rund(c) { pill(c, -26, -3.6, 52, 7.2); c.fillStyle = 'rgba(200,210,255,.26)'; c.fill(); c.strokeStyle = 'rgba(240,243,255,.94)'; c.lineWidth = 1.6; c.stroke(); Look.gleam(c, 'rgba(255,255,255,.75)'); },
     gold(c) { pill(c, -26.5, -4.4, 53, 8.8); c.fillStyle = '#f0a91c'; c.fill(); c.strokeStyle = '#fff0a8'; c.lineWidth = 1.7; c.stroke(); c.beginPath(); c.moveTo(-21, 2); c.lineTo(21, 2); c.strokeStyle = '#a86600'; c.lineWidth = 1.5; c.stroke(); Look.gleam(c, '#fffbe0'); },
@@ -2345,11 +2477,9 @@ const Look = {
   cap(c, g) { this.caps[this.of('cap', g)](c); },
   front(c, g) {
     c.lineCap = c.lineJoin = 'round';
-    this.walls[this.of('glass', g)](c);
-    pill(c, -14.5, 14, 4.6, 128); c.fillStyle = 'rgba(255,255,255,.34)'; c.fill();
-    pill(c, -8, 20, 1.6, 74); c.fillStyle = 'rgba(255,255,255,.20)'; c.fill();
-    pill(c, 14, 12, 2, 138); c.fillStyle = 'rgba(255,255,255,.20)'; c.fill();
-    c.beginPath(); c.arc(0, CY, 15.5, 2.1, 2.75); c.strokeStyle = 'rgba(255,255,255,.34)'; c.lineWidth = 2.4; c.stroke();
+    c.strokeStyle = 'rgba(226,232,255,.80)'; c.lineWidth = 1.7; c.stroke(G.outer);
+    for (const [path, wide, light] of G.shine) { c.strokeStyle = 'rgba(255,255,255,' + light + ')'; c.lineWidth = wide; c.stroke(path); }
+    if (G.key === 'klar') { c.beginPath(); c.arc(0, CY, 15.5, 2.1, 2.75); c.strokeStyle = 'rgba(255,255,255,.34)'; c.lineWidth = 2.4; c.stroke(); }
     this.rims[this.of('rim', g)](c);
   },
   liquid(c, g, nx, ny) {                                  // Schimmer über der Flüssigkeit, an ihrem Spiegel abgeschnitten
@@ -2391,8 +2521,8 @@ const Look = {
     for (const q of this.fx) { q.t += dt / q.life; if (q.kind === 'funken') q.vy += 420 * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
     this.fx = this.fx.filter(q => q.t < 1);
   },
-  drawFx(c) {
-    for (const q of this.fx) {
+  drawFx(c, list) {
+    for (const q of list || this.fx) {
       c.globalAlpha = 1 - q.t; c.fillStyle = q.kind === 'dampf' ? 'rgba(235,240,255,.34)' : q.c;
       if (q.kind === 'funken') this.star(c, q.x, q.y, 5 * (1 - q.t * .6));
       else if (q.kind === 'dampf') { c.beginPath(); c.arc(q.x, q.y, 5 + 15 * q.t, 0, 7); c.fill(); }
@@ -2411,8 +2541,8 @@ const Look = {
 
   /* ---- Hintergründe: einmal gemalt, w und h in Gerätepixeln ---- */
   sky: { nacht: ['#3a1a72', '#24134f', '#0b0f30', '112,72,205'], labor: ['#17464f', '#122f3f', '#0a1626', '60,190,190'], wasser: ['#1377a8', '#0b437c', '#04173f', '70,200,240'], all: ['#1a0b33', '#0b0720', '#030310', '190,60,170'] },
-  scenery(c, w, h, rnd, key) {
-    const u = w / view.cw, m = Math.min(w, h), dot = (x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, 7); };
+  scenery(c, w, h, rnd, key, u) {
+    const m = Math.min(w, h), dot = (x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, 7); };
     if (key === 'labor') for (const y of [.2, .47, .74]) { // Regale mit blassen Kolben
       c.fillStyle = 'rgba(150,230,230,.13)'; c.fillRect(0, h * y, w, 5 * u);
       for (let x = (24 + rnd() * 40) * u; x < w; x += (58 + rnd() * 60) * u) {
@@ -2442,8 +2572,8 @@ const Look = {
     const base = key === 'lava' ? [235, 70 + 55 * Math.sin(x * 9 + Flows.time * .7), 12] : key === 'aqua' ? [22, 130, 190] : [40, 22, 104];
     return rgb.map((v, i) => lerp(v, base[i], .62));
   },
-  inPool(c, key) {                                        // Bewohner des Beckens
-    const W = view.cw, H = view.ch, t = Flows.time, d = Pool.level;
+  inPool(c, key, W = view.cw, H = view.ch, d = Pool.level) {      // Bewohner des Beckens
+    const t = Flows.time;
     if (key === 'lava') for (let i = 0; i < 9; i++) { const f = (t * .3 + i * .37) % 1; c.fillStyle = 'rgba(255,225,120,.75)'; c.beginPath(); c.arc((i * .618 % 1) * W, H - d * f * .95, (3 + i % 3 * 2) * Math.sin(Math.PI * f), 0, 7); c.fill(); }
     if (key === 'sterne') for (let i = 0; i < 46; i++) { c.fillStyle = 'rgba(255,248,220,' + (.25 + .7 * Math.pow(.5 + .5 * Math.sin(t * 1.5 + i * 1.9), 2)) + ')'; this.star(c, (i * .618 % 1) * W, H - (i * .381 % 1) * d * .95, 2 + i % 4); }
     if (key === 'aqua') for (let i = 0; i < 5; i++) {
@@ -2478,7 +2608,7 @@ const Look = {
     for (const [key, name, price] of SLOTS[this.slot].parts) {
       const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('small'), worn = look[this.slot] === key;
       b.type = 'button'; n.textContent = name; t.textContent = worn ? 'Angelegt' : this.owns(this.slot + '.' + key) ? 'Gehört dir' : price + ' ●';
-      b.className = 'part' + ((this.trial[this.slot] || look[this.slot]) === key ? ' on' : ''); b.appendChild(n); b.appendChild(t);
+      b.className = 'part' + ((this.trial[this.slot] || look[this.slot]) === key ? ' on' : ''); b.appendChild(Pics.make(this.slot + '.' + key, 88, 74)); b.appendChild(n); b.appendChild(t);
       b.onclick = () => this.wear(this.slot, key); box.appendChild(b);
     }
     const { ids, sum } = this.open(), short = sum - Store.data.wallet.coins;
@@ -2533,6 +2663,86 @@ const Look = {
     ctx = main;
   },
   tap() { const g = this.glass; g.wig = .5; g.phiV += rand(4, 8) * (Math.random() < .5 ? -1 : 1); Sound.drop(); }
+};
+
+/* =====================================================================
+   BILDER  –  kleine Vorschau zu allem, was es im Shop gibt.
+   Gezeichnet wird mit denselben Funktionen wie im Spiel.
+   ===================================================================== */
+const Pics = {
+  BONUS: {                                                // zwei Farben der Scheibe und das Zeichen darauf
+    undo: ['#5b8cff', '#1c2fb0', 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3'],
+    hint: ['#ffb62e', '#b34a00', 'M9 18h6M10 21h4M8.500 15c0-2-2.500-3-2.500-6.500a6 6 0 0 1 12 0C18 12 15.500 13 15.500 15z'],
+    restart: ['#3ddc84', '#0a6b4a', 'M4 12a8 8 0 1 0 2.600-5.900M4 3v5h5']
+  },
+  make(id, w, h, jar) { const cv = make('canvas', 'pic'); cv.setAttribute('aria-hidden', 'true'); this.draw(cv, id, w, h, jar); return cv; },
+  draw(cv, id, w, h, jar) {                                    // id: 'bonus.undo' oder ein Teil wie 'glass.kelch'
+    const c = cv.getContext('2d'), d = view.dpr, [slot, key] = id.split('.');
+    cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    c.setTransform(d, 0, 0, d, 0, 0); c.lineCap = c.lineJoin = 'round';
+    if (slot === 'bonus') this.bonus(c, key, w, h); else this[slot](c, key || jar, w, h);
+  },
+  // Ein stehendes Glas mit einem anderen Teil an einem Platz; x, y: Mitte der Öffnung
+  tube(c, look, x, y, k, tubes, cork, layer) {
+    const main = ctx, shape = G, g = newGlass(tubes);
+    Look.force = Object.assign(Look.fresh(), look); ctx = c;
+    g.cork = cork ? 1 : 0; g.corkY = 0; g.phi = .09; if (layer) g.layers = [layer];
+    c.save(); c.translate(x, y); c.scale(k, k);
+    try { stepLiquid(g); g.phiV = 0; drawGlass(g, 1, -2); } finally { c.restore(); ctx = main; Look.force = null; pickShape(shape); }
+  },
+  glass(c, key, w, h) { const k = (h - 6) / 182; this.tube(c, { glass: key }, w / 2, 7 * k + 3, k, [0, 3, 2, 1]); },
+  jar(c, q, w, h) { const k = (h - 4) / 182, hex = Mixer.hex(q.parts); this.tube(c, { glass: q.shape }, w / 2, 7 * k + 2, k, [], false, { c: -1, v: Mixer.sum(q.parts) / q.ml * CAP, hex, fill: shaded(hex), light: glow(hex) }); },
+  rim(c, key, w, h) { const k = w / 66; this.tube(c, { rim: key }, w / 2, 17 * k, k, [0, 0, 0, 0]); },
+  cap(c, key, w, h) { const k = w / 66; this.tube(c, { cap: key }, w / 2, 26 * k, k, [6, 6, 6, 6], true); },
+  liquid(c, key, w, h) { const k = w / 62; this.tube(c, { liquid: key }, w / 2, -48 * k, k, key === 'lava' ? [3, 3, 6, 6] : [4, 4, 7, 7]); },
+  palette(c, key, w, h) {
+    const n = 4, m = 3, s = Math.min(w / (n + .4), h / (m + .4));
+    for (let i = 0; i < n * m; i++) { c.beginPath(); c.arc(w / 2 + (i % n - (n - 1) / 2) * s, h / 2 + (Math.floor(i / n) - (m - 1) / 2) * s, s * .42, 0, 7); c.fillStyle = Look.tint(key, BASE_COLORS[i]); c.fill(); }
+  },
+  pour(c, key, w, h) {
+    const k = w / 92;
+    c.fillStyle = COLORS[1]; pill(c, w / 2 - 4 * k, -12, 8 * k, h * .75); c.fill();
+    this.tube(c, {}, w / 2, h * .44, k, [1, 1, 1, 1]);
+    if (key === 'ohne') return;
+    c.save(); c.scale(k, k);
+    Look.drawFx(c, [[-25, -6], [20, -14], [-14, -23], [31, 0], [-34, 9], [10, -30]].map(([x, y], i) => ({ kind: key, x: w / 2 / k + x, y: h * .44 / k + y, t: .1 + i * .06, c: ['#fff3a0', LIGHT[1], '#ffffff'][i % 3], n: i % 2 ? '♪' : '♫' })));
+    c.restore();
+  },
+  win(c, key, w, h) {
+    const rnd = rng(9);
+    if (key === 'feuer') for (const [x, y, z, col] of [[.32, .4, .3, 2], [.72, .3, .2, 0], [.68, .74, .19, 1]]) for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, q = h * z * (i % 2 ? 1.25 : .75); c.fillStyle = i % 4 ? COLORS[col] : '#fff'; Look.star(c, w * x + Math.cos(a) * q, h * y + Math.sin(a) * q, 5); }
+    else for (let i = 0; i < 24; i++) {
+      c.fillStyle = COLORS[i % 9];
+      if (key === 'regen') { pill(c, (i * .618 % 1) * (w - 6), rnd() * h * .9 - 6, 4 + rnd() * 2, 22); c.fill(); }
+      else { c.save(); c.translate(rnd() * w, rnd() * h); c.rotate(rnd() * 6); c.fillRect(-4, -2.2, 8, 4.4); c.restore(); }
+    }
+  },
+  back(c, key, w, h) { c.save(); this.frame(c, w, h); paintScene(c, w, h, key, .42, rng(4711)); c.restore(); },
+  pool(c, key, w, h) {
+    c.save(); this.frame(c, w, h); c.fillStyle = '#24134f'; c.fillRect(0, 0, w, h);
+    const g = c.createLinearGradient(0, 0, w, 0), d = h * .66;
+    for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, 'rgb(' + Look.tide(channels(COLORS[[0, 5, 2, 3, 1, 7, 4][i]]), i / 6, key).map(Math.round).join() + ')');
+    c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w; x += 4) c.lineTo(x, h - d - 4 * Math.sin(x / w * 9)); c.lineTo(w, h); c.closePath(); c.fillStyle = g; c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.6; c.beginPath(); for (let x = 0; x <= w; x += 4) { const y = h - d - 4 * Math.sin(x / w * 9); if (x) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke();
+    Look.inPool(c, key, w, h, d * .9); c.restore();
+  },
+  frame(c, w, h) { c.beginPath(); c.moveTo(9, 0); c.arcTo(w, 0, w, h, 9); c.arcTo(w, h, 0, h, 9); c.arcTo(0, h, 0, 0, 9); c.arcTo(0, 0, w, 0, 9); c.closePath(); c.clip(); },
+  bonus(c, key, w, h) {
+    const r = Math.min(w, h) / 2 - 3, x = w / 2, y = h / 2;
+    if (key === 'extra') {
+      const k = (h - 4) / 182; this.tube(c, {}, x - 9, 7 * k + 2, k, [0, 0]);
+      c.fillStyle = '#35c46b'; c.beginPath(); c.arc(x + 15, y + 8, 12, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3.4; c.beginPath(); c.moveTo(x + 9, y + 8); c.lineTo(x + 21, y + 8); c.moveTo(x + 15, y + 2); c.lineTo(x + 15, y + 14); c.stroke();
+      return;
+    }
+    const [light, dark, path] = this.BONUS[key], g = c.createRadialGradient(x - r * .4, y - r * .5, r * .1, x, y, r * 1.1), p = new Path2D(path);
+    g.addColorStop(0, light); g.addColorStop(1, dark);
+    c.fillStyle = 'rgba(8,2,30,.45)'; c.beginPath(); c.arc(x, y + 2, r, 0, 7); c.fill();
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2; c.stroke();
+    c.save(); c.translate(x, y); c.scale(r / 15.5, r / 15.5); c.translate(-12, -12);
+    c.strokeStyle = 'rgba(20,6,50,.45)'; c.lineWidth = 5.4; c.stroke(p);
+    if (key === 'hint') { c.fillStyle = '#fff6b8'; c.fill(p); }
+    c.strokeStyle = '#fff'; c.lineWidth = 2.6; c.stroke(p); c.restore();
+  }
 };
 
 /* =====================================================================
@@ -2663,9 +2873,9 @@ const Special = {
     const tint = this.tint(k), c = ctx, used = k === 'Z' && g.spun, fade = g.lock ? 1 : (g.openT || 0) / .7;
     if (k[0] === 'L' && !(fade > 0)) return;              // offen: ein ganz normales Glas
     c.save(); c.lineCap = c.lineJoin = 'round';
-    const wall = () => { c.beginPath(); c.moveTo(-23.5, 8); c.lineTo(-23.5, CY); c.arc(0, CY, 23.5, Math.PI, 0, true); c.lineTo(23.5, 8); };
+    const wall = () => c.stroke(G.band);
     c.globalAlpha = g.alpha * (used ? .3 : k[0] === 'L' ? fade : 1);
-    wall(); c.strokeStyle = 'rgba(12,4,40,.55)'; c.lineWidth = 5.4; c.stroke(); wall(); c.strokeStyle = tint; c.lineWidth = 3.4; c.stroke();
+    c.strokeStyle = 'rgba(12,4,40,.55)'; c.lineWidth = 5.4; wall(); c.strokeStyle = tint; c.lineWidth = 3.4; wall();
     if (k[0] === 'F') {
       pill(c, -27, 7, 54, 9); c.fillStyle = tint; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.stroke();
       if (volume(g) < .5) { c.save(); c.translate(0, 82); c.scale(2.3, 2.3); c.globalAlpha = g.alpha * .4; c.fillStyle = tint; c.fill(SYMBOLS[Position.DIGITS.indexOf(k[1])], 'evenodd'); c.restore(); }
@@ -2746,7 +2956,253 @@ const Lab = {
 };
 
 /* =====================================================================
-   EIGENE LEVEL  –  Sammlung, Generator, Editor, Teilen
+   FREIES MISCHLABOR  –  ein Glas, darüber Rohre mit den Grundfarben.
+   Farbe wählen, laufen lassen, Glas kippen, Glas austauschen. Es gibt
+   keine Schichten: alles im Glas vermischt sich zu einer Farbe.
+   Je Glas zählt nur, wie viele Milliliter jeder Grundfarbe darin sind.
+   ===================================================================== */
+const BASES = [['Rot', '#ee1c2e'], ['Gelb', '#ffdf1f'], ['Blau', '#2350f5'], ['Weiß', '#fffaff'], ['Schwarz', '#120a1c']];
+const BASE_PAINT = BASES.map(b => toPaint(channels(b[1]).map(v => v / 255)));
+const SHADES = [...BASES, ['Orange', '#ff8412'], ['Grün', '#2fb02c'], ['Violett', '#7f2ee6'], ['Magenta', '#d91bb8'], ['Türkis', '#0fa89a'], ['Limette', '#b0dc28'], ['Rosa', '#ff9fae'], ['Hellgelb', '#fff09a'], ['Hellblau', '#93a8ff'],
+  ['Pfirsich', '#ffc48f'], ['Mint', '#9be0a0'], ['Flieder', '#c79cf2'], ['Dunkelrot', '#76121f'], ['Dunkelblau', '#152a7c'], ['Oliv', '#7d7018'], ['Dunkelgrün', '#175517'], ['Braun', '#7e451a'], ['Pflaume', '#46186f'], ['Hellgrau', '#c4bfca'], ['Grau', '#85808c'], ['Dunkelgrau', '#45404c'], ['Beige', '#dccaa6'], ['Altrosa', '#bf7b83']];
+const labOf = hex => {                                    // Abstände darin entsprechen etwa dem Auge (OKLab)
+  const [r, g, b] = channels(hex).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4), l = Math.cbrt(.4122 * r + .5363 * g + .0515 * b), m = Math.cbrt(.2119 * r + .6807 * g + .1074 * b), s = Math.cbrt(.0883 * r + .2817 * g + .63 * b);
+  return [.2105 * l + .7936 * m - .0041 * s, 1.978 * l - 2.4286 * m + .4506 * s, .0259 * l + .7828 * m - .8087 * s];
+};
+const SHADE_LAB = SHADES.map(q => labOf(q[1]));
+
+const Mixer = {
+  MIN: 100, MAX: 1000, SHELF: 5, RATE: 150,               // Milliliter je Glas, abgestellte Gläser, Milliliter je Sekunde
+  data: null, g: null, s: 1, home: [0, 0], base: 0, open: false, tail: 0, want: 0, ang: 0, empty: false, jet: null, out: null, spill: [], falls: [], past: [], wheel: 0, draft: null, dirty: '',
+
+  none() { return BASES.map(() => 0); },
+  glassOf(q) {                                            // ein gültiges Glas oder null
+    if (!q || typeof q !== 'object' || !Object.prototype.hasOwnProperty.call(SHAPES, q.shape) || !Number.isFinite(q.ml)) return null;
+    const ml = clamp(Math.round(q.ml), this.MIN, this.MAX), parts = BASES.map((_, k) => Array.isArray(q.parts) && Number.isFinite(q.parts[k]) && q.parts[k] > .001 ? q.parts[k] : 0);
+    return { ml, shape: q.shape, parts: this.sum(parts) <= ml * SHAPES[q.shape].brim / CAP + .01 ? parts : this.none() };
+  },
+  clean(d) {                                              // glass null: noch kein Glas ausgesucht
+    const q = d && typeof d === 'object' ? d : {};
+    return { glass: this.glassOf(q.glass), shelf: (Array.isArray(q.shelf) ? q.shelf : []).map(x => this.glassOf(x)).filter(Boolean).slice(0, this.SHELF) };
+  },
+  sum(q) { return q.reduce((n, v) => n + v, 0); },
+  hex(q) {                                                // Mischfarbe wie beim Malen, mit demselben Ausgleich wie blend()
+    const all = this.sum(q);
+    if (all < 1e-9) return '#ffffff';
+    const p = [0, 0, 0]; let want = 0;
+    q.forEach((v, k) => { BASE_PAINT[k].forEach((x, i) => { p[i] += x * v / all; }); want += Math.max(...BASE_PAINT[k]) * v / all; });
+    const low = Math.min(...p), top = Math.max(...p), f = top - low < 1e-6 ? 1 : Math.max(1, (want - low) / (top - low));
+    const hex = Look.hex(fromPaint(p.map(v => Math.min(1, low + (v - low) * f)))), light = labOf(hex)[0], aim = q.reduce((n, v, k) => n + SHADE_LAB[k][0] * v / all, 0);
+    if (light <= aim) return hex;                         // nicht heller als die Zutaten: Blau mit wenig Gelb bleibt dunkel
+    const k = (aim / light) ** 3, up = v => v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055, down = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+    return Look.hex(channels(hex).map(v => up(down(v / 255) * k) * 255));
+  },
+  name(q) {
+    const only = q.findIndex(v => v > this.sum(q) * .995);
+    if (only >= 0) return BASES[only][0];
+    const a = labOf(this.hex(q)), far = b => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    return SHADES[SHADE_LAB.reduce((best, b, i) => far(b) < far(SHADE_LAB[best]) ? i : best, 0)][0];
+  },
+  share(q) { const all = this.sum(q); return q.map((v, k) => [v / all, BASES[k][0]]).filter(x => x[0] > .004).sort((a, b) => b[0] - a[0]).map(x => Math.round(x[0] * 100) + ' % ' + x[1]).join(', '); },
+  get glass() { return this.data.glass; },
+  get units() { return this.sum(this.glass.parts) / this.glass.ml * CAP; },
+
+  /* ---- Glas aussuchen und tauschen ---- */
+  show() {
+    this.data = Store.data.lab; this.past = []; this.stop();
+    if (this.glass) this.place(); else this.g = null;
+    this.layout(); this.ui();
+    if (!this.glass) this.ask();
+  },
+  save() { Store.flush(); this.ui(); },
+  keep() { if (!this.glass) return; this.past.push(JSON.stringify(this.data)); if (this.past.length > 60) this.past.shift(); },
+  stop() { this.open = false; this.empty = false; this.want = this.ang = 0; this.jet = this.out = null; this.spill = []; this.falls = []; },
+  place(drop) {                                           // Glas aus dem Speicher auf den Tisch stellen
+    const g = this.g = newGlass([]);
+    g.shape = this.glass.shape; g.hx = g.bx = g.x = g.ox = this.home[0]; g.hy = this.home[1]; g.by = g.y = g.oy = g.hy - (drop ? 240 : 0);
+    this.paint();
+  },
+  paint() {                                               // eine einzige Schicht in der Mischfarbe
+    const q = this.glass.parts, v = this.units;
+    if (v < 1e-5) { this.g.layers = []; return; }
+    const hex = this.hex(q), l = this.g.layers[0];
+    if (l && l.hex === hex) { l.v = v; return; }
+    this.g.layers = [{ c: -1, v, hex, fill: shaded(hex), light: glow(hex) }];
+  },
+  ask() {
+    const q = this.glass; this.draft = { ml: q ? q.ml : 500, shape: q ? q.shape : 'klar' };
+    this.menu(); $('gzNo').hidden = !q; $('vGlass').classList.add('on'); $('gzYes').focus({ preventScroll: true });
+  },
+  menu() {
+    const d = this.draft, box = $('gzShapes');
+    $('gzSize').value = String(d.ml); $('gzMl').textContent = d.ml + ' ml'; box.textContent = '';
+    for (const [key, name] of SLOTS.glass.parts) {
+      const b = make('button', 'part' + (key === d.shape ? ' on' : '')); b.appendChild(Pics.make('glass.' + key, 52, 64)); b.appendChild(make('small', '', name));
+      b.setAttribute('aria-pressed', String(key === d.shape)); b.onclick = () => { d.shape = key; Sound.pick(); this.menu(); }; box.appendChild(b);
+    }
+  },
+  take() {                                                // neues, leeres Glas; das alte kommt gefüllt ins Regal
+    this.keep(); this.stop(); this.shelve();
+    this.data.glass = { ml: this.draft.ml, shape: this.draft.shape, parts: this.none() };
+    $('vGlass').classList.remove('on'); this.layout(); this.place(true); Sound.pick(); this.save();
+  },
+  shelve() { const q = this.glass; if (!q || this.sum(q.parts) < .5) return; if (this.data.shelf.length >= this.SHELF) this.data.shelf.pop(); this.data.shelf.unshift(q); },
+  fetch(i) {                                              // Glas aus dem Regal holen
+    const q = this.data.shelf[i]; if (!q) return;
+    this.keep(); this.stop(); this.data.shelf.splice(i, 1); this.shelve(); this.data.glass = q;
+    this.layout(); this.place(true); Sound.pick(); this.save();
+  },
+  undo() {
+    if (!this.past.length) return;
+    this.data = Store.data.lab = this.clean(JSON.parse(this.past.pop())); this.stop();
+    if (this.glass) { this.layout(); this.place(); }
+    Sound.drop(); this.save();
+  },
+
+  /* ---- Bedienung ---- */
+  choose(k) { if (this.open) this.flow(false); this.base = k; Sound.pick(); this.ui(); },
+  flow(on) {                                              // Hahn auf oder zu; kurz antippen gibt einen Spritzer
+    if (on === this.open || !this.glass) return;
+    if (on) { this.keep(); this.empty = false; this.tilt(0); this.tail = .12; } else this.save();
+    this.open = on; this.ui();
+  },
+  tilt(v) {                                               // -1 bis 1: so weit soll das Glas geneigt sein
+    if (!this.glass) return;
+    v = clamp(v, -1, 1);
+    if (v && !this.want) { this.keep(); if (this.open) this.open = false; }
+    if (!v && this.want) this.save();
+    if (v) this.empty = false;
+    this.want = v;
+  },
+  pour() { if (!this.glass || this.sum(this.glass.parts) < .01) { if (this.g) this.g.wig = .5; Sound.bad(); return; } this.tilt(1); this.empty = true; },   // alles ausgießen
+  grab: 0, held: false,
+  down(px) { this.held = true; this.grab = px; },
+  drag(px) { if (this.held) { const v = (px - this.grab) / Math.max(90, 110 * this.s); this.tilt(Math.abs(v) < .06 ? 0 : v); } },
+  up() { if (this.held) { this.held = false; if (!this.empty) this.tilt(0); } },
+
+  /* ---- Ablauf ---- */
+  layout() {
+    const r = $('mxStage').getBoundingClientRect(), ml = this.glass ? this.glass.ml : 500;
+    const full = Math.min(r.height / 226, r.width / 250, 3), s = this.s = Math.max(.2, full * (.52 + .48 * Math.pow((ml - this.MIN) / (this.MAX - this.MIN), .7)));
+    this.home = [(r.left + r.width / 2) / s, (r.bottom - 14) / s - DEPTH];
+    const g = this.g; if (g) { g.hx = g.bx = g.x = g.ox = this.home[0]; g.hy = g.by = g.y = g.oy = this.home[1]; g.vx = g.vy = 0; g.fresh = 3; }
+    this.jet = this.out = null; this.spill = []; this.falls = [];
+  },
+  get mouth() { return $('mxStage').getBoundingClientRect().top + 34; },      // Unterkante des Rohrs auf dem Bildschirm
+  lose(units) {                                           // Gemisch verlässt das Glas, das Verhältnis bleibt gleich
+    const q = this.glass.parts, all = this.units, k = units >= all - 1e-6 ? 0 : 1 - units / all;
+    q.forEach((v, i) => { q[i] = v * k; });
+    Pool.add(units * UNIT * this.s * this.s * .5);
+  },
+  step() {
+    const g = this.g, s = this.s;
+    if (this.open || this.jet) this.wheel += (this.open ? 5 : 0) * DT;
+    for (const q of this.falls) { q.y1 = Pool.y(q.x) + 5; if (q.landed && !q.gone) Pool.hit(q, DT); q.step(DT); }
+    this.falls = this.falls.filter(q => !q.gone);
+    if (!g || !this.glass) return;
+    g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe;
+    const tilt = use(g).tilt, goal = this.want * tilt, still = !this.want && Math.abs(this.ang) < 1e-3;
+    if (still) { this.ang = 0; stepIdle(g); } else {      // um einen Punkt über der Mitte drehen, damit der Ausguss im Bild bleibt
+      const d = clamp(goal - this.ang, -2.3 * DT, 2.3 * DT); this.ang += d;
+      g.th = this.ang; g.x = g.hx + 95 * Math.sin(g.th); g.y = g.hy + 95 - 95 * Math.cos(g.th); g.bx = g.hx; g.by = g.hy; g.vx = g.vy = 0;
+    }
+    stepLiquid(g); use(g);
+    this.leak(g, s); this.feed(g, s); this.paint();
+    if (this.empty && this.units < 1e-5) { this.empty = false; this.tilt(0); }
+    const say = this.words(); if (say !== this.dirty && Math.random() < .12) { this.dirty = say; $('mxInfo').textContent = say; }
+  },
+  leak(g, s) {                                            // über die geneigte Kante hinaus
+    const dir = Math.sign(this.ang) || 1, over = dir * R * g.nx - g.c, all = this.units;
+    if (!(Math.abs(this.ang) > .15 && over > 0 && all > 1e-5)) { if (this.out) { this.out.on = false; this.out = null; } return; }
+    const q = Math.min(QMAX * .7, WEIR * Math.pow(over, 1.5) + Q_MIN), dv = Math.min(all, q * DT / UNIT), hex = this.hex(this.glass.parts);
+    const x = (g.x + dir * (R + 3) * Math.cos(this.ang)) * s, y = (g.y + dir * R * Math.sin(this.ang)) * s;
+    if (!this.out) { this.out = new Stream(x, y, Pool.y(x) + 5, 8 * s, hex); this.falls.push(this.out); }
+    this.out.x = x; this.out.y0 = y; this.out.c = hex; this.out.w = (4 + 9 * Math.sqrt(q / QMAX)) * s;
+    this.lose(dv);
+    if ((this.gl = (this.gl || 0) + dv) > .2) { this.gl = 0; Sound.glug(.3); }
+  },
+  feed(g, s) {                                            // Strahl aus dem Rohr
+    this.tail = Math.max(0, this.tail - DT);
+    const on = (this.open || this.tail > 0) && !this.ang;
+    if (on && (!this.jet || !this.jet.on || this.jet.base !== this.base)) {
+      if (this.jet) this.jet = null;
+      this.jet = new Stream(g.hx * s, this.mouth, 0, 9 * clamp(s, .8, 1.6), BASES[this.base][1]); this.jet.base = this.base; this.jet.vh = 420;
+    }
+    const j = this.jet;
+    if (!j) { this.over(false); return; }
+    if (!on) j.on = false;
+    j.y1 = this.ang ? Pool.y(j.x) + 5 : Math.max(j.y0 + 2, (g.y + levelFor(0, 1, this.units * UNIT) + 3) * s); j.step(DT);
+    if (j.gone) { this.jet = null; this.over(false); return; }
+    if (!j.landed || this.ang) { this.over(false); return; }
+    const dv = this.RATE * DT / this.glass.ml * CAP;
+    this.glass.parts[j.base] += this.RATE * DT;
+    const much = this.units - BRIM * .995;
+    this.over(much > 0); if (much > 0) this.lose(much);
+    g.phiV += rand(-.2, .2);
+    if (Math.random() < .2) kick(g, rand(-5, 5), -rand(4, 16));
+    if (Prefs.effects && Math.random() < .07 && g.bubbles.length < 14) g.bubbles.push({ x: rand(-5, 5), y: levelFor(0, 1, this.units * UNIT) + 6, v: rand(60, 170), up: rand(38, 75), r: rand(.8, 2.4), t: 0, f: rand(0, 6) });
+    if ((this.gl = (this.gl || 0) + dv) > .1) { this.gl = 0; Sound.glug(this.units / CAP); }
+  },
+  over(on) {                                              // randvoll: läuft links und rechts außen herunter
+    if (!on) { for (const q of this.spill) q.on = false; this.spill = []; return; }
+    const hex = this.hex(this.glass.parts), s = this.s, g = this.g;
+    if (!this.spill.length) { this.spill = [-1, 1].map(d => new Stream((g.hx + d * (G.wide + 5.5)) * s, (g.hy - 1) * s, 0, 6 * s, hex)); this.falls.push(...this.spill); }
+    for (const q of this.spill) q.c = hex;
+  },
+
+  /* ---- Bild ---- */
+  pipe(c) {                                               // von jeder Farbtaste ein Rohr zum gemeinsamen Auslauf
+    const end = this.mouth, x = this.g ? this.g.hx * this.s : view.cw / 2, stage = $('mxStage').getBoundingClientRect().top;
+    const run = k => { const r = $('mxBase' + k).getBoundingClientRect(), a = (r.left + r.right) / 2; c.beginPath(); c.moveTo(a, r.bottom - 2); c.lineTo(a, stage - 2); c.lineTo(x, stage - 2); c.lineTo(x, end - 6); };
+    c.save(); c.lineCap = 'butt'; c.lineJoin = 'round';
+    const order = BASES.map((_, k) => k).filter(k => k !== this.base).concat(this.base);
+    for (const k of order) { run(k); c.strokeStyle = '#565d80'; c.lineWidth = 15; c.stroke(); }
+    for (const k of order) { run(k); c.strokeStyle = '#262a48'; c.lineWidth = 10; c.stroke(); }
+    run(this.base); c.strokeStyle = BASES[this.base][1]; c.lineWidth = 8; c.stroke();
+    if (this.open) { run(this.base); c.strokeStyle = this.base === 3 ? 'rgba(120,120,170,.5)' : 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.setLineDash([12, 20]); c.lineDashOffset = -clock * 170; c.stroke(); c.setLineDash([]); }
+    pill(c, x - 14, end - 10, 28, 12); c.fillStyle = '#aab2d6'; c.fill(); c.strokeStyle = '#e8ecff'; c.lineWidth = 1.5; c.stroke();
+    c.translate(x, stage + 10); c.rotate(this.wheel);     // Hahn, dreht sich beim Laufen
+    c.strokeStyle = '#7a1022'; c.lineWidth = 6; c.beginPath(); c.arc(0, 0, 11, 0, 7); c.stroke(); c.strokeStyle = '#ff5468'; c.lineWidth = 3.6; c.beginPath(); c.arc(0, 0, 11, 0, 7); c.moveTo(-10, 0); c.lineTo(10, 0); c.moveTo(0, -10); c.lineTo(0, 10); c.stroke();
+    c.restore();
+  },
+  draw(c, a) {
+    if (Screens.seen !== 'mixer') return;
+    const d = view.dpr, k = d * this.s, g = this.g;
+    c.setTransform(d, 0, 0, d, 0, 0);
+    if (this.jet) this.jet.draw(c, clock);
+    this.pipe(c);
+    if (!g) return;
+    c.setTransform(k, 0, 0, k, 0, 0); drawGlass(g, a, -2);
+    if (!this.ang) {                                      // Messstriche neben dem Glas
+      const x = g.hx + 33, y = g.y; use(g); c.strokeStyle = 'rgba(243,239,255,.75)'; c.fillStyle = '#f3efff'; c.lineWidth = 1.2; c.font = '600 ' + Math.max(8, 12 / this.s) + 'px "Segoe UI", system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.beginPath();
+      for (let i = 1; i <= 4; i++) { const h = y + levelFor(0, 1, i * UNIT); c.moveTo(x, h); c.lineTo(x + 6, h); c.fillText(String(Math.round(this.glass.ml * i / 4)), x + 9, h); }
+      c.stroke();
+    }
+    c.setTransform(d, 0, 0, d, 0, 0); for (const q of this.falls) q.draw(c, clock);
+  },
+  words() {
+    const q = this.glass;
+    if (!q) return 'Such dir zuerst ein Glas aus.';
+    const all = this.sum(q.parts);
+    return all < .5 ? 'Wähle oben eine Farbe und halte den Knopf gedrückt.' : Math.round(all) + ' ml ' + this.name(q.parts) + ': ' + this.share(q.parts);
+  },
+  ui() {
+    $('mxInfo').textContent = this.dirty = this.words();
+    BASES.forEach((b, k) => $('mxBase' + k).setAttribute('aria-pressed', String(this.base === k)));
+    $('mxRun').setAttribute('aria-pressed', String(this.open)); $('mxRun').textContent = BASES[this.base][0] + (this.open ? ' läuft …' : ' laufen lassen');
+    $('mxUndo').disabled = !this.past.length;
+    const box = $('mxShelf'), key = JSON.stringify(this.data.shelf); box.hidden = !this.data.shelf.length;
+    if (key === this.shelfKey) return;
+    this.shelfKey = key; box.textContent = '';
+    this.data.shelf.forEach((q, i) => {
+      const b = make('button'), name = Math.round(this.sum(q.parts)) + ' ml ' + this.name(q.parts); b.appendChild(Pics.make('jar', 40, 48, q)); b.setAttribute('aria-label', name + ' wieder holen'); b.title = name;
+      b.onclick = () => this.fetch(i); box.appendChild(b);
+    });
+  }
+};
+
+/* =====================================================================
+   EIGENE LEVEL  –  Sammlung, Generator, Teilen. Die Sandbox steht in editor.js
    Ein Level gilt erst als fertig, wenn der Solver eine Lösung gefunden hat.
    Gespeichert und geteilt wird immer die Stellung als Text.
    ===================================================================== */
@@ -2760,23 +3216,24 @@ const Mine = {
     const out = [], ids = new Set();
     for (const q of Array.isArray(list) ? list : []) {
       if (!q || typeof q !== 'object' || !Number.isInteger(q.id) || q.id < 1 || ids.has(q.id) || out.length >= this.MAX) continue;
-      try { if (Position.read(q.text, true).mix) continue; } catch (e) { continue; }
+      let T; try { T = Position.read(q.text, true); if (T.mix) continue; } catch (e) { continue; }
       const n = v => Number.isInteger(v) && v > 0 ? v : 0;
-      ids.add(q.id); out.push({ id: q.id, name: cleanName(q.name, 'Level ' + q.id), text: q.text, par: n(q.par), best: n(q.best) });
+      ids.add(q.id); out.push({ id: q.id, name: cleanName(q.name, 'Level ' + q.id), text: q.text, par: n(q.par), best: n(q.best) }); if (Spots.read(q.at, T.length)) out[out.length - 1].at = q.at;
     }
     return out;
   },
   get list() { return Store.data.mine; },
   find(id) { return this.list.find(q => q.id === id) || null; },
-  add(text, par, name) {
+  add(text, par, name, at) {
     if (this.list.length >= this.MAX) { toast('Es passen höchstens ' + this.MAX + ' eigene Level. Lösche zuerst eines.'); return null; }
     const id = this.list.reduce((n, q) => Math.max(n, q.id), 0) + 1, q = { id, name: cleanName(name, 'Level ' + id), text, par, best: 0 };
+    if (at) q.at = at;
     this.list.unshift(q); Store.flush();
     return q;
   },
   // Spielt eine Stellung. id verbindet sie mit einem Eintrag, damit die beste Zugzahl gemerkt wird.
-  play(text, par, name, id) {
-    Game.open({ level: 1, free: 'own', tubes: Position.read(text), par, name, own: id || 0 });
+  play(text, par, name, id, at) {
+    Game.open({ level: 1, free: 'own', tubes: Position.read(text), par, name, own: id || 0, at });
     Screens.go('game');
   },
   solved(id, text, moves) { const q = this.find(id); if (q && q.text === text && (!q.best || moves < q.best)) { q.best = moves; Store.flush(); } },
@@ -2792,9 +3249,9 @@ const Mine = {
       info.appendChild(make('b', '', q.name));
       info.appendChild(make('small', '', Craft.size(tubes) + ' · ' + (q.par ? 'lösbar in ' + movesText(q.par) + (q.best ? ', dein Rekord: ' + q.best : '') : 'Entwurf')));
       const add = (text, label, fn) => { const b = make('button', '', text); b.setAttribute('aria-label', q.name + ' ' + label); b.onclick = fn; acts.appendChild(b); };
-      if (q.par) add('Spielen', 'spielen', () => this.play(q.text, q.par, q.name, q.id));
+      if (q.par) add('Spielen', 'spielen', () => this.play(q.text, q.par, q.name, q.id, q.at));
       add('Bearbeiten', 'bearbeiten', () => Editor.open(q));
-      if (q.par) add('Teilen', 'teilen', () => Share.show(q.text, q.name));
+      if (q.par) add('Teilen', 'teilen', () => Share.show(q.text, q.name, q.at));
       add('Löschen', 'löschen', () => this.remove(q));
       row.appendChild(info); row.appendChild(acts); box.appendChild(row);
     }
@@ -2858,154 +3315,17 @@ const Craft = {
   dice() { this.result = null; this.note = ''; this.set({ seed: 1 + Math.floor(Math.random() * 999999) }); }
 };
 
-/* ------------------------------------------------------------------- Editor
-   Jede Änderung wird sofort gespeichert. Der Entwurf darf unfertig sein. */
-const Editor = {
-  LIMIT: 100000,
-  id: 0, name: '', tubes: [], tool: 0, color: 0, past: [], state: 'open', par: 0, checking: false, timer: 0,
-
-  blank() { const T = [[], [], [], []]; T.kinds = T.map(() => ''); T.used = 0; return T; },
-  open(q) {
-    this.id = q ? q.id : 0; this.name = q ? q.name : ''; this.tubes = q ? Position.read(q.text, true) : this.blank();
-    if (!this.tubes.kinds) { this.tubes.kinds = this.tubes.map(() => ''); this.tubes.used = 0; }
-    this.past = []; this.tool = 0; this.judge();
-    Screens.go('edit');
-  },
-  get text() { return Position.write(this.tubes); },
-  missing() {                                             // [Farbe, fehlende Einheiten] für jede angefangene Farbe
-    const n = new Array(Position.COLORS).fill(0);
-    for (const c of this.tubes.flat()) n[c]++;
-    return n.map((v, c) => [c, (CAP - v % CAP) % CAP]).filter(q => q[1]);
-  },
-  // Führt eine Änderung aus und merkt sich den Stand davor
-  change(fn) {
-    const before = this.text;
-    fn(this.tubes);
-    if (this.text === before) return false;
-    this.past.push(before); if (this.past.length > 200) this.past.shift();
-    this.keep(); return true;
-  },
-  keep() {
-    this.par = 0;
-    const q = this.id && Mine.find(this.id);
-    if (q) { q.text = this.text; q.par = 0; q.best = 0; Store.flush(); }
-    else { const made = Mine.add(this.text, 0, this.name); this.id = made ? made.id : 0; if (made && !this.name) this.name = made.name; }
-    this.judge(); this.show();
-  },
-  undo() {
-    if (!this.past.length) return;
-    this.tubes = Position.read(this.past.pop(), true);
-    if (!this.tubes.kinds) { this.tubes.kinds = this.tubes.map(() => ''); this.tubes.used = 0; }
-    Sound.drop(); this.keep();
-  },
-  rename(s) { this.name = cleanName(s, this.name || 'Mein Level'); const q = this.id && Mine.find(this.id); if (q) { q.name = this.name; Store.flush(); } },
-  tap(i) {
-    const T = this.tubes, t = T[i], c = this.color, digit = Position.DIGITS[c], kind = T.kinds[i];
-    let say = '';
-    const ok = this.change(() => {
-      if (this.tool === 0) {
-        if (t.length >= CAP) say = 'Das Glas ist voll.';
-        else if (kind[0] === 'F' && kind[1] !== digit) say = 'Dieses Filterglas nimmt nur ' + COLOR_NAMES[Position.DIGITS.indexOf(kind[1])] + ' an.';
-        else t.push(c);
-      } else if (this.tool === 'X') { if (t.length) t.pop(); else T.kinds[i] = ''; }
-      else if (this.tool === 'L') T.kinds[i] = kind[0] !== 'L' ? 'L1' : +kind[1] < Math.min(9, T.length - 1) ? 'L' + (+kind[1] + 1) : '';
-      else if (this.tool === 'F') { if (kind === 'F' + digit) T.kinds[i] = ''; else if (t.some(x => x !== c)) say = 'Im Filterglas darf nur ' + COLOR_NAMES[c] + ' sein.'; else T.kinds[i] = 'F' + digit; }
-      else T.kinds[i] = kind === this.tool ? '' : this.tool;
-    });
-    if (say) toast(say);
-    if (ok) Sound.drop(); else Sound.bad();
-  },
-  addGlass() { if (this.tubes.length >= 29) { toast('Mehr als 29 Gläser passen nicht.'); return; } this.change(T => { T.push([]); T.kinds.push(''); }); },
-  dropGlass() {                                           // das letzte leere Glas, sonst nichts
-    const T = this.tubes; let i = T.length - 1;
-    while (i >= 0 && T[i].length) i--;
-    if (i < 0 || T.length <= 2) { toast(i < 0 ? 'Leere zuerst ein Glas.' : 'Zwei Gläser braucht jedes Level.'); return; }
-    this.change(() => { T.splice(i, 1); T.kinds.splice(i, 1); });
-  },
-  clear() { this.change(T => { T.forEach((t, i) => { t.length = 0; T.kinds[i] = ''; }); }); },
-  fill() {                                                // fehlende Einheiten zufällig auf freie Plätze verteilen
-    this.change(T => {
-      const units = this.missing().flatMap(([c, n]) => new Array(n).fill(c));
-      while (units.length) {
-        const c = units.splice(Math.floor(Math.random() * units.length), 1)[0];
-        const spots = T.map((t, i) => i).filter(i => T[i].length < CAP && (T.kinds[i][0] !== 'F' || T.kinds[i][1] === Position.DIGITS[c]));
-        const begun = spots.filter(i => T[i].length), list = begun.length ? begun : spots;
-        if (!list.length) { toast('Es ist zu wenig Platz. Füge ein Glas hinzu.'); break; }
-        T[list[Math.floor(Math.random() * list.length)]].push(c);
-      }
-    });
-  },
-
-  // open: noch nicht vollständig, wait: wird geprüft, yes/no/unknown: Ergebnis
-  judge() {
-    const T = this.tubes;
-    clearTimeout(this.timer);
-    this.state = !T.some(t => t.length) ? 'empty' : this.missing().length ? 'open' : Logic.won(T) ? 'won' : 'wait';
-    if (this.state === 'wait') this.timer = setTimeout(() => this.check(), 250);
-  },
-  async check() {                                         // immer nur eine Suche; hat sich der Entwurf geändert, folgt die nächste
-    if (this.checking || this.state !== 'wait') return;
-    this.checking = true;
-    const text = this.text, r = await Solver.solve(Position.read(text), this.LIMIT);
-    this.checking = false;
-    if (text !== this.text) { this.check(); return; }
-    if (this.state !== 'wait') return;
-    this.state = r.ok ? 'yes' : r.over ? 'unknown' : 'no'; this.par = r.ok ? r.path.length : 0;
-    const q = this.id && Mine.find(this.id);
-    if (q && r.ok) { q.par = this.par; Store.flush(); }
-    if (Screens.seen === 'edit') this.show();
-  },
-  status() {
-    if (this.state === 'empty') return 'Wähle unten eine Farbe und tippe in ein Glas.';
-    if (this.state === 'open') { const m = this.missing(); return m.slice(0, 3).map(([c, n]) => COLOR_NAMES[c] + ': noch ' + n + (n === 1 ? ' Einheit' : ' Einheiten')).join(', ') + (m.length > 3 ? ' und ' + (m.length - 3) + ' weitere Farben' : ''); }
-    return { won: 'Das ist schon gelöst. Mische die Farben.', wait: 'Lösbarkeit wird geprüft …', yes: 'Lösbar in ' + movesText(this.par) + '.', no: 'Unlösbar. Ändere die Reihenfolge oder füge ein leeres Glas hinzu.', unknown: 'Nicht entschieden: Die Suche fand in der erlaubten Zeit keine Lösung.' }[this.state];
-  },
-  play() { if (['yes', 'unknown', 'wait'].includes(this.state)) Mine.play(this.text, this.par, this.name, this.id); },
-
-  show() {
-    const T = this.tubes, marks = new Set(T.flat()).size > PLAIN || Store.data.settings.labels !== 'auto' && Store.data.settings.labels !== 'off';
-    $('eName').value = this.name;
-    $('eState').textContent = this.status(); $('eState').dataset.state = this.state;
-    $('bEUndo').disabled = !this.past.length; $('bEFill').disabled = this.state !== 'open';
-    $('bEPlay').disabled = !['yes', 'unknown', 'wait'].includes(this.state); $('bEShare').disabled = this.state !== 'yes';
-    const box = $('eGlasses'); box.textContent = '';
-    T.forEach((t, i) => {
-      const b = make('button', 'eg'), kind = T.kinds[i], what = kind ? SPECIALS[kind[0]].name + ', ' : '';
-      for (let y = 0; y < CAP; y++) {
-        const s = make('span', '', marks && t[y] !== undefined ? LETTERS[t[y]] : '');
-        if (t[y] !== undefined) { s.style.background = COLORS[t[y]]; s.style.color = inkOn(COLORS[t[y]]); }
-        b.appendChild(s);
-      }
-      if (kind) { const c = make('canvas', 'ek'); Special.put(c, kind, +kind[1] || 0, false); b.appendChild(c); }
-      b.setAttribute('aria-label', 'Glas ' + (i + 1) + ': ' + what + (t.length ? 'von unten ' + t.map(c => COLOR_NAMES[c]).join(', ') : 'leer'));
-      b.onclick = () => this.tap(i); box.appendChild(b);
-    });
-    const count = new Array(Position.COLORS).fill(0); for (const c of T.flat()) count[c]++;
-    const pal = $('eColors'); pal.textContent = '';
-    count.forEach((n, c) => {
-      const b = make('button', 'ec' + (c === this.color ? ' on' : ''), LETTERS[c]);
-      b.style.background = COLORS[c]; b.style.color = inkOn(COLORS[c]);
-      if (n) b.appendChild(make('em', n % CAP ? 'part' : '', n + '/' + Math.ceil(n / CAP) * CAP));
-      b.setAttribute('aria-label', COLOR_NAMES[c] + (n ? ', ' + n + ' Einheiten' : '')); b.setAttribute('aria-pressed', String(c === this.color));
-      b.onclick = () => { this.color = c; if (this.tool !== 'F') this.tool = 0; Sound.pick(); this.show(); };
-      pal.appendChild(b);
-    });
-    for (const k of ['X', 'L', 'F', 'V', 'Z']) $('eTool' + k).setAttribute('aria-pressed', String(this.tool === k));
-  },
-  pick(k) { this.tool = this.tool === k ? 0 : k; Sound.pick(); if (this.tool && SPECIALS[k]) toast(SPECIALS[k].name + (k === 'F' ? ': Farbe wählen, dann Glas antippen.' : k === 'L' ? ': mehrmals antippen ändert die Zahl.' : ': Glas antippen.')); this.show(); }
-};
-
 /* ------------------------------------------------------------------- Teilen
    Der Link enthält das ganze Level hinter dem Rautezeichen. Dieser Teil einer Adresse geht nie an einen Server. */
 const Share = {
   LIMIT: 200000,
-  code(text, name) { return 'level=' + text + '&name=' + encodeURIComponent(name); },
-  link(text, name) {                                      // als Datei geöffnet gibt es nur den Code: die Adresse würde den Ordner auf dem Gerät verraten
+  code(text, name, at) { return 'level=' + text + '&name=' + encodeURIComponent(name) + (at ? '&at=' + at : ''); },
+  link(text, name, at) {                                      // als Datei geöffnet gibt es nur den Code: die Adresse würde den Ordner auf dem Gerät verraten
     const l = window.location;
-    return l && /^https?:$/.test(l.protocol) ? l.origin + l.pathname + '#' + this.code(text, name) : this.code(text, name);
+    return l && /^https?:$/.test(l.protocol) ? l.origin + l.pathname + '#' + this.code(text, name, at) : this.code(text, name, at);
   },
-  show(text, name) {
-    const link = this.link(text, name), t = $('cText'), web = link.startsWith('http');
+  show(text, name, at) {
+    const link = this.link(text, name, at), t = $('cText'), web = link.startsWith('http');
     $('cTitle').textContent = 'Level teilen';
     $('cInfo').textContent = web ? 'Wer diesen Link öffnet, kann „' + name + '“ spielen. Das ganze Level steckt im Link.' : 'Andere fügen diesen Code unter „Bauen“ bei „Link oder Code einfügen“ ein.';
     t.value = link; t.readOnly = true; $('bCodeOk').textContent = 'Kopieren'; $('bCodeOk').onclick = () => Settings.copy(t);
@@ -3032,7 +3352,7 @@ const Share = {
     const tubes = Position.read(text);
     if (tubes.mix || tubes.used) throw new Error('Diese Art Level lässt sich nicht teilen.');
     if (!tubes.some(t => t.length) || Logic.won(tubes)) throw new Error('In diesem Level gibt es nichts zu lösen.');
-    return { text: Position.write(tubes), tubes, name: cleanName(name, 'Geteiltes Level') };
+    return { text: Position.write(tubes), tubes, name: cleanName(name, 'Geteiltes Level'), at: (at => Spots.read(at, tubes.length) ? at : '')((/&at=([0-9a-i]+)/.exec(s) || [])[1]) };
   },
   run: 0,
   async open(input) {
@@ -3046,8 +3366,8 @@ const Share = {
     if (!r.ok) { toast(r.over ? 'Für dieses Level wurde keine Lösung gefunden, darum wird es nicht geöffnet.' : 'Dieses Level ist unlösbar.'); return false; }
     $('vCode').classList.remove('on');
     if (!await Ask.open('„' + q.name + '“ spielen?', Craft.size(q.tubes) + ', lösbar in ' + movesText(r.path.length) + '. Dein eigener Fortschritt bleibt erhalten.', 'Spielen')) return true;
-    const old = Mine.list.find(x => x.text === q.text) || Mine.add(q.text, r.path.length, q.name);
-    Mine.play(q.text, r.path.length, q.name, old && old.id);
+    const old = Mine.list.find(x => x.text === q.text && (x.at || '') === q.at) || Mine.add(q.text, r.path.length, q.name, q.at);
+    Mine.play(q.text, r.path.length, q.name, old && old.id, q.at);
     return true;
   },
   arrive() {                                              // Seite über einen geteilten Link geöffnet
@@ -3055,6 +3375,342 @@ const Share = {
     if (!/^#(level|duell)=/.test(h) || Duel.on) return;
     Screens.record('replaceState', l.pathname + l.search);  // beim Neuladen nicht noch einmal fragen
     this.open(h);
+  }
+};
+
+/* =====================================================================
+   SANDBOX  –  Gläser frei auf ein Raster stellen, füllen, verschieben.
+   Jede Änderung wird sofort gespeichert und vom Solver geprüft. Ein
+   Entwurf darf unfertig sein, „Korrigieren“ macht ihn lösbar.
+   ===================================================================== */
+const Spots = {                                           // Plätze [x, y] auf dem Raster, als Text je zwei Zeichen
+  W: 18, H: 12, DX: 32, DY: 70,
+  fits(list, x, y, skip) { return x >= 0 && y >= 0 && x <= this.W && y <= this.H && list.every((p, i) => i === skip || Math.abs(p[0] - x) >= 2 || Math.abs(p[1] - y) >= 3); },
+  free(list, x, y, skip) {                                // nächster freier Platz
+    let best = null, near = Infinity;
+    for (let b = 0; b <= this.H; b++) for (let a = 0; a <= this.W; a++) { const d = ((a - x) * this.DX) ** 2 + ((b - y) * this.DY) ** 2; if (d < near && this.fits(list, a, b, skip)) { near = d; best = [a, b]; } }
+    return best;
+  },
+  tidy(n) {                                               // ordentliche Reihen in der Mitte
+    const rows = n <= 6 ? 1 : n <= 12 ? 2 : n <= 21 ? 3 : 4, y0 = Math.floor((this.H - (rows - 1) * 3) / 2), out = [];
+    for (let r = 0; r < rows; r++) { const c = Math.floor(n / rows) + (r < n % rows ? 1 : 0); for (let k = 0; k < c; k++) out.push([this.W / 2 - (c - 1) + 2 * k, y0 + 3 * r]); }
+    return out;
+  },
+  write(list) { return list.map(p => p[0].toString(36) + p[1].toString(36)).join(''); },
+  read(text, n) {                                         // null, wenn der Text nicht zu n Gläsern passt
+    if (typeof text !== 'string' || text.length !== 2 * n || !/^[0-9a-i]*$/.test(text)) return null;
+    const out = [];
+    for (let i = 0; i < n; i++) { const x = parseInt(text[2 * i], 36), y = parseInt(text[2 * i + 1], 36); if (!this.fits(out, x, y)) return null; out.push([x, y]); }
+    return out;
+  }
+};
+
+const Editor = {
+  LIMIT: 100000, MAX: 29,
+  id: 0, name: '', tubes: [], spots: [], view: [], tool: 0, color: 0, past: [], future: [], state: 'open', par: 0, checking: false, timer: 0,
+  sel: -1, cam: { x: 0, y: 0, z: 1 }, box: { w: 0, h: 0 }, hands: new Map(), grab: null, note: '', fixing: 0, run: 0,
+
+  blank() { const T = [[], [], [], []]; T.kinds = T.map(() => ''); T.used = 0; return T; },
+  take(text, at) {                                        // Stellung und Plätze übernehmen
+    const T = Position.read(text, true);
+    if (!T.kinds) { T.kinds = T.map(() => ''); T.used = 0; }
+    this.tubes = T; this.spots = Spots.read(at, T.length) || Spots.tidy(T.length);
+  },
+  open(q) {
+    this.id = q ? q.id : 0; this.name = q ? q.name : '';
+    if (q) this.take(q.text, q.at); else { this.tubes = this.blank(); this.spots = Spots.tidy(4); }
+    this.past = []; this.future = []; this.tool = 0; this.sel = -1; this.note = ''; this.view = []; this.box.w = 0; this.fixing = 0; this.run++;
+    this.judge(); Screens.go('edit');
+  },
+  get text() { return Position.write(this.tubes); },
+  get at() { const t = Spots.write(this.spots); return t === Spots.write(Spots.tidy(this.tubes.length)) ? '' : t; },       // ordentliche Reihen passt das Spiel selbst an den Bildschirm an
+  get colors() { return new Set(this.tubes.flat()).size; },
+  count(T) { const n = new Array(Position.COLORS).fill(0); for (const c of T.flat()) n[c]++; return n; },
+  missing(T) { return this.count(T || this.tubes).map((v, c) => [c, (CAP - v % CAP) % CAP]).filter(q => q[1]); },       // [Farbe, fehlende Einheiten]
+
+  // Führt eine Änderung aus und merkt sich den Stand davor
+  change(fn) {
+    const was = [this.text, Spots.write(this.spots)];
+    fn(this.tubes, this.spots);
+    if (this.text === was[0] && Spots.write(this.spots) === was[1]) return false;
+    this.past.push(was); if (this.past.length > 200) this.past.shift();
+    this.future = []; this.note = ''; this.keep(this.text === was[0]); return true;
+  },
+  keep(moved) {                                           // moved: nur verschoben, das Ergebnis der Prüfung gilt weiter
+    const q = this.id && Mine.find(this.id), at = this.at;
+    if (!moved) this.par = 0;
+    if (q) { q.text = this.text; if (at) q.at = at; else delete q.at; if (!moved) { q.par = 0; q.best = 0; } Store.flush(); }
+    else { const made = Mine.add(this.text, moved ? this.par : 0, this.name, at); this.id = made ? made.id : 0; if (made && !this.name) this.name = made.name; }
+    if (this.sel >= this.tubes.length) this.sel = -1;
+    if (!moved) this.judge();
+    this.show();
+  },
+  swap(from, to) {
+    if (!from.length) return;
+    to.push([this.text, Spots.write(this.spots)]);
+    const [text, at] = from.pop(), moved = text === this.text;
+    this.take(text, at); this.note = ''; Sound.drop(); this.keep(moved);
+  },
+  undo() { this.swap(this.past, this.future); },
+  redo() { this.swap(this.future, this.past); },
+  rename(s) { this.name = cleanName(s, this.name || 'Mein Level'); const q = this.id && Mine.find(this.id); if (q) { q.name = this.name; Store.flush(); } },
+
+  /* ---- Werkzeuge: 0 Farbe, G Glas, L F V Z Spezialglas, S Auswählen, X Löschen ---- */
+  tap(i) {
+    const T = this.tubes, t = T[i], c = this.color, digit = Position.DIGITS[c], kind = T.kinds[i];
+    let say = '';
+    if (this.tool === 'S') { this.sel = this.sel === i ? -1 : i; Sound.pick(); this.show(); return; }
+    if (this.tool === 'G') { toast('Tippe auf eine freie Stelle, dort entsteht ein Glas.'); return; }
+    if (this.tool === 'X' && !t.length && !kind) { this.removeGlass(i); return; }
+    const ok = this.change(() => {
+      if (this.tool === 0) {
+        if (t.length >= CAP) say = 'Das Glas ist voll.';
+        else if (kind[0] === 'F' && kind[1] !== digit) say = 'Dieses Filterglas nimmt nur ' + COLOR_NAMES[Position.DIGITS.indexOf(kind[1])] + ' an.';
+        else t.push(c);
+      } else if (this.tool === 'X') { if (t.length) t.pop(); else T.kinds[i] = ''; }
+      else if (this.tool === 'L') T.kinds[i] = kind[0] !== 'L' ? 'L1' : +kind[1] < Math.min(9, T.length - 1) ? 'L' + (+kind[1] + 1) : '';
+      else if (this.tool === 'F') { if (kind === 'F' + digit) T.kinds[i] = ''; else if (t.some(x => x !== c)) say = 'Im Filterglas darf nur ' + COLOR_NAMES[c] + ' sein.'; else T.kinds[i] = 'F' + digit; }
+      else T.kinds[i] = kind === this.tool ? '' : this.tool;
+    });
+    if (say) toast(say);
+    if (ok) Sound.drop(); else Sound.bad();
+  },
+  put(x, y) {                                             // freie Stelle angetippt: neues Glas, gleich mit dem gewählten Inhalt
+    if (this.tool === 'S' || this.tool === 'X') { if (this.sel >= 0) { this.sel = -1; this.show(); } return; }
+    if (!Spots.fits(this.spots, x, y)) { Sound.bad(); toast('Hier ist kein Platz für ein Glas.'); return; }
+    const kind = this.tool === 'G' || this.tool === 0 ? '' : this.tool === 'L' ? 'L1' : this.tool === 'F' ? 'F' + Position.DIGITS[this.color] : this.tool;
+    if (this.addGlass([x, y], this.tool === 0 ? [this.color] : [], kind)) Sound.drop();
+  },
+  addGlass(at, tube, kind) {
+    if (this.tubes.length >= this.MAX) { toast('Mehr als ' + this.MAX + ' Gläser passen nicht.'); return false; }
+    return this.change((T, P) => { P.push(at || Spots.free(P, 9, 6)); T.push(tube || []); T.kinds.push(kind || ''); });
+  },
+  removeGlass(i) {
+    if (this.tubes.length <= 2) { toast('Zwei Gläser braucht jedes Level.'); return; }
+    this.view.splice(i, 1); this.sel = -1;
+    this.change((T, P) => { T.splice(i, 1); T.kinds.splice(i, 1); P.splice(i, 1); }); Sound.drop();
+  },
+  copyGlass() { const i = this.sel; if (i >= 0 && this.addGlass(Spots.free(this.spots, this.spots[i][0] + 2, this.spots[i][1]), this.tubes[i].slice(), this.tubes.kinds[i])) { this.sel = this.tubes.length - 1; Sound.drop(); this.show(); } },
+  flip() { if (this.sel >= 0) { this.change(T => { T[this.sel].reverse(); }); Sound.pick(); } },
+  drain() { if (this.sel >= 0) { this.change(T => { T[this.sel].length = 0; }); Sound.drop(); } },
+  order() { this.change((T, P) => { Spots.tidy(T.length).forEach((p, i) => { P[i] = p; }); }); this.fit(); },
+  clear() { this.sel = -1; this.change(T => { T.forEach((t, i) => { t.length = 0; T.kinds[i] = ''; }); }); },
+  move(i, x, y) { if (Spots.fits(this.spots, x, y, i)) return this.change((T, P) => { P[i] = [x, y]; }); return false; },
+  pick(k) {
+    this.tool = k; if (k !== 'S') this.sel = -1; Sound.pick();
+    if (SPECIALS[k]) toast(SPECIALS[k].name + (k === 'F' ? ': Farbe wählen, dann ein Glas oder eine freie Stelle antippen.' : k === 'L' ? ': Glas mehrmals antippen ändert die Zahl.' : ': Glas oder freie Stelle antippen.'));
+    this.show();
+  },
+
+  /* ---- Prüfen. open: unvollständig, wait: wird geprüft, yes/no/unknown: Ergebnis ---- */
+  judge() {
+    const T = this.tubes;
+    clearTimeout(this.timer);
+    this.state = !T.some(t => t.length) ? 'empty' : this.missing().length ? 'open' : Logic.won(T) ? 'won' : 'wait';
+    if (this.state === 'wait') this.timer = setTimeout(() => this.check(), 250);
+  },
+  async check() {                                         // immer nur eine Suche; hat sich der Entwurf geändert, folgt die nächste
+    if (this.checking || this.state !== 'wait') return;
+    this.checking = true;
+    const text = this.text, r = await Solver.solve(Position.read(text), this.LIMIT);
+    this.checking = false;
+    if (text !== this.text) { this.check(); return; }
+    if (this.state !== 'wait') return;
+    this.verdict(r);
+  },
+  verdict(r) {
+    clearTimeout(this.timer);
+    this.state = r.ok ? 'yes' : r.over ? 'unknown' : 'no'; this.par = r.ok ? r.path.length : 0;
+    const q = this.id && Mine.find(this.id);
+    if (q && r.ok) { q.par = this.par; Store.flush(); }
+    if (Screens.seen === 'edit') this.show();
+  },
+  status() {
+    if (this.fixing) return 'Korrektur läuft: Versuch ' + this.fixing + ' …';
+    if (this.state === 'empty') return 'Wähle eine Farbe und tippe auf ein Glas.';
+    if (this.state === 'open') { const m = this.missing(); return 'Unvollständig. ' + m.slice(0, 2).map(([c, n]) => COLOR_NAMES[c] + ': noch ' + n).join(', ') + (m.length > 2 ? ' und ' + (m.length - 2) + ' weitere' : ''); }
+    return { won: 'Schon gelöst. Mische die Farben.', wait: 'Lösbarkeit wird geprüft …', yes: 'Lösbar in ' + movesText(this.par) + '.', no: 'Unlösbar.', unknown: 'Nicht entschieden: keine Lösung gefunden.' }[this.state] + (this.note ? ' ' + this.note : '');
+  },
+  play() { if (['yes', 'unknown', 'wait'].includes(this.state)) Mine.play(this.text, this.par, this.name, this.id, this.at); },
+
+  /* ---- Korrigieren: so wenig wie möglich ändern, bis der Solver eine Lösung beweist ---- */
+  complete(W, notes) {                                    // jede Farbe auf ganze Gläser bringen
+    const T = W.T, plus = {}, minus = {};
+    for (const [c, need] of this.missing(T)) {
+      const have = CAP - need, n = this.count(T)[c];
+      const spots = () => T.map((t, i) => i).filter(i => T[i].length < CAP && (T.kinds[i][0] !== 'F' || T.kinds[i][1] === Position.DIGITS[c]));
+      const room = spots().reduce((sum, i) => sum + CAP - T[i].length, 0) + CAP * (this.MAX - T.length);
+      if (have === 1 && n > CAP || room < need) {
+        for (let k = 0; k < have; k++) { const i = T.reduce((best, t, j) => t.includes(c) && (best < 0 || t[t.length - 1] === c) ? j : best, -1); T[i].splice(T[i].lastIndexOf(c), 1); }
+        minus[c] = have; continue;
+      }
+      for (let k = 0; k < need; k++) {
+        const all = spots(), begun = all.filter(i => T[i].length && !(T[i].length === CAP - 1 && T[i].every(x => x === c))), list = begun.length ? begun : all;
+        if (!list.length) { this.glassTo(W); list.push(T.length - 1); W.more++; }
+        T[list[Math.floor(Math.random() * list.length)]].push(c);
+      }
+      plus[c] = need;
+    }
+    const list = q => Object.keys(q).map(c => q[c] + ' × ' + COLOR_NAMES[c]).join(', ');
+    if (Object.keys(plus).length) notes.push(list(plus) + ' ergänzt'); if (Object.keys(minus).length) notes.push(list(minus) + ' entfernt');
+  },
+  glassTo(W) { W.P.push(Spots.free(W.P, 9, 6)); W.T.push([]); W.T.kinds.push(''); },
+  copy(W) { const T = W.T.map(t => t.slice()); T.kinds = W.T.kinds.slice(); T.used = 0; return { T, P: W.P.map(p => p.slice()), more: W.more }; },
+  mixUp(W, n) {                                           // n Paare verschiedener Farben tauschen, Filter bleiben sauber
+    const T = W.T, cells = T.flatMap((t, i) => T.kinds[i][0] === 'F' ? [] : t.map((c, k) => [i, k]));
+    for (let k = 0, tries = 0; k < n && tries < 200 && cells.length > 1; tries++) {
+      const [a, b] = [0, 0].map(() => cells[Math.floor(Math.random() * cells.length)]), x = T[a[0]][a[1]], y = T[b[0]][b[1]];
+      if (x === y) continue;
+      T[a[0]][a[1]] = y; T[b[0]][b[1]] = x; k++;
+    }
+  },
+  async repair() {
+    if (this.fixing) { this.fixing = 0; this.run++; this.show(); return false; }
+    if (this.state === 'empty' || this.state === 'yes') return false;
+    const run = ++this.run, text = this.text, t0 = performance.now(), base = { T: Position.read(text, true), P: this.spots.map(p => p.slice()), more: 0 }, notes = [];
+    if (!base.T.kinds) base.T.kinds = base.T.map(() => ''); base.T.used = 0;
+    this.fixing = 1; this.show();
+    this.complete(base, notes);
+    const T = base.T, room = T.reduce((n, t) => n + CAP - t.length, 0), special = T.kinds.map((k, i) => i).filter(i => T.kinds[i]), units = T.flat().length, steps = [];
+    const plan = (n, limit, say, fn) => { for (let k = 0; k < n; k++) steps.push({ limit, say, fn }); };
+    const glass = n => W => { for (let k = 0; k < n && W.T.length < this.MAX; k++) { this.glassTo(W); W.more++; } }, plain = W => { W.T.kinds.fill(''); };
+    const some = new Set(T.flat()).size > 1;
+    plan(1, 40000, '', () => {});
+    if (some && room) { plan(24, 5000, '2 Einheiten getauscht', W => this.mixUp(W, 1)); }
+    if (T.length < this.MAX) plan(1, 40000, '', glass(1));
+    for (const i of special) plan(1, 20000, SPECIALS[T.kinds[i][0]].name + ' entfernt', W => { W.T.kinds[i] = ''; });
+    if (some && room) plan(16, 8000, '4 Einheiten getauscht', W => this.mixUp(W, 2));
+    if (T.length + 1 < this.MAX) plan(1, 40000, '', glass(2));
+    if (special.length) plan(1, 40000, 'Spezialgläser entfernt', W => { plain(W); glass(2)(W); });
+    if (some) plan(30, 20000, 'neu gemischt', W => { glass(2)(W); this.mixUp(W, units); });
+    if (some) plan(20, 20000, 'neu gemischt' + (special.length ? ', Spezialgläser entfernt' : ''), W => { plain(W); glass(3)(W); this.mixUp(W, units); });
+    let hit = null, k = 0;
+    for (const q of steps) {
+      if (performance.now() - t0 > 20000) break;
+      this.fixing = ++k; $('eState').textContent = this.status();
+      const W = this.copy(base); q.fn(W);
+      const own = Position.write(W.T), T2 = Position.read(own);
+      if (Logic.won(T2)) { await pause(0); if (run !== this.run) return false; continue; }
+      const r = await Solver.solve(T2, q.limit);
+      if (run !== this.run) return false;                 // abgebrochen oder anderes Level geöffnet
+      if (r.ok) { hit = { W, r, say: q.say }; break; }
+    }
+    this.fixing = 0;
+    if (text !== this.text) { this.show(); toast('Das Level wurde inzwischen geändert. Tippe noch einmal auf „Korrigieren“.'); return false; }
+    if (!hit) { this.show(); toast(some ? 'Keine lösbare Fassung gefunden. Mit weniger Farben klappt es eher.' : 'Mit nur einer Farbe gibt es nichts zu lösen. Nimm eine zweite dazu.'); return false; }
+    if (hit.W.more) notes.push(hit.W.more + (hit.W.more === 1 ? ' Glas' : ' Gläser') + ' hinzugefügt');
+    if (hit.say) notes.push(hit.say);
+    const old = this.tubes.map(t => t.join());
+    this.change((T, P) => { T.length = 0; hit.W.T.forEach(t => T.push(t)); T.kinds = hit.W.T.kinds; P.length = 0; hit.W.P.forEach(p => P.push(p)); });
+    this.note = notes.length ? 'Korrigiert: ' + notes.join(', ') + '.' : '';
+    this.verdict(hit.r); Sound.cling();
+    this.view.forEach((g, i) => { if (old[i] !== this.tubes[i].join()) g.wig = .5; });
+    return true;
+  },
+
+  /* ---- Bauplatz: Kamera, Finger, Bild ---- */
+  size() {                                                // Fläche an den Bildschirm anpassen
+    const cv = $('eBoard'), w = cv.clientWidth || 300, h = cv.clientHeight || 300, d = view.dpr;
+    if (this.box.w === w && this.box.h === h && this.box.d === d) return;
+    this.box = { w, h, d }; cv.width = Math.round(w * d); cv.height = Math.round(h * d); this.fit();
+  },
+  fit() {
+    const xs = this.spots.map(p => p[0] * Spots.DX), ys = this.spots.map(p => p[1] * Spots.DY), x0 = Math.min(...xs) - 60, x1 = Math.max(...xs) + 60, y0 = Math.min(...ys) - 40, y1 = Math.max(...ys) + DEPTH + 40;
+    this.cam = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: clamp(Math.min(Math.max(this.box.w - 96, this.box.w * .6) / (x1 - x0 - 40), this.box.h / (y1 - y0)), .25, 1.5) };
+  },
+  zoom(f, px = this.box.w / 2, py = this.box.h / 2) {     // um eine Bildstelle herum
+    const c = this.cam, p = this.world(px, py), z = clamp(c.z * f, .25, 2.5);
+    c.z = z; c.x = p[0] - (px - this.box.w / 2) / z; c.y = p[1] - (py - this.box.h / 2) / z; this.hold();
+  },
+  hold() { const c = this.cam; c.x = clamp(c.x, 0, Spots.W * Spots.DX); c.y = clamp(c.y, 0, Spots.H * Spots.DY + DEPTH); },
+  world(px, py) { const c = this.cam; return [c.x + (px - this.box.w / 2) / c.z, c.y + (py - this.box.h / 2) / c.z]; },
+  cell(x, y) { return [Math.round(x / Spots.DX), Math.round((y - 85) / Spots.DY)]; },       // Glas mit der Mitte unter dem Finger
+  hit(x, y) { return this.spots.findIndex(p => Math.abs(x - p[0] * Spots.DX) < 31 && y > p[1] * Spots.DY - 14 && y < p[1] * Spots.DY + DEPTH + 14); },
+  at2(e) { const r = $('eBoard').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; },
+  down(e) {
+    const p = this.at2(e); this.hands.set(e.pointerId, p);
+    if (this.hands.size === 2) { this.letGo(); const [a, b] = [...this.hands.values()]; this.grab = { pinch: Math.hypot(a[0] - b[0], a[1] - b[1]), mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; return; }
+    if (this.hands.size > 2) return;
+    const w = this.world(p[0], p[1]), i = this.hit(w[0], w[1]);
+    this.grab = { i, p, moved: false, off: i >= 0 ? [w[0] - this.spots[i][0] * Spots.DX, w[1] - this.spots[i][1] * Spots.DY] : null };
+  },
+  drag(e) {
+    if (!this.hands.has(e.pointerId) || !this.grab) return;
+    const p = this.at2(e), g = this.grab; this.hands.set(e.pointerId, p);
+    if (g.pinch) {
+      const [a, b] = [...this.hands.values()]; if (!b) return;
+      const d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      this.cam.x -= (mid[0] - g.mid[0]) / this.cam.z; this.cam.y -= (mid[1] - g.mid[1]) / this.cam.z; this.zoom(d / g.pinch, mid[0], mid[1]); g.pinch = d; g.mid = mid; return;
+    }
+    if (!g.moved && Math.hypot(p[0] - g.p[0], p[1] - g.p[1]) < 7) return;
+    if (g.i >= this.view.length) { this.grab = null; return; }
+    if (g.i < 0) { this.cam.x -= (p[0] - g.p[0]) / this.cam.z; this.cam.y -= (p[1] - g.p[1]) / this.cam.z; this.hold(); g.p = p; g.moved = true; return; }
+    const w = this.world(p[0], p[1]), v = this.view[g.i], x = w[0] - g.off[0], y = w[1] - g.off[1];
+    g.moved = true; v.hx = x; v.hy = y; g.cell = [Math.round(x / Spots.DX), Math.round(y / Spots.DY)]; g.ok = Spots.fits(this.spots, g.cell[0], g.cell[1], g.i);
+  },
+  up(e, off) {
+    if (!this.hands.delete(e.pointerId)) return;
+    const g = this.grab;
+    if (this.hands.size) { if (g && !g.pinch) return; this.grab = null; return; }
+    this.grab = null;
+    if (!g || g.pinch || off && !g.moved) { this.place(); return; }
+    if (g.moved) { if (g.i >= 0) { const ok = !off && g.ok && this.move(g.i, g.cell[0], g.cell[1]); if (ok) Sound.drop(); else { if (!off && !g.ok) { Sound.bad(); toast('Dort ist kein Platz.'); } this.place(); } } return; }
+    const w = this.world(g.p[0], g.p[1]);
+    if (g.i >= 0) this.tap(g.i); else { const q = this.cell(w[0], w[1]); this.put(q[0], q[1]); }
+  },
+  letGo() { this.grab = null; this.place(); },
+  place() { this.view.forEach((g, i) => { if (this.spots[i]) { g.hx = this.spots[i][0] * Spots.DX; g.hy = this.spots[i][1] * Spots.DY; } }); },
+  sync() {                                                // sichtbare Gläser an den Entwurf angleichen
+    const T = this.tubes; this.view.length = Math.min(this.view.length, T.length);
+    T.forEach((t, i) => {
+      const key = T.kinds[i] + ':' + t.join(); let g = this.view[i];
+      if (!g) { g = this.view[i] = newGlass(t); g.key = key; g.fresh = 3; g.hx = g.bx = g.x = g.ox = this.spots[i][0] * Spots.DX; g.hy = this.spots[i][1] * Spots.DY; g.by = g.y = g.oy = g.hy - 16; }
+      if (g.key !== key) { g.key = key; g.layers = layersOf(t); g.phiV += rand(2, 4) * (Math.random() < .5 ? -1 : 1); const full = Logic.done(t); if (full !== !!g.cork) { g.cork = full ? 1 : 0; g.corkY = -40; g.corkV = 0; } }
+      g.no = i; g.kind = T.kinds[i]; g.lock = g.kind[0] === 'L' ? +g.kind[1] : 0; g.mark = i === this.sel; g.lift = g.mark ? 10 : 0;
+    });
+    if (!this.grab || !this.grab.moved) this.place();
+  },
+  step() { for (const g of this.view) { g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe; stepIdle(g); stepLiquid(g); } },
+  draw(a) {
+    if (Screens.seen !== 'edit') return;
+    this.size();
+    const c = $('eBoard').getContext('2d'), { x, y, z } = this.cam, { w, h, d } = this.box, main = ctx, old = view.s;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, Math.round(w * d), Math.round(h * d));
+    c.setTransform(d * z, 0, 0, d * z, d * (w / 2 - x * z), d * (h / 2 - y * z));
+    const X0 = -40, X1 = Spots.W * Spots.DX + 40, Y0 = -34, Y1 = Spots.H * Spots.DY + DEPTH + 30;
+    c.fillStyle = 'rgba(16,8,48,.62)'; c.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
+    c.lineWidth = 1 / z; c.strokeStyle = 'rgba(190,172,255,.16)'; c.beginPath();
+    for (let i = 0; i <= Spots.W; i += 2) { c.moveTo(i * Spots.DX, Y0); c.lineTo(i * Spots.DX, Y1); }
+    for (let i = 0; i <= Spots.H + 2; i++) { c.moveTo(X0, i * Spots.DY); c.lineTo(X1, i * Spots.DY); }
+    c.stroke(); c.lineWidth = 2 / z; c.strokeStyle = 'rgba(190,172,255,.5)'; c.strokeRect(X0, Y0, X1 - X0, Y1 - Y0);
+    const g = this.grab;
+    if (g && g.moved && g.i >= 0 && g.cell) { c.fillStyle = g.ok ? 'rgba(53,196,107,.4)' : 'rgba(255,77,106,.4)'; c.fillRect(g.cell[0] * Spots.DX - 29, g.cell[1] * Spots.DY - 8, 58, DEPTH + 18); }
+    ctx = c; view.s = z;
+    try { this.view.forEach((q, i) => { if (!g || !g.moved || g.i !== i) drawGlass(q, a, -2); }); if (g && g.moved && this.view[g.i]) drawGlass(this.view[g.i], a, -2); } finally { ctx = main; view.s = old; }
+  },
+
+  show() {
+    this.sync();
+    const tab = this.tool === 'S' ? 'S' : this.tool === 'X' ? 'X' : 'B', one = this.sel >= 0;
+    $('eName').value = this.name;
+    $('eState').textContent = this.status(); $('eState').dataset.state = this.fixing ? 'wait' : this.state;
+    $('bEUndo').disabled = !this.past.length; $('bERedo').disabled = !this.future.length;
+    $('bEFix').textContent = this.fixing ? 'Abbrechen' : 'Korrigieren'; $('bEFix').disabled = !this.fixing && ['empty', 'yes', 'wait'].includes(this.state);
+    $('bEPlay').disabled = !['yes', 'unknown', 'wait'].includes(this.state); $('bEShare').disabled = this.state !== 'yes';
+    for (const k of ['B', 'S', 'X']) { $('eTab' + k).setAttribute('aria-selected', String(k === tab)); $('ePane' + k).hidden = k !== tab; }
+    for (const k of ['G', 'L', 'F', 'V', 'Z']) $('eTool' + k).setAttribute('aria-pressed', String(this.tool === k));
+    for (const id of ['bECopy', 'bEFlip', 'bEDrain', 'bEKill']) $(id).disabled = !one;
+    $('eHint').textContent = one ? 'Glas ' + (this.sel + 1) + ' ausgewählt.' : 'Tippe ein Glas an, um es auszuwählen. Ziehen verschiebt es.';
+    const count = this.count(this.tubes), pal = $('eColors'), left = pal.scrollLeft; pal.textContent = '';
+    count.forEach((n, c) => {
+      const b = make('button', 'ec' + (c === this.color && (this.tool === 0 || this.tool === 'F') ? ' on' : ''), LETTERS[c]);
+      b.style.background = COLORS[c]; b.style.color = inkOn(COLORS[c]);
+      if (n) b.appendChild(make('em', n % CAP ? 'part' : '', n + '/' + Math.ceil(n / CAP) * CAP));
+      b.setAttribute('aria-label', COLOR_NAMES[c] + (n ? ', ' + n + ' Einheiten' : '')); b.setAttribute('aria-pressed', String(c === this.color));
+      b.onclick = () => { this.color = c; if (this.tool !== 'F') this.tool = 0; Sound.pick(); this.show(); };
+      pal.appendChild(b);
+    });
+    pal.scrollLeft = left || 0;
   }
 };
 
@@ -3322,7 +3978,7 @@ const Paint = {
 /* Farbstrahl: durchgehend, ohne Tropfenform. Er fällt von y0 bis y1; versiegt die Quelle, fällt sein Ende nach. */
 class Stream {
   constructor(x, y0, y1, w, c) { this.x = x; this.y0 = y0; this.y1 = y1; this.w = w; this.c = c; this.head = this.tail = y0; this.vh = this.vt = 60; this.on = true; this.f = rand(0, 6); }
-  get paint() { return this.far ? 'rgb(' + channels(COLORS[this.c]).map((v, i) => Math.round(lerp([38, 22, 84][i], v, .45))).join() + ')' : COLORS[this.c]; }   // ferne Strahlen sind dunkler
+  get paint() { return this.far ? 'rgb(' + channels(ink(this.c)).map((v, i) => Math.round(lerp([38, 22, 84][i], v, .45))).join() + ')' : ink(this.c); }   // ferne Strahlen sind dunkler
   get landed() { return this.head >= this.y1; }
   get gone() { return !this.on && this.tail >= this.y1; }
   step(dt) {
@@ -3386,6 +4042,7 @@ const Flows = {
     Pool.step(dt);
     const all = 5200;                                     // Farbe je Strahl als Fläche in Pixeln
     if (Screens.seen !== 'menu') for (const t of this.tanks) {
+      if (Screens.seen === 'mixer' && t.state === 'flow') { t.state = 'wait'; t.wait = 1; if (t.stream) t.stream.on = false; }      // im Labor läuft nur das Rohr
       if (t.stream) {
         this.land(t.stream, dt);
         t.stream.w = t.w * (.4 + .6 * Math.min(1, t.level * 3));                      // fast leer: der Strahl wird dünn
@@ -3395,7 +4052,7 @@ const Flows = {
       if (t.state === 'flow') {
         t.level -= dt / t.drain; Pool.add(all * dt / t.drain);
         if (t.level <= 0) { t.level = 0; t.stream.on = false; t.state = 'wait'; t.wait = rand(1.6, 5); }
-      } else if ((t.wait -= dt) <= 0 && !t.stream) {
+      } else if (Screens.seen !== 'mixer' && (t.wait -= dt) <= 0 && !t.stream) {
         const old = t.c; while (t.c === old) t.c = Paint.next();
         t.state = 'flow'; t.level = 1; t.drain = rand(9, 17); t.stream = this.source(t); }
     }
@@ -3533,7 +4190,7 @@ const Pool = {
     if (this.clouds.length) {                             // Wolken aus frischer Farbe, vom Becken begrenzt
       c.save(); c.clip();
       for (const p of this.clouds) {
-        const y = this.y(p.x) + p.y, rgb = channels(COLORS[p.c]).join(), b = c.createRadialGradient(p.x, y, 0, p.x, y, p.r);
+        const y = this.y(p.x) + p.y, rgb = channels(ink(p.c)).join(), b = c.createRadialGradient(p.x, y, 0, p.x, y, p.r);
         b.addColorStop(0, 'rgba(' + rgb + ',' + .9 * (1 - p.t) + ')'); b.addColorStop(.5, 'rgba(' + rgb + ',' + .5 * (1 - p.t) + ')'); b.addColorStop(1, 'rgba(' + rgb + ',0)');
         c.fillStyle = b; c.fillRect(p.x - p.r, y - p.r, p.r * 2, p.r * 2);
       }
@@ -3544,13 +4201,12 @@ const Pool = {
     const deep = c.createLinearGradient(0, H - this.level, 0, H);
     deep.addColorStop(0, 'rgba(20,6,50,0)'); deep.addColorStop(1, 'rgba(20,6,50,.55)'); c.fillStyle = deep; c.fill();
     c.beginPath(); top(1.5); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3; c.stroke();
-    for (const p of this.drops) { c.fillStyle = COLORS[p.c]; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); }
+    for (const p of this.drops) { c.fillStyle = ink(p.c); c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); }
     c.restore();
   }
 };
 
 /* Was mit den Menügläsern passiert. g.act beschreibt, womit ein Glas gerade beschäftigt ist. */
-const BRIM = areaBelow(0, 1, 1) / UNIT;                   // so viel passt bis zum Rand hinein
 const Acts = {
   streams: [], front: [], rain: [], back: [], shards: [], // hinter den Gläsern, davor, frei auf die Tasten, ganz hinten, Scherben
   next: 1, nextBack: .3,
@@ -3584,7 +4240,7 @@ const Acts = {
     return good.length ? good[Math.floor(Math.random() * good.length)] : g.hx * s < view.cw / 2 ? 1 : -1;
   },
   event(g, by) {
-    const v = volume(g), list = v > 4.05 ? ['tip', 'tip', 'crack'] : ['tip', 'tip', 'over', 'over', 'crack'];
+    use(g); const v = volume(g), list = v > 4.05 ? ['tip', 'tip', 'crack'] : ['tip', 'tip', 'over', 'over', 'crack'];
     const what = list[Math.floor(Math.random() * list.length)];
     if (what === 'over') { this.fill(g, BRIM - v + rand(1.4, 2.2), true); this.counts.over++; } else this[what](g);
     g.act.by = by;
@@ -3625,6 +4281,7 @@ const Acts = {
   run(list, x, y0, w, c) { const q = new Fall(x, y0, w, c); list.push(q); return q; },
 
   one(g, all) {
+    use(g);
     const k = g.act, s = Menu.s;
     if (k.mode === 'idle') {
       if ((k.t -= DT) > 0) return;
@@ -3643,7 +4300,7 @@ const Acts = {
       k.left -= dv; g.phiV += rand(-.16, .16);
       if (volume(g) + dv <= BRIM) top.v += dv;
       else {                                              // randvoll: läuft links und rechts außen am Glas herunter
-        if (!k.spill) k.spill = [-1, 1].map(d => this.run(this.front, (g.hx + d * (R + 5.5)) * s, (g.hy - 1) * s, 7 * s, g.f));
+        if (!k.spill) k.spill = [-1, 1].map(d => this.run(this.front, (g.hx + d * (G.wide + 5.5)) * s, (g.hy - 1) * s, 7 * s, g.f));
         Pool.add(dv * this.area(s));
       }
       if (k.left <= 1e-9) { k.stream.on = false; if (k.spill) for (const q of k.spill) q.on = false; this.rest(g, k.spill ? rand(2, 4) : rand(1.5, 5)); }
@@ -3667,7 +4324,7 @@ const Acts = {
   },
   pourOut(g, k, s) {
     k.t += DT;
-    k.ang = k.t < .7 ? k.pre * ease(k.t / .7) : Math.min(MAX_TILT, k.ang + .85 * DT);
+    k.ang = k.t < .7 ? k.pre * ease(k.t / .7) : Math.min(G.tilt, k.ang + .85 * DT);
     this.lean(g, k);
     const top = g.layers[g.layers.length - 1];
     if (k.stream && (!top || k.stream.c !== top.c)) { k.stream.on = false; k.stream = null; }
@@ -3700,7 +4357,7 @@ const Acts = {
   drawCracks(c, g) {
     if (g.act.mode !== 'crack') return;
     const p = Math.min(1, g.act.t / .85) * 4;
-    c.save(); c.translate(g.x, g.y); c.rotate(g.th); c.clip(INNER);
+    c.save(); c.translate(g.x, g.y); c.rotate(g.th); c.clip(use(g).inner);
     c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 1.5; c.lineCap = 'round'; c.beginPath();
     for (const l of g.act.lines) for (let i = 0; i < Math.min(4, Math.ceil(p)); i++) { const f = Math.min(1, p - i); c.moveTo(l[i][0], l[i][1]); c.lineTo(lerp(l[i][0], l[i + 1][0], f), lerp(l[i][1], l[i + 1][1], f)); }
     c.stroke(); c.restore();
@@ -3784,7 +4441,7 @@ class Fall extends Stream {
    von Browser und Handy zum vorherigen Bildschirm führt.
    ===================================================================== */
 const Screens = {
-  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit', 'duel'], stack: ['menu'],
+  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit', 'duel', 'mixer'], stack: ['menu'],
   seen: 'menu', timer: 0,                                 // seen: was gerade zu sehen ist, hinkt beim Wechsel kurz hinterher
   get now() { return this.stack[this.stack.length - 1]; },
 
@@ -3817,8 +4474,9 @@ const Screens = {
 
   show(first) {                                           // Spielzustand sofort, das Bild wechselt hinter dem Farbvorhang
     const s = this.now;
-    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel']) $(id).classList.remove('on');
+    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass']) $(id).classList.remove('on');
     if (Ask.cancel) Ask.cancel();
+    if (s !== 'mixer' && Mixer.data) { Mixer.stop(); Mixer.held = false; }
     if (s !== 'build' && Craft.busy) { Craft.stop(); Craft.note = ''; }
     if (s !== 'game' && Game.free === 'duel') { Duel.stop(); Game.load(); }
     if (s !== 'game') { clearTimeout(Game.timer); confetti = []; Game.drop(); Runner.stop('left-game'); }
@@ -3834,7 +4492,7 @@ const Screens = {
     clearTimeout(this.timer); this.timer = 0;
     document.body.classList.remove('turning');
     document.body.dataset.screen = s;
-    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit'], ['sDuel', 'duel']]) $(id).hidden = s !== name;
+    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit'], ['sDuel', 'duel'], ['sMixer', 'mixer']]) $(id).hidden = s !== name;
     Paint.buttons();
     if (s === 'menu') { Paint.title(); Menu.show(); }
     if (s === 'levels') Overview.show();
@@ -3843,6 +4501,8 @@ const Screens = {
     if (s === 'build') { Craft.show(); Mine.show(); }
     if (s === 'edit') Editor.show();
     if (s === 'duel') Duel.show();
+    if (s === 'mixer') Mixer.show();
+    if (s === 'shop') Wallet.skins = '';
     Wallet.show();
     Curtain.open();
     if (s === 'game' && !Lab.introduce()) Special.introduce();
@@ -3862,12 +4522,12 @@ const Screens = {
 /* Rückfrage mit zwei Knöpfen; eine neue ersetzt die alte. */
 const Ask = {
   cancel: null,
-  open(title, text, yes, no) {
+  open(title, text, yes, no, pic) {
     if (this.cancel) this.cancel();
     return new Promise(done => {
       const end = ok => { this.cancel = null; $('vAsk').classList.remove('on'); $('bAskYes').onclick = $('bAskNo').onclick = null; done(ok); };
       this.cancel = () => end(false);
-      $('aIcon').hidden = !title.startsWith('Neu: '); $('aTitle').textContent = title; $('aText').textContent = text;
+      $('aIcon').hidden = !pic && !title.startsWith('Neu: '); $('aIcon').classList.toggle('wide', !!pic); if (pic) Pics.draw($('aIcon'), pic, 132, 111); $('aTitle').textContent = title; $('aText').textContent = text;
       $('bAskYes').textContent = yes; $('bAskNo').textContent = no || 'Abbrechen'; $('bAskNo').hidden = no === null;
       $('bAskYes').onclick = () => end(true); $('bAskNo').onclick = () => end(false);
       $('vAsk').classList.add('on'); $(no === null ? 'bAskYes' : 'bAskNo').focus({ preventScroll: true });
@@ -3882,7 +4542,7 @@ const Menu = {
     const d = Store.data, run = d.current.moves.length > 0;
     $('tPlay').textContent = d.current.level === 1 && !run ? 'Spielen' : 'Weiterspielen';
     $('tPlaySub').textContent = 'Level ' + d.current.level.toLocaleString('de-DE');
-    $('tMixSub').textContent = 'Level ' + d.mix.current.level.toLocaleString('de-DE');
+    $('tMixSub').textContent = 'Frei mischen';
     if (!this.glasses.length) this.glasses = [[0, 0, 7], [2, 3, 3], [1, 8, 8, 1], [5, 9], [6, 6, 2, 2], [4, 0, 4]].map(newGlass);
     this.layout();
   },
@@ -4377,6 +5037,7 @@ const ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/
 const Game = {
   level: 1, tubes: [], start: [], hist: [], extra: false, sel: -1, hint: null, plan: null, won: false, queue: [], timer: 0,
   free: '',            // '' = eigener Fortschritt, 'replay' = altes Level nochmals, 'level' oder 'position' = frei geladen, 'own' = selbst gebaut oder geteilt, 'duel' = Duell oder Tagesrätsel
+  spots: null,         // Plätze der Gläser in einem Level aus der Sandbox
   name: '', own: 0,    // Name und Eintrag eines eigenen Levels
   get loose() { return ['position', 'own', 'duel'].includes(this.free); },
   prize: null,         // Münzen für den letzten Sieg
@@ -4403,6 +5064,7 @@ const Game = {
     const made = this.free === 'mix' ? mixLevel(o.level) : o.tubes ? { tubes: Logic.copy(o.tubes), par: o.par || 0, boss: false } : Levels.get(o.level, o.formula);
     this.start = made.tubes; this.par = made.par; this.boss = made.boss; this.formula = formulaOf(o.formula);
     this.colors = new Set(this.start.flat()).size;        // bestimmt, ob Muster oder Zeichen helfen
+    this.spots = o.at ? Spots.read(o.at, this.start.length) : null;
     if (o.extra) this.start.push([]);
     this.extra = !!o.extra || this.free === 'duel' || this.start.length >= Position.MAX_GLASSES;
     this.reset();
@@ -4675,6 +5337,8 @@ function glassAt(e) {                                     // nächstes Glas unte
   return best;
 }
 canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') Special.hover(Screens.now === 'game' && !Screens.timer ? glassAt(e) : -1); });
+window.addEventListener('pointermove', e => Mixer.drag(e.clientX));
+for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => Mixer.up());
 canvas.addEventListener('pointerleave', () => Special.hover(-1));
 for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => Special.release());
 canvas.addEventListener('pointerdown', e => {
@@ -4682,6 +5346,7 @@ canvas.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (Screens.timer) return;
   if (Screens.now === 'menu') { Menu.tap(e.clientX, e.clientY); return; }
+  if (Screens.now === 'mixer') { Mixer.down(e.clientX); return; }
   if (Screens.now !== 'game') return;
   Special.hide();
   const x = e.clientX / view.s, y = e.clientY / view.s;
@@ -4702,7 +5367,12 @@ $('bSound').onclick = () => Game.toggleSound();
 $('bNext').onclick = () => { if (!Game.won || !$('vWin').classList.contains('on')) return; Game.next(); };
 $('bEngine').onclick = () => Runner.stop('stopped');
 window.addEventListener('keydown', e => {
-  if (Screens.now === 'edit' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && e.target !== $('eName')) { e.preventDefault(); Editor.undo(); }
+  const z = (e.ctrlKey || e.metaKey) && e.key.toLowerCase();
+  if (Screens.now === 'edit' && e.target !== $('eName') && !Ask.cancel) {
+    if (z === 'z' || z === 'y') { e.preventDefault(); if (z === 'y' || e.shiftKey) Editor.redo(); else Editor.undo(); }
+    if (e.key === 'Delete' && Editor.sel >= 0) Editor.removeGlass(Editor.sel);
+  }
+  if (Screens.now === 'mixer' && z === 'z') { e.preventDefault(); Mixer.undo(); }
   if (Screens.now === 'game' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (Game.hist.length && !Game.won && !Ask.cancel) $('bUndo').onclick(); }
 });
 window.addEventListener('keydown', e => {
@@ -4711,15 +5381,29 @@ window.addEventListener('keydown', e => {
   else if ($('vCode').classList.contains('on')) $('vCode').classList.remove('on');
   else if ($('vDuel').classList.contains('on')) $('bDEnd').onclick();
   else if (Duel.waiting) Duel.quit();
-  else if (['vRecipes', 'vDaily', 'vLook'].some(id => $(id).classList.contains('on'))) { for (const id of ['vRecipes', 'vDaily', 'vLook']) $(id).classList.remove('on'); }
+  else if (['vRecipes', 'vDaily', 'vLook', 'vGlass'].some(id => $(id).classList.contains('on'))) { for (const id of ['vRecipes', 'vDaily', 'vLook', 'vGlass']) $(id).classList.remove('on'); }
   else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
   else Screens.back();
 });
-window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'levels') Overview.show(); });
+window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'levels') Overview.show(); });
 
 $('bPlay').onclick = () => Screens.play();
 $('bLevels').onclick = $('bPauseLevels').onclick = $('bWinLevels').onclick = () => Screens.go('levels');
-$('bMix').onclick = () => Screens.playMix();
+$('bMix').onclick = () => Screens.go('mixer');
+$('mxJobs').onclick = () => Screens.playMix();
+BASES.forEach((b, k) => { $('mxBase' + k).onclick = () => Mixer.choose(k); });
+{
+  const run = $('mxRun'), tilt = $('mxTilt'), rest = () => { tilt.value = '0'; if (!Mixer.empty) Mixer.tilt(0); };
+  run.addEventListener('pointerdown', e => { if (e.button) return; try { run.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Mixer.flow(true); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) run.addEventListener(ev, () => Mixer.flow(false));
+  run.addEventListener('contextmenu', e => e.preventDefault());
+  run.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); Mixer.flow(true); } }); run.addEventListener('keyup', () => Mixer.flow(false));
+  tilt.addEventListener('input', () => { const v = +tilt.value; Mixer.tilt(Math.abs(v) < 5 ? 0 : v / 100); });
+  for (const ev of ['pointerup', 'pointercancel', 'blur']) tilt.addEventListener(ev, rest);      // loslassen stellt das Glas wieder auf
+}
+$('mxPour').onclick = () => Mixer.pour(); $('mxSwap').onclick = () => Mixer.ask(); $('mxUndo').onclick = () => Mixer.undo();
+$('gzSize').oninput = () => { Mixer.draft.ml = +$('gzSize').value; $('gzMl').textContent = Mixer.draft.ml + ' ml'; };
+$('gzYes').onclick = () => Mixer.take(); $('gzNo').onclick = () => $('vGlass').classList.remove('on');
 $('bShop').onclick = () => Screens.go('shop');
 $('bLook').onclick = $('bShLook').onclick = () => Screens.go('look');
 $('bGift').onclick = () => Wallet.openDaily();
@@ -4736,15 +5420,23 @@ $('gExtras').onclick = () => { Craft.set({ extras: !Craft.extras }); Sound.pick(
 [0, 1, 2].forEach(i => { $('gHard' + i).onclick = () => { Craft.set({ hard: i }); Sound.pick(); }; });
 $('bMake').onclick = () => Craft.press();
 $('bGPlay').onclick = () => { const q = Craft.result; if (q) Mine.play(q.text, q.par, Craft.name()); };
+$('bGEdit').onclick = () => { const q = Craft.result; if (q) Editor.open({ id: 0, name: Craft.name(), text: q.text }); };
 $('bGSave').onclick = () => { const q = Craft.result; if (q && Mine.add(q.text, q.par, Craft.name())) { Craft.result = null; Craft.note = 'Gespeichert unter „Meine Level“.'; Craft.show(); Mine.show(); Sound.cling(); } };
 $('bGShare').onclick = () => { const q = Craft.result; if (q) Share.show(q.text, Craft.name()); };
 $('bNew').onclick = () => Editor.open(null);
 $('bPaste').onclick = () => Share.ask();
 $('eName').onchange = () => { Editor.rename($('eName').value); $('eName').value = Editor.name; };
-$('bEUndo').onclick = () => Editor.undo(); $('bEAdd').onclick = () => Editor.addGlass(); $('bEDrop').onclick = () => Editor.dropGlass();
-$('bEFill').onclick = () => Editor.fill(); $('bEClear').onclick = () => Editor.clear();
-$('bEPlay').onclick = () => Editor.play(); $('bEShare').onclick = () => { if (Editor.state === 'yes') Share.show(Editor.text, Editor.name); };
-for (const k of ['X', 'L', 'F', 'V', 'Z']) $('eTool' + k).onclick = () => Editor.pick(k);
+$('bEUndo').onclick = () => Editor.undo(); $('bERedo').onclick = () => Editor.redo(); $('bEFix').onclick = () => Editor.repair();
+$('bECopy').onclick = () => Editor.copyGlass(); $('bEFlip').onclick = () => Editor.flip(); $('bEDrain').onclick = () => Editor.drain(); $('bEKill').onclick = () => { if (Editor.sel >= 0) Editor.removeGlass(Editor.sel); };
+$('bEOrder').onclick = () => Editor.order(); $('bEClear').onclick = () => Editor.clear();
+$('bEIn').onclick = () => Editor.zoom(1.3); $('bEOut').onclick = () => Editor.zoom(1 / 1.3); $('bEFit').onclick = () => Editor.fit();
+$('bEPlay').onclick = () => Editor.play(); $('bEShare').onclick = () => { if (Editor.state === 'yes') Share.show(Editor.text, Editor.name, Editor.at); };
+$('eTabB').onclick = () => Editor.pick(0); $('eTabS').onclick = () => Editor.pick('S'); $('eTabX').onclick = () => Editor.pick('X');
+for (const k of ['G', 'L', 'F', 'V', 'Z']) $('eTool' + k).onclick = () => Editor.pick(Editor.tool === k ? 0 : k);
+$('eBoard').addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); try { $('eBoard').setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Editor.down(e); });
+$('eBoard').addEventListener('pointermove', e => Editor.drag(e));
+$('eBoard').addEventListener('pointerup', e => Editor.up(e)); $('eBoard').addEventListener('pointercancel', e => Editor.up(e, true));
+$('eBoard').addEventListener('wheel', e => { e.preventDefault(); const p = Editor.at2(e); Editor.zoom(Math.exp(-clamp(e.deltaY, -200, 200) * .0016), p[0], p[1]); }, { passive: false });
 window.addEventListener('hashchange', () => Share.arrive());
 $('bRecipes').onclick = () => Lab.recipes();
 $('bRecipesOk').onclick = () => $('vRecipes').classList.remove('on');
@@ -4759,7 +5451,7 @@ $('bDuPaste').onclick = () => Share.ask();
 for (const m of ['z', 's']) $('duMode-' + m).onclick = () => { Duel.mode = m; Sound.pick(); Duel.show(); };
 $('bDSend').onclick = () => Duel.send();
 $('bDEnd').onclick = () => { Duel.nick(); Duel.leave(); };
-$('bDuBack').onclick = $('bShBack').onclick = $('bBdBack').onclick = $('bEdBack').onclick = $('bLkBack').onclick = $('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
+$('bDuBack').onclick = $('mxBack').onclick = $('bShBack').onclick = $('bBdBack').onclick = $('bEdBack').onclick = $('bLkBack').onclick = $('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
 $('lvList').addEventListener('scroll', () => Overview.draw(), { passive: true });
 $('bPause').onclick = () => Screens.pause(true);
 $('bResume').onclick = () => Screens.pause(false);

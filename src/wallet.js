@@ -125,8 +125,32 @@ const Wallet = {
     }
     if (Screens.seen === 'shop') this.shop();
   },
-  rows: null,
+  rows: null, skins: '',
+  async want(id) {                                        // Skin im Shop angetippt
+    const p = PARTS[id], have = this.data.coins, put = () => { Store.data.look[p.slot] = p.key; Store.flush(); Look.apply(); this.shop(); };
+    if (Look.owns(id)) { put(); Sound.pick(); toast('„' + p.name + '“ ist angelegt.'); return; }
+    if (have < p.price) { await Ask.open('„' + p.name + '“', 'Kostet ' + coinText(p.price) + '. Dir fehlen noch ' + coinText(p.price - have) + '.', 'Alles klar', null, id); return; }
+    if (!await Ask.open('„' + p.name + '“ kaufen?', SLOTS[p.slot].name + ' für ' + coinText(p.price) + '. Du hast ' + have.toLocaleString('de-DE') + '.', 'Kaufen', '', id)) return;
+    if (Look.owns(id) || !this.pay(p.price)) return;
+    Store.data.own.push(id); put(); Sound.cling(); toast('„' + p.name + '“ gehört dir und ist angelegt.');
+  },
+  shelf() {                                               // Regale mit Bildern, nur bei einer Änderung neu gebaut
+    const d = Store.data, key = [d.own.join(), JSON.stringify(d.look)].join('/'), box = $('shSkins');
+    if (key === this.skins) return;
+    this.skins = key; box.textContent = '';
+    for (const slot of Object.keys(SLOTS)) {
+      box.appendChild(make('h3', '', SLOTS[slot].name));
+      const row = make('div', 'shelf');
+      for (const [k, name, price] of SLOTS[slot].parts) {
+        const id = slot + '.' + k, on = d.look[slot] === k, b = make('button', 'part' + (on ? ' on' : ''));
+        b.appendChild(Pics.make(id, 88, 74)); b.appendChild(make('b', '', name)); b.appendChild(make('small', '', on ? 'Angelegt' : Look.owns(id) ? 'Gehört dir' : price + ' ●'));
+        b.onclick = () => this.want(id); row.appendChild(b);
+      }
+      box.appendChild(row);
+    }
+  },
   shop() {
+    this.shelf();
     if (!this.rows) {
       this.rows = {};
       for (const k of Object.keys(BONUS)) {
@@ -135,7 +159,7 @@ const Wallet = {
         buy.setAttribute('aria-label', BONUS[k].name + ' für ' + coinText(BONUS[k].price) + ' kaufen'); buy.textContent = BONUS[k].price + ' ●';
         buy.onclick = () => this.buy(k);
         for (const e of [b, t, n]) left.appendChild(e);
-        row.appendChild(left); row.appendChild(buy); $('shList').appendChild(row);
+        left.className = 'grow'; row.appendChild(Pics.make('bonus.' + k, 64, 64)); row.appendChild(left); row.appendChild(buy); $('shList').appendChild(row);
         this.rows[k] = { n, buy };
       }
     }

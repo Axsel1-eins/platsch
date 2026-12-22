@@ -75,7 +75,7 @@ const Pool = {
     if (this.clouds.length) {                             // Wolken aus frischer Farbe, vom Becken begrenzt
       c.save(); c.clip();
       for (const p of this.clouds) {
-        const y = this.y(p.x) + p.y, rgb = channels(COLORS[p.c]).join(), b = c.createRadialGradient(p.x, y, 0, p.x, y, p.r);
+        const y = this.y(p.x) + p.y, rgb = channels(ink(p.c)).join(), b = c.createRadialGradient(p.x, y, 0, p.x, y, p.r);
         b.addColorStop(0, 'rgba(' + rgb + ',' + .9 * (1 - p.t) + ')'); b.addColorStop(.5, 'rgba(' + rgb + ',' + .5 * (1 - p.t) + ')'); b.addColorStop(1, 'rgba(' + rgb + ',0)');
         c.fillStyle = b; c.fillRect(p.x - p.r, y - p.r, p.r * 2, p.r * 2);
       }
@@ -86,13 +86,12 @@ const Pool = {
     const deep = c.createLinearGradient(0, H - this.level, 0, H);
     deep.addColorStop(0, 'rgba(20,6,50,0)'); deep.addColorStop(1, 'rgba(20,6,50,.55)'); c.fillStyle = deep; c.fill();
     c.beginPath(); top(1.5); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3; c.stroke();
-    for (const p of this.drops) { c.fillStyle = COLORS[p.c]; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); }
+    for (const p of this.drops) { c.fillStyle = ink(p.c); c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); }
     c.restore();
   }
 };
 
 /* Was mit den Menügläsern passiert. g.act beschreibt, womit ein Glas gerade beschäftigt ist. */
-const BRIM = areaBelow(0, 1, 1) / UNIT;                   // so viel passt bis zum Rand hinein
 const Acts = {
   streams: [], front: [], rain: [], back: [], shards: [], // hinter den Gläsern, davor, frei auf die Tasten, ganz hinten, Scherben
   next: 1, nextBack: .3,
@@ -126,7 +125,7 @@ const Acts = {
     return good.length ? good[Math.floor(Math.random() * good.length)] : g.hx * s < view.cw / 2 ? 1 : -1;
   },
   event(g, by) {
-    const v = volume(g), list = v > 4.05 ? ['tip', 'tip', 'crack'] : ['tip', 'tip', 'over', 'over', 'crack'];
+    use(g); const v = volume(g), list = v > 4.05 ? ['tip', 'tip', 'crack'] : ['tip', 'tip', 'over', 'over', 'crack'];
     const what = list[Math.floor(Math.random() * list.length)];
     if (what === 'over') { this.fill(g, BRIM - v + rand(1.4, 2.2), true); this.counts.over++; } else this[what](g);
     g.act.by = by;
@@ -167,6 +166,7 @@ const Acts = {
   run(list, x, y0, w, c) { const q = new Fall(x, y0, w, c); list.push(q); return q; },
 
   one(g, all) {
+    use(g);
     const k = g.act, s = Menu.s;
     if (k.mode === 'idle') {
       if ((k.t -= DT) > 0) return;
@@ -185,7 +185,7 @@ const Acts = {
       k.left -= dv; g.phiV += rand(-.16, .16);
       if (volume(g) + dv <= BRIM) top.v += dv;
       else {                                              // randvoll: läuft links und rechts außen am Glas herunter
-        if (!k.spill) k.spill = [-1, 1].map(d => this.run(this.front, (g.hx + d * (R + 5.5)) * s, (g.hy - 1) * s, 7 * s, g.f));
+        if (!k.spill) k.spill = [-1, 1].map(d => this.run(this.front, (g.hx + d * (G.wide + 5.5)) * s, (g.hy - 1) * s, 7 * s, g.f));
         Pool.add(dv * this.area(s));
       }
       if (k.left <= 1e-9) { k.stream.on = false; if (k.spill) for (const q of k.spill) q.on = false; this.rest(g, k.spill ? rand(2, 4) : rand(1.5, 5)); }
@@ -209,7 +209,7 @@ const Acts = {
   },
   pourOut(g, k, s) {
     k.t += DT;
-    k.ang = k.t < .7 ? k.pre * ease(k.t / .7) : Math.min(MAX_TILT, k.ang + .85 * DT);
+    k.ang = k.t < .7 ? k.pre * ease(k.t / .7) : Math.min(G.tilt, k.ang + .85 * DT);
     this.lean(g, k);
     const top = g.layers[g.layers.length - 1];
     if (k.stream && (!top || k.stream.c !== top.c)) { k.stream.on = false; k.stream = null; }
@@ -242,7 +242,7 @@ const Acts = {
   drawCracks(c, g) {
     if (g.act.mode !== 'crack') return;
     const p = Math.min(1, g.act.t / .85) * 4;
-    c.save(); c.translate(g.x, g.y); c.rotate(g.th); c.clip(INNER);
+    c.save(); c.translate(g.x, g.y); c.rotate(g.th); c.clip(use(g).inner);
     c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 1.5; c.lineCap = 'round'; c.beginPath();
     for (const l of g.act.lines) for (let i = 0; i < Math.min(4, Math.ceil(p)); i++) { const f = Math.min(1, p - i); c.moveTo(l[i][0], l[i][1]); c.lineTo(lerp(l[i][0], l[i + 1][0], f), lerp(l[i][1], l[i + 1][1], f)); }
     c.stroke(); c.restore();

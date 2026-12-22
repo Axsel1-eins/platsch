@@ -3,11 +3,7 @@
    Lokale Koordinaten: Ursprung Mitte der Öffnung, y nach unten.
    ===================================================================== */
 const R = 20, CY = 150, DEPTH = CY + R, FULL_Y = 30;
-const PX = [], PY = [];
-PX.push(-R); PY.push(0);
-for (let i = 0; i <= 18; i++) { const w = Math.PI - Math.PI * i / 18; PX.push(R * Math.cos(w)); PY.push(CY + R * Math.sin(w)); }
-PX.push(R); PY.push(0);
-const PN = PX.length;
+let PX, PY, PN, UNIT, BRIM, G;                            // Umriss, Fläche einer Einheit und Fassungsvermögen der gerade benutzten Form G
 
 // Fläche des Polygons auf der Seite p·n >= c (n zeigt in die Flüssigkeit)
 function areaBelow(nx, ny, c) {
@@ -29,7 +25,47 @@ function areaBelow(nx, ny, c) {
   if (first) return 0;
   return Math.abs(sum + lx * fy - fx * ly) / 2;
 }
-const UNIT = areaBelow(0, 1, FULL_Y) / CAP;              // Fläche einer Einheit
+
+/* Glasformen. Jede hat oben dieselbe Öffnung und dieselbe Höhe, darunter eine eigene Wand. In jede passen genau vier Einheiten.
+   Die Wand darf nach unten nur flach breiter werden, sonst bliebe beim Ausgießen Farbe in der Schulter liegen. */
+const smooth = list => {                                  // Punkte [x, y, Radius] zu einer Wand mit runden Ecken
+  const out = [];
+  list.forEach((p, i) => {
+    const a = list[i - 1], b = list[i + 1];
+    if (!a || !b || !p[2]) { out.push([p[0], p[1]]); return; }
+    const to = q => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.min(p[2], d * .49) / d; return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]; };
+    const u = to(a), v = to(b);
+    for (let k = 0; k <= 6; k++) { const t = k / 6, m = 1 - t; out.push([m * m * u[0] + 2 * m * t * p[0] + t * t * v[0], m * m * u[1] + 2 * m * t * p[1] + t * t * v[1]]); }
+  });
+  return out;
+};
+const belly = (r, n) => Array.from({ length: n + 1 }, (_, i) => [r * Math.cos(Math.PI / 2 * i / n), DEPTH - r + r * Math.sin(Math.PI / 2 * i / n)]);      // runder Boden
+const WALLS = {
+  klar: [[R, 0], ...belly(R, 9)],
+  becher: smooth([[R, 0], [23, 14, 8], [23, DEPTH, 9], [0, DEPTH]]),
+  kelch: smooth([[R, 0], [24, 30, 24], [22, 92, 40], [6, 163, 14], [6, DEPTH], [0, DEPTH]]),
+  erlen: smooth([[R, 0], [14, 13, 8], [14, 58, 22], [27, 118, 20], [27, DEPTH, 11], [0, DEPTH]]),
+  sanduhr: smooth([[R, 0], [23, 14, 10], [23, 42, 20], [10, 88, 18], [25, 136, 20], [25, DEPTH, 14], [0, DEPTH]]),
+  tropfen: smooth([[R, 0], [12, 14, 9], [12, 44, 22], [26, 100, 26], ...belly(26, 9)]),
+  welle: [...Array.from({ length: 29 }, (_, i) => [R + 2.6 - 2.6 * Math.cos(i * 5 * 2 * Math.PI / 46.67), i * 5]), ...smooth([[R, 141], [24, 156, 8], [16, DEPTH, 10], [0, DEPTH]])],
+  diamant: smooth([[R, 0], [15, 12, 2], [15, 34, 2], [27, 74, 2], [27, 116, 2], [10, DEPTH, 2], [0, DEPTH]])
+};
+const SHAPES = {};
+function pickShape(q) { if (q !== G) { G = q; PX = q.px; PY = q.py; PN = q.px.length; UNIT = q.unit; BRIM = q.brim; } return q; }
+for (const key of Object.keys(WALLS)) {
+  const wall = WALLS[key], both = [...wall.map(p => [-p[0], p[1]]), ...wall.slice(0, -1).reverse()];
+  const q = SHAPES[key] = pickShape({ key, wall, px: both.map(p => p[0]), py: both.map(p => p[1]), unit: 1, brim: 1, tilt: 0, wide: Math.max(...wall.map(p => p[0])) });
+  UNIT = q.unit = areaBelow(0, 1, FULL_Y) / CAP; BRIM = q.brim = areaBelow(0, 1, 1) / q.unit;
+  let a = 90; while (a < 150 && areaBelow(Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180), R * Math.sin(a * Math.PI / 180)) > .01) a++;
+  q.tilt = (a + 12) * Math.PI / 180;                      // so weit gekippt läuft alles heraus
+}
+pickShape(SHAPES.klar);
+const use = g => pickShape(SHAPES[Look.of('glass', g)]);  // vor jeder Rechnung an einem Glas dessen Form einsetzen
+function halfAt(y) {                                      // halbe innere Breite in Höhe y
+  const wall = G.wall;
+  for (let i = 1; i < wall.length; i++) if (wall[i][1] >= y) { const a = wall[i - 1], b = wall[i]; return b[1] - a[1] < 1e-9 ? b[0] : a[0] + (b[0] - a[0]) * clamp((y - a[1]) / (b[1] - a[1]), 0, 1); }
+  return 0;
+}
 
 // Bisektion: Lage der Schnittlinie, unter der genau `area` liegt
 function levelFor(nx, ny, area) {
@@ -55,17 +91,20 @@ function chordAt(nx, ny, c) {
   chord.a = a; chord.b = b;
 }
 
-const MAX_TILT = 102 * Math.PI / 180;
 // Kippwinkel, bei dem der ruhende Pegel gerade die Ausgusskante erreicht
 function spillAngle(area) {
-  let lo = 0, hi = MAX_TILT;
+  let lo = 0, hi = G.tilt;
   for (let i = 0; i < 24; i++) {
     const m = (lo + hi) / 2;
     if (areaBelow(Math.sin(m), Math.cos(m), R * Math.sin(m)) > area) lo = m; else hi = m;
   }
   return (lo + hi) / 2;
 }
-const bottomY = x => CY + Math.sqrt(Math.max(0, R * R - x * x));
+function bottomY(x) {                                     // tiefste Stelle im Glas an der Stelle x
+  const wall = G.wall; x = Math.abs(x);
+  for (let i = wall.length - 1; i > 0; i--) { const a = wall[i - 1], b = wall[i], lo = Math.min(a[0], b[0]), hi = Math.max(a[0], b[0]); if (x >= lo && x <= hi && hi > lo) return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); }
+  return CY;
+}
 
 /* =====================================================================
    PHYSIK  –  stellt den Spielstand dar, entscheidet nichts
@@ -131,6 +170,7 @@ function kick(g, x, amount) {                            // Impuls auf die Oberf
 }
 
 function stepLiquid(g) {
+  use(g);
   // Beschleunigung der Flüssigkeitsmitte; Drehung ist dadurch mit enthalten
   const qx = g.x - 105 * Math.sin(g.th), qy = g.y + 105 * Math.cos(g.th);
   const vx = (qx - g.qx) / DT, vy = (qy - g.qy) / DT;
@@ -178,7 +218,7 @@ function stepLiquid(g) {
   for (let i = g.drops.length - 1; i >= 0; i--) {
     const d = g.drops[i];
     d.vy += GRAV * DT; d.x += d.vx * DT; d.y += d.vy * DT;
-    const lim = R - d.r;
+    const lim = Math.max(0, halfAt(d.y) - d.r);
     if (d.x > lim) { d.x = lim; d.vx = -Math.abs(d.vx) * .5; }
     if (d.x < -lim) { d.x = -lim; d.vx = Math.abs(d.vx) * .5; }
     if (d.y < 6) { d.y = 6; d.vy = Math.abs(d.vy) * .3; }
@@ -191,11 +231,9 @@ function stepLiquid(g) {
     b.v += (-b.up - b.v) * 5 * DT;
     const side = Math.sin(b.t * 13 + b.f) * 9;
     b.x += (g.nx * b.v + g.ny * side) * DT; b.y += (g.ny * b.v - g.nx * side) * DT;
-    if (b.y > CY) {
-      const m = Math.hypot(b.x, b.y - CY), lim = R - b.r - 1;
-      if (m > lim) { b.x *= lim / m; b.y = CY + (b.y - CY) * lim / m; }
-    }
-    b.x = clamp(b.x, -R + b.r + 1, R - b.r - 1);
+    b.y = Math.min(b.y, DEPTH - b.r - 1);
+    const lim = Math.max(0, halfAt(b.y) - b.r - 1);
+    b.x = clamp(b.x, -lim, lim);
     if (b.t > 2.5 || b.x * g.nx + b.y * g.ny - g.c + waveAt(g, b.x, b.y) < b.r) {
       if (b.t < 2.5) kick(g, b.x, b.r * 7);
       g.bubbles.splice(i, 1);
@@ -241,6 +279,7 @@ function pickDir(src, dst) {                             // +1: steht links vom 
 
 function startPour(ai, bi, c, n, onDone, onEnd) {
   const A = glasses[ai], B = glasses[bi], dir = pickDir(A, B);
+  use(A);
   A.lift = 0; A.wig = 0; B.wig = 0; B.lift = 0;
   A.alpha = B.alpha = 1; A.delay = B.delay = 0;           // Einblenden abbrechen, sonst bliebe das Glas unsichtbar
   const p = {
@@ -261,8 +300,8 @@ function placeByLip(g, dir, ang, px, py, bound) {
   g.x = px - dir * R * Math.cos(ang);
   g.y = py - R * Math.sin(ang);
   if (bound) {                                           // im Bild halten
-    const s = Math.sin(g.th), c = Math.cos(g.th), bx = g.x - CY * s, by = g.y + CY * c, e = 27 * Math.abs(c) + 4 * Math.abs(s);
-    const x0 = Math.min(bx - 24, g.x - e), x1 = Math.max(bx + 24, g.x + e);
+    const s = Math.sin(g.th), c = Math.cos(g.th), bx = g.x - CY * s, by = g.y + CY * c, e = 27 * Math.abs(c) + 4 * Math.abs(s), wide = use(g).wide + 4;
+    const x0 = Math.min(bx - wide, g.x - e), x1 = Math.max(bx + wide, g.x + e);
     if (x0 < 1) g.x += 1 - x0; else if (x1 > view.w - 1) g.x -= x1 - view.w + 1;
     const y0 = Math.min(by - 24, g.y - 27 * Math.abs(s) - 4);
     if (y0 < view.top + 1) g.y += view.top + 1 - y0;
@@ -282,7 +321,7 @@ function stepPourPose(p) {
     const goal = 1.2 + 5.6 * clamp(p.left / .28, 0, 1);
     const want = p.h > 0 ? clamp((goal - p.h) * .28, .03, 1.5) : 2;
     p.om += (want - p.om) * .2;
-    p.ang = Math.min(MAX_TILT, p.ang + p.om * DT);
+    p.ang = Math.min(use(A).tilt, p.ang + p.om * DT);
     placeByLip(A, p.dir, p.ang, tx, ty, false);
   } else if (p.phase === 'back') {
     const T = .40 + Math.hypot(A.hx - B.hx, A.hy - B.hy) / 2000;
@@ -298,7 +337,7 @@ function stepPourPose(p) {
 
 function stepPourFlow(p) {
   const A = p.A, B = p.B, dir = p.dir;
-  p.flow = 0;
+  p.flow = 0; use(A);
   if (p.phase === 'pour') {
     p.h = dir * R * A.nx - A.c;                           // Überlaufhöhe über der Ausgusskante
     let q = p.h > 0 ? Math.min(QMAX, WEIR * Math.pow(p.h, 1.5) + Q_MIN) : 0;
@@ -309,6 +348,7 @@ function stepPourFlow(p) {
       const top = A.layers[A.layers.length - 1];
       top.v -= dv; p.left -= dv;
       if (top.v < 1e-7) A.layers.pop();
+      use(B);
       const vy = 20, drop = Math.max(8, surfaceY(B, 0) + HOVER_Y), fall = (Math.sqrt(vy * vy + 2 * GRAV * drop) - vy) / GRAV;
       p.vx += (30 + 16 * q / QMAX - p.vx) * .03;             // träge, damit der Strahl nicht knickt
       p.parcels.push({
@@ -326,6 +366,7 @@ function stepPourFlow(p) {
   }
   if (p.ended) p.tEnd += DT;
 
+  use(B);
   let inAir = false;
   for (let i = 0; i < p.parcels.length; i++) {
     const q = p.parcels[i];
@@ -396,6 +437,8 @@ function finishTransfers() { for (const m of transfers) { m.done(); if (m.spin) 
 function physicsStep() {
   stepNo++;
   if (Screens.seen === 'menu') Menu.step();
+  if (Screens.seen === 'mixer') Mixer.step();
+  if (Screens.seen === 'edit') Editor.step();
   Look.step(); Look.stepFx(DT);
   for (const g of glasses) { g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe; }
   for (const g of glasses) if (g.role !== 'src') stepIdle(g);

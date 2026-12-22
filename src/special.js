@@ -126,9 +126,9 @@ const Special = {
     const tint = this.tint(k), c = ctx, used = k === 'Z' && g.spun, fade = g.lock ? 1 : (g.openT || 0) / .7;
     if (k[0] === 'L' && !(fade > 0)) return;              // offen: ein ganz normales Glas
     c.save(); c.lineCap = c.lineJoin = 'round';
-    const wall = () => { c.beginPath(); c.moveTo(-23.5, 8); c.lineTo(-23.5, CY); c.arc(0, CY, 23.5, Math.PI, 0, true); c.lineTo(23.5, 8); };
+    const wall = () => c.stroke(G.band);
     c.globalAlpha = g.alpha * (used ? .3 : k[0] === 'L' ? fade : 1);
-    wall(); c.strokeStyle = 'rgba(12,4,40,.55)'; c.lineWidth = 5.4; c.stroke(); wall(); c.strokeStyle = tint; c.lineWidth = 3.4; c.stroke();
+    c.strokeStyle = 'rgba(12,4,40,.55)'; c.lineWidth = 5.4; wall(); c.strokeStyle = tint; c.lineWidth = 3.4; wall();
     if (k[0] === 'F') {
       pill(c, -27, 7, 54, 9); c.fillStyle = tint; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.stroke();
       if (volume(g) < .5) { c.save(); c.translate(0, 82); c.scale(2.3, 2.3); c.globalAlpha = g.alpha * .4; c.fillStyle = tint; c.fill(SYMBOLS[Position.DIGITS.indexOf(k[1])], 'evenodd'); c.restore(); }

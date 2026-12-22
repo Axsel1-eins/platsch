@@ -46,7 +46,7 @@ test('Solver im Mischlabor stimmt mit einer vollständigen Suche überein', () =
 test('Mischlabor spielen: Rezepttafel, Aufträge, rückgängig, eigener Fortschritt', async t => {
   let g = start(); let { Game, Screens, Store, Lab } = g.T;
   g.WS.speed(10); const own = JSON.stringify(Store.data.current);
-  g.el('bMix').onclick(); Screens.reveal(); assert.equal(Game.free, 'mix'); assert.ok(g.el('vRecipes').classList.contains('on')); g.el('bRecipesOk').onclick();
+  g.el('bMix').onclick(); Screens.reveal(); assert.equal(Screens.now, 'mixer'); g.el('mxJobs').onclick(); Screens.reveal(); assert.equal(Game.free, 'mix'); assert.ok(g.el('vRecipes').classList.contains('on')); g.el('bRecipesOk').onclick();
   assert.equal(g.el('orders').hidden, false); assert.equal(Lab.chips.length, Game.tubes.orders.length);
   const path = g.T.solve(Game.tubes, 20000).path, i = path.findIndex(m => m.mix || 0), first = g.WS.exportPosition();
   let mixed = false;

@@ -1,10 +1,11 @@
 /* =====================================================================
    SKINS  –  neun unabhängige Plätze, jede Kombination ist erlaubt.
-   Teile ändern nur die Zeichnung, nie Volumen, Geometrie oder Regeln.
+   Teile ändern nur das Bild. In jedes Glas passen vier Einheiten, egal
+   welche Form es hat, die Regeln bleiben gleich.
    ===================================================================== */
 const SLOTS = {
-  glass: { name: 'Glas', parts: [['klar', 'Klassisch', 0], ['milch', 'Milchglas', 300], ['holz', 'Holzfassung', 400], ['neon', 'Neon', 500], ['kristall', 'Kristall', 600]] },
-  rim: { name: 'Rand', parts: [['rund', 'Rund', 0], ['zacken', 'Gezackt', 250], ['kolben', 'Laborkolben', 300], ['gold', 'Gold', 350]] },
+  glass: { name: 'Glasform', parts: [['klar', 'Reagenzglas', 0], ['becher', 'Becher', 250], ['kelch', 'Kelch', 300], ['erlen', 'Kolben', 400], ['sanduhr', 'Sanduhr', 500], ['tropfen', 'Tropfen', 500], ['welle', 'Welle', 550], ['diamant', 'Diamant', 650]] },
+  rim: { name: 'Rand', parts: [['rund', 'Rund', 0], ['zacken', 'Gezackt', 250], ['kolben', 'Ausgestellt', 300], ['gold', 'Gold', 350]] },
   cap: { name: 'Verschluss', parts: [['korken', 'Korken', 0], ['kron', 'Kronkorken', 250], ['schleife', 'Schleife', 300], ['stein', 'Edelstein', 700]] },
   liquid: { name: 'Flüssigkeit', parts: [['glatt', 'Glatt', 0], ['glitzer', 'Glitzer', 500], ['perle', 'Perlmutt', 600], ['lava', 'Lava-Leuchten', 800]] },
   palette: { name: 'Farben', parts: [['standard', 'Standard', 0], ['pastell', 'Pastell', 400], ['kontrast', 'Kontrast', 400]] },
@@ -16,10 +17,11 @@ const SLOTS = {
 const PARTS = {};
 for (const slot of Object.keys(SLOTS)) for (const [key, name, price] of SLOTS[slot].parts) PARTS[slot + '.' + key] = { id: slot + '.' + key, slot, key, name, price };
 const isPart = id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(PARTS, id);
+const RETIRED = { 'glass.milch': 300, 'glass.holz': 400, 'glass.neon': 500, 'glass.kristall': 600 };       // frühere Glasmaterialien, der Kaufpreis kommt zurück
 const BASE_COLORS = COLORS.slice();
 
 const Look = {
-  trial: {}, slot: 'glass', glass: null, spin: 0, fx: [], tabs: [],
+  force: null, trial: {}, slot: 'glass', glass: null, spin: 0, fx: [], tabs: [],
 
   fresh() { return Object.fromEntries(Object.keys(SLOTS).map(s => [s, SLOTS[s].parts[0][0]])); },
   owns(id) { return isPart(id) && (PARTS[id].price === 0 || Store.data.own.includes(id)); },
@@ -33,7 +35,10 @@ const Look = {
   gift() { return Object.values(PARTS).filter(p => p.price > 0 && !this.owns(p.id)).sort((a, b) => a.price - b.price)[0] || null; },
 
   // Welches Teil gilt gerade? Bei „Bunt gemischt“ bekommt jedes Spielglas ein anderes eigenes Teil.
+  refund(list) { return Array.isArray(list) ? [...new Set(list)].reduce((n, id) => n + (typeof id === 'string' && Object.prototype.hasOwnProperty.call(RETIRED, id) ? RETIRED[id] : 0), 0) : 0; },
   of(slot, g) {
+    if (slot === 'glass' && g && g.shape) return g.shape;  // Glas aus dem Mischlabor
+    if (this.force) return this.force[slot];              // Bild eines einzelnen Teils
     if (Screens.seen === 'look' && (!g || g === this.glass)) return this.trial[slot] || Store.data.look[slot];
     if (Store.data.wild && g && g.no !== undefined && (slot === 'glass' || slot === 'rim' || slot === 'cap')) {
       const own = SLOTS[slot].parts.filter(p => this.owns(slot + '.' + p[0]));
@@ -44,10 +49,11 @@ const Look = {
 
   shade(key) {                                            // Farbpalette in die gemeinsamen Farbtabellen schreiben
     BASE_COLORS.forEach((hex, i) => {
-      COLORS[i] = key === 'pastell' ? this.hex(channels(hex).map(v => lerp(v, 255, .2))) : key === 'kontrast' ? this.vivid(hex) : hex;
+      COLORS[i] = this.tint(key, hex);
       LIGHT[i] = mix(COLORS[i], '#ffffff', .5); patternCache[i] = null;
     });
   },
+  tint(key, hex) { return key === 'pastell' ? this.hex(channels(hex).map(v => lerp(v, 255, .2))) : key === 'kontrast' ? this.vivid(hex) : hex; },
   hex(rgb) { return '#' + rgb.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join(''); },   // alle Farbtabellen erwarten #rrggbb
   vivid(hex) {                                            // kräftiger: weg vom Grau, Helles heller, Dunkles dunkler
     const p = channels(hex), mid = (p[0] + p[1] + p[2]) / 3, lum = luminance(hex) > .3 ? 1.06 : .9;
@@ -63,26 +69,7 @@ const Look = {
     if (!first) { Paint.buttons(); Lab.key = ''; Lab.sync(); }
   },
 
-  /* ---- Glas, Rand, Verschluss: im Koordinatensystem des Glases ---- */
-  walls: {
-    klar(c) { c.strokeStyle = 'rgba(226,232,255,.80)'; c.lineWidth = 1.7; c.stroke(OUTER); },
-    milch(c) { c.strokeStyle = 'rgba(238,242,255,.34)'; c.lineWidth = 6; c.stroke(OUTER); c.strokeStyle = 'rgba(250,251,255,.9)'; c.lineWidth = 2.2; c.stroke(OUTER); },
-    neon(c) { for (const [w, a] of [[10, .13], [6, .24], [3, .95]]) { c.strokeStyle = 'rgba(70,255,226,' + a + ')'; c.lineWidth = w; c.stroke(OUTER); } c.strokeStyle = '#fff'; c.lineWidth = 1; c.stroke(OUTER); },
-    kristall(c) {
-      c.strokeStyle = 'rgba(200,238,255,.95)'; c.lineWidth = 2.6; c.stroke(OUTER);
-      c.strokeStyle = 'rgba(255,255,255,.42)'; c.lineWidth = 1; c.beginPath();
-      for (let y = 34; y < 128; y += 31) { c.moveTo(-20, y); c.lineTo(0, y + 15); c.lineTo(20, y); c.moveTo(-20, y + 30); c.lineTo(0, y + 15); c.lineTo(20, y + 30); }
-      c.stroke();
-      c.fillStyle = 'rgba(255,255,255,' + (.5 + .45 * Math.sin(Prefs.calm ? 0 : clock * 3)) + ')'; Look.star(c, 17, 30, 5); Look.star(c, -18, 112, 4);
-    },
-    holz(c) {
-      c.strokeStyle = 'rgba(226,232,255,.7)'; c.lineWidth = 1.6; c.stroke(OUTER); c.lineCap = 'butt';
-      for (const [w, s] of [[7, '#4b2a10'], [4.6, '#a8692f'], [1.2, '#d99a58']]) { c.strokeStyle = s; c.lineWidth = w; c.beginPath(); c.arc(0, CY, 23.6, Math.PI - .15, .15, true); c.stroke(); }
-      c.fillStyle = '#a8692f'; c.strokeStyle = '#4b2a10'; c.lineWidth = 1.2;
-      for (const x of [-26.5, 21.5]) { c.beginPath(); c.rect(x, 16, 5, CY - 14); c.fill(); c.stroke(); }
-      c.lineCap = 'round';
-    }
-  },
+  /* ---- Rand, Verschluss: im Koordinatensystem des Glases. Die Formen stehen in physics.js ---- */
   rims: {
     rund(c) { pill(c, -26, -3.6, 52, 7.2); c.fillStyle = 'rgba(200,210,255,.26)'; c.fill(); c.strokeStyle = 'rgba(240,243,255,.94)'; c.lineWidth = 1.6; c.stroke(); Look.gleam(c, 'rgba(255,255,255,.75)'); },
     gold(c) { pill(c, -26.5, -4.4, 53, 8.8); c.fillStyle = '#f0a91c'; c.fill(); c.strokeStyle = '#fff0a8'; c.lineWidth = 1.7; c.stroke(); c.beginPath(); c.moveTo(-21, 2); c.lineTo(21, 2); c.strokeStyle = '#a86600'; c.lineWidth = 1.5; c.stroke(); Look.gleam(c, '#fffbe0'); },
@@ -119,11 +106,9 @@ const Look = {
   cap(c, g) { this.caps[this.of('cap', g)](c); },
   front(c, g) {
     c.lineCap = c.lineJoin = 'round';
-    this.walls[this.of('glass', g)](c);
-    pill(c, -14.5, 14, 4.6, 128); c.fillStyle = 'rgba(255,255,255,.34)'; c.fill();
-    pill(c, -8, 20, 1.6, 74); c.fillStyle = 'rgba(255,255,255,.20)'; c.fill();
-    pill(c, 14, 12, 2, 138); c.fillStyle = 'rgba(255,255,255,.20)'; c.fill();
-    c.beginPath(); c.arc(0, CY, 15.5, 2.1, 2.75); c.strokeStyle = 'rgba(255,255,255,.34)'; c.lineWidth = 2.4; c.stroke();
+    c.strokeStyle = 'rgba(226,232,255,.80)'; c.lineWidth = 1.7; c.stroke(G.outer);
+    for (const [path, wide, light] of G.shine) { c.strokeStyle = 'rgba(255,255,255,' + light + ')'; c.lineWidth = wide; c.stroke(path); }
+    if (G.key === 'klar') { c.beginPath(); c.arc(0, CY, 15.5, 2.1, 2.75); c.strokeStyle = 'rgba(255,255,255,.34)'; c.lineWidth = 2.4; c.stroke(); }
     this.rims[this.of('rim', g)](c);
   },
   liquid(c, g, nx, ny) {                                  // Schimmer über der Flüssigkeit, an ihrem Spiegel abgeschnitten
@@ -165,8 +150,8 @@ const Look = {
     for (const q of this.fx) { q.t += dt / q.life; if (q.kind === 'funken') q.vy += 420 * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
     this.fx = this.fx.filter(q => q.t < 1);
   },
-  drawFx(c) {
-    for (const q of this.fx) {
+  drawFx(c, list) {
+    for (const q of list || this.fx) {
       c.globalAlpha = 1 - q.t; c.fillStyle = q.kind === 'dampf' ? 'rgba(235,240,255,.34)' : q.c;
       if (q.kind === 'funken') this.star(c, q.x, q.y, 5 * (1 - q.t * .6));
       else if (q.kind === 'dampf') { c.beginPath(); c.arc(q.x, q.y, 5 + 15 * q.t, 0, 7); c.fill(); }
@@ -185,8 +170,8 @@ const Look = {
 
   /* ---- Hintergründe: einmal gemalt, w und h in Gerätepixeln ---- */
   sky: { nacht: ['#3a1a72', '#24134f', '#0b0f30', '112,72,205'], labor: ['#17464f', '#122f3f', '#0a1626', '60,190,190'], wasser: ['#1377a8', '#0b437c', '#04173f', '70,200,240'], all: ['#1a0b33', '#0b0720', '#030310', '190,60,170'] },
-  scenery(c, w, h, rnd, key) {
-    const u = w / view.cw, m = Math.min(w, h), dot = (x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, 7); };
+  scenery(c, w, h, rnd, key, u) {
+    const m = Math.min(w, h), dot = (x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, 7); };
     if (key === 'labor') for (const y of [.2, .47, .74]) { // Regale mit blassen Kolben
       c.fillStyle = 'rgba(150,230,230,.13)'; c.fillRect(0, h * y, w, 5 * u);
       for (let x = (24 + rnd() * 40) * u; x < w; x += (58 + rnd() * 60) * u) {
@@ -216,8 +201,8 @@ const Look = {
     const base = key === 'lava' ? [235, 70 + 55 * Math.sin(x * 9 + Flows.time * .7), 12] : key === 'aqua' ? [22, 130, 190] : [40, 22, 104];
     return rgb.map((v, i) => lerp(v, base[i], .62));
   },
-  inPool(c, key) {                                        // Bewohner des Beckens
-    const W = view.cw, H = view.ch, t = Flows.time, d = Pool.level;
+  inPool(c, key, W = view.cw, H = view.ch, d = Pool.level) {      // Bewohner des Beckens
+    const t = Flows.time;
     if (key === 'lava') for (let i = 0; i < 9; i++) { const f = (t * .3 + i * .37) % 1; c.fillStyle = 'rgba(255,225,120,.75)'; c.beginPath(); c.arc((i * .618 % 1) * W, H - d * f * .95, (3 + i % 3 * 2) * Math.sin(Math.PI * f), 0, 7); c.fill(); }
     if (key === 'sterne') for (let i = 0; i < 46; i++) { c.fillStyle = 'rgba(255,248,220,' + (.25 + .7 * Math.pow(.5 + .5 * Math.sin(t * 1.5 + i * 1.9), 2)) + ')'; this.star(c, (i * .618 % 1) * W, H - (i * .381 % 1) * d * .95, 2 + i % 4); }
     if (key === 'aqua') for (let i = 0; i < 5; i++) {
@@ -252,7 +237,7 @@ const Look = {
     for (const [key, name, price] of SLOTS[this.slot].parts) {
       const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('small'), worn = look[this.slot] === key;
       b.type = 'button'; n.textContent = name; t.textContent = worn ? 'Angelegt' : this.owns(this.slot + '.' + key) ? 'Gehört dir' : price + ' ●';
-      b.className = 'part' + ((this.trial[this.slot] || look[this.slot]) === key ? ' on' : ''); b.appendChild(n); b.appendChild(t);
+      b.className = 'part' + ((this.trial[this.slot] || look[this.slot]) === key ? ' on' : ''); b.appendChild(Pics.make(this.slot + '.' + key, 88, 74)); b.appendChild(n); b.appendChild(t);
       b.onclick = () => this.wear(this.slot, key); box.appendChild(b);
     }
     const { ids, sum } = this.open(), short = sum - Store.data.wallet.coins;
