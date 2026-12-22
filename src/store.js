@@ -9,7 +9,7 @@ const Store = {
   fresh() {
     return {
       v: 2, sound: true, settings: { effects: true, calm: null, labels: 'auto' },
-      current: this.begin(1), max: 1, known: [], results: {}, mix: { current: this.beginMix(1), max: 1, results: {} },
+      current: this.begin(1), max: 1, known: [], results: {}, mix: Modes.track(null), modes: Modes.fresh(),
       wallet: Wallet.fresh(), own: [], look: Look.fresh(), looks: Look.cleanSaved(null, []), wild: false, lab: Mixer.clean(null), mine: [], duel: Duel.clean(null)
     };
   },
@@ -50,12 +50,7 @@ const Store = {
     d.known = Array.isArray(s.known) ? ['L', 'F', 'V', 'Z', 'M'].filter(k => s.known.includes(k)) : [];
     d.max = Math.max(this.level(s.max), d.current.level);
     d.results = this.results(s.results, d.max);
-    const m = s.mix, mc = m && m.current;
-    if (mc && typeof mc === 'object') {
-      d.mix.current = Object.assign(this.beginMix(this.level(mc.level)), { extra: !!mc.extra, engine: !!mc.engine, moves: this.moves(mc.moves) });
-      d.mix.max = Math.max(this.level(m.max), d.mix.current.level);
-      d.mix.results = this.results(m.results, d.mix.max);
-    }
+    d.mix = Modes.track(s.mix); d.modes = Modes.clean(s.modes);
     d.wallet = Wallet.clean(s.wallet, d.results);
     d.own = Look.cleanOwn(s.own); d.look = Look.clean(s.look, d.own); d.looks = Look.cleanSaved(s.looks, d.own); d.wild = s.wild === true; d.lab = Mixer.clean(s.lab); d.wallet.coins = Math.min(MAX_COINS, d.wallet.coins + Look.refund(s.own)); d.mine = Mine.clean(s.mine); d.duel = Duel.clean(s.duel);
     return d;
@@ -78,11 +73,12 @@ const Store = {
 
   stars(moves, par) { return moves <= Math.ceil(par * 1.05) ? 3 : moves <= Math.ceil(par * 1.35) ? 2 : 1; },
   // Selbst gelöst zählt mehr als mit Engine gelöst, danach entscheidet die Zugzahl.
-  result(level, moves, par, engine, mix) {
-    const box = mix ? this.data.mix : this.data, r = box.results[level], n = { moves, stars: this.stars(moves, par), engine };
+  track(mode) { return mode === 'mix' ? this.data.mix : this.data.modes[mode]; },
+  result(level, moves, par, engine, mode) {               // mode: Reihe mit eigenem Fortschritt oder ''
+    const box = mode ? this.track(mode) : this.data, r = box.results[level], n = { moves, stars: this.stars(moves, par), engine };
     if (!r || (r.engine && !engine) || (r.engine === engine && moves < r.moves)) box.results[level] = n;
     box.max = Math.max(box.max, Math.min(level + 1, LEVEL_MAX));
-    return Wallet.reward(r, n, !mix && level % 10 === 0);
+    return Wallet.reward(r, n, !mode && level % 10 === 0);
   }
 };
 

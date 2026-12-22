@@ -48,6 +48,7 @@
     <div id="menuGap"></div>
     <nav>
       <button class="big" id="bPlay" type="button"><b id="tPlay">Spielen</b><small id="tPlaySub"></small></button>
+      <button class="wideb" id="bModes" type="button"><b>Spielmodi</b><small>Zeitrennen, Blindmodus, Wenige Züge</small></button>
       <div class="two">
         <button class="wideb" id="bLevels" type="button">Levelübersicht</button>
         <button class="wideb" id="bMix" type="button"><b>Mischlabor</b><small id="tMixSub"></small></button>
@@ -174,6 +175,16 @@
   </div>
 </div>
 
+<main class="screen sheet" id="sModes" hidden>
+  <div class="bar"><button class="back" id="bMoBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Spielmodi</h2></div>
+  <div class="opts">
+    <button class="mode" id="mo-race" type="button"><canvas id="moPic-race" aria-hidden="true"></canvas><span><b>Zeitrennen</b><small>Löse so viele Rätsel, wie du schaffst. Jedes bringt neue Sekunden, und jedes zweite wird größer.</small><em id="moAt-race"></em></span></button>
+    <button class="mode" id="mo-blind" type="button"><canvas id="moPic-blind" aria-hidden="true"></canvas><span><b>Blindmodus</b><small>Du siehst nur die oberste Farbe. Was darunter liegt, zeigt sich erst beim Ausgießen. Rückgängig ist kostenlos.</small><em id="moAt-blind"></em></span></button>
+    <button class="mode" id="mo-few" type="button"><canvas id="moPic-few" aria-hidden="true"></canvas><span><b>Wenige Züge</b><small>Die Züge sind gezählt. Plane gut, denn viel mehr als die kürzeste Lösung bekommst du nicht.</small><em id="moAt-few"></em></span></button>
+    <p class="note">Im Zeitrennen gibt es 5 Münzen je Rätsel, höchstens 100 am Tag. In den anderen Modi gibt es Münzen wie in normalen Leveln.</p>
+  </div>
+</main>
+
 <main class="screen sheet" id="sDuel" hidden>
   <div class="bar"><button class="back" id="bDuBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Duelle</h2></div>
   <div class="opts">
@@ -207,7 +218,7 @@
 <div class="veil" id="vStuck" role="dialog" aria-modal="true" aria-labelledby="sTitle">
   <div class="card">
     <h2 id="sTitle">Kein Zug mehr möglich</h2>
-    <p>Nimm Züge zurück oder beginne das Level von vorn.</p>
+    <p id="sText"></p>
     <div class="row">
       <button class="main" id="bStuckUndo" type="button">Rückgängig</button>
       <button id="bStuckRestart" type="button">Neustart</button>
@@ -268,6 +279,15 @@
     <div id="dTable"></div>
     <input id="dNick" maxlength="12" autocomplete="off" placeholder="Spitzname für den Link" aria-label="Spitzname, bitte kein echter Name">
     <div class="row"><button class="main" id="bDSend" type="button">Herausfordern</button><button id="bDEnd" type="button">Fertig</button></div>
+  </div>
+</div>
+
+<div class="veil" id="vRace" role="dialog" aria-modal="true" aria-labelledby="raTitle">
+  <div class="card">
+    <h2 id="raTitle"></h2>
+    <p id="raText"></p>
+    <div id="raCoins" hidden></div>
+    <div class="row"><button class="main" id="bRaAgain" type="button">Nochmal</button><button id="bRaDone" type="button">Fertig</button></div>
   </div>
 </div>
 

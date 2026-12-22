@@ -126,6 +126,8 @@ node build.js                     # src/ zu index.html zusammensetzen
 node --test "tests/*.test.js"     # alle Tests
 ```
 
-## Gesperrt in Duellen
+**Spielmodi:** `mode` ist im Blindmodus `blind` und bei „Wenige Züge“ `few`. `movesLeft` nennt dort die übrigen Züge, sonst ist es `null`. Sind keine mehr übrig, meldet `move()` den Fehler `no-moves-left`, und `solve()` sucht nur Lösungen, die mit den übrigen Zügen auskommen. Im Blindmodus enthält `tubes` auch die verdeckten Farben, darum zählt schon das Auslesen als „mit Engine“.
 
-Während eines Duells oder Tagesrätsels lösen alle Aufrufe außer `help()`, `on()`, `off()` und `stop()` den Fehler `locked-online` aus, Ereignisse bleiben aus. `speed()` ohne Argument darf weiter gelesen werden. Nach dem Ende geht alles wieder.
+## Gesperrt in Duellen und im Zeitrennen
+
+Während eines Duells, Tagesrätsels oder Zeitrennens lösen alle Aufrufe außer `help()`, `on()`, `off()` und `stop()` den Fehler `locked-online` aus, Ereignisse bleiben aus. `speed()` ohne Argument darf weiter gelesen werden. Nach dem Ende geht alles wieder.

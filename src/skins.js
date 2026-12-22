@@ -196,11 +196,8 @@ const Look = {
   },
 
   /* ---- Becken: eigene Grundfarbe, die einlaufende Farben noch annimmt ---- */
-  tide(rgb, x, key) {
-    if (key === 'farbe') return rgb;
-    const base = key === 'lava' ? [235, 70 + 55 * Math.sin(x * 9 + Flows.time * .7), 12] : key === 'aqua' ? [22, 130, 190] : [40, 22, 104];
-    return rgb.map((v, i) => lerp(v, base[i], .62));
-  },
+  tideOf(x, key) { return key === 'farbe' ? null : key === 'lava' ? [235, 70 + 55 * Math.sin(x * 9 + Flows.time * .7), 12] : key === 'aqua' ? [22, 130, 190] : [40, 22, 104]; },
+  tide(rgb, x, key) { const base = this.tideOf(x, key); return base ? rgb.map((v, i) => lerp(v, base[i], .62)) : rgb; },
   inPool(c, key, W = view.cw, H = view.ch, d = Pool.level) {      // Bewohner des Beckens
     const t = Flows.time;
     if (key === 'lava') for (let i = 0; i < 9; i++) { const f = (t * .3 + i * .37) % 1; c.fillStyle = 'rgba(255,225,120,.75)'; c.beginPath(); c.arc((i * .618 % 1) * W, H - d * f * .95, (3 + i % 3 * 2) * Math.sin(Math.PI * f), 0, 7); c.fill(); }

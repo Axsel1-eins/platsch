@@ -3,6 +3,7 @@
    Nach außen gehen nur Kopien. Der Spielstand ändert sich ausschließlich
    über gültige Züge und das Laden von Leveln.
    ===================================================================== */
+const sealed = () => Duel.on || Race.on;                    // hier darf niemand auslesen oder vorsagen lassen
 const PROTOCOL = 1, MAX_STRIKES = 3;
 
 class WaterSortError extends Error {
@@ -20,7 +21,7 @@ const Bus = {
   },
   off(name, fn) { const s = this.map.get(name); return !!s && s.delete(fn); },
   emit(name, data) {
-    if (Duel.on) { this.poke(); return; }                 // im Duell erfährt niemand die Züge
+    if (sealed()) { this.poke(); return; }                 // im Duell erfährt niemand die Züge
     for (const fn of [...(this.map.get(name) || [])]) {
       try { fn(Object.assign({}, data)); } catch (e) { console.error('WaterSort: Fehler im Empfänger von "' + name + '"', e); }
     }
@@ -54,10 +55,10 @@ const Api = {
     const busy = [];
     glasses.forEach((g, i) => { if (g.role) busy.push(i); });
     return {
-      level: Game.loose ? null : Game.level, mode: ['replay', 'mix'].includes(Game.free) ? Game.free : Game.free ? 'free' : 'campaign', par: Game.par || null, capacity: CAP,
+      level: Game.loose ? null : Game.level, mode: ['replay', ...TRACKS].includes(Game.free) ? Game.free : Game.free ? 'free' : 'campaign', par: Game.par || null, capacity: CAP,
       tubes: Game.tubes.map(t => t.slice()), specials: this.specials(), orders: Game.tubes.mix ? Game.tubes.orders.slice() : null, position: Position.write(Game.tubes),
       moves: Game.hist.length, history: Game.hist.map(m => ({ from: m.a, to: m.b, amount: m.n })),
-      busy, won: Game.won, stuck: !Game.won && !Logic.hasMoves(Game.tubes), engine: Game.engine
+      movesLeft: Game.limit ? Game.left : null, busy, won: Game.won, stuck: !Game.won && Game.dead, engine: Game.engine
     };
   },
   specials() {                                            // nur Gläser, deren Fähigkeit gerade wirkt oder noch wirken kann
@@ -70,7 +71,7 @@ const Api = {
   },
   legalMoves() {
     const out = [];
-    if (Game.won || Game.queue.length) return out;
+    if (Game.won || Game.queue.length || Game.left < 1) return out;
     for (let a = 0; a < Game.tubes.length; a++) for (let b = 0; b < Game.tubes.length; b++) {
       const n = glasses[a].role || glasses[b].role ? 0 : Logic.amount(Game.tubes, a, b);
       if (n || a === b && !glasses[a].role && Logic.canSpin(Game.tubes, a)) out.push({ from: a, to: b, amount: n });
@@ -82,6 +83,7 @@ const Api = {
     if (!ok(from) || !ok(to)) return bad('bad-index', 'Gläser haben die Nummern 0 bis ' + (T.length - 1) + '.');
     if (Game.won) return bad('game-over', 'Das Level ist schon gelöst.');
     if (Game.queue.length || glasses[from].role || glasses[to].role) return bad('busy', 'Ein beteiligtes Glas wird gerade umgegossen.');
+    if (Game.left < 1) return bad('no-moves-left', 'Es sind keine Züge mehr übrig.');
     if (Logic.legal(T, from, to)) return null;
     const kf = Logic.kind(T, from), kt = Logic.kind(T, to);
     if (from !== to && (kf[0] === 'L' || kt[0] === 'L')) return bad('locked', Special.why(T, from, to));
@@ -109,7 +111,7 @@ const Api = {
   async solve(options) {
     const limit = Math.round(numberIn((options || {}).limit, 200000, 1, 1000000)), t = performance.now();
     Game.assisted();
-    const r = await Solver.solve(Game.tubes, limit);
+    const r = await (Game.limit ? Modes.tip(Game.tubes, Game.left, limit) : Solver.solve(Game.tubes, limit));
     return { status: r.status, moves: r.path.map(m => ({ from: m.a, to: m.b, amount: m.n })), nodes: r.nodes, ms: Math.round(performance.now() - t) };
   },
   load(level) {
@@ -198,11 +200,11 @@ const Runner = {
   },
   async loop(run) {
     const on = () => this.cur === run;
-    const ready = () => !Game.won && Game.calm() && Logic.hasMoves(Game.tubes) && Game.key() !== run.skip;
+    const ready = () => !Game.won && Game.calm() && !Game.dead && Game.key() !== run.skip;
     while (on()) {
       await Bus.until(() => !on() || ready());
       if (on() && run.delay) await pause(run.delay);
-      if (!on() || Duel.on) return;
+      if (!on() || sealed()) return;
       if (!ready()) continue;
       const key = Game.key();
       let ans;
@@ -295,7 +297,7 @@ async function connectEngine(address, options) {
     ws.onopen = () => { open = true; done(); };
     ws.onerror = ws.onclose = () => { if (!open) fail(new WaterSortError('no-connection', 'Unter ' + u.host + ' antwortet kein Programm.')); };
   }), 8000).catch(e => { ws.onopen = null; ws.close(); throw e; });
-  if (Duel.on) { ws.close(); fair(); }
+  if (sealed()) { ws.close(); fair(); }
   send({ type: 'hello', game: 'water-sort', protocol: PROTOCOL });
   run = Runner.attach(engine, { timeout, delay: (options || {}).delay });
   const off = Bus.on('win', e => send(Object.assign({ type: 'win' }, e)));
@@ -304,20 +306,22 @@ async function connectEngine(address, options) {
   return { name: run.name, address: u.host };
 }
 
-// In Duellen sind Auslesen, Lösen und Ziehen gesperrt, für alle gleich.
-const fair = () => { if (Duel.on) throw new WaterSortError('locked-online', 'In Duellen und Tagesrätseln ist die Schnittstelle gesperrt. Danach geht sie wieder.'); };
+// In Duellen und im Zeitrennen sind Auslesen, Lösen und Ziehen gesperrt, für alle gleich.
+// Im Blindmodus zeigt die Schnittstelle auch Verdecktes, darum zählt schon das Auslesen als Hilfe.
+const peek = () => { fair(); if (Game.fog) Game.assisted(); };
+const fair = () => { if (sealed()) throw new WaterSortError('locked-online', 'In Duellen, Tagesrätseln und im Zeitrennen ist die Schnittstelle gesperrt. Danach geht sie wieder.'); };
 
 window.WaterSort = Object.freeze({
   version: 1,
   help: () => Api.help(),
-  print: () => { fair(); return Api.print(); },
-  state: () => { fair(); return Api.state(); },
-  legalMoves: () => { fair(); return Api.legalMoves(); },
+  print: () => { peek(); return Api.print(); },
+  state: () => { peek(); return Api.state(); },
+  legalMoves: () => { peek(); return Api.legalMoves(); },
   move: async (from, to) => { fair(); return Api.move(from, to); },
   solve: async options => { fair(); return Api.solve(options); },
   load: level => { fair(); return Api.load(level); },
   loadPosition: text => { fair(); return Api.loadPosition(text); },
-  exportPosition: () => { fair(); return Position.write(Game.tubes); },
+  exportPosition: () => { peek(); return Position.write(Game.tubes); },
   next: () => { fair(); return Api.next(); },
   autoplay: async options => { fair(); return autoplay(options); },
   attachEngine(engine, options) { fair(); const run = Runner.attach(engine, options); return { name: run.name, finished: run.finished }; },

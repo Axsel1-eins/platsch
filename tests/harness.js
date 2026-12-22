@@ -12,6 +12,7 @@ const paper = () => {
     get(t, k) {
       if (k in kept) return kept[k];
       if (k === 'globalAlpha') return 1;
+      if (k === 'createImageData') return (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
       return (...a) => {
         if (a.some(v => typeof v === 'number' && !Number.isFinite(v) || v === undefined)) throw new Error('Zeichnen: ' + String(k) + '(' + a + ')');
         if (k === 'arc' && a[2] < 0 || k === 'ellipse' && (a[2] < 0 || a[3] < 0) || k === 'createRadialGradient' && (a[2] < 0 || a[5] < 0)) throw new Error('Negativer Radius: ' + String(k) + '(' + a + ')');
@@ -36,7 +37,7 @@ function start({ width = 375, height = 812, storage = {}, blocked = false, noHis
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   let src = html.match(/<script>\n([\s\S]*)<\/script>/)[1];
   const end = src.lastIndexOf('})();');
-  src = src.slice(0, end) + `window.T = { Logic, Position, solve, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, Lab, Wallet, Look, Mine, Craft, Editor, Spots, Mixer, BASES, Pics, SHAPES, pickShape, halfAt, spillAngle, RETIRED, Share, Duel, Runs, mixUp, SLOTS, PARTS, BONUS, DAILY, Levels, Special, Ask, Screens, Overview, Settings, COLORS, COLOR_NAMES, SYMBOLS, PATTERNS, PALETTE, LETTERS, VIVID, inkOn, luminance, Paint, Flows, Pool, Acts, Ledges, Fall, toPaint, fromPaint, paintOf, blend, channels, BRIM, Prefs, Curtain, marksFor, PLAIN, Menu, Game, Api, Bus, Runner, Solver, Store, view, volume, bottomY, advance, layout, physicsStep, burstConfetti,
+  src = src.slice(0, end) + `window.T = { Logic, Position, solve, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, Lab, Wallet, Look, Mine, Craft, Editor, Spots, Mixer, BASES, Pics, Modes, MODES, TRACKS, Race, shortest, shownLayers, SHAPES, pickShape, halfAt, spillAngle, RETIRED, Share, Duel, Runs, mixUp, SLOTS, PARTS, BONUS, DAILY, Levels, Special, Ask, Screens, Overview, Settings, COLORS, COLOR_NAMES, SYMBOLS, PATTERNS, PALETTE, LETTERS, VIVID, inkOn, luminance, Paint, Flows, Pool, Acts, Ledges, Fall, toPaint, fromPaint, paintOf, blend, channels, BRIM, Prefs, Curtain, marksFor, PLAIN, Menu, Game, Api, Bus, Runner, Solver, Store, view, volume, bottomY, advance, layout, physicsStep, burstConfetti,
     get glasses() { return glasses; }, get pours() { return pours; }, get transfers() { return transfers; } };` + src.slice(end);
   const els = {}, el = id => els[id] || (els[id] = element()), frames = [];
   const no = () => { throw new Error('gesperrt'); };

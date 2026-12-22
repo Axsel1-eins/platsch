@@ -3,6 +3,8 @@
    Lokale Koordinaten: Ursprung Mitte der Öffnung, y nach unten.
    ===================================================================== */
 const R = 20, CY = 150, DEPTH = CY + R, FULL_Y = 30;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
 let PX, PY, PN, UNIT, BRIM, G;                            // Umriss, Fläche einer Einheit und Fassungsvermögen der gerade benutzten Form G
 
 // Fläche des Polygons auf der Seite p·n >= c (n zeigt in die Flüssigkeit)
@@ -57,6 +59,7 @@ for (const key of Object.keys(WALLS)) {
   const q = SHAPES[key] = pickShape({ key, wall, px: both.map(p => p[0]), py: both.map(p => p[1]), unit: 1, brim: 1, tilt: 0, wide: Math.max(...wall.map(p => p[0])) });
   UNIT = q.unit = areaBelow(0, 1, FULL_Y) / CAP; BRIM = q.brim = areaBelow(0, 1, 1) / q.unit;
   let a = 90; while (a < 150 && areaBelow(Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180), R * Math.sin(a * Math.PI / 180)) > .01) a++;
+  q.side = Array.from({ length: 25 }, (_, i) => halfAt(Math.min(DEPTH - .5, i * DEPTH / 24)));     // Wand in den Abschnitten des Films
   q.tilt = (a + 12) * Math.PI / 180;                      // so weit gekippt läuft alles heraus
 }
 pickShape(SHAPES.klar);
@@ -111,12 +114,10 @@ function bottomY(x) {                                     // tiefste Stelle im G
    ===================================================================== */
 const DT = 1 / 120, GRAV = 1600;
 const COLS = 24, WAVE_K = Math.pow(130 / (2 * R / COLS), 2);
-const SLOSH_W = 14, SLOSH_Z = 0.12;
+const SLOSH_Z = .1, FILM = 24;                            // Dämpfung des Schwappens; Abschnitte des Films an jeder Wand
 const QMAX = 2900, WEIR = 150, Q_MIN = 130;              // Durchfluss in Fläche/s
 const HOVER_X = 11, HOVER_Y = 24, REACH = 188, HEAD = 100;
 
-const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => { t = clamp(t, 0, 1); return t * t * t * (t * (6 * t - 15) + 10); };
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -140,7 +141,8 @@ function newGlass(tube) {
     layers: layersOf(tube), hx: 0, hy: 0, x: 0, y: 0, th: 0, vx: 0, vy: 0, bx: 0, by: 0,
     ox: 0, oy: 0, oth: 0, ophe: 0,
     phi: 0, phiV: 0, phe: 0, qx: 0, qy: 0, qvx: 0, qvy: 0, ax: 0, ay: 0, fresh: 3,
-    w: new Float64Array(COLS), wv: new Float64Array(COLS),
+    w: new Float64Array(COLS), wv: new Float64Array(COLS), wi: new Float64Array(COLS), psi: 0, psiV: 0,      // wi, psi: Wellen und Neigung der Farbgrenzen
+    film: new Float32Array(2 * FILM), filmC: new Array(2 * FILM).fill(0), wet: false, fog: 0,
     nx: 0, ny: 1, c: DEPTH, t0: 0, t1: 0,
     lift: 0, wig: 0, pour: null, role: '', cork: Logic.done(tube) ? 1 : 0, corkY: Logic.done(tube) ? 0 : -46, corkV: 0,
     alpha: 1, delay: 0, bubbles: [], drops: []
@@ -184,10 +186,14 @@ function stepLiquid(g) {
   // Schwappen: gedämpfter Federschwinger um die scheinbare Schwerkraftrichtung
   const target = .42 * Math.tanh(Math.atan2(g.ax, Math.max(500, GRAV - g.ay)) / .42);
   const z = g.role === 'src' && g.pour && g.pour.phase === 'pour' ? .4 : SLOSH_Z;
-  g.phiV += (-SLOSH_W * SLOSH_W * (g.phi - target) - 2 * z * SLOSH_W * g.phiV) * DT;
+  const kw = Math.PI / (2 * Math.max(9, halfAt(clamp(g.c, 1, DEPTH - 6)))), om = clamp(Math.sqrt(GRAV * kw * Math.tanh(kw * Math.max(4, DEPTH - g.c))), 6, 15);      // Takt aus Breite und Tiefe: flach schwappt langsam
+  g.phiV += (-om * om * (g.phi - target) - 2 * z * om * g.phiV) * DT;
   g.phi += g.phiV * DT;
   if (Math.abs(g.phi) > .46) { g.phi = .46 * Math.sign(g.phi); g.phiV *= -.2; }
   g.phe = g.phi * (.12 + .88 * Math.abs(Math.cos(g.th)));
+  const oi = om * .5;                                     // Grenzen zwischen zwei Farben: fast gleich schwer, darum träge und lange in Bewegung
+  g.psiV += (-oi * oi * (g.psi - target * .5) - .14 * oi * g.psiV - .8 * g.phiV) * DT;
+  g.psi = clamp(g.psi + g.psiV * DT, -.3, .3);
 
   // Wellen: gekoppelte Säulen, reflektierende Wände
   const w = g.w, v = g.wv, shove = g.ay * DT * .16;
@@ -199,13 +205,13 @@ function stepLiquid(g) {
   let pv = v[0];
   for (let i = 0; i < COLS; i++) {
     const cur = v[i], nx = i < COLS - 1 ? v[i + 1] : cur;
-    v[i] = (cur + (pv + nx - 2 * cur) * .05) * .974;
+    v[i] = (cur + (pv + nx - 2 * cur) * .05) * .98;
     pv = cur;
     w[i] = clamp(w[i] + v[i] * DT, -7, 7);
     mw += w[i]; mv += v[i];
   }
   mw /= COLS; mv /= COLS;
-  for (let i = 0; i < COLS; i++) { w[i] -= mw; v[i] -= mv; }
+  for (let i = 0; i < COLS; i++) { w[i] -= mw; v[i] -= mv; g.wi[i] += (w[i] * .55 - g.wi[i]) * .035; }
 
   // Aktuelle Oberfläche in Glaskoordinaten
   const be = g.th - g.phe;
@@ -213,6 +219,7 @@ function stepLiquid(g) {
   g.c = levelFor(g.nx, g.ny, volume(g) * UNIT);
   chordAt(g.nx, g.ny, g.c);
   g.t0 = chord.a; g.t1 = chord.b;
+  if (stepNo % 3 === 0) stepFilm(g);
 
   // Spritzer
   for (let i = g.drops.length - 1; i >= 0; i--) {
@@ -244,6 +251,19 @@ function stepLiquid(g) {
     g.corkV += 1500 * DT; g.corkY += g.corkV * DT;
     if (g.corkY > 0) { g.corkY = 0; g.corkV = Math.abs(g.corkV) > 60 ? -g.corkV * .28 : 0; }
   }
+}
+
+function stepFilm(g) {                                    // benetzte Wand: solange Farbe daran steht voll, danach läuft sie ab, oben zuerst
+  const top = g.layers[g.layers.length - 1], c = top ? top.hex || top.c : 0, S = G.side;
+  if (!top && !g.wet) return;
+  let any = false;
+  for (let k = 0; k < 2 * FILM; k++) {
+    const i = k % FILM, y = (i + .5) * DEPTH / FILM, x = (k < FILM ? -1 : 1) * (S[i] + S[i + 1]) / 2;
+    if (top && x * g.nx + y * g.ny > g.c + 2) { g.film[k] = 1; g.filmC[k] = c; }
+    else if (g.film[k] > .02) g.film[k] *= 1 - 3 * DT * (2.2 - 1.3 * i / FILM); else g.film[k] = 0;
+    if (g.film[k]) any = true;
+  }
+  g.wet = any;
 }
 
 function stepIdle(g) {
@@ -341,6 +361,7 @@ function stepPourFlow(p) {
   if (p.phase === 'pour') {
     p.h = dir * R * A.nx - A.c;                           // Überlaufhöhe über der Ausgusskante
     let q = p.h > 0 ? Math.min(QMAX, WEIR * Math.pow(p.h, 1.5) + Q_MIN) : 0;
+    if (q) q *= 1 + .15 * Math.sin(p.t * 33) * Math.min(1, p.t * 2);      // Luft drängt stoßweise ins Glas, es gluckert
     if (p.t > 7) q = QMAX;                                // Notausgang, falls der Pegel die Kante nie erreichen sollte
     if (q > 0) {
       let dv = q * DT / UNIT;
@@ -353,7 +374,7 @@ function stepPourFlow(p) {
       p.vx += (30 + 16 * q / QMAX - p.vx) * .03;             // träge, damit der Strahl nicht knickt
       p.parcels.push({
         x: -dir * HOVER_X, y: -HOVER_Y, vx: dir * Math.min((HOVER_X + 7) / fall, p.vx), vy,
-        w: 3.4 + 8.6 * Math.sqrt(q / QMAX), dv, s: stepNo, land: false, k: -1
+        w: (3.4 + 8.6 * Math.sqrt(Math.min(1, q / QMAX))) * (1 + .07 * Math.sin(stepNo * .55) + .05 * Math.sin(stepNo * 1.27)), dv, s: stepNo, land: false, k: -1
       });
       p.flow = q;
       if (p.left <= 0) {
@@ -399,7 +420,11 @@ function land(p, q) {
   }
   top.v += dv; p.arrived += q.dv;
   const f = q.dv * UNIT / (QMAX * DT);                    // 0..1 relative Stärke
-  kick(B, q.x, -rand(6, 24) * f);
+  if (!p.hit) {                                           // erster Kontakt: Delle und Krone
+    p.hit = true; kick(B, q.x, -70); const y = surfaceY(B, q.x);
+    if (Prefs.effects) for (let i = 0; i < 9 && B.drops.length < 26; i++) { const s = i / 4 - 1; B.drops.push({ x: clamp(q.x + s * 4, -R + 3, R - 3), y: y - 2.5, vx: s * rand(40, 90), vy: -rand(110, 210) * (1.2 - .5 * Math.abs(s)) * Math.min(1, y / 60), r: rand(.8, 1.9), c: p.c }); }
+  }
+  kick(B, q.x, -rand(8, 32) * f);
   B.phiV += p.dir * rand(-.10, .16) * f;
   const y = surfaceY(B, q.x);
   const fx = Prefs.effects;

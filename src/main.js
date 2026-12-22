@@ -6,10 +6,14 @@ const ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/
 
 const Game = {
   level: 1, tubes: [], start: [], hist: [], extra: false, sel: -1, hint: null, plan: null, won: false, queue: [], timer: 0,
-  free: '',            // '' = eigener Fortschritt, 'replay' = altes Level nochmals, 'level' oder 'position' = frei geladen, 'own' = selbst gebaut oder geteilt, 'duel' = Duell oder Tagesrätsel
+  free: '',            // '' = eigener Fortschritt, 'replay' = altes Level nochmals, 'level' oder 'position' = frei geladen, 'own' = selbst gebaut oder geteilt, 'duel' = Duell oder Tagesrätsel,
+                       // 'mix', 'blind', 'few' = eigene Levelreihen, 'race' = Zeitrennen
   spots: null,         // Plätze der Gläser in einem Level aus der Sandbox
   name: '', own: 0,    // Name und Eintrag eines eigenen Levels
-  get loose() { return ['position', 'own', 'duel'].includes(this.free); },
+  get loose() { return ['position', 'own', 'duel', 'race'].includes(this.free); },
+  limit: 0, fog: null,                                    // erlaubte Züge (0 = beliebig viele); Verdecktes im Blindmodus
+  get left() { return this.limit ? this.limit - this.hist.length : Infinity; },
+  get dead() { return this.left < 1 || !Logic.hasMoves(this.tubes); },
   prize: null,         // Münzen für den letzten Sieg
   engine: false,       // API oder Engine war beteiligt
   par: 0, boss: false, colors: 0, formula: LEVEL_FORMULA, session: 0, stuckAt: '',
@@ -18,9 +22,9 @@ const Game = {
     const c = Store.data.current;
     this.open(c);
   },
-  loadMix() { this.open(Object.assign({ free: 'mix' }, Store.data.mix.current)); },
+  loadTrack(mode) { this.open(Object.assign({ free: mode }, Store.track(mode).current)); },
   save() {
-    if (this.free === 'mix') Store.data.mix.current = this.won ? Store.beginMix(this.level + 1) : { level: this.level, extra: this.extra, moves: this.hist.map(m => [m.a, m.b]), engine: this.engine };
+    if (TRACKS.includes(this.free)) Store.track(this.free).current = this.won ? Store.beginMix(this.level + 1) : { level: this.level, extra: this.extra, moves: this.hist.map(m => [m.a, m.b]), engine: this.engine };
     if (!this.free) {
       Store.data.current = this.won
         ? Store.begin(this.level + 1)
@@ -31,17 +35,17 @@ const Game = {
   },
   open(o) {
     this.level = o.level; this.free = o.free || ''; this.name = o.name || ''; this.own = o.own || 0; this.engine = !!o.engine;
-    const made = this.free === 'mix' ? mixLevel(o.level) : o.tubes ? { tubes: Logic.copy(o.tubes), par: o.par || 0, boss: false } : Levels.get(o.level, o.formula);
-    this.start = made.tubes; this.par = made.par; this.boss = made.boss; this.formula = formulaOf(o.formula);
+    const made = this.free === 'mix' ? mixLevel(o.level) : TRACKS.includes(this.free) ? Modes.level(this.free, o.level) : o.tubes ? { tubes: Logic.copy(o.tubes), par: o.par || 0, boss: false } : Levels.get(o.level, o.formula);
+    this.start = made.tubes; this.par = made.par; this.boss = made.boss; this.formula = formulaOf(o.formula); this.limit = made.limit || 0;
     this.colors = new Set(this.start.flat()).size;        // bestimmt, ob Muster oder Zeichen helfen
     this.spots = o.at ? Spots.read(o.at, this.start.length) : null;
     if (o.extra) this.start.push([]);
-    this.extra = !!o.extra || this.free === 'duel' || this.start.length >= Position.MAX_GLASSES;
+    this.extra = !!o.extra || this.free === 'duel' || this.free === 'race' || this.start.length >= Position.MAX_GLASSES;
     this.reset();
     for (const m of o.moves || []) {                      // gespeicherten Stand nachspielen, dabei jeden Zug prüfen
       if (!Array.isArray(m) || !Number.isInteger(m[0]) || !Number.isInteger(m[1]) || !Logic.legal(this.tubes, m[0], m[1])) break;
       const n = Logic.amount(this.tubes, m[0], m[1]), mix = Logic.mixes(this.tubes, m[0], m[1]);
-      Logic.move(this.tubes, m[0], m[1], n); this.hist.push({ a: m[0], b: m[1], n, mix });
+      Logic.move(this.tubes, m[0], m[1], n); this.hist.push({ a: m[0], b: m[1], n, mix }); Modes.look();
     }
     this.won = Logic.won(this.tubes);
     this.build(true);
@@ -54,16 +58,16 @@ const Game = {
   next() {
     confetti = [];
     if (this.free === 'own') { this.load(); Screens.back(); return; }
-    if (this.free === 'mix') { this.loadMix(); return; }
+    if (TRACKS.includes(this.free)) { this.loadTrack(this.free); return; }
     if (this.free === 'replay' && this.level + 1 < Store.data.current.level) this.open({ level: this.level + 1, free: 'replay' }); else this.load();
   },
-  title() { return this.free === 'mix' ? 'Mischlabor ' + this.level : this.free === 'own' || this.free === 'duel' ? this.name : this.free === 'position' ? 'Eigene Stellung' : (this.free === 'level' ? 'Freies ' : '') + (this.boss ? 'Boss-Level ' : 'Level ') + this.level; },
+  title() { return TRACKS.includes(this.free) ? MODES[this.free].name + ' ' + this.level : ['own', 'duel', 'race'].includes(this.free) ? this.name : this.free === 'position' ? 'Eigene Stellung' : (this.free === 'level' ? 'Freies ' : '') + (this.boss ? 'Boss-Level ' : 'Level ') + this.level; },
   key() { return this.session + '/' + Position.write(this.tubes); },
   calm() { return !pours.length && !this.queue.length; },
   assisted() { if (!this.engine && !this.won) { this.engine = true; this.save(); } },
   reset() {
     this.tubes = Logic.copy(this.start); this.hist = []; this.sel = -1; this.hint = null; this.plan = null; this.won = false; this.queue = [];
-    this.session++; this.stuckAt = '';
+    this.session++; this.stuckAt = ''; this.fog = this.free === 'blind' ? [] : null; Modes.look();
     clearTimeout(this.timer);
     $('vWin').classList.remove('on'); $('vStuck').classList.remove('on');
   },
@@ -72,7 +76,7 @@ const Game = {
     pours = []; transfers = []; sparks = []; Special.hide();
     for (const p of open) p.onCancel();
     glasses = this.tubes.map(t => newGlass(t));
-    Special.sync();
+    Special.sync(); Modes.sync();
     this.corks(); Lab.sync(); if (this.free === 'duel') Duel.sync();
     layout(true);
     if (intro && !Prefs.calm) glasses.forEach((g, i) => { g.alpha = 0; g.delay = i * .025; g.by = g.y = g.oy = g.hy - 34; });
@@ -87,10 +91,11 @@ const Game = {
     $('bEngine').hidden = !Runner.cur;
     $('tEngine').textContent = Runner.cur ? Runner.cur.name : '';
     const duel = this.free === 'duel';
-    $('tMoves').textContent = duel && Duel.on ? Duel.line() : 'Züge: ' + this.hist.length;
+    $('tMoves').classList.toggle('low', this.limit > 0 && this.left <= 2 && !this.won);
+    if (this.free === 'race') Race.line(); else $('tMoves').textContent = duel && Duel.on ? Duel.line() : this.limit ? (this.left === 1 ? 'Noch 1 Zug' : 'Noch ' + this.left + ' Züge') : 'Züge: ' + this.hist.length;
     $('bUndo').disabled = !this.hist.length || this.won;
     $('bRestart').disabled = this.won || duel;
-    $('bHint').disabled = this.won || duel;
+    $('bHint').disabled = this.won || duel || this.free === 'race';
     $('bExtra').disabled = this.extra || this.won;
     const q = this.queue.map(e => e.name);
     for (const [id, name] of [['bUndo', 'undo'], ['bRestart', 'restart'], ['bHint', 'hint'], ['bExtra', 'extra']]) $(id).classList.toggle('waiting', q.includes(name) || (name === 'hint' && this.thinking));
@@ -99,8 +104,9 @@ const Game = {
   },
 
   tap(i) {
-    if (this.won || this.queue.length || !glasses[i] || Duel.waiting) return;
+    if (this.won || this.queue.length || !glasses[i] || Duel.waiting || this.free === 'race' && !Race.on) return;
     if (Runner.cur) { toast('„' + Runner.cur.name + '“ spielt gerade. Oben kannst du stoppen.'); return; }
+    if (this.left < 1) { Sound.bad(); toast('Keine Züge mehr übrig.'); return; }
     this.hint = null;
     finishTransfers();
     const g = glasses[i];
@@ -129,7 +135,7 @@ const Game = {
     Logic.move(this.tubes, a, b, n);
     this.hist.push({ a, b, n, mix }); Duel.log(a, b);
     this.won = Logic.won(this.tubes); this.prize = null;
-    if (this.won && ['', 'replay', 'mix'].includes(this.free)) this.prize = Store.result(this.level, this.hist.length, this.par, this.engine, this.free === 'mix');
+    if (this.won && (['', 'replay'].includes(this.free) || TRACKS.includes(this.free))) this.prize = Store.result(this.level, this.hist.length, this.par, this.engine, TRACKS.includes(this.free) ? this.free : '');
     if (this.won && this.own && !this.engine && !this.extra) Mine.solved(this.own, Position.write(this.start), this.hist.length);
     this.save(); this.ui();
     const info = { from: a, to: b, amount: n, color: c, by: by || 'player' };
@@ -139,7 +145,7 @@ const Game = {
       const now = this.tubes[b][0];
       if (Logic.closed(this.tubes, b)) { this.celebrate(p.B, now); Bus.emit('tubeDone', { tube: b, color: now }); }
       this.corks();
-      Special.sync(true);
+      Special.sync(true); Modes.sync();
     }, () => { Bus.emit('pourEnd', info); if (settled) settled(true); });
     pours[pours.length - 1].mix = mix;
     pours[pours.length - 1].onCancel = () => { if (settled) settled(false); };
@@ -180,6 +186,7 @@ const Game = {
     if (this.won) {
       this.queue = [];
       Bus.emit('win', { level: this.loose ? null : this.level, moves: this.hist.length, engine: this.engine });
+      if (this.free === 'race') { Race.solved(); return; }
       if (!this.won || pours.length) return;              // ein Empfänger hat schon weitergeschaltet
       this.timer = setTimeout(() => {
         if (Screens.now !== 'game') return;
@@ -203,8 +210,12 @@ const Game = {
     this.ui(); this.checkStuck(); Bus.poke();
   },
   checkStuck() {
-    if (this.won || pours.length || Logic.hasMoves(this.tubes)) return;
-    $('bStuckExtra').style.display = this.extra ? 'none' : ''; $('bStuckRestart').style.display = this.free === 'duel' ? 'none' : '';
+    if (this.won || pours.length || !this.dead || this.free === 'race' && !Race.on) return;
+    const spent = this.left < 1;
+    $('sTitle').textContent = spent ? 'Keine Züge mehr übrig' : 'Kein Zug mehr möglich';
+    $('sText').textContent = spent ? 'Mehr als ' + this.limit + ' Züge sind hier nicht erlaubt. Nimm Züge zurück oder beginne das Level von vorn.' : 'Nimm Züge zurück oder beginne das Level von vorn.';
+    $('bStuckGive').style.display = this.free === 'race' ? 'none' : '';
+    $('bStuckExtra').style.display = this.extra || spent ? 'none' : ''; $('bStuckRestart').style.display = this.free === 'duel' ? 'none' : '';
     $('bStuckUndo').style.display = this.hist.length && (this.free !== 'duel' || Duel.undos) ? '' : 'none';
     if (Screens.now === 'game') $('vStuck').classList.add('on');
     if (this.stuckAt !== this.key()) { this.stuckAt = this.key(); Bus.emit('stuck', { position: Position.write(this.tubes), moves: this.hist.length }); }
@@ -248,7 +259,7 @@ const Game = {
       if (this.extra || !Wallet.has('extra')) return;
       Wallet.use('extra'); this.drop(); finishTransfers();
       this.extra = true; this.plan = null; this.start.push([]); this.tubes.push([]);
-      const g = newGlass([]); glasses.push(g); Special.sync();
+      const g = newGlass([]); glasses.push(g); Special.sync(); Modes.sync();
       const s = view.s; layout(false);
       if (Math.abs(s - view.s) > 1e-6) for (const q of glasses) { q.bx *= s / view.s; q.by *= s / view.s; q.fresh = 3; }
       g.bx = g.x = g.ox = g.hx; g.by = g.y = g.oy = g.hy - 34; g.alpha = 0;
@@ -263,10 +274,10 @@ const Game = {
       if (this.thinking) return;
       const key = this.key();
       this.thinking = true;
-      Solver.solve(this.tubes, 60000).then(r => {
+      (this.limit ? Modes.tip(this.tubes, this.left) : Solver.solve(this.tubes, 60000)).then(r => {
         this.thinking = false; this.ui();
         if (this.key() !== key || !this.calm()) return;   // inzwischen weitergespielt
-        if (!r.ok) { toast(r.over ? 'Kein Tipp gefunden. Nimm am besten ein paar Züge zurück.' : 'Von hier aus ist das Level nicht mehr lösbar. Nimm Züge zurück.'); return; }
+        if (!r.ok) { toast(r.over ? 'Kein Tipp gefunden. Nimm am besten ein paar Züge zurück.' : this.limit ? 'Mit den übrigen Zügen geht es von hier aus nicht mehr. Nimm Züge zurück.' : 'Von hier aus ist das Level nicht mehr lösbar. Nimm Züge zurück.'); return; }
         this.plan = r.path; this.showTip();
       });
     });
@@ -281,8 +292,9 @@ const Game = {
   thinking: false,
   giveUp() {                                              // kostenlos: Level beginnt beim nächsten Mal von vorn
     if (this.free === 'duel') { Duel.stop(); this.load(); Screens.back(); return; }
+    if (this.free === 'race') { Race.finish(); return; }
     if (this.hist.length && !Wallet.free) Wallet.data.streak = 0;
-    if (this.free === 'mix') { Store.data.mix.current = Store.beginMix(this.level); this.load(); Screens.home(); return; }
+    if (TRACKS.includes(this.free)) { Store.track(this.free).current = Store.beginMix(this.level); const mix = this.free === 'mix'; this.load(); if (mix) Screens.home(); else Screens.back(); return; }
     if (this.free === 'own') { this.load(); Screens.back(); return; }
     if (!this.free) Store.data.current = Store.begin(this.level);
     this.load(); Screens.go('levels');
@@ -350,6 +362,7 @@ window.addEventListener('keydown', e => {
   if (Ask.cancel) Ask.cancel();
   else if ($('vCode').classList.contains('on')) $('vCode').classList.remove('on');
   else if ($('vDuel').classList.contains('on')) $('bDEnd').onclick();
+  else if ($('vRace').classList.contains('on')) Race.done();
   else if (Duel.waiting) Duel.quit();
   else if (['vRecipes', 'vDaily', 'vLook', 'vGlass'].some(id => $(id).classList.contains('on'))) { for (const id of ['vRecipes', 'vDaily', 'vLook', 'vGlass']) $(id).classList.remove('on'); }
   else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
@@ -360,7 +373,11 @@ window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'me
 $('bPlay').onclick = () => Screens.play();
 $('bLevels').onclick = $('bPauseLevels').onclick = $('bWinLevels').onclick = () => Screens.go('levels');
 $('bMix').onclick = () => Screens.go('mixer');
-$('mxJobs').onclick = () => Screens.playMix();
+$('bModes').onclick = () => Screens.go('modes');
+$('mo-race').onclick = $('bRaAgain').onclick = () => Race.start();
+for (const k of ['blind', 'few']) $('mo-' + k).onclick = () => Screens.playTrack(k);
+$('bRaDone').onclick = () => Race.done();
+$('mxJobs').onclick = () => Screens.playTrack('mix');
 BASES.forEach((b, k) => { $('mxBase' + k).onclick = () => Mixer.choose(k); });
 {
   const run = $('mxRun'), tilt = $('mxTilt'), rest = () => { tilt.value = '0'; if (!Mixer.empty) Mixer.tilt(0); };
@@ -411,7 +428,7 @@ window.addEventListener('hashchange', () => Share.arrive());
 $('bRecipes').onclick = () => Lab.recipes();
 $('bRecipesOk').onclick = () => $('vRecipes').classList.remove('on');
 $('bSettings').onclick = $('bPauseSettings').onclick = () => Screens.go('settings');
-$('bBack').onclick = () => { if (Duel.on) Duel.quit(); else Screens.back(); };
+$('bBack').onclick = () => { if (Duel.on) Duel.quit(); else if (Race.on) Race.quit(); else if (Game.free === 'race') Race.done(); else Screens.back(); };
 $('bDuel').onclick = () => Screens.go('duel');
 $('bDuDaily').onclick = () => Duel.daily();
 $('bDuNew').onclick = () => Duel.fresh();
@@ -421,7 +438,7 @@ $('bDuPaste').onclick = () => Share.ask();
 for (const m of ['z', 's']) $('duMode-' + m).onclick = () => { Duel.mode = m; Sound.pick(); Duel.show(); };
 $('bDSend').onclick = () => Duel.send();
 $('bDEnd').onclick = () => { Duel.nick(); Duel.leave(); };
-$('bDuBack').onclick = $('mxBack').onclick = $('bShBack').onclick = $('bBdBack').onclick = $('bEdBack').onclick = $('bLkBack').onclick = $('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
+$('bDuBack').onclick = $('bMoBack').onclick = $('mxBack').onclick = $('bShBack').onclick = $('bBdBack').onclick = $('bEdBack').onclick = $('bLkBack').onclick = $('bLvBack').onclick = $('bSetBack').onclick = () => Screens.back();
 $('lvList').addEventListener('scroll', () => Overview.draw(), { passive: true });
 $('bPause').onclick = () => Screens.pause(true);
 $('bResume').onclick = () => Screens.pause(false);
@@ -444,7 +461,7 @@ function advance(dt) {
   let q = 0, fill = 0;
   for (const p of pours) if (p.flow > 0) { q = Math.max(q, p.flow / QMAX); fill = volume(p.B) / CAP; }
   Sound.flow(q, fill);
-  Flows.step(dt); Duel.step();
+  Flows.step(dt); Duel.step(); Race.step(dt);
   render(acc / DT);
   stepConfetti(dt);
 }
@@ -475,7 +492,7 @@ function adopt() {
   stale = false;
   Store.load(); Sound.on = Store.data.sound; Overview.count = 0; Look.apply();
   if (Editor.id && !Mine.find(Editor.id)) Editor.id = 0;
-  if (!Game.free) Game.load(); else if (Game.free === 'mix') Game.loadMix();
+  if (!Game.free) Game.load(); else if (TRACKS.includes(Game.free)) Game.loadTrack(Game.free);
   Screens.show(true);
 }
 window.addEventListener('storage', e => { if (e.key === Store.KEY) stale = true; });

@@ -28,10 +28,11 @@ const Wallet = {
   },
   get data() { return Store.data.wallet; },
   get free() { return ['level', 'position', 'own'].includes(Game.free); },          // eigene und frei geladene Level kosten nichts
+  gratis(k) { return this.free || Modes.gratis(Game.free, k); },
   today() { const d = new Date(), p = v => String(v).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); },
   days(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); },
-  has(k) { if (Game.free === 'duel') return k === 'undo' && Duel.on && !Duel.waiting && Duel.undos > 0; return this.free || this.data.bag[k] > 0; },
-  use(k) { if (Game.free === 'duel') { Duel.undos--; this.show(); } else if (!this.free && this.data.bag[k] > 0) { this.data.bag[k]--; Store.flush(); this.show(); } },
+  has(k) { if (Game.free === 'duel') return k === 'undo' && Duel.on && !Duel.waiting && Duel.undos > 0; return !Modes.barred(Game.free, k) && (this.gratis(k) || this.data.bag[k] > 0); },
+  use(k) { if (Game.free === 'duel') { Duel.undos--; this.show(); } else if (!this.gratis(k) && this.data.bag[k] > 0) { this.data.bag[k]--; Store.flush(); this.show(); } },
   earn(n) { this.data.coins = Math.min(MAX_COINS, this.data.coins + n); Store.flush(); this.show(); },
   pay(n) {
     if (this.data.coins < n) return false;
@@ -62,6 +63,7 @@ const Wallet = {
   async press(k, act) {
     if (this.has(k)) { act(); return; }
     if (Game.free === 'duel') { if (Duel.on && !Duel.waiting) toast('Im Duell hat jeder genau ' + Runs.UNDOS + ' Rückgängig und sonst keine Boni.'); return; }
+    if (Modes.barred(Game.free, k)) { toast('Im Zeitrennen gibt es keine Tipps und keine Extra-Gläser.'); return; }
     const b = BONUS[k], have = this.data.coins, title = 'Kein ' + b.name + ' mehr';
     if (have < b.price) { await Ask.open(title, 'Einmal ' + b.name + ' kostet ' + coinText(b.price) + ', du hast ' + have.toLocaleString('de-DE') + '. Münzen bekommst du für gelöste Level und jeden Tag als Geschenk.', 'Alles klar', null); return; }
     if (!await Ask.open(title, b.text + ' Du hast ' + coinText(have) + '.', 'Für ' + b.price + ' kaufen')) return;
@@ -121,7 +123,7 @@ const Wallet = {
     for (const id of ['tCoins', 'shCoins', 'lkCoins']) $(id).textContent = n;
     $('bGift').classList.toggle('ready', this.gift());
     for (const [k, id] of [['undo', 'nUndo'], ['restart', 'nRestart'], ['hint', 'nHint'], ['extra', 'nExtra']]) {
-      const e = $(id), duel = Game.free === 'duel', v = duel ? Duel.undos : this.data.bag[k]; e.hidden = this.free || duel && k !== 'undo'; e.textContent = v > 99 ? '99+' : v ? String(v) : '+'; e.classList.toggle('none', !v);
+      const e = $(id), duel = Game.free === 'duel', v = duel ? Duel.undos : this.data.bag[k]; e.hidden = this.gratis(k) || Modes.barred(Game.free, k) || duel && k !== 'undo'; e.textContent = v > 99 ? '99+' : v ? String(v) : '+'; e.classList.toggle('none', !v);
     }
     if (Screens.seen === 'shop') this.shop();
   },

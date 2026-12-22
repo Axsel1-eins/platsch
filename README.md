@@ -9,6 +9,7 @@ Ein Farbsortierspiel im Browser: Gieße gleiche Farben zusammen, bis jedes Glas 
 - Unendlich viele Level aus Formeln, jedes vom Solver als lösbar bewiesen. Die nächsten 100 liegen immer bereit.
 - Bis zu 24 Farben mit Mustern, Symbolen oder Buchstaben als Hilfe
 - Spezialgläser: Schloss, Filter, Ventil und Zentrifuge
+- Spielmodi: Zeitrennen gegen die Uhr, Blindmodus mit verdeckten Farben und Wenige Züge mit knapper Zuggrenze
 - Mischlabor: Grundfarben mischen und Aufträge erfüllen
 - Münzen, tägliche Belohnung und Shop, alles ohne echtes Geld
 - Umkleide mit neun frei kombinierbaren Skin-Plätzen

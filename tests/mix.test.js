@@ -55,7 +55,7 @@ test('Mischlabor spielen: Rezepttafel, Aufträge, rückgängig, eigener Fortschr
     Game.tap(m.a); Game.tap(m.b); await settle(g);
     assert.ok(g.T.glasses.every((x, k) => Math.abs(g.T.volume(x) - Game.tubes[k].length) < 1e-6));
     if (mix && !mixed && !Game.won) { mixed = true; Game.undo(); await settle(g); assert.equal(g.WS.exportPosition(), was); Game.tap(m.a); Game.tap(m.b); await settle(g); }
-    if (Game.hist.length === 2 && !Game.won) { const pos = g.WS.exportPosition(), h = start({ storage: { ...g.storage } }); h.T.Screens.playMix(); assert.equal(h.WS.exportPosition(), pos, 'nach dem Neuladen'); h.stop(); }
+    if (Game.hist.length === 2 && !Game.won) { const pos = g.WS.exportPosition(), h = start({ storage: { ...g.storage } }); h.T.Screens.playTrack('mix'); assert.equal(h.WS.exportPosition(), pos, 'nach dem Neuladen'); h.stop(); }
   }
   assert.ok(Game.won && i !== null && first); assert.ok(Lab.chips.every(c => c.textContent === '✓'));
   assert.equal(Store.data.mix.max, 2); assert.equal(Store.data.mix.results[1].stars, 3); assert.equal(JSON.stringify(Store.data.current), own); assert.equal(Store.data.max, 1);
@@ -64,7 +64,7 @@ test('Mischlabor spielen: Rezepttafel, Aufträge, rückgängig, eigener Fortschr
   Screens.home(); g.el('bPlay').onclick(); assert.equal(Game.free, ''); assert.equal(g.el('orders').hidden, true);
   const code = Store.write(); assert.deepEqual(Store.readCode(code), Store.data); g.stop();
   g = start({ storage: { 'reagenz-sortierer-v2': JSON.stringify({ v: 2, current: { level: 3 }, mix: { max: 'x', current: { level: -4, moves: [1, [9, 9], ['a']] }, results: { 1: 5 } } }) } }); t.after(() => g.stop());
-  g.T.Screens.playMix(); assert.equal(g.T.Game.level, 1); assert.equal(g.T.Game.hist.length, 0);
+  g.T.Screens.playTrack('mix'); assert.equal(g.T.Game.level, 1); assert.equal(g.T.Game.hist.length, 0);
 });
 
 test('Autoplay löst größere Mischlevel in der Anzeige ohne Volumenfehler', async t => {

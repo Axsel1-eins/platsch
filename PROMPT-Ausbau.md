@@ -355,6 +355,30 @@ Auftrag: Der Teil des Online-Modus, der ohne Konto und ohne Server geht, kommt v
 - Im Startmenü stehen keine Gläser mehr. Die Strahlen laufen von oben über die Knöpfe in das Becken.
 - Beim Start ist das Becken leer und durchsichtig. Jeder Strahl färbt das Wasser an seiner Stelle, die Farben mischen sich nach ihrer Menge, und der Pegel steigt, bis das Becken etwa ein Fünftel des Bildschirms füllt.
 
+## 21. Bessere Physik und neue Spielmodi
+
+### Physik im Startmenü
+
+- Strahlen fallen wirklich: Sie werden nach unten schneller und dadurch dünner. Unebenheiten wandern mit dem Wasser hinunter und wachsen, ein abgerissenes Ende zerfällt in Tropfen. Licht links und Schatten rechts lassen den Strahl rund wirken.
+- Das Becken ist eine kleine Strömungsrechnung. Oben laufen Wellen, in tiefem Wasser schneller. Darunter rechnet ein Gitter mit Geschwindigkeit und Druck: Strahlen drücken das Wasser nach unten, es weicht aus, bildet Wirbel und nimmt die Farbe mit. So mischen sich die Farben von selbst.
+- Beim Auftreffen entsteht eine Krone aus Spritzern, der Strahl reißt Luftblasen mit. Antippen des Beckens wirft Farbe hinein.
+- Die Rechnung darf auch auf großen Bildschirmen nur etwa eine Millisekunde je Bild brauchen. „Weniger Bewegung“ und „Effekte aus“ halten alles an.
+
+### Physik in den Leveln
+
+- Das Schwappen richtet sich nach Breite und Füllhöhe. Die Grenzen zwischen zwei Farben schwappen träger als die Oberfläche und bleiben beim Kippen nicht mehr starr.
+- Beim Ausgießen gluckert Luft ins Glas, der Strahl pulsiert, beim ersten Kontakt spritzt es. An der Wand bleibt ein dünner Film und läuft hinunter.
+- Die Logik bleibt die Wahrheit: Kein Tropfen Volumen geht verloren, die Regeln ändern sich nicht.
+
+### Spielmodi
+
+Eigener Knopf „Spielmodi“ im Startmenü. Jedes Rätsel ist vom Solver als lösbar bewiesen.
+
+- **Zeitrennen**: 60 Sekunden, die Uhr beginnt mit dem ersten Zug. Jedes gelöste Rätsel bringt 5 Sekunden je Farbe, jedes zweite wird größer (3 bis 8 Farben). Die Uhr steht nach dem Lösen und in der Pause, dann ist das Rätsel verdeckt. Rückgängig und Neustart sind frei, Tipps und Extra-Gläser gibt es nicht. 5 Münzen je Rätsel, höchstens 100 am Tag, dazu ein Rekord. Die Schnittstelle ist gesperrt.
+- **Blindmodus**: Nur die oberste Farbe jedes Glases ist zu sehen, der Rest ist grau mit Fragezeichen. Freigelegtes bleibt bekannt, auch nach Rückgängig. Rückgängig und Neustart sind frei. Wer den Stand über die Schnittstelle ausliest, spielt „mit Engine“.
+- **Wenige Züge**: Die Züge sind gezählt. Eine Suche bestimmt die kürzeste Lösung, dazu kommen anfangs 5, später 2 Züge Spielraum. Neustart ist frei. Tipps führen immer innerhalb der übrigen Züge zum Ziel oder sagen ehrlich, dass es nicht mehr geht.
+- Blindmodus und Wenige Züge haben eigene Levelreihen mit Sternen, eigenem Fortschritt und Münzen wie normale Level.
+
 ## Stand
 
 | Etappe | Stand |
@@ -363,6 +387,7 @@ Auftrag: Der Teil des Online-Modus, der ohne Konto und ohne Server geht, kommt v
 | Münzen, Boni, tägliche Belohnung, Shop, Skins | fertig |
 | Generator, Editor, eigene Level, Teilen per Link | fertig |
 | Glasformen, Shop mit Bildern, freies Mischlabor mit Rohr, Bau-Sandbox mit Korrektur, Startmenü nur mit Farbpool | fertig |
+| Bessere Physik für Strahlen, Becken und Gläser, Spielmodi Zeitrennen, Blindmodus und Wenige Züge | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/water-sort-puzzle/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

@@ -1,0 +1,166 @@
+/* =====================================================================
+   SPIELMODI  –  Zeitrennen, Blindmodus und Wenige Züge.
+   Blindmodus und Wenige Züge haben eigene Level mit eigenem Fortschritt,
+   das Zeitrennen ist eine Runde gegen die Uhr mit einem Rekord.
+   Die Regeln des Gießens sind überall dieselben (logic.js).
+   ===================================================================== */
+const TRACKS = ['mix', 'blind', 'few'];                   // Modi mit eigener Levelreihe
+
+/* Kürzeste Lösung per A*. Ein Zug vereint höchstens zwei Farbblöcke, also braucht man mindestens
+   so viele Züge, wie es Blöcke mehr als Farben gibt. Nur für normale Gläser ohne Mischen. */
+function shortest(start, limit) {
+  const S = start.map(t => t.map(c => String.fromCharCode(65 + c)).join('')), seen = new Map(), open = [];
+  const blocks = s => { let n = 0; for (let i = 0; i < s.length; i++) if (s[i] !== s[i - 1]) n++; return n; };
+  const push = q => { (open[q.g + q.h] = open[q.g + q.h] || []).push(q); };
+  let nodes = 0;
+  const end = (status, path) => ({ ok: status === 'solvable', over: status === 'unknown', status, path, nodes });
+  push({ s: S, g: 0, h: S.reduce((n, s) => n + blocks(s), 0) - new Set(S.join('')).size, p: null, m: null });
+  for (let f = 0; f < open.length; f++) while (open[f] && open[f].length) {
+    const q = open[f].pop();
+    if (!q.h) { const path = []; for (let x = q; x.p; x = x.p) path.unshift(x.m); return end('solvable', path); }
+    const k = q.s.slice().sort().join('|');
+    if (seen.get(k) <= q.g) continue;
+    seen.set(k, q.g);
+    if (++nodes > limit) return end('unknown', []);
+    for (let a = 0; a < q.s.length; a++) {
+      const A = q.s[a], c = A[A.length - 1];
+      let n = 1, empty = false;
+      while (n < A.length && A[A.length - 1 - n] === c) n++;
+      if (!A || n === CAP) continue;
+      for (let b = 0; b < q.s.length; b++) {
+        const B = q.s[b];
+        if (a === b || B.length >= CAP) continue;
+        if (B ? B[B.length - 1] !== c : empty || n === A.length) continue;         // von mehreren leeren Gläsern genügt eines
+        if (!B) empty = true;
+        const u = Math.min(n, CAP - B.length), s = q.s.slice();
+        s[a] = A.slice(0, -u); s[b] = B + c.repeat(u);
+        push({ s, g: q.g + 1, h: q.h - (B && u === n ? 1 : 0), p: q, m: { a, b, n: u } });
+      }
+    }
+  }
+  return end('unsolvable', []);
+}
+
+const MODES = {
+  race: { name: 'Zeitrennen' }, blind: { name: 'Blindmodus' }, few: { name: 'Wenige Züge' }, mix: { name: 'Mischlabor' }
+};
+const Modes = {
+  last: null,
+  fresh() { return { blind: this.track(null), few: this.track(null), race: { best: 0, day: '', coins: 0 } }; },
+  track(m) {                                              // gespeicherte Levelreihe prüfen
+    const d = { current: Store.beginMix(1), max: 1, results: {} }, c = m && m.current;
+    if (!c || typeof c !== 'object') return d;
+    d.current = Object.assign(Store.beginMix(Store.level(c.level)), { extra: !!c.extra, engine: !!c.engine, moves: Store.moves(c.moves) });
+    d.max = Math.max(Store.level(m.max), d.current.level); d.results = Store.results(m.results, d.max);
+    return d;
+  },
+  clean(s) {
+    const d = this.fresh(), r = s && s.race, n = (v, top) => Number.isInteger(v) && v > 0 ? Math.min(v, top) : 0;
+    if (!s || typeof s !== 'object') return d;
+    d.blind = this.track(s.blind); d.few = this.track(s.few);
+    if (r && typeof r === 'object') d.race = { best: n(r.best, 9999), day: typeof r.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(r.day) ? r.day : '', coins: n(r.coins, Race.DAY) };
+    return d;
+  },
+  // Was hier nichts kostet: Wer nicht alles sieht oder gegen die Uhr spielt, darf frei zurücknehmen und neu beginnen.
+  gratis(mode, k) { return k === 'restart' && ['race', 'blind', 'few'].includes(mode) || k === 'undo' && ['race', 'blind'].includes(mode); },
+  barred(mode, k) { return mode === 'race' && (k === 'hint' || k === 'extra'); },
+
+  colors(mode, n) { return mode === 'race' ? Math.min(8, 3 + Math.floor(n / 2)) : mode === 'few' ? Math.min(8, 3 + Math.floor((n - 1) / 4)) : Math.min(10, 3 + Math.floor((n - 1) / 3)); },
+  slack(n) { return n <= 5 ? 5 : n <= 12 ? 4 : n <= 25 ? 3 : 2; },            // Züge mehr als die kürzeste Lösung
+  mixed(colors, seed) {                                   // erste lösbare Mischung ab einer Startzahl
+    for (let i = 0; ; i++) {
+      const tubes = mixUp({ colors, glasses: colors + 2 + (i > 400 ? 1 : 0), seed }, i), r = tubes && solve(tubes, 12000);
+      if (r && r.ok) return { tubes, path: r.path };
+    }
+  },
+  level(mode, n) {                                        // gleiche Nummer, gleiches Level, auf jedem Gerät
+    const key = mode + n;
+    if (!this.last || this.last.key !== key) {
+      const q = this.mixed(this.colors(mode, n), n * 4 + (mode === 'few' ? 1 : 2)), r = mode === 'few' && shortest(q.tubes, 40000), par = (r && r.ok ? r.path : q.path).length;
+      this.last = { key, tubes: q.tubes, par, limit: mode === 'few' ? par + this.slack(n) : 0 };
+    }
+    return { tubes: Logic.copy(this.last.tubes), par: this.last.par, limit: this.last.limit, boss: false };
+  },
+  async tip(tubes, left, limit) {                         // Lösung, die mit den übrigen Zügen auskommt
+    const r = shortest(tubes, 40000), none = { ok: false, path: [], nodes: r.nodes };
+    if (!r.over) return r.path.length <= left ? r : Object.assign(none, { status: 'unsolvable', over: false });
+    const s = await Solver.solve(tubes, limit || 60000);
+    return s.ok && s.path.length <= left ? s : Object.assign(none, { status: 'unknown', over: true });
+  },
+
+  /* Blindmodus: Game.fog zählt je Glas die untersten Einheiten, die noch niemand gesehen hat. */
+  look() {
+    const F = Game.fog;
+    if (F) Game.tubes.forEach((t, i) => { let n = t.length; while (n && t[n - 1] === t[t.length - 1]) n--; F[i] = Math.min(F[i] === undefined ? n : F[i], n); });
+  },
+  sync() { this.look(); glasses.forEach((g, i) => { g.fog = Game.fog ? Game.fog[i] : 0; }); },
+
+  show() {
+    const d = Store.data.modes;
+    for (const k of ['race', 'blind', 'few']) Pics.draw($('moPic-' + k), 'mode.' + k, 92, 104);
+    $('moAt-race').textContent = d.race.best ? 'Dein Rekord: ' + this.solved(d.race.best) : 'Noch kein Rekord';
+    for (const k of ['blind', 'few']) { const c = d[k].current; $('moAt-' + k).textContent = 'Level ' + c.level.toLocaleString('de-DE') + (c.moves.length ? ', angefangen' : ''); }
+  },
+  solved(n) { return n + ' Rätsel gelöst'; }
+};
+
+/* Zeitrennen: Ein Rätsel nach dem anderen, jedes bringt neue Sekunden. Die Uhr beginnt mit dem ersten Zug
+   und steht, solange ein Rätsel fertig ist, eine Frage offen ist oder Pause gedrückt wurde. */
+const Race = {
+  START: 60, GAIN: 5, COINS: 5, DAY: 100,                 // Sekunden zu Beginn und je Farbe, Münzen je Rätsel und höchstens am Tag
+  on: false, running: false, left: 0, score: 0, seed: 1, shown: -1,
+
+  start() {
+    Runner.stop('race'); Api.speed = 1; $('vRace').classList.remove('on');
+    this.on = true; this.running = false; this.left = this.START; this.score = 0; this.shown = -1; this.seed = 1 + Math.floor(Math.random() * 99999999);
+    this.open(); Screens.go('game');
+  },
+  open() {
+    const q = Modes.mixed(Modes.colors('race', this.score), this.seed * 10 + this.score);
+    Game.open({ level: this.score + 1, free: 'race', tubes: q.tubes, par: q.path.length, name: MODES.race.name });
+  },
+  get held() { return !!Ask.cancel || $('vPause').classList.contains('on'); },
+  step(dt) {
+    if (!this.on || Screens.seen !== 'game' || Screens.timer) return;
+    const held = this.held;
+    document.body.classList.toggle('covered', held);      // in der Pause ist das Rätsel nicht zu sehen
+    if (held || Game.won) return;
+    if (!this.running) { if (!Game.hist.length) return; this.running = true; }
+    this.left = Math.max(0, this.left - dt);
+    const sec = Math.ceil(this.left);
+    if (sec !== this.shown) { this.shown = sec; this.line(); if (sec && sec <= 5) Sound.pick(); }
+    if (!this.left) this.finish();
+  },
+  line() {
+    const s = Math.ceil(this.left), e = $('tMoves');
+    e.textContent = 'Zeit ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' · ' + this.score + ' gelöst';
+    e.classList.toggle('low', this.on && s <= 10);
+  },
+  solved() {
+    if (!this.on) return;
+    const more = this.GAIN * Game.colors;
+    this.score++; this.left += more; this.line(); toast('+' + more + ' Sekunden');
+    Game.timer = setTimeout(() => { if (this.on && Screens.now === 'game') this.open(); }, 700);
+  },
+  book() {                                                // Rekord und Münzen gutschreiben
+    const r = Store.data.modes.race, t = Wallet.today(), old = r.best;
+    if (t > r.day) { r.day = t; r.coins = 0; }
+    const coins = Math.min(this.score * this.COINS, this.DAY - r.coins);
+    r.coins += coins; r.best = Math.max(old, this.score); Wallet.earn(coins);
+    return { coins, record: this.score > old, old };
+  },
+  finish() {
+    if (!this.on) return;
+    const n = this.score, b = this.book();
+    this.stop(); Game.drop(); this.line();
+    $('raTitle').textContent = b.record ? 'Neuer Rekord!' : 'Zeit vorbei!';
+    $('raText').textContent = Modes.solved(n) + '.' + (b.record ? b.old ? ' Vorher waren es ' + b.old + '.' : '' : b.old ? ' Dein Rekord: ' + b.old + '.' : '');
+    $('raCoins').hidden = !n; $('raCoins').textContent = b.coins ? '+' + coinText(b.coins) : 'Für heute hast du alle Münzen aus dem Zeitrennen.';
+    $('vPause').classList.remove('on'); $('vStuck').classList.remove('on'); $('vRace').classList.add('on'); $('bRaAgain').focus({ preventScroll: true });
+    if (b.record) { Sound.win(); burstConfetti(); } else Sound.bad();
+  },
+  stop() { this.on = false; clearTimeout(Game.timer); document.body.classList.remove('covered'); },
+  leave() { if (this.on) { this.book(); this.stop(); } },                      // verlassen: was gelöst ist, zählt
+  async quit() { if (await Ask.open('Zeitrennen beenden?', 'Bisher ' + Modes.solved(this.score) + '. Das zählt auch, wenn du jetzt aufhörst.', 'Beenden', 'Weiterspielen') && this.on) this.finish(); },
+  done() { $('vRace').classList.remove('on'); Screens.back(); }
+};

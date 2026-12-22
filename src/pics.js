@@ -16,12 +16,24 @@ const Pics = {
     if (slot === 'bonus') this.bonus(c, key, w, h); else this[slot](c, key || jar, w, h);
   },
   // Ein stehendes Glas mit einem anderen Teil an einem Platz; x, y: Mitte der Öffnung
-  tube(c, look, x, y, k, tubes, cork, layer) {
+  tube(c, look, x, y, k, tubes, cork, layer, fog) {
     const main = ctx, shape = G, g = newGlass(tubes);
     Look.force = Object.assign(Look.fresh(), look); ctx = c;
-    g.cork = cork ? 1 : 0; g.corkY = 0; g.phi = .09; if (layer) g.layers = [layer];
+    g.cork = cork ? 1 : 0; g.corkY = 0; g.phi = .09; if (layer) g.layers = [layer]; g.fog = fog || 0;
     c.save(); c.translate(x, y); c.scale(k, k);
     try { stepLiquid(g); g.phiV = 0; drawGlass(g, 1, -2); } finally { c.restore(); ctx = main; Look.force = null; pickShape(shape); }
+  },
+  mode(c, key, w, h) {                                    // Spielmodi: ein Glas und rechts unten, worum es geht
+    const k = (h - 6) / 182, x = w * .68, y = h * .66, r = h * .2;
+    this.tube(c, {}, w * .36, 7 * k + 3, k, key === 'blind' ? [1, 1, 1, 0] : key === 'race' ? [4, 7, 7, 3] : [2, 2, 2], false, null, key === 'blind' ? 3 : 0);
+    if (key === 'blind') return;
+    const g = c.createRadialGradient(x - r * .4, y - r * .5, r * .1, x, y, r * 1.1); g.addColorStop(0, key === 'race' ? '#ffffff' : '#ff9d5c'); g.addColorStop(1, key === 'race' ? '#c9c2ea' : '#c4310a');
+    c.fillStyle = 'rgba(8,2,30,.45)'; c.beginPath(); c.arc(x, y + 2, r + 1, 0, 7); c.fill();
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = key === 'race' ? '#ff5470' : '#fff'; c.lineWidth = 3; c.stroke();
+    if (key === 'race') {
+      c.strokeStyle = '#ff5470'; c.beginPath(); c.moveTo(x, y - r); c.lineTo(x, y - r - 4.5); c.moveTo(x - 4, y - r - 5.5); c.lineTo(x + 4, y - r - 5.5); c.stroke();
+      c.strokeStyle = '#2a1658'; c.lineWidth = 2.8; c.beginPath(); c.moveTo(x, y - r * .6); c.lineTo(x, y); c.lineTo(x + r * .42, y + r * .2); c.stroke();
+    } else { c.fillStyle = '#fff'; c.font = '900 ' + Math.round(r * 1.25) + 'px "Segoe UI", Roboto, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('7', x, y + 1); }
   },
   glass(c, key, w, h) { const k = (h - 6) / 182; this.tube(c, { glass: key }, w / 2, 7 * k + 3, k, [0, 3, 2, 1]); },
   jar(c, q, w, h) { const k = (h - 4) / 182, hex = Mixer.hex(q.parts); this.tube(c, { glass: q.shape }, w / 2, 7 * k + 2, k, [], false, { c: -1, v: Mixer.sum(q.parts) / q.ml * CAP, hex, fill: shaded(hex), light: glow(hex) }); },

@@ -4,7 +4,7 @@
    von Browser und Handy zum vorherigen Bildschirm führt.
    ===================================================================== */
 const Screens = {
-  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit', 'duel', 'mixer'], stack: ['menu'],
+  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit', 'duel', 'mixer', 'modes'], stack: ['menu'],
   seen: 'menu', timer: 0,                                 // seen: was gerade zu sehen ist, hinkt beim Wechsel kurz hinterher
   get now() { return this.stack[this.stack.length - 1]; },
 
@@ -37,13 +37,14 @@ const Screens = {
 
   show(first) {                                           // Spielzustand sofort, das Bild wechselt hinter dem Farbvorhang
     const s = this.now;
-    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass']) $(id).classList.remove('on');
+    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass', 'vRace']) $(id).classList.remove('on');
     if (Ask.cancel) Ask.cancel();
     if (s !== 'mixer' && Mixer.data) { Mixer.stop(); Mixer.held = false; }
     if (s !== 'build' && Craft.busy) { Craft.stop(); Craft.note = ''; }
     if (s !== 'game' && Game.free === 'duel') { Duel.stop(); Game.load(); }
+    if (s !== 'game' && Game.free === 'race') { Race.leave(); Game.load(); }
     if (s !== 'game') { clearTimeout(Game.timer); confetti = []; Game.drop(); Runner.stop('left-game'); }
-    if (s === 'game') { if (!Game.won) Game.checkStuck(); else if (Game.free === 'mix') Game.loadMix(); else Game.load(); }
+    if (s === 'game') { if (!Game.won) Game.checkStuck(); else if (TRACKS.includes(Game.free)) Game.loadTrack(Game.free); else if (Game.free !== 'race') Game.load(); }
     if (first || Prefs.calm || !Prefs.effects || document.hidden) { this.reveal(); return; }
     Curtain.start(this.up);
     document.body.classList.add('turning');
@@ -55,7 +56,7 @@ const Screens = {
     clearTimeout(this.timer); this.timer = 0;
     document.body.classList.remove('turning');
     document.body.dataset.screen = s;
-    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit'], ['sDuel', 'duel'], ['sMixer', 'mixer']]) $(id).hidden = s !== name;
+    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit'], ['sDuel', 'duel'], ['sMixer', 'mixer'], ['sModes', 'modes']]) $(id).hidden = s !== name;
     Paint.buttons();
     if (s === 'menu') { Paint.title(); Menu.show(); }
     if (s === 'levels') Overview.show();
@@ -65,6 +66,7 @@ const Screens = {
     if (s === 'edit') Editor.show();
     if (s === 'duel') Duel.show();
     if (s === 'mixer') Mixer.show();
+    if (s === 'modes') Modes.show();
     if (s === 'shop') Wallet.skins = '';
     Wallet.show();
     Curtain.open();
@@ -73,13 +75,13 @@ const Screens = {
 
   play1() { if (this.now !== 'game') this.go('game'); },      // für die API: Spielfeld zeigen, ohne die Stellung zu ändern
   play() { if (Game.won || Game.free) Game.load(); this.go('game'); },
-  playMix() { if (Game.won || Game.free !== 'mix') Game.loadMix(); this.go('game'); },
+  playTrack(mode) { if (Game.won || Game.free !== mode) Game.loadTrack(mode); this.go('game'); },
   playLevel(level) {
     if (level > Store.data.max) return;
     if (level === Store.data.current.level) Game.load(); else Game.open({ level, free: 'replay' });
     this.go('game');
   },
-  pause(on) { if (this.now === 'game') { Game.drop(); $('vPause').classList.toggle('on', on); if (on) { $('bPauseLevels').hidden = $('bPauseSettings').hidden = Game.free === 'duel'; $('tPause').textContent = Game.title(); $('bResume').focus({ preventScroll: true }); } } }
+  pause(on) { if (this.now === 'game') { Game.drop(); $('vPause').classList.toggle('on', on); if (on) { $('bPauseLevels').hidden = $('bPauseSettings').hidden = $('bHome').hidden = Game.free === 'duel' || Game.free === 'race'; $('tPause').textContent = Game.title(); $('bResume').focus({ preventScroll: true }); } } }
 };
 
 /* Rückfrage mit zwei Knöpfen; eine neue ersetzt die alte. */
@@ -100,7 +102,7 @@ const Ask = {
 
 /* Startmenü: Strahlen von oben über die Knöpfe ins Becken. Was mit ihnen passiert, steht in scene.js. */
 const Menu = {
-  glasses: [], s: 1, wait: 1, fk: 1, col: null,                  // fk: Größe der Trichter, col: Platz der Knöpfe
+  rects: [],
   show() {
     const d = Store.data, run = d.current.moves.length > 0;
     $('tPlay').textContent = d.current.level === 1 && !run ? 'Spielen' : 'Weiterspielen';
@@ -108,67 +110,17 @@ const Menu = {
     $('tMixSub').textContent = 'Frei mischen';
     this.layout();
   },
-  layout() {
-    const rect = e => e.getBoundingClientRect(), all = this.glasses, wide = view.cw >= 700;
-    $('sMenu').classList.toggle('wide', wide);
-    const spots = [];
-    if (wide) {                                           // links und rechts neben den Knöpfen
-      const c = rect($('menuCol')), room = Math.max(60, c.left), each = room > 330 ? 3 : 2;
-      this.s = Math.min(room / (each * 62 + 30), view.ch / 260, 2.4);
-      for (let i = 0; i < each * 2; i++) {
-        const left = i < each, k = i % each, mid = left ? c.left / 2 : (c.right + view.cw) / 2;
-        spots.push([mid + (k - (each - 1) / 2) * 66 * this.s, view.ch / 2 - 88 * this.s + (k % 2 ? 14 : -14) * this.s]);
-      }
-    } else {                                              // eine Reihe zwischen Titel und Knöpfen
-      const r = rect($('menuGap')), n = 5;
-      this.s = Math.max(.2, Math.min(view.cw / (n * 62 + 24), (r.height - 16) / 196));
-      for (let i = 0; i < n; i++) spots.push([view.cw / 2 + (i - (n - 1) / 2) * Math.min(66 * this.s, view.cw / n), r.top + r.height / 2 - 86 * this.s + (i % 2 ? 7 : -7) * this.s]);
-    }
-    this.col = wide ? rect($('menuCol')) : null; this.rects = Ledges.layout();
-    Pool.fit(); Acts.reset(all);
-    all.forEach((g, i) => {
-      g.off = !spots[i]; g.no = i;
-      if (g.off) return;
-      g.hx = g.bx = g.x = g.ox = spots[i][0] / this.s; g.hy = g.by = g.y = g.oy = spots[i][1] / this.s; g.vx = g.vy = 0; g.fresh = 3;
-    });
-  },
-  step() {
-    const alive = !Prefs.calm && Prefs.effects;
-    for (const g of this.glasses) {
-      g.ox = g.x; g.oy = g.y; g.oth = g.th; g.ophe = g.phe;
-      if (g.act.mode !== 'tip' && g.act.mode !== 'back' && !g.gone) stepIdle(g);
-    }
-    if (alive) Acts.step(this.glasses);
-    for (const g of this.glasses) if (!g.gone) stepLiquid(g);
-    if (!alive) return;
-    this.wait -= DT;
-    if (this.wait <= 0 && this.glasses.length) { this.wait = rand(.7, 1.8); this.jolt(this.glasses[Math.floor(Math.random() * this.glasses.length)], rand(1.5, 4)); }
-  },
-  draw(c, a) {
-    const px = () => c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0), own = () => { const m = view.dpr * this.s; c.setTransform(m, 0, 0, m, 0, 0); };
-    const show = this.glasses.filter(g => !g.off), moving = g => g.act.mode === 'tip' || g.act.mode === 'back', t = Flows.time;
-    px();
-    if (Prefs.effects) for (const list of [Acts.back, Acts.rain, Acts.streams]) for (const q of list) q.draw(c, t);
-    own(); for (const g of show) if (!g.gone && !moving(g)) { drawGlass(g, a, -2); Acts.drawCracks(c, g); }
-    px(); for (const q of Acts.front) q.draw(c, t);
-    own(); for (const g of show) if (moving(g)) drawGlass(g, a, -2);
-    px(); Acts.drawShards(c);
-    if (Prefs.effects) Pool.draw(c, .94);
-  },
-  jolt(g, v) {
-    g.phiV += v * (Math.random() < .5 ? -1 : 1);
-    if (Prefs.effects && g.bubbles.length < 8) for (let i = 0; i < 3; i++) g.bubbles.push({ x: rand(-9, 9), y: rand(130, 160), v: 0, up: rand(38, 75), r: rand(.9, 2.3), t: 0, f: rand(0, 6) });
+  layout() { $('sMenu').classList.toggle('wide', view.cw >= 700); this.rects = Ledges.layout(); Pool.fit(); Acts.reset(); },
+  step() { if (!Prefs.calm && Prefs.effects) Acts.step(); },
+  draw(c) {
+    if (!Prefs.effects) return;
+    c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+    for (const list of [Acts.back, Acts.rain, Acts.front]) for (const q of list) q.draw(c, Flows.time);
+    Pool.draw(c, .96);
   },
   tap(px, py) {
-    const alive = !Prefs.calm && Prefs.effects;
-    if (alive && py > Pool.y(px) - 6) { Pool.splash(px, 480); Pool.spray(px, Paint.next(), 9, 330); Sound.glug(.4); return; }
-    for (const g of this.glasses) {
-      if (g.off || g.gone || Math.abs(px / this.s - g.hx) > 32 || Math.abs(py / this.s - g.hy - 80) > 110) continue;
-      if (g.act.mode !== 'idle') return;
-      g.wig = .5; this.jolt(g, 5); Sound.drop();
-      if (alive) { if (volume(g) >= 1) Acts.event(g, true); else Acts.fill(g, 2, false); }          // angetippt passiert sofort etwas
-      return;
-    }
+    if (Prefs.calm || !Prefs.effects || py < Pool.y(px) - 6) return;
+    const c = Paint.next(); Pool.splash(px, 330, 16); Pool.crown(px, c, 16); Pool.tint(px, c, 14, .7); Sound.glug(.4);
   }
 };
 

@@ -218,6 +218,9 @@
   .lv.now { background: var(--accent); color: #2b1a02; border-color: transparent; }
   .lv.now span { color: #2b1a02; }
 
+  .mode { width: 100%; margin-bottom: 12px; padding: 12px 16px 12px 8px; display: flex; align-items: center; gap: 10px; text-align: left; }
+  .mode canvas { position: static; flex: none; } .mode b { display: block; font-size: 20px; font-weight: 800; } .mode small { display: block; margin: 3px 0 8px; font-size: 14.5px; line-height: 1.4; font-weight: 500; color: #d3c9f7; } .mode em { font: 750 14.5px system-ui, sans-serif; color: var(--accent); }
+  .moves.low { color: #ff8b9b; } #raCoins { margin: -8px 0 16px; font-size: 20px; font-weight: 800; color: var(--accent); } .covered #game { filter: blur(18px); }
   .opts { flex: 1; min-height: 0; overflow-y: auto; width: min(100%, 520px); margin: 0 auto; padding: 4px 16px 28px; }
   .opts h3 { margin: 26px 4px 10px; font-size: 16px; font-weight: 750; color: #cbbcff; }
   .opt { width: 100%; min-height: 58px; margin-bottom: 9px; padding: 9px 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; text-align: left; font-size: 16px; font-weight: 700; }

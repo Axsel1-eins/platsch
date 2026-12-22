@@ -148,12 +148,19 @@ function paintScene(c, w, h, key, u, rnd) {               // u: Gerätepixel je 
 
 const lvls = [];
 const NX = (nx, ny) => { let m = -Infinity; for (let i = 0; i < PN; i++) m = Math.max(m, PX[i] * nx + PY[i] * ny); return m; };   // tiefster Punkt
+const HIDDEN = { c: -1, hex: '#4b3f7d', light: '#8f83c4', fill: shaded('#4b3f7d') };         // Verdecktes im Blindmodus
+function shownLayers(g) {                                 // unten Verdecktes zu einer einzigen grauen Schicht zusammenfassen
+  if (!g.fog) return g.layers;
+  let v = 0, i = 0;
+  while (i < g.layers.length && v < g.fog - 1e-6) v += g.layers[i++].v;
+  return [Object.assign({ v, hid: true }, HIDDEN), ...g.layers.slice(i)];
+}
 function drawLiquid(g, nx, ny) {
-  const n = g.layers.length;
+  const S = shownLayers(g), n = g.layers.length && S.length;
   if (!n) return;
   const ux = ny, uy = -nx, marks = Prefs.marks, labels = marks.labels;
   let sum = 0;
-  for (let i = 0; i < n; i++) { sum += g.layers[i].v; lvls[i] = levelFor(nx, ny, sum * UNIT); }
+  for (let i = 0; i < n; i++) { sum += S[i].v; lvls[i] = levelFor(nx, ny, sum * UNIT); }
   const top = lvls[n - 1];
   chordAt(nx, ny, top);
   const t0 = chord.a, t1 = chord.b, amp = Math.min(1, sum / .3);
@@ -163,42 +170,62 @@ function drawLiquid(g, nx, ny) {
     for (let i = 0; i < COLS; i++) pt(lerp(t0, t1, i / (COLS - 1)), top - g.w[i] * amp + off);
     pt(260, top - g.w[COLS - 1] * amp + off);
   };
-  // von oben nach unten, jede Schicht greift etwas unter die nächste: keine Fugen
+  // Von oben nach unten, jede Schicht deckt die darüber zu: keine Fugen. Grenzen zwischen Farben schwappen träger als die Oberfläche und eigene Wellen laufen darauf nach.
+  ctx.save(); ctx.beginPath(); crest(0); pt(260, 400); pt(-260, 400); ctx.closePath(); ctx.clip();
   for (let i = n - 1; i >= 0; i--) {
     ctx.beginPath();
-    if (i === n - 1) crest(0); else { pt(-260, lvls[i], true); pt(260, lvls[i]); }
-    const low = i ? lvls[i - 1] + 1.5 : 400;
-    pt(260, low); pt(-260, low); ctx.closePath();
-    ctx.fillStyle = g.layers[i].fill || FILL[g.layers[i].c]; ctx.fill();
-    const pat = marks.pattern && g.layers[i].c >= PLAIN ? patternOf(g.layers[i].c, ctx) : null;
+    if (i === n - 1) { pt(-260, top - 20, true); pt(260, top - 20); } else {
+      const gap = (lvls[i] - top) / 26, slant = clamp((g.phe - g.psi) * (.4 + .6 * (i + 1) / n), -gap, gap), swing = Math.min(1, gap);
+      chordAt(nx, ny, lvls[i]); const a = chord.a, b = chord.b, m = (a + b) / 2;
+      for (let k = 0; k < COLS; k += 1) { const t = lerp(a, b, k / (COLS - 1)), d = lvls[i] + (t - m) * slant - g.wi[k] * swing * ((n - i) % 2 ? 1 : -1); if (!k) pt(-260, lvls[i] + (a - m) * slant, true); pt(t, d); }
+      pt(260, lvls[i] + (b - m) * slant);
+    }
+    pt(260, 400); pt(-260, 400); ctx.closePath();
+    ctx.fillStyle = S[i].fill || FILL[S[i].c]; ctx.fill();
+    const pat = marks.pattern && S[i].c >= PLAIN ? patternOf(S[i].c, ctx) : null;
     if (pat) {                                            // Muster liegt waagrecht wie die Flüssigkeit
       ctx.save(); ctx.rotate(Math.atan2(uy, ux)); ctx.scale(1 / TILE_K, 1 / TILE_K);
       ctx.fillStyle = pat; ctx.fill(); ctx.restore();
     }
   }
+  ctx.restore();
   // helle Oberfläche
   ctx.lineJoin = 'round';
   const thick = Math.min(3.2, sum * 20);
-  if (labels !== 'off') {
+  if (labels !== 'off' || g.fog) {
     for (let i = 0; i < n; i++) {
-      const lo = i ? lvls[i - 1] : NX(nx, ny), hi = lvls[i], v = g.layers[i].v, k = Math.max(1, Math.round(v)), size = Math.min(1, v * 1.3);
-      if (size < .3 || g.layers[i].c < marks.from) continue;
+      const lo = i ? lvls[i - 1] : NX(nx, ny), hi = lvls[i], v = S[i].v, k = Math.max(1, Math.round(v)), size = Math.min(1, v * 1.3);
+      if (size < .3 || !S[i].hid && (labels === 'off' || S[i].c < marks.from)) continue;
       for (let j = 0; j < k; j++) {
         const d = lerp(hi, lo, (j + .5) / k);
         chordAt(nx, ny, d);
         const t = (chord.a + chord.b) / 2;
         ctx.save(); ctx.translate(ux * t + nx * d, uy * t + ny * d); ctx.rotate(Math.atan2(uy, ux)); ctx.scale(size, size);
         ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(20,8,45,.85)'; ctx.fillStyle = '#fff';
-        const c = g.layers[i].c;
-        if (labels === 'letters') {
+        const c = S[i].c;
+        if (labels === 'letters' || S[i].hid) {
           ctx.font = '800 17px "Segoe UI", Roboto, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3.6;
-          ctx.strokeText(LETTERS[c], 0, .8); ctx.fillText(LETTERS[c], 0, .8);
+          const text = S[i].hid ? '?' : LETTERS[c]; ctx.strokeText(text, 0, .8); ctx.fillText(text, 0, .8);
         } else { ctx.stroke(SYMBOLS[c]); ctx.fill(SYMBOLS[c], 'evenodd'); }
         ctx.restore();
       }
     }
   }
-  ctx.beginPath(); crest(thick / 2); ctx.strokeStyle = g.layers[n - 1].light || LIGHT[g.layers[n - 1].c]; ctx.lineWidth = thick; ctx.stroke();
+  ctx.beginPath(); crest(thick / 2); ctx.strokeStyle = S[n - 1].light || LIGHT[S[n - 1].c]; ctx.lineWidth = thick; ctx.stroke();
+}
+
+// Dünner Rest an der Wand, der nach dem Ausgießen hinunterläuft
+function drawFilm(g) {
+  const S = G.side, dy = DEPTH / FILM;
+  if (!g.wet) return;
+  ctx.lineCap = 'butt';
+  for (let k = 0; k < 2 * FILM; k++) {
+    const f = g.film[k]; if (f < .03 || g.film[k] === 1) continue;
+    const i = k % FILM, d = k < FILM ? -1 : 1, w = .8 + 2.6 * f;
+    ctx.globalAlpha = g.alpha * Math.min(.7, f * .9); ctx.strokeStyle = ink(g.filmC[k]); ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(d * (S[i] - w / 2), i * dy); ctx.lineTo(d * (S[i + 1] - w / 2), (i + 1) * dy + .4); ctx.stroke();
+  }
+  ctx.globalAlpha = g.alpha;
 }
 
 function drawStream(p, a, B) {
@@ -225,8 +252,12 @@ function drawStream(p, a, B) {
       ctx.closePath(); ctx.fillStyle = ink(p.c); ctx.fill();
       const e = run[n - 1], f = run[0];                   // runde Enden
       ctx.beginPath(); ctx.arc(e.x, e.y, e.w / 2, 0, 7); ctx.arc(f.x, f.y, f.w / 2, 0, 7); ctx.fill();
-      ctx.beginPath(); run.forEach((s, i) => i ? ctx.lineTo(s.x - s.w * .16, s.y) : ctx.moveTo(s.x - s.w * .16, s.y));
-      ctx.strokeStyle = glow(p.c); ctx.globalAlpha = .55; ctx.lineWidth = 1.1; ctx.stroke(); ctx.globalAlpha = 1;
+      const band = (u, v, col, al) => {                    // Licht links, Schatten rechts: der Strahl wirkt rund
+        ctx.beginPath(); run.forEach((s, i) => i ? ctx.lineTo(s.x + s.w * u, s.y) : ctx.moveTo(s.x + s.w * u, s.y));
+        for (let i = n - 1; i >= 0; i--) ctx.lineTo(run[i].x + run[i].w * v, run[i].y);
+        ctx.closePath(); ctx.fillStyle = col; ctx.globalAlpha = al; ctx.fill(); ctx.globalAlpha = 1;
+      };
+      band(.18, .5, mix(ink(p.c), '#12062e', .5), .4); band(-.34, -.1, glow(p.c), .75);
     }
     run = [];
   };
@@ -266,6 +297,7 @@ function drawGlass(g, a, idx) {
   if (g.role === 'dst' && g.pour) drawStream(g.pour, a, g);
 
   ctx.save(); ctx.clip(S.inner);
+  drawFilm(g);
   drawLiquid(g, nx, ny);
   Look.liquid(ctx, g, nx, ny);
   for (const b of g.bubbles) {
@@ -274,7 +306,7 @@ function drawGlass(g, a, idx) {
     ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = .5; ctx.stroke();
   }
   Special.whirl(g);
-  for (const d of g.drops) { ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fillStyle = ink(d.c); ctx.fill(); }
+  for (const d of g.drops) drawDrop(ctx, d.x, d.y, d.vx, d.vy, d.r, ink(d.c));
   ctx.restore();
 
   if (g.cork) {
@@ -315,7 +347,7 @@ function render(a) {
   if (Screens.seen !== 'game') {
     Look.draw(a); Editor.draw(a); Mixer.draw(ctx, a);
     if (Screens.seen !== 'menu') return;
-    Menu.draw(ctx, a);
+    Menu.draw(ctx);
     return;
   }
   const k = view.dpr * view.s;

@@ -16,7 +16,7 @@ const Paint = {
   },
   // Verteilt neue Farben an die Knöpfe; läuft bei jedem Bildschirmwechsel.
   buttons() {
-    for (const id of ['bPlay', 'bLevels', 'bMix', 'bShop', 'bLook', 'bBuild', 'bDuel', 'bSettings', 'bDuBack', 'bDuNew', 'bDuDaily', 'bDSend', 'bBdBack', 'bEdBack', 'bMake', 'bEPlay', 'bRecipesOk', 'bDaily', 'bGift', 'bShBack', 'bLkBack', 'bLkBuy', 'bKSave', 'bBack', 'bLvBack', 'bSetBack', 'bUndo', 'bRestart', 'bHint', 'bExtra', 'bSound', 'bPause', 'bNext', 'bResume', 'bStuckUndo', 'bAskYes', 'bCodeOk']) this.color($(id), this.next());
+    for (const id of ['bPlay', 'bLevels', 'bMix', 'bShop', 'bLook', 'bBuild', 'bDuel', 'bModes', 'bMoBack', 'bRaAgain', 'bSettings', 'bDuBack', 'bDuNew', 'bDuDaily', 'bDSend', 'bBdBack', 'bEdBack', 'bMake', 'bEPlay', 'bRecipesOk', 'bDaily', 'bGift', 'bShBack', 'bLkBack', 'bLkBuy', 'bKSave', 'bBack', 'bLvBack', 'bSetBack', 'bUndo', 'bRestart', 'bHint', 'bExtra', 'bSound', 'bPause', 'bNext', 'bResume', 'bStuckUndo', 'bAskYes', 'bCodeOk']) this.color($(id), this.next());
   },
   color(e, c) {
     e.style.setProperty('--paint', COLORS[c]);
@@ -48,36 +48,46 @@ const Paint = {
   }
 };
 
-/* Farbstrahl: durchgehend, ohne Tropfenform. Er fällt von y0 bis y1; versiegt die Quelle, fällt sein Ende nach. */
+/* Farbstrahl im freien Fall. Wie bei echtem Wasser wird er nach unten schneller und darum dünner, denn überall fließt gleich viel.
+   Jede Unebenheit wandert mit dem Wasser hinunter und wächst dabei. Dünne Strahlen perlen, ein abgerissenes Ende zerfällt in Tropfen. */
+const FALL_G = 1000;
 class Stream {
-  constructor(x, y0, y1, w, c) { this.x = x; this.y0 = y0; this.y1 = y1; this.w = w; this.c = c; this.head = this.tail = y0; this.vh = this.vt = 60; this.on = true; this.f = rand(0, 6); }
+  constructor(x, y0, y1, w, c, v0 = 300) { this.x = x; this.y0 = y0; this.y1 = y1; this.w = w; this.c = c; this.v0 = v0; this.head = this.tail = y0; this.vh = this.vt = v0; this.on = true; this.f = rand(0, 6); }
   get paint() { return this.far ? 'rgb(' + channels(ink(this.c)).map((v, i) => Math.round(lerp([38, 22, 84][i], v, .45))).join() + ')' : ink(this.c); }   // ferne Strahlen sind dunkler
   get landed() { return this.head >= this.y1; }
   get gone() { return !this.on && this.tail >= this.y1; }
+  speed(y) { return Math.sqrt(this.v0 * this.v0 + 2 * FALL_G * Math.max(0, y - this.y0)); }
+  slim(y) { return Math.max(.46, Math.sqrt(this.v0 / this.speed(y))); }       // Breite gegenüber der Quelle
+  get wide() { return this.w * this.slim(this.y1); }                          // Breite beim Auftreffen
   step(dt) {
-    this.vh = Math.min(560, this.vh + 900 * dt); this.head = Math.min(this.y1, this.head + this.vh * dt);
-    if (this.on) { this.tail = this.y0; return; }
-    this.vt = Math.min(560, this.vt + 900 * dt); this.tail = Math.min(this.y1, this.tail + this.vt * dt);
+    this.vh += FALL_G * dt; this.head = Math.min(this.y1, this.head + this.vh * dt);
+    if (this.on) { this.tail = this.y0; this.vt = this.v0; return; }
+    this.vt += FALL_G * dt; this.tail = Math.min(this.y1, this.tail + this.vt * dt);
+  }
+  edge(y, time) {                                         // Mitte und halbe Breite an der Stelle y
+    const v = this.speed(y), age = (v - this.v0) / FALL_G, grow = Math.min(1, age / .9), om = 2 * Math.PI * this.v0 / (3.1 * this.w), ph = om * (time - age) + this.f;
+    const amp = clamp(1.5 / this.w, .05, .34) * (.15 + .85 * grow);
+    let h = this.w / 2 * this.slim(y) * (1 + amp * (.68 * Math.sin(ph) + .32 * Math.sin(ph * 1.83 + 1.3)));
+    if (!this.on) {                                       // kurz hinter dem Abriss schnürt sich der Strahl zu Tropfen ab
+      const back = age - (this.vt - this.v0) / FALL_G, e = clamp(1 - back / .15, 0, 1);
+      h *= 1 - e + e * Math.max(0, .3 + 1.15 * Math.sin(ph * 1.35)); h *= Math.min(1, (y - this.tail) / 5);
+    }
+    if (!this.landed) { const d = this.head - y, k = this.w * .8; if (d < k * 3) h *= d < k ? 1.22 * Math.sqrt(Math.max(0, 1 - (1 - d / k) ** 2)) : 1 + .22 * (1 - (d - k) / (2 * k)); }      // rundes, etwas dickeres vorderes Ende
+    return [this.x + this.w * .13 * grow * Math.sin(3.1 * (time - age) + this.f), Math.max(0, h)];
   }
   draw(c, time) {
     const a = this.tail, b = this.head, len = b - a;
-    if (len < 2) return;
-    const n = Math.max(3, Math.ceil(len / 15)), left = [], right = [];
-    for (let i = 0; i <= n; i++) {
-      const y = a + len * i / n, wave = Math.sin(y * .034 - time * 8 + this.f), sway = Math.sin(y * .011 - time * 2.6 + this.f) * this.w * .09;
-      let h = this.w / 2 * (1 - .2 * Math.min(1, (y - this.y0) / 320)) + wave * this.w * .035;
-      if (!this.on) h *= Math.min(1, .12 + (y - a) / 70);    // abgerissenes Ende läuft spitz zu
-      if (!this.landed) h *= Math.min(1, .25 + (b - y) / 45);
-      left.push([this.x + sway - h, y]); right.push([this.x + sway + h, y]);
-    }
-    c.fillStyle = this.paint;
-    c.beginPath(); left.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]));
-    for (let i = n; i >= 0; i--) c.lineTo(right[i][0], right[i][1]);
-    c.closePath(); c.fill();
-    c.save(); c.globalAlpha *= this.far ? .16 : .42; c.strokeStyle = '#fff'; c.lineCap = 'round'; c.lineWidth = Math.max(1, this.w * .1);   // mitlaufender Glanz
-    c.setLineDash([34, 58, 14, 80]); c.lineDashOffset = -time * 300;
-    c.beginPath(); left.forEach((p, i) => { const x = lerp(p[0], right[i][0], .27); if (i) c.lineTo(x, p[1]); else c.moveTo(x, p[1]); }); c.stroke();
-    c.restore();
+    if (len < 1) return;
+    const n = Math.max(4, Math.ceil(len / (this.on && this.landed ? 9 : 6))), line = [];
+    for (let i = 0; i <= n; i++) { const y = a + len * i / n; line.push([y, ...this.edge(y, time)]); }
+    const side = (k, m) => line.forEach(([y, x, h], i) => i ? c.lineTo(x + h * k, y) : m ? c.moveTo(x + h * k, y) : c.lineTo(x + h * k, y)), back = k => { for (let i = n; i >= 0; i--) c.lineTo(line[i][1] + line[i][2] * k, line[i][0]); };
+    c.beginPath(); side(-1, true); back(1); c.closePath();
+    if (this.far) { c.fillStyle = this.paint; c.fill(); return; }
+    if (this.shade !== this.paint) { this.shade = this.paint; this.dark = mix(this.shade, '#12062e', .34); this.light = mix(this.shade, '#ffffff', .42); }
+    const g = c.createLinearGradient(this.x - this.w / 2, 0, this.x + this.w / 2, 0);     // rund wie eine Säule: links Licht, rechts Schatten
+    g.addColorStop(0, this.dark); g.addColorStop(.2, this.shade); g.addColorStop(.36, this.light); g.addColorStop(.54, this.shade); g.addColorStop(1, this.dark);
+    c.fillStyle = g; c.fill();
+    if (this.w > 5) { c.save(); c.globalAlpha *= .5; c.fillStyle = '#fff'; c.beginPath(); side(-.46, true); for (let i = n; i >= 0; i--) { const q = line[i]; c.lineTo(q[1] + q[2] * (-.46 + .2 * Math.max(0, Math.sin(q[0] * .021 - time * 9 + this.f))), q[0]); } c.closePath(); c.fill(); c.restore(); }
   }
 }
 
