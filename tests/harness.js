@@ -26,8 +26,9 @@ const paper = () => {
 function element() {
   const ctx = paper();
   const cls = new Set();
+  let text = '';
   return {
-    textContent: '', innerHTML: '', style: { setProperty() {} }, hidden: false, disabled: false, offsetHeight: 70, clientWidth: 375, clientHeight: 600, scrollTop: 0, dataset: {}, value: '', width: 0, height: 0,
+    children: [], append(...q) { this.children.push(...q); }, get textContent() { return text; }, set textContent(v) { text = v; this.children.length = 0; }, innerHTML: '', style: { setProperty() {} }, hidden: false, disabled: false, offsetHeight: 70, clientWidth: 375, clientHeight: 600, scrollTop: 0, dataset: {}, value: '', width: 0, height: 0,
     classList: { add: c => cls.add(c), remove: c => cls.delete(c), contains: c => cls.has(c), toggle: (c, on) => on ? cls.add(c) : cls.delete(c) },
     addEventListener() {}, setAttribute() {}, focus() {}, select() {}, appendChild() {}, remove() {}, getBoundingClientRect: () => ({ left: 0, right: 375, top: 100, bottom: 400, width: 375, height: 300 }), getContext: kind => kind === 'webgl2' ? null : ctx
   };
@@ -37,7 +38,7 @@ function start({ width = 375, height = 812, storage = {}, blocked = false, noHis
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   let src = html.match(/<script>\n([\s\S]*)<\/script>/)[1];
   const end = src.lastIndexOf('})();');
-  src = src.slice(0, end) + `window.T = { Logic, Position, solve, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, Lab, Wallet, Look, Mine, Craft, Editor, Spots, Mixer, BASES, Pics, Modes, MODES, TRACKS, Race, shortest, shownLayers, SHAPES, pickShape, halfAt, spillAngle, RETIRED, Share, Duel, Runs, mixUp, SLOTS, PARTS, BONUS, DAILY, Levels, Special, Ask, Screens, Overview, Settings, COLORS, COLOR_NAMES, SYMBOLS, PATTERNS, PALETTE, LETTERS, VIVID, inkOn, luminance, Paint, Flows, Pool, Acts, Ledges, Jet, Fluid, Tilt, Pace, Touch, Jelly, Blobs, Blob, Tinto, Ledges, Klecks, Coach, render, Finish, Atlas, Octo, mixture, TINTS, Ramps, River, Worlds, Gift, Pics, Tank, Reach, toPaint, fromPaint, paintOf, blend, channels, BRIM, Prefs, Curtain, marksFor, PLAIN, Menu, Game, Api, Bus, Runner, Solver, Store, view, volume, bottomY, advance, layout, physicsStep, burstConfetti,
+  src = src.slice(0, end) + `window.T = { Logic, Position, solve, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, Lab, Wallet, Look, Mine, Craft, Editor, Spots, Mixer, BASES, Pics, Modes, MODES, TRACKS, Race, shortest, shownLayers, SHAPES, pickShape, halfAt, spillAngle, RETIRED, Share, Duel, Runs, mixUp, SLOTS, PARTS, BONUS, DAILY, Levels, Special, Ask, Screens, Overview, Settings, COLORS, COLOR_NAMES, SYMBOLS, PATTERNS, PALETTE, LETTERS, VIVID, inkOn, luminance, Paint, Flows, Pool, Acts, Ledges, Jet, Fluid, Tilt, Pace, Touch, Jelly, Blobs, Blob, Tinto, Ledges, Klecks, Isle, Book, PAGES, PLANTS, LAND, Coach, render, Finish, Atlas, Octo, mixture, TINTS, Ramps, River, Worlds, Gift, Pics, Tank, Reach, toPaint, fromPaint, paintOf, blend, channels, BRIM, Prefs, Curtain, marksFor, PLAIN, Menu, Game, Api, Bus, Runner, Solver, Store, view, volume, bottomY, advance, layout, physicsStep, burstConfetti,
     get glasses() { return glasses; }, get pours() { return pours; }, get transfers() { return transfers; } };` + src.slice(end);
   const els = {}, el = id => els[id] || (els[id] = element()), frames = [];
   const no = () => { throw new Error('gesperrt'); };

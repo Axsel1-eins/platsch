@@ -9,7 +9,7 @@
    ===================================================================== */
 const Coach = {
   id: '', i: 0, t: 0, wait: 0, off: '', text: null, plan: { key: '', n: 0, way: [] },
-  VEILS: ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass', 'vRace', 'vRiver', 'vMap'],
+  VEILS: ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass', 'vRace', 'vRiver', 'vMap', 'vBook'],
 
   /* ---- Hilfen für die Klassiker: der nächste gute Zug ---- */
   at(i) { const g = glasses[i]; return g ? [g.hx * view.s, (g.hy + DEPTH * .5) * view.s] : null; },
@@ -38,12 +38,16 @@ const Coach = {
       few: { on: () => this.track('few'), steps: [{ say: 'Hier zählt jeder Zug! Oben steht, wie viele du noch hast.' }, { say: 'Überleg vorher, welche Farbe wohin muss. Fang zum Beispiel so an.', hand: () => this.show(), done: () => Game.hist.length > 0 && !pours.length }] },
       race: { once: true, on: () => Screens.seen === 'game' && Game.free === 'race', steps: [{ say: 'Löse so viele Rätsel, wie du schaffst. Jedes gelöste bringt neue Sekunden.' }, { say: 'Die Uhr läuft ab deinem ersten Zug. Los!', hand: () => this.show(), done: () => Game.hist.length > 0 }] },
       river: { on: () => Screens.seen === 'river' && River.level === 1, steps: [
-        { say: 'Das Glas hat Durst! Zieh mit dem Finger eine Rampe, damit die Farbe hineinläuft.', hand: () => ({ drag: River.map.way[0].map(R) }), done: () => River.strokes.length > 0 },
-        { say: 'Die Farbe rutscht über deine Rampe. Geht etwas daneben? Mal einfach noch eine Linie dazu.', done: () => River.won }] },
+        { say: 'Der kleine Klecks hat Durst! Zieh mit dem Finger eine Rampe, damit die Farbe in seinen Mund läuft.', hand: () => ({ drag: River.map.way[0].map(R) }), done: () => River.strokes.length > 0 },
+        { say: 'Die Farbe rutscht über deine Rampe. Geht etwas daneben? Mal noch eine Linie dazu oder tipp den Oktopus an.', done: () => River.won }] },
       klecks: { on: () => Screens.seen === 'klecks' && Klecks.level === 1, steps: [
         { say: 'Das sind Kleckse. Zieh einen mit dem Finger zum anderen, dann verschmelzen sie!', hand: () => { const l = free(); return l.length > 1 && !Klecks.grip ? { drag: [K(l[0]), [K(l[0])[0], K(l[0])[1] - 90 * Klecks.k], K(l[l.length - 1])] } : null; }, done: () => Klecks.list.some(b => b.area > Klecks.SIZE ** 2 * 1.6 && b.loose) },
         { say: 'Noch mehr! Je größer der Klecks, desto mehr Punkte.', hand: () => { const l = free(); return l.length > 1 && !Klecks.grip ? { drag: [K(l[0]), [K(l[0])[0], K(l[0])[1] - 90 * Klecks.k], K(l[l.length - 1])] } : null; }, done: () => !!hot() || Klecks.at0 > 0 },
         { say: 'Er zittert! Tipp ihn jetzt an, dann platzt er und bringt am meisten Punkte.', hand: () => { const b = hot(); return b ? { tap: K(b) } : null; }, done: () => Klecks.at0 > 0 }] },
+      isle: { once: true, on: () => Screens.seen === 'isle' && Isle.open, steps: [
+        { say: 'Das ist deine Insel! Halt den Finger über das Pflänzchen, dann regnet es Farbe.', hand: () => { const q = Isle.plants[0]; return { tap: [Isle.ox + (q ? q.x : 118) * Isle.k, Isle.oy + 250 * Isle.k] }; }, done: () => Isle.plants.some(q => q.n > 24) },
+        { say: 'Es trinkt und wächst. Nimm jetzt unten eine andere Farbe und gieß weiter, dann mischt es sie.', hand: () => { const b = $('isPick').children[Isle.color === 1 ? 0 : 1]; if (!b || !b.getBoundingClientRect || Isle.rain) return null; const z = b.getBoundingClientRect(); return { tap: [(z.left + z.right) / 2, (z.top + z.bottom) / 2] }; }, done: () => Isle.plants.some(q => q.n >= PLANTS[q.k][1]) },
+        { say: 'Schön! Neue Mischungen kommen oben ins Farbbuch. Unten kannst du säen, Rampen malen und Kleckse aussetzen.' }] },
       duel: { once: true, on: () => Screens.seen === 'duel', steps: [{ say: 'Hier trittst du gegen andere an. Alle bekommen genau dasselbe Rätsel.' }, { say: 'Löse es, schick den Link weiter und schau, wer besser ist. Zum Üben gibt es jeden Tag das Tagesrätsel.' }] },
       mixer: { once: true, on: () => Screens.seen === 'mixer' && !!Mixer.glass, steps: [
         { say: 'Such dir oben eine Farbe für das Rohr aus.', hand: () => ({ tap: mid('mxBase1') }), done: () => Mixer.base !== this.was || Mixer.units > .05 },

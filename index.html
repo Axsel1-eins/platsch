@@ -70,7 +70,7 @@
   .tool:hover svg { animation: wobble .45s; }
   @keyframes wobble { 30% { transform: rotate(-14deg) scale(1.12); } 65% { transform: rotate(9deg) scale(1.06); } }
   #toast {
-    position: absolute; left: 50%; bottom: 96px; transform: translate(-50%, 12px); z-index: 12; max-width: min(92vw, 420px);
+    position: absolute; left: 50%; bottom: 96px; transform: translate(-50%, 12px); z-index: 12; width: max-content; max-width: min(92vw, 420px);
     padding: 11px 18px; border-radius: 14px; background: rgba(28, 16, 68, .95); border: 1px solid var(--line);
     font-size: 15px; font-weight: 600; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
   }
@@ -80,7 +80,7 @@
   @keyframes coIn { from { opacity: 0; translate: 0 14px; } }
   #coach p { margin: 0 0 9px; font-size: 17px; line-height: 1.35; font-weight: 700; } #coach div { display: flex; align-items: center; gap: 8px; } #coDots { flex: 1; font-size: 13px; font-weight: 700; color: #6d5f9c; }
   #coach button { pointer-events: auto; min-height: 40px; padding: 0 14px; border: 0; border-radius: 13px; background: none; color: #5d4f8f; font-size: 15px; font-weight: 700; } #coach #coNext { background: #5b2bd6; color: #fff; } #coach #coNext[hidden] { display: none; }
-  #coach[data-at="game"] { bottom: auto; top: calc(76px + env(safe-area-inset-top)); } #coach[data-at="river"] { bottom: calc(10px + env(safe-area-inset-bottom)); } #coach[data-at="klecks"] { bottom: calc(10px + env(safe-area-inset-bottom)); } #coach[data-at="mixer"], #coach[data-at="edit"] { bottom: auto; top: 34%; }  #coach[data-at="build"], #coach[data-at="duel"] { bottom: calc(18px + env(safe-area-inset-bottom)); }
+  #coach[data-at="game"] { bottom: auto; top: calc(76px + env(safe-area-inset-top)); } #coach[data-at="river"] { bottom: calc(10px + env(safe-area-inset-bottom)); } #coach[data-at="klecks"] { bottom: calc(10px + env(safe-area-inset-bottom)); } #coach[data-at="isle"] { bottom: auto; top: calc(76px + env(safe-area-inset-top)); } #coach[data-at="mixer"], #coach[data-at="edit"] { bottom: auto; top: 34%; }  #coach[data-at="build"], #coach[data-at="duel"] { bottom: calc(18px + env(safe-area-inset-bottom)); }
   #coHand, #coRing { position: absolute; left: 0; top: 0; z-index: 13; opacity: 0; pointer-events: none; will-change: transform; } #coHand { width: 54px; height: 54px; fill: #fff; stroke: #2a1458; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 4px 7px rgba(8, 2, 30, .5)); transform-origin: 23px 7px; } #coHand .line { fill: none; stroke-width: 1.2; }
   #coRing { width: 48px; height: 48px; border-radius: 50%; border: 4px solid #ffe08a; box-shadow: 0 0 0 3px rgba(36, 19, 79, .45); }
   .veil {
@@ -250,11 +250,17 @@
   .mode canvas { position: static; flex: none; } .mode b { display: block; font-size: 20px; font-weight: 800; } .mode small { display: block; margin: 3px 0 8px; font-size: 14.5px; line-height: 1.4; font-weight: 500; color: #d3c9f7; } .mode em { font: 750 14.5px system-ui, sans-serif; color: var(--accent); }
   .hero { width: 100%; margin-bottom: 10px; padding: 0; display: flex; align-items: stretch; text-align: left; border-radius: 22px; border: 2px solid rgba(255, 255, 255, .5); background: linear-gradient(120deg, #35217e, #6a2f9c 60%, #c2457f); box-shadow: 0 12px 34px rgba(8, 2, 30, .45); }
   .hero canvas { position: static; flex: none; width: 40%; max-width: 230px; height: auto; aspect-ratio: 440 / 500; align-self: center; margin: 4px 0; } .hero span { flex: 1; min-width: 0; padding: 18px 16px 18px 6px; align-self: center; } .hero b { display: block; font-size: clamp(23px, 6.4vw, 32px); line-height: 1.1; font-weight: 900; color: #fff; } .hero small { display: block; margin: 7px 0 9px; font-size: 14.5px; line-height: 1.38; color: #efe8ff; } .hero em { font: 800 14.5px system-ui, sans-serif; color: var(--accent); }
+  .back.wide { width: auto; padding: 0 13px; display: flex; align-items: center; gap: 7px; font-size: 16px; } .back.wide svg { flex: none; }
+  #isTools { margin-top: auto; padding: 0 10px max(10px, env(safe-area-inset-bottom)); width: min(100%, 460px); align-self: center; } #isPick { display: flex; gap: 6px; height: 66px; margin-bottom: 8px; overflow-x: auto; align-items: center; scrollbar-width: none; } #isPick::-webkit-scrollbar { display: none; } #isPick p { margin: 0 6px; font-size: 15px; font-weight: 650; color: #efe8ff; }
+  #isPick button { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 62px; height: 62px; padding: 4px 7px 6px; border: 2px solid transparent; border-radius: 15px; background: rgba(28, 16, 68, .72); color: #efe8ff; } #isPick button small { font-size: 12px; font-weight: 700; white-space: nowrap; } #isPick button .drip { width: 23px; height: 23px; margin: 5px 0 6px; } #isPick button:not(:has(.drip)) { justify-content: center; min-width: 78px; } #isPick button:not(:has(.drip)) small { font-size: 15px; } #isPick button[aria-pressed="true"] { border-color: #ffe08a; background: rgba(92, 60, 190, .9); }
+  #isRow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; } #isRow .tool { min-width: 0; padding-left: 2px; padding-right: 2px; font-size: 13px; background: rgba(28, 16, 68, .72); } #isRow .tool[aria-pressed="true"] { background: #ffe08a; color: #24134f; border-color: #ffe08a; }
+  #bkList { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 7px; max-height: 50vh; overflow-y: auto; margin-bottom: 10px; } #bkList button { min-width: 0; padding: 8px 5px 9px; border: 0; border-radius: 15px; background: rgba(255, 255, 255, .05); color: #b7a9e0; display: flex; flex-direction: column; align-items: center; } #bkList button.got { background: rgba(255, 255, 255, .13); color: #fff; } #bkList b { font-size: 14px; } #bkList small { font-size: 12px; line-height: 1.25; opacity: .85; } #bkList .drip { width: 30px; height: 30px; margin: 7px 0 8px; font-style: normal; font-weight: 900; display: grid; place-items: center; background: rgba(255, 255, 255, .1); } #bkList .drip span { transform: rotate(-45deg); font-size: 17px; line-height: 1; } body:has(#sIsle:not([hidden])) #toast { bottom: calc(158px + env(safe-area-inset-bottom)); }
+  .hero.is { background: linear-gradient(120deg, #15347f, #3d5fd0 50%, #c564c9); }
   .hero.kl { background: linear-gradient(120deg, #0d5f6e, #1f8a6b 55%, #7fae2a); }
   .soon { margin: 0 6px 4px; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 9px; }
   .tile { min-height: 128px; padding: 10px 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 18px; background: rgba(28, 13, 66, .66); } .tile canvas { position: static; } .tile svg { width: 38px; height: 38px; margin: 16px 0; stroke-width: 1.6; color: #ffe08a; } .tile b { font-size: 15px; font-weight: 800; } .tile small { margin-top: 2px; font-size: 12.5px; line-height: 1.25; color: #d3c9f7; }
-  #sRiver, #sKlecks { pointer-events: none; display: flex; flex-direction: column; } #sRiver button, #sKlecks button { pointer-events: auto; } #sRiver .grow, #sKlecks .grow { flex: 1; } #sRiver h2, #sKlecks h2 { font-size: 19px; }
+  #sRiver, #sKlecks, #sIsle { pointer-events: none; display: flex; flex-direction: column; } #sRiver button, #sKlecks button, #sIsle button, #isPick { pointer-events: auto; } #sRiver .grow, #sKlecks .grow, #sIsle .grow { flex: 1; } #sRiver h2, #sKlecks h2 { font-size: 19px; } #sIsle h2 { font-size: 22px; }
   #klInfo { display: flex; gap: 14px; margin-top: 3px; font-size: 14px; font-weight: 700; color: #e4dcff; } #klScore { color: var(--accent); }
   #klWish { align-self: center; display: flex; align-items: center; gap: 11px; margin: 0 14px; padding: 5px 16px 5px 13px; border-radius: 20px; background: rgba(255, 255, 255, .95); color: #24134f; box-shadow: 0 6px 20px rgba(8, 2, 30, .35); } #klWish b { display: block; font-size: 19px; line-height: 1.1; font-weight: 900; } #klWish small { font-size: 13px; font-weight: 700; color: #5d4f8f; } #klNext { display: flex; align-items: center; gap: 6px; padding-left: 11px; border-left: 2px solid #e2dcf6; } #klNext[hidden] { display: none; }
   .drip { flex: none; width: 27px; height: 27px; margin: 5px 3px 0; border-radius: 0 50% 50% 50%; transform: rotate(45deg); box-shadow: inset -3px -3px 6px rgba(20, 4, 50, .25), 0 0 0 2px rgba(28, 15, 62, .14); } #klNextDrop { width: 15px; height: 15px; margin: 3px 1px 0; }
@@ -311,6 +317,8 @@
     #coach, #coach[data-at] { left: 12px; top: auto; bottom: 10px; width: min(33vw, 280px); transform: none; padding: 10px 13px 8px; } #coach[data-at="game"] { left: 50%; top: 7px; bottom: auto; width: min(46vw, 400px); transform: translateX(-50%); } #coach p { font-size: 15px; margin-bottom: 5px; } #coach button { min-height: 34px; padding: 0 10px; }
     #sEdit .bar, #mxBar { padding-top: 6px; padding-bottom: 6px; } #sEdit { display: grid; grid-template: auto auto 1fr / 1fr min(46%, 380px); } #sEdit[hidden] { display: none; } #sEdit .bar { grid-column: span 2; } #eCheck { grid-column: 1; } #eStage { grid-column: 1; } #eDock { grid-column: 2; grid-row: 2 / 4; overflow-y: auto; }
     #klWish { align-self: flex-start; flex-wrap: wrap; max-width: calc(50% - 142px); margin-top: 6px; } #klNext { flex-basis: 100%; padding: 4px 0 0; border: 0; border-top: 2px solid #e2dcf6; } #klTools { align-self: flex-end; flex-direction: column; align-items: flex-end; max-width: calc(50% - 128px); text-align: right; } #klTools .tool { flex: none; } #klSay { flex: none; }
+    #rvTools { position: absolute; right: 10px; bottom: 8px; padding: 0; flex-direction: column; gap: 7px; } #rvTools .tool { flex: none; width: 136px; } #rvSay { position: absolute; left: 14px; top: 68px; width: calc(50% - 150px); margin: 0; text-align: left; } #coach[data-at="river"] { width: min(28vw, 236px); }
+    body:has(#sIsle:not([hidden])) #toast { bottom: auto; top: 14px; max-width: 250px; } #sIsle #isTools { position: absolute; right: 8px; bottom: 6px; width: calc(50% - 128px); padding: 0; } #isRow { grid-template-columns: repeat(3, 1fr); } #isRow .tool { flex-direction: row; } #coach[data-at="isle"] { bottom: 10px; }
     #sMixer { display: grid; grid-template: auto auto 1fr / 1fr min(44%, 380px); } #mxBar { grid-column: 1 / 3; } #mxBases { grid-column: 1; margin-bottom: 14px; } #mxBases button { min-height: 44px; } #mxBases i { width: 14px; height: 14px; } #mxStage { grid-column: 1; } #mxTools { grid-column: 2; grid-row: 2 / 4; border-radius: 18px 0 0 0; overflow-y: auto; }
     #vGlass .card { width: min(100%, 640px); } #gzShapes { grid-template-columns: repeat(8, 1fr); }
   }
@@ -469,9 +477,9 @@
 <main class="screen sheet" id="sModes" hidden>
   <div class="bar"><button class="back" id="bMoBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Spiele</h2></div>
   <div class="opts wide">
-    <button class="hero" id="gaRiver" type="button"><canvas id="gaPic-river" aria-hidden="true"></canvas><span><b>Farbfluss</b><small>Mal Rampen, misch die Farben unterwegs und gib den durstigen Gläsern, was sie wollen.</small><em id="gaAt-river"></em></span></button>
+    <button class="hero" id="gaRiver" type="button"><canvas id="gaPic-river" aria-hidden="true"></canvas><span><b>Farbfluss</b><small>Mal Rampen, misch die Farben unterwegs und gib den durstigen Klecksen, was sie wollen.</small><em id="gaAt-river"></em></span></button>
     <button class="hero kl" id="gaKlecks" type="button"><canvas id="gaPic-klecks" aria-hidden="true"></canvas><span><b>Klecks</b><small>Zieh Kleckse zusammen, triff die Wunschfarbe und lass den Riesen im richtigen Moment platzen.</small><em id="gaAt-klecks"></em></span></button>
-    <p class="note soon">In Arbeit: <b>Farbinsel</b>, deine eigene Insel zum Gießen.</p>
+    <button class="hero is" id="gaIsle" type="button"><canvas id="gaPic-isle" aria-hidden="true"></canvas><span><b>Farbinsel</b><small>Deine eigene Insel: Lass Farbe regnen, zieh Pflanzen groß und füll dein Farbbuch.</small><em id="gaAt-isle"></em></span></button>
     <h3>Klassiker</h3>
     <div class="tiles">
       <button class="tile" id="bClassic" type="button"><canvas id="moPic-classic" aria-hidden="true"></canvas><b>Sortieren</b><small id="moAt-classic"></small></button>
@@ -500,6 +508,11 @@
   <div class="bar"><button class="back" id="klBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="grow"><h2 id="klTitle"></h2><div id="klInfo"><span id="klScore"></span><span id="klLeft"></span></div></div><button class="back" id="klMap" type="button" aria-label="Welten und Level"><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg></button></div>
   <div id="klWish" aria-live="polite"><i class="drip" id="klDrop"></i><span><b id="klName"></b><small id="klMix"></small></span><span id="klNext"><small>danach</small><i class="drip" id="klNextDrop"></i><small id="klNextName"></small></span></div>
   <div id="klTools"><p id="klSay"></p><button class="tool" id="klAgain" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 3v5h5"/></svg>Von vorn</button></div>
+</main>
+
+<main class="screen" id="sIsle" hidden>
+  <div class="bar"><button class="back" id="isBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2 class="grow">Farbinsel</h2><button class="back wide" id="isBook" type="button" aria-label="Farbbuch öffnen"><svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500V19"/></svg><b id="isCount"></b></button></div>
+  <div id="isTools"><div id="isPick" role="group" aria-label="Auswahl"></div><div id="isRow"><button class="tool" id="is-pour" type="button"><svg viewBox="0 0 24 24"><path d="M7 15a4 4 0 0 1 .600-7.900A5 5 0 0 1 17 8a3.500 3.500 0 0 1 0 7M9 18l-1 2.500M13 18l-1 2.500M17 18l-1 2.500"/></svg>Gießen</button><button class="tool" id="is-seed" type="button"><svg viewBox="0 0 24 24"><path d="M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2.500-5-6.500-5 0 3.500 2.500 5 6.500 5z"/></svg>Säen</button><button class="tool" id="is-draw" type="button"><svg viewBox="0 0 24 24"><path d="M4 7l16 9M4 7a1.500 1.500 0 1 0-.1 0M20 16a1.500 1.500 0 1 0 .1 0"/></svg>Rampe</button><button class="tool" id="is-blob" type="button"><svg viewBox="0 0 24 24"><path d="M12 3c4 5 6.500 7.500 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 10.500 8 8 12 3zM9.800 14v.1M14.200 14v.1M10 17.200c1.200 1 2.800 1 4 0"/></svg>Klecks</button><button class="tool" id="is-wipe" type="button"><svg viewBox="0 0 24 24"><path d="m5 15 8.500-9.500 6 5.500-8 9H8zM9.500 10.500l6 5.500M11 20h9"/></svg>Radieren</button></div></div>
 </main>
 
 <main class="screen sheet" id="sDuel" hidden>
@@ -533,6 +546,16 @@
     <div id="wCoins" hidden></div>
     <p id="wWhy"></p>
     <div class="row"><button class="main" id="bNext" type="button">Nächstes Level</button><button id="bWinLevels" type="button">Levelübersicht</button><button id="bWinHome" type="button">Startmenü</button></div>
+  </div>
+</div>
+
+<div class="veil" id="vBook" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
+  <div class="card">
+    <h2 id="bkTitle">Farbbuch</h2>
+    <p id="bkCount"></p>
+    <div id="bkList"></div>
+    <p class="note" id="bkSay" role="status"></p>
+    <div class="row"><button class="main" id="bkDone" type="button">Zurück zur Insel</button></div>
   </div>
 </div>
 
@@ -1211,7 +1234,7 @@ const Store = {
   fresh() {
     return {
       v: 2, sound: true, settings: { effects: true, calm: null, tilt: null, labels: 'auto' },
-      current: this.begin(1), max: 1, known: [], taught: [], results: {}, mix: Modes.track(null), modes: Modes.fresh(), river: River.fresh(), klecks: River.fresh(),
+      current: this.begin(1), max: 1, known: [], taught: [], results: {}, mix: Modes.track(null), modes: Modes.fresh(), river: River.fresh(), klecks: River.fresh(), isle: Isle.fresh(),
       wallet: Wallet.fresh(), own: [], look: Look.fresh(), looks: Look.cleanSaved(null, []), wild: false, lab: Mixer.clean(null), mine: [], duel: Duel.clean(null)
     };
   },
@@ -1254,7 +1277,7 @@ const Store = {
     d.known = Array.isArray(s.known) ? ['L', 'F', 'V', 'Z', 'M'].filter(k => s.known.includes(k)) : [];
     d.max = Math.max(this.level(s.max), d.current.level);
     d.results = this.results(s.results, d.max);
-    d.mix = Modes.track(s.mix); d.modes = Modes.clean(s.modes); d.river = River.clean(s.river); d.klecks = River.clean(s.klecks);
+    d.mix = Modes.track(s.mix); d.modes = Modes.clean(s.modes); d.river = River.clean(s.river); d.klecks = River.clean(s.klecks); d.isle = Isle.clean(s.isle);
     d.wallet = Wallet.clean(s.wallet, d.results);
     d.own = Look.cleanOwn(s.own); d.look = Look.clean(s.look, d.own); d.looks = Look.cleanSaved(s.looks, d.own); d.wild = s.wild === true; d.lab = Mixer.clean(s.lab); d.wallet.coins = Math.min(MAX_COINS, d.wallet.coins + Look.refund(s.own)); d.mine = Mine.clean(s.mine); d.duel = Duel.clean(s.duel);
     return d;
@@ -1762,6 +1785,7 @@ function physicsStep() {
   if (Screens.seen === 'menu') Menu.step();
   if (Screens.seen === 'river') River.step();
   if (Screens.seen === 'klecks') Klecks.step();
+  if (Screens.seen === 'isle') Isle.step();
   if (Screens.seen === 'mixer') Mixer.step();
   if (Screens.seen === 'edit') Editor.step();
   Coach.tick(DT);
@@ -2305,7 +2329,7 @@ function render(a) {
   }
   Flows.draw(ctx);
   if (Screens.seen !== 'game') {
-    Look.draw(a); Editor.draw(a); Mixer.draw(ctx, a); River.draw(ctx); Klecks.draw(ctx);
+    Look.draw(a); Editor.draw(a); Mixer.draw(ctx, a); River.draw(ctx); Klecks.draw(ctx); Isle.draw(ctx);
     if (Screens.seen !== 'menu') return;
     Menu.draw(ctx);
     return;
@@ -4213,6 +4237,7 @@ const Modes = {
     $('moAt-classic').textContent = 'Level ' + run.level.toLocaleString('de-DE'); this.poster($('gaPic-river'));
     $('gaAt-river').textContent = stars ? Worlds.realm(Worlds.of(v.max)).name + ' · Level ' + v.max.toLocaleString('de-DE') + ' · ' + stars + ' ★' : 'Neu: Level ohne Ende';
     const kl = Store.data.klecks, ks = Object.values(kl.stars).reduce((a, b) => a + b, 0); Klecks.poster($('gaPic-klecks')); $('gaAt-klecks').textContent = ks ? Klecks.world((kl.max - 1) / 10 | 0).name + ' · Level ' + kl.max.toLocaleString('de-DE') + ' · ' + ks + ' ★' : 'Neu: Verschmelzen und platzen lassen';
+    const found = Store.data.isle.book.length; Isle.poster($('gaPic-isle')); $('gaAt-isle').textContent = found > 4 ? found + ' von ' + PAGES.length + ' Farben entdeckt' : 'Neu: Säen, gießen, Farben entdecken';
     $('moAt-race').textContent = d.race.best ? 'Dein Rekord: ' + this.solved(d.race.best) : 'Noch kein Rekord';
     const day = Store.data.duel.daily; $('moAt-duel').textContent = day.day === Wallet.today() && day.best ? 'Tagesrätsel geschafft' : 'Das Tagesrätsel wartet';
     $('moAt-mix').textContent = 'Auftrag ' + Store.data.mix.current.level.toLocaleString('de-DE');
@@ -4891,7 +4916,7 @@ class Tank {
       const v = Math.hypot(vx[i], vy[i]); if (v > top) { vx[i] *= top / v; vy[i] *= top / v; } if (v > fast) fast = v;
       x[i] += vx[i] * dt; y[i] += vy[i] * dt;
     }
-    this.melt = mix * 4; this.keep(o); this.apart(mix); this.keep(o);
+    this.melt = mix * 4; this.keep(o); this.apart(mix); this.keep(o); if (this.part) this.clear(dt);
     this.toGrid(); this.solve(dt); this.toParts(); this.shore();
     this.calm = fast < 26 && gx === this.gx && gy === this.gy ? this.calm + 1 : 0; this.gx = gx; this.gy = gy; this.fresh = true;
   }
@@ -4936,6 +4961,10 @@ class Tank {
         r[i] += a0; r[j] -= a0; ye[i] += a1; ye[j] -= a1; b[i] += a2; b[j] -= a2; top[i] += a3; top[j] -= a3;
       }
     }
+  }
+  clear(dt) {                                             // gegen Braun: was alle drei Malfarben gemeinsam haben, setzt sich langsam ab, der Farbton bleibt; je Schritt ein Achtel
+    const { n, r, ye, b } = this, k = Math.min(1, this.part * dt * 8); this.turn = ((this.turn | 0) + 1) % 8;
+    for (let i = this.turn; i < n; i += 8) { const lo = Math.min(r[i], ye[i], b[i]); if (lo < .01) continue; const hi = Math.max(r[i], ye[i], b[i]), q = lo * k, up = hi / (hi - q || 1); r[i] = (r[i] - q) * up; ye[i] = (ye[i] - q) * up; b[i] = (b[i] - q) * up; }
   }
   toGrid() {                                              // Schwung der Teilchen auf die Kanten der Zellen verteilen
     const { n, x, y, vx, vy, u, v, wu, wv, den, wet, open, skin, W, H, C, gx0, gy0 } = this, k = 1 / C, N = W * H, B = this.solids[0] && this.solids[0].va !== undefined ? this.solids[0] : null;
@@ -6120,7 +6149,7 @@ const TINTS = { gelb: '#ffd21f', blau: '#1f6bff', rot: '#ff2d45', weiß: '#fffff
 /* pipes: x und Farbe. drinks: x, Oberkante y, gewünschte Mischung. walls: feste Balken. fans: x, y, Richtung, Reichweite. jumps: Trampoline.
    gates: Eingang und Ausgang eines Sternentors. ink: Farbe zum Malen als Länge. three, two: bis zu dieser Länge gibt es drei oder zwei Sterne. way: eine Lösung */
 const HAND = [
-  { name: 'Erster Schluck', pipes: [[90, 'gelb']], drinks: [[247, 430, ['gelb']]], walls: [], ink: 620, say: 'Mal mit dem Finger eine Rampe. Das Glas hat Durst auf Gelb.', way: [[[56, 226], [140, 290]]] },
+  { name: 'Erster Schluck', pipes: [[90, 'gelb']], drinks: [[247, 430, ['gelb']]], walls: [], ink: 620, say: 'Mal mit dem Finger eine Rampe. Der Klecks hat Durst auf Gelb.', way: [[[56, 226], [140, 290]]] },
   { name: 'Um die Ecke', pipes: [[280, 'rot']], drinks: [[107, 450, ['rot']]], walls: [[120, 250, 200, 250], [120, 250, 120, 330]], ink: 720, say: 'Der Balken ist im Weg. Findest du einen Weg darum herum?', way: [[[314, 290], [210, 350]]] },
   { name: 'Zwei werden eins', pipes: [[90, 'gelb'], [270, 'blau']], drinks: [[180, 460, ['gelb', 'blau']]], walls: [], ink: 760, say: 'Gelb und Blau ergeben Grün. Lass die beiden sich treffen.', way: [[[58, 200], [166, 290]], [[302, 200], [194, 290]]] },
   { name: 'Der Umweg', pipes: [[60, 'blau'], [180, 'rot'], [300, 'gelb']], drinks: [[111, 460, ['blau']], [240, 470, ['rot', 'gelb']]], walls: [[170, 340, 170, 440]], ink: 820, say: 'Blau bleibt für sich. Rot und Gelb gehören zusammen.', way: [[[34, 330], [66, 372]], [[148, 210], [226, 290]], [[332, 210], [254, 290]]] },
@@ -6170,7 +6199,7 @@ const Worlds = {
   words(m, n) {
     const w = this.of(n), first = (n - 1) % this.SIZE === 0, r = this.realm(w); if (first && r.say) return r.say; if (n % this.SIZE === 0) return 'Das letzte Level hier. Danach wartet eine neue Welt!';
     const l = m.drinks.filter(d => new Set(d[2]).size > 1).map(d => { const q = d[2].slice().sort(), c = {}; q.forEach(k => { c[k] = (c[k] || 0) + 1; }); return (BLENDS[q.join('+')] || 'Mischung') + ' = ' + Object.keys(c).sort((a, b) => c[b] - c[a]).map(k => (c[k] > 1 ? c[k] + ' × ' : '') + k[0].toUpperCase() + k.slice(1)).join(' + '); });
-    return l.length ? l.join(', ') : m.drinks.length > 1 ? 'Jedes Glas mag nur seine eigene Farbe.' : 'Bring die Farbe ins Glas.';
+    return l.length ? l.join(', ') : m.drinks.length > 1 ? 'Jeder Klecks mag nur seine eigene Farbe.' : 'Bring die Farbe zum Klecks.';
   },
 
   near(x, y, a, b, c, d) { const ux = c - a, uy = d - b, t = clamp(((x - a) * ux + (y - b) * uy) / (ux * ux + uy * uy || 1), 0, 1); return Math.hypot(x - a - ux * t, y - b - uy * t); },
@@ -6289,7 +6318,8 @@ const Worlds = {
 
 /* =====================================================================
    FARBFLUSS  –  Farbe läuft aus Rohren, man malt Rampen, die Strahlen
-   mischen sich unterwegs, und durstige Gläser wollen eine bestimmte Farbe.
+   mischen sich unterwegs, und durstige Kleckse wollen eine bestimmte Farbe.
+   Unten schaut der Oktopus aus seinem Brunnen und hilft, wenn man ihn antippt.
    Die Flüssigkeit rechnet ein eigener Tank (tank.js) in festen Einheiten,
    damit ein Level auf jedem Bildschirm genau gleich läuft. Die Level
    selbst baut worlds.js, und sie hören nie auf.
@@ -6319,13 +6349,13 @@ const River = {
     this.drinks = m.drinks.map(([x, y, mix]) => {
       const { parts, want, rgb } = mixture(mix), far = Math.min(...parts.map(p => Math.abs(p[0] - want[0]) + Math.abs(p[1] - want[1]) + Math.abs(p[2] - want[2])));
       const q = new Drop(20);
-      return Object.assign(q, { x, y: y + 74, top: y, want, near: far > .05 ? Math.min(.5, far * .62) : .45, need: this.NEED * Math.min(2, mix.length), of: [...new Set(mix)].map(c => TINTS[c]), rgb, c: rgb.slice(), got: 0, yuck: 0, sip: 0 });
+      return Object.assign(q, { x, y: y + 74, top: y, want, near: far > .05 ? Math.min(.5, far * .62) : .45, need: this.NEED * Math.min(2, mix.length), of: [...new Set(mix)].map(c => TINTS[c]), rgb, c: rgb.slice(), got: 0, yuck: 0, sip: 0, shut: 0 });
     });
-    this.lay(); this.layout(); this.show();
+    this.lay(); this.layout(); this.show(); if (this.demo) this.octo.leave(); else this.octo.begin();
   },
   layout() {
     const short = view.ch < 480, top = short ? 58 : 118, h = view.ch - top - (short ? 8 : 84);
-    this.k = Math.min(view.cw / RIVER_W, h / RIVER_H); this.ox = (view.cw - RIVER_W * this.k) / 2; this.oy = top + (h - RIVER_H * this.k) / 2;
+    this.k = Math.min(view.cw / RIVER_W, h / RIVER_H); this.ox = (view.cw - RIVER_W * this.k) / 2; this.oy = top + (h - RIVER_H * this.k) / 2; this.octo.settle();
   },
   /* Feld der Abstände zu allem Festen: ein Nachschlagen je Teilchen, egal wie viel gemalt ist */
   lay() {
@@ -6340,7 +6370,7 @@ const River = {
 
   /* ---- Malen ---- */
   at(e) { return [(e.clientX - this.ox) / this.k, (e.clientY - this.oy) / this.k]; },
-  down(e) { if (this.won) return; const p = this.at(e); if (p[1] < 34 || p[1] > RIVER_H) return; this.cur = [p]; this.strokes.push(this.cur); },
+  down(e) { if (this.won) return; const p = this.at(e); if (this.octo.hit(p)) { this.tip(); return; } if (p[1] < 34 || p[1] > RIVER_H) return; this.cur = [p]; this.strokes.push(this.cur); },
   move(e) { if (this.cur) for (const q of e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]) this.to(this.at(q)); },
   to(p) {
     const s = this.cur, l = s[s.length - 1]; p = [clamp(p[0], 0, RIVER_W), clamp(p[1], 34, RIVER_H)]; let len = Math.hypot(p[0] - l[0], p[1] - l[1]); const left = this.map.ink - this.used;
@@ -6362,7 +6392,7 @@ const River = {
 
   /* ---- Ablauf ---- */
   step() {
-    if (Prefs.calm && !this.strokes.length && this.time > 1) return;
+    if (Prefs.calm && !this.strokes.length && this.time > 1) { this.octo.talk = Math.max(0, this.octo.talk - DT); return; }
     this.time += DT; const t = this.tank;
     for (const p of this.pipes) for (p.due += this.FLOW * DT; p.due >= 1; p.due--) for (let i = -1; i < 2; i++) if (!t.full) t.add(p.x + i * 4.1, 33 + (p.due - 1) * 4 + (i ? 0 : 2), 0, 290, p.p);      // Reihe für Reihe, so fällt der Strahl glatt
     this.forces(t); const f = Touch.finger; t.finger = f && !this.cur && Touch.kind === 'mouse' ? { x: (f.x - this.ox) / this.k, y: (f.y - this.oy) / this.k, vx: f.vx / this.k, vy: f.vy / this.k, r: 17 } : null;
@@ -6371,7 +6401,8 @@ const River = {
       if (t.y[i] > RIVER_H - 5 || this.lost(i) && Math.random() < DT * 7) { t.drop(i); continue; }      // unten hinaus, oder ein einzelner verirrter Tropfen
       for (const q of this.drinks) if (Math.abs(t.x[i] - q.x) < 21 && t.y[i] > q.top + 9 && t.y[i] < q.top + 74) { this.drink(q, i); t.drop(i); break; }
     }
-    for (const q of this.drinks) { q.step(DT); q.awake = 0; q.sip = Math.max(0, q.sip - DT); q.yuck = Math.max(0, q.yuck - DT); }
+    for (const q of this.drinks) { q.step(DT); q.awake = 0; q.sip = Math.max(0, q.sip - DT); q.yuck = Math.max(0, q.yuck - DT); q.shut = clamp(q.shut + (q.got >= q.need ? DT * 3 : -1), 0, 1); }
+    this.octo.live(DT);
     if (!this.won && this.time > 1 && this.drinks.every(q => q.got >= q.need)) this.win();
   },
   lost(i) {                                               // ganz allein unterwegs, ringsum nichts?
@@ -6395,11 +6426,11 @@ const River = {
   drink(q, i) {
     if (q.got >= q.need) return;
     if (this.fits(q, i)) { q.got++; q.sip = .25; if (q.got % 26 === 0) { q.sv += 1.6; Sound.glug(q.got / q.need); } if (q.got >= q.need) { q.joy = 9; q.hop(300); q.sip = 0; Sound.cling(); } }
-    else { q.got = Math.max(0, q.got - .5); if (!q.yuck) { q.sv += 3; if (this.time - (q.said || -9) > 3) { q.said = this.time; Sound.bad(); } } q.yuck = .6; q.bad = [this.tank.r[i], this.tank.ye[i], this.tank.b[i]]; }
+    else { q.got = Math.max(0, q.got - .5); if (!q.yuck) { q.sv += 3; if (this.time - (q.said || -9) > 3) { q.said = this.time; Sound.bad(); this.octo.yuck(); } } q.yuck = .6; q.bad = [this.tank.r[i], this.tank.ye[i], this.tank.b[i]]; }
   },
   get stars() { return this.used <= this.map.three ? 3 : this.used <= this.map.two ? 2 : 1; },
   win() {
-    this.won = true; const n = this.stars, d = this.data, old = d.stars[this.level] || 0, fresh = this.level % Worlds.SIZE === 0 && !old, coins = old ? Math.max(0, n - old) * 10 : 20 + 10 * n + (fresh ? 50 : 0);
+    this.won = true; this.octo.tell('Alle satt, juhu!', 4); this.octo.joy = 6; const n = this.stars, d = this.data, old = d.stars[this.level] || 0, fresh = this.level % Worlds.SIZE === 0 && !old, coins = old ? Math.max(0, n - old) * 10 : 20 + 10 * n + (fresh ? 50 : 0);
     d.stars[this.level] = Math.max(old, n); d.max = Math.max(d.max, Math.min(this.level + 1, this.MOST)); if (coins) Wallet.earn(coins); else Store.flush();
     this.timer = setTimeout(() => {
       if (Screens.seen !== 'river') return;
@@ -6408,7 +6439,7 @@ const River = {
   },
   next() { this.start(this.level + 1); },
   tip() {                                                 // zeigt die Rampen der Lösung, bei jedem Tippen eine mehr
-    if (this.won) return; const n = this.map.way.length; if (this.tips >= n) { toast('Mehr Rampen braucht es nicht.'); return; } this.tips++; Sound.pick(); this.show();
+    if (this.won) return; const n = this.map.way.length; if (this.tips >= n) { this.octo.tell('Mehr Rampen braucht es nicht!', 3); return; } this.tips++; this.octo.point(this.map.way[this.tips - 1][0]); this.octo.tell(this.tips > 1 ? 'Und hier entlang!' : 'Mal hier entlang!', 4); Sound.pick(); this.show();
   },
   again() { this.start(this.level); },
   world(w) { return Worlds.realm(w); },
@@ -6424,22 +6455,26 @@ const River = {
     const line = dy => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1] + dy) : c.moveTo(p[0], p[1] + dy)); };
     line(0); c.lineWidth = r * 2; c.strokeStyle = a; c.stroke(); line(.9); c.lineWidth = r * 2 - 2.4; c.strokeStyle = b; c.stroke(); line(-1.5); c.lineWidth = 1.6; c.strokeStyle = 'rgba(255,255,255,.8)'; c.stroke();
   },
-  figure(c, q) {                                          // ein Glas mit Gesicht; der Bauch füllt sich
-    const k = Math.min(1, q.got / q.need), h = 74, dy = -q.lift, col = 'rgb(' + q.rgb.join() + ')', body = (g = 0) => { c.beginPath(); c.moveTo(-25 + g, 0); c.lineTo(-20 + g, h - 10); c.quadraticCurveTo(-19 + g, h - g, -9, h - g); c.lineTo(9, h - g); c.quadraticCurveTo(19 - g, h - g, 20 - g, h - 10); c.lineTo(25 - g, 0); };
-    c.save(); c.translate(q.x, q.top + h + dy); const w = 1 + q.s * .5; c.scale(w, 1 / w); c.rotate(q.yuck ? Math.sin(q.time * 40) * .05 : q.joy > 0 ? Math.sin(q.time * 7) * .06 : 0); c.translate(0, -h);
-    body(); c.closePath(); c.fillStyle = 'rgba(210,225,255,.13)'; c.fill();
-    c.save(); body(2); c.closePath(); c.clip();
-    const y = h - 3 - (h - 12) * k; if (k > 0) { c.fillStyle = col; c.beginPath(); c.moveTo(-30, h); for (let i = 0; i <= 12; i++) c.lineTo(-30 + i * 5, y + Math.sin(i * .9 + q.time * 5) * (1 + q.sip * 7)); c.lineTo(30, h); c.fill(); c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(-30, y - 1, 60, 2); }
-    c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(-19, 4, 6, h - 12); c.restore();
-    body(); c.lineWidth = 3; c.lineJoin = c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.92)'; c.stroke();
-    const lx = q.look[0] * 2.5, ly = q.look[1] * 2.5, open = q.sip > 0, glad = q.joy > 0; c.fillStyle = '#fff'; c.strokeStyle = '#1c0f3e';
-    for (const s of [-1, 1]) {
-      const x = s * 8.5, y = 34;
-      c.lineWidth = 1.4; c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x, y, 6.2, q.blink < 0 && !glad ? .8 : 7.2, 0, 0, 7); c.fill(); c.stroke();
-      if (glad) { c.lineWidth = 2.4; c.beginPath(); c.arc(x, y + 2, 3.6, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); } else if (q.blink >= 0) { c.fillStyle = '#1c0f3e'; c.beginPath(); c.arc(x + lx, y + ly, 3.2, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x + lx - 1, y + ly - 1.2, 1.1, 0, 7); c.fill(); }
+  figure(c, q) {                                          // ein Klecks mit offenem Mund; der Bauch füllt sich, satt macht er den Mund zu
+    const k = Math.min(1, q.got / q.need), h = 74, e = q.shut * q.shut * (3 - 2 * q.shut), rgb = q.rgb.join(), col = 'rgb(' + rgb + ')', lip = 23 * (1 - e), t = 1 - 15 * e, glad = q.joy > 0 || e === 1;
+    const body = () => { c.beginPath(); c.moveTo(-lip, t); c.bezierCurveTo(-27 + 20 * e, 14 - 6 * e, -31, 26 - 8 * e, -30, 46); c.bezierCurveTo(-29, 67, -17, h + 1, 0, h + 1); c.bezierCurveTo(17, h + 1, 29, 67, 30, 46); c.bezierCurveTo(31, 26 - 8 * e, 27 - 20 * e, 14 - 6 * e, lip, t); if (e < 1) c.ellipse(0, t, lip, 4.5 * (1 - e), 0, 0, Math.PI); c.closePath(); };
+    c.save(); c.translate(q.x, q.top + h - q.lift); const w = (1 + q.s * .5) * (1 + .015 * Math.sin(q.time * 3)), g = 1 + .09 * k; c.scale(w * g, g / w); c.rotate(q.yuck ? Math.sin(q.time * 40) * .05 : q.joy > 0 ? Math.sin(q.time * 7) * .06 : 0); c.translate(0, -h); c.lineCap = c.lineJoin = 'round';
+    c.fillStyle = 'rgba(' + q.rgb.map(v => Math.round(v * .6)).join() + ',1)'; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * 11, h + 1, 8, 4.5, 0, 0, 7); c.fill(); }      // Füße
+    body(); c.fillStyle = 'rgb(' + q.rgb.map(v => Math.round(lerp(v, 255, .5) * .86)).join() + ')'; c.fill(); c.save(); body(); c.clip();
+    if (k > 0) { const y = h + 1 - (h - 2 + 18 * e) * k; c.fillStyle = col; c.beginPath(); c.moveTo(-36, h + 4); for (let i = 0; i <= 12; i++) c.lineTo(-36 + i * 6, y + Math.sin(i * .9 + q.time * 5) * (1 + q.sip * 7) * (1 - e)); c.lineTo(36, h + 4); c.fill(); if (k < 1) { c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(-36, y - 1, 72, 2); } }
+    const z = c.createRadialGradient(-11, 20, 2, 0, 38, 46); z.addColorStop(0, 'rgba(255,255,255,.5)'); z.addColorStop(.4, 'rgba(255,255,255,.04)'); z.addColorStop(1, 'rgba(20,4,50,.32)'); c.fillStyle = z; c.fillRect(-36, -20, 72, h + 26); c.restore();
+    body(); c.lineWidth = 1.8; c.strokeStyle = 'rgba(255,255,255,.85)'; c.stroke();
+    if (e < 1) {                                          // der Mund: innen dunkel, mit Zunge, beim Trinken weiter offen
+      const m = (4.5 + Math.min(1, q.sip * 5) * (1.6 + Math.sin(q.time * 24))) * (1 - e); c.beginPath(); c.ellipse(0, t, lip, m, 0, 0, 7); c.fillStyle = '#35104f'; c.fill(); c.save(); c.clip(); c.fillStyle = q.yuck ? '#ff9ac0' : '#ff6b9d'; c.beginPath(); c.ellipse(0, t + m * .9, lip * .6, m * .75, 0, 0, 7); c.fill(); c.restore(); c.beginPath(); c.ellipse(0, t, lip, m, 0, 0, 7); c.lineWidth = 3.4; c.strokeStyle = 'rgb(' + q.rgb.map(v => Math.round(lerp(v, 255, .42))).join() + ')'; c.stroke();
     }
-    c.fillStyle = '#1c0f3e'; c.lineWidth = 2.2; c.beginPath();
-    if (q.yuck) { for (let i = 0; i <= 6; i++) c[i ? 'lineTo' : 'moveTo'](-7 + i * 2.33, 52 + (i % 2 ? 2 : -1)); c.stroke(); } else if (glad) { c.arc(0, 48, 7, 0, Math.PI); c.fill(); } else if (open) { c.ellipse(0, 52, 4.5, 5.5 + Math.sin(q.time * 26), 0, 0, 7); c.fill(); } else { c.arc(0, 57, 5, Math.PI * 1.2, Math.PI * 1.8); c.stroke(); }
+    const lx = q.look[0] * 3, ly = (q.look[1] - (e ? 0 : .35)) * 3; for (const s of [-1, 1]) {
+      const x = s * 11, y = 31; c.strokeStyle = '#1c0f3e'; c.fillStyle = 'rgba(255,90,140,.4)'; c.beginPath(); c.ellipse(s * 20, 44, 4.6, 3, 0, 0, 7); c.fill();
+      if (q.yuck) { c.lineWidth = 2.6; c.beginPath(); c.moveTo(x + s * 5, y - 5); c.lineTo(x - s * 4, y); c.lineTo(x + s * 5, y + 5); c.stroke(); continue; }
+      if (glad && q.joy > 0) { c.lineWidth = 2.8; c.beginPath(); c.arc(x, y + 3, 5.4, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); continue; }
+      if (q.blink < 0) { c.lineWidth = 2.4; c.beginPath(); c.arc(x, y - 1, 5, .3, Math.PI - .3); c.stroke(); continue; }
+      c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x, y, 7.8, 9.2, 0, 0, 7); c.fill(); c.fillStyle = '#1c0f3e'; c.beginPath(); c.arc(x + lx, y + ly, 4.5, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x + lx - 1.5, y + ly - 1.8, 1.6, 0, 7); c.fill();
+    }
+    if (e > .5) { c.fillStyle = '#1c0f3e'; c.beginPath(); c.arc(0, 45, q.joy > 0 ? 7 : 4.5, 0, Math.PI); c.fill(); }
     c.restore();
     if (k < 1) {                                          // Wunsch als Blase darüber
       c.save(); c.translate(q.x + (q.x > RIVER_W / 2 ? -44 : 44), q.top - 6 + Math.sin(q.time * 2) * 2); c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(0, 0, 17, 0, 7); c.fill(); const d = q.x > RIVER_W / 2 ? 1 : -1; c.beginPath(); c.arc(d * 18, 13, 3.4, 0, 7); c.fill(); c.beginPath(); c.arc(d * 23, 19, 2, 0, 7); c.fill();
@@ -6473,7 +6508,7 @@ const River = {
     for (const s of this.strokes) if (s.length > 1) this.tube(c, s, this.R, '#f4f0ff', '#a99be0');
     if (this.tips && !this.won) { c.setLineDash([2, 12]); c.lineWidth = 6; c.strokeStyle = 'rgba(255,225,120,' + (.6 + .25 * Math.sin(this.time * 5)).toFixed(2) + ')'; for (const v of this.map.way.slice(0, this.tips)) { c.beginPath(); v.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke(); } c.setLineDash([]); }
     this.taps(c, this.pipes);
-    for (const q of this.drinks) this.figure(c, q);
+    this.octo.paint(c); for (const q of this.drinks) this.figure(c, q); this.octo.bubble(c);
     c.restore();
   },
   taps(c, pipes) {                                        // Querrohr und Rohre mit farbigem Ring
@@ -6491,6 +6526,52 @@ const River = {
     const d = view.dpr * this.k; c.setTransform(d, 0, 0, d, this.ox * view.dpr, this.oy * view.dpr); this.scene(c); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   }
 };
+
+/* Der Oktopus wohnt am unteren Rand in einem Brunnen, nimmt die Farbe an, die an ihm vorbeiläuft, und gibt Tipps.
+   Er rechnet in einer eigenen kleinen Welt, die um SIDE verschoben ist, weil er auf breiten Bildschirmen neben dem Spielfeld sitzt. */
+const SIDE = 400;
+class Guide extends Octo {
+  constructor(game) {
+    const edge = RIVER_H - 12, den = { w: RIVER_W + SIDE * 2, h: RIVER_H + 60, edge, seat: null, held: null, grip: null, jets: [], list: [], deep: true, touch: { on: false, x: 0, y: 0, vx: 0, vy: 0, still: 9 } }; super(den); this.game = game; this.text = ''; this.talk = 0; this.home0 = 180; this.goal = null; this.idle = 0; this.told = {};
+    den.water = { n: 1, x: [0], y: [edge], surface: () => edge, at: (x, y) => y > edge ? 1 : 0, add1() {} };
+    den.near = () => { const q = game.drinks.find(q => q.got < q.need); return q ? { x: q.x + SIDE, y: q.top } : null; };
+    den.taste = (x, y, R) => { const t = game.tank; let n = 0, a = 0, e = 0, d = 0; for (let i = 0; i < t.n; i++) if (Math.abs(t.x[i] + SIDE - x) < R && Math.abs(t.y[i] - edge) < R) { a += t.r[i]; e += t.ye[i]; d += t.b[i]; n++; } return n > 3 ? [a / n, e / n, d / n] : null; };
+  }
+  settle() {                                              // neben dem Feld, wenn dort Platz ist, sonst in der größten Lücke zwischen den Klecksen
+    const G = this.game; if (G.ox / G.k > 96) { this.home0 = -52; this.r = 24; } else { let a = 0, best = [0, 180]; for (const x of [...G.drinks.map(q => q.x).sort((p, q) => p - q), RIVER_W + 30]) { const from = a ? a + 30 : 0, to = x - 30; if (to - from > best[0]) best = [to - from, (from + to) / 2]; a = x; } this.home0 = best[1]; this.r = clamp(best[0] * .3, 15, 24); }
+    this.den.water.x[0] = this.home0 + SIDE; if (this.home) { this.x = this.gx = this.home0 + SIDE; this.y = this.den.edge; this.limp(); }
+  }
+  begin() { this.leave(); this.p = this.p || paintOf('#9b5cff'); const r = this.r; this.enter(); this.r = r; this.vx = this.vy = 0; this.text = ''; this.talk = this.idle = 0; this.told = {}; this.goal = null; this.act = 'peek'; this.left = 3; this.settle(); this.tone(); }
+  limp() { for (const a of this.arms) a.pts = a.pts.map((_, k) => { const x = this.x + a.side * this.r * (.74 + k * .1), y = this.y + this.r * (.5 + k * .3); return [x, y, x, y]; }); this.work(0); for (let i = 0; i < 40; i++) this.swimArms(1 / 60, this.den.edge); }
+  tell(text, time) { if (!this.home) return; this.text = text; this.talk = time; this.act = 'up'; this.left = time; this.idle = 0; }
+  point(p) { this.goal = [p[0] + SIDE, p[1]]; }
+  yuck() { if (this.told.yuck) return; this.told.yuck = true; this.tell('Iih, falsche Farbe!', 2.6); this.fear = .8; }
+  hit(p) { return this.home && Math.hypot(p[0] + SIDE - this.x, p[1] - this.y + this.r * .3) < Math.max(26, this.r * 1.4); }
+  fright() { this.fear = 1; }
+  choose() { this.act = this.talk > 0 || Math.random() < .4 ? 'up' : 'peek'; this.left = rand(2.5, 5); this.gx = this.home0 + SIDE + rand(-5, 5); }
+  tick(dt) {
+    const G = this.game, t = this.den.touch; Object.assign(t, { on: Touch.on, still: Touch.still, x: (Touch.x - G.ox) / G.k + SIDE, y: (Touch.y - G.oy) / G.k, vx: 0, vy: 0 });
+    if ((this.talk -= dt) <= 0) { this.talk = 0; this.goal = null; } this.idle = G.cur || G.won ? 0 : this.idle + dt; if (this.idle > 16 && !this.told.help && !G.tips && G.level > 1 && !G.drinks.some(q => q.sip)) { this.told.help = true; this.tell('Tipp mich an, ich helfe dir!', 5); }
+    super.tick(dt);
+  }
+  work() {                                                // zwei Arme halten sich am Rand fest; beim Reden winkt oder zeigt einer
+    const A = this.arms, r = this.r, e = this.den.edge; for (const a of A) a.goal = null; this.movers = []; const n = this.LEGS - 2; A[1].goal = [this.x - r * 1.35, e + 1]; A[n].goal = [this.x + r * 1.35, e + 1]; if (!this.talk) return;
+    if (this.goal) { const dx = this.goal[0] - this.x, dy = this.goal[1] - this.y, l = Math.hypot(dx, dy) || 1, R = Math.min(l, r * 3.4); A[dx < 0 ? 1 : n].goal = [this.x + dx / l * R, this.y + dy / l * R]; } else A[n].goal = [this.x + r * 1.7 + Math.sin(this.time * 9) * 5, this.y - r * 1.5];
+  }
+  paint(c) {                                              // Brunnen hinten, Oktopus, Brunnen vorne
+    if (!this.home) return; const x = this.home0, r = this.r, y = this.den.edge, R = r * 1.62; c.beginPath(); c.ellipse(x, y, R, 7, 0, 0, 7); c.fillStyle = '#170a38'; c.fill(); c.lineWidth = 4; c.strokeStyle = '#6257a8'; c.stroke();
+    c.save(); c.beginPath(); c.moveTo(x - R * 3, y - 400); c.lineTo(x + R * 3, y - 400); c.lineTo(x + R * 3, y + 3); c.lineTo(x + R, y); c.ellipse(x, y, R, 7, 0, 0, Math.PI); c.lineTo(x - R * 3, y + 3); c.closePath(); c.clip(); c.translate(-SIDE, 0); this.show(c); c.restore();
+    c.beginPath(); c.moveTo(x - R, y); c.ellipse(x, y, R, 7, 0, Math.PI, 0, true); c.lineTo(x + R * .84, y + 17); c.quadraticCurveTo(x, y + 27, x - R * .84, y + 17); c.closePath(); const g = c.createLinearGradient(x - R, 0, x + R, 0); g.addColorStop(0, '#4b4190'); g.addColorStop(.3, '#8f82dc'); g.addColorStop(1, '#39306f'); c.fillStyle = g; c.fill();
+    c.beginPath(); c.ellipse(x, y, R, 7, 0, 0, Math.PI); c.lineWidth = 4.5; c.strokeStyle = '#b3a8f2'; c.stroke();
+  }
+  bubble(c) {                                             // die Schrift bleibt lesbar, egal wie klein das Feld ist
+    if (!this.home || !this.talk || !this.text) return; const G = this.game, s = 1 / G.k, x = this.home0, y = this.den.edge - this.r * 1.75, k = Math.min(1, this.talk * 5); c.save(); c.font = '800 ' + (14.5 * s).toFixed(2) + 'px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const w = this.text.length * 8.1 * s + 26 * s, h = 34 * s, from = 8 * s - G.ox * s, to = (view.cw - G.ox - 8) * s, cx = clamp(x, from + w / 2, Math.max(from + w / 2, to - w / 2));
+    let b = y - 9 * s; for (const q of G.drinks) if (q.got < q.need && Math.abs(q.x + (q.x > RIVER_W / 2 ? -44 : 44) - cx) < w / 2 + 20 || Math.abs(q.x - cx) < w / 2 + 30) b = Math.min(b, q.top - 30);      // nie über einem Wunsch
+    c.globalAlpha = k; c.fillStyle = 'rgba(255,255,255,.97)'; c.beginPath(); c.roundRect(cx - w / 2, b - h, w, h, 13 * s); c.fill(); for (let i = 0; i < 3; i++) { const e = (i + .6) / 3; c.beginPath(); c.arc(lerp(cx, x, .3 + e * .7), lerp(b, y, e), (6 - i * 1.4) * s, 0, 7); c.fill(); } c.fillStyle = '#24134f'; c.fillText(this.text, cx, b - h / 2 + s * .5); c.restore();
+  }
+}
+River.octo = new Guide(River);
 
 /* Siegesfenster und Levelkarte, gemeinsam für Farbfluss und Klecks */
 const Finish = {
@@ -6687,6 +6768,226 @@ const Klecks = new (class extends Flock {
 })();
 
 /* =====================================================================
+   FARBINSEL  –  die eigene Insel zum Gießen
+   Kein Ziel, keine Uhr. Man lässt Farbe regnen, sät Pflanzen, malt Rampen
+   und setzt Kleckse aus. Pflanzen trinken, was sie berührt, wachsen und
+   bekommen genau diese Farbe. Auch der Boden saugt sich voll.
+   Neue Mischungen kommen ins Farbbuch. Jede Farbe hat ihren eigenen Ton,
+   so wird die Insel zum Instrument. Im Meer wohnt der Oktopus.
+   ===================================================================== */
+const PAGES = [                                           // das Farbbuch: Name und Zutaten (g gelb, b blau, r rot, w weiß)
+  ['Gelb', 'g'], ['Blau', 'b'], ['Rot', 'r'], ['Weiß', 'w'], ['Grün', 'bg'], ['Orange', 'gr'], ['Lila', 'br'], ['Rosa', 'rw'], ['Himmelblau', 'bw'], ['Vanille', 'gw'], ['Limette', 'bgg'], ['Tanne', 'bbg'],
+  ['Mandarine', 'ggr'], ['Koralle', 'grr'], ['Veilchen', 'bbr'], ['Himbeere', 'brr'], ['Flieder', 'brww'], ['Minze', 'bgww'], ['Pfirsich', 'grww'], ['Türkis', 'bbbg'], ['Zitrone', 'bgggg'], ['Kirsche', 'brrrr'], ['Kaugummi', 'brrww'], ['Karamell', 'bgr']
+];
+const Book = {
+  NEAR: .13,                                              // so genau muss eine Mischung sein
+  get all() { return this.list || (this.list = PAGES.map(([name, k], i) => { const mix = [...k].map(c => ({ g: 'gelb', b: 'blau', r: 'rot', w: 'weiß' })[c]), q = mixture(mix); return { i, name, mix, p: q.want, top: q.top, rgb: q.rgb, css: 'rgb(' + q.rgb.join() + ')' }; })); },
+  near(p, top) { let best = null, l = 1e9; for (const q of this.all) { const d = Math.abs(p[0] - q.p[0]) + Math.abs(p[1] - q.p[1]) + Math.abs(p[2] - q.p[2]) + Math.abs(top - q.top); if (d < l) { l = d; best = q; } } return [best, l]; },
+  pitch(i) { return 174.6 * 2 ** (([0, 2, 4, 5, 7, 9, 11][i % 7] + 12 * (i / 7 | 0)) / 12); },
+  ring(i, vol = .2) { const f = this.pitch(i); Sound.tone(f, f, .55, vol, 'triangle'); Sound.tone(f * 2, f * 2, .25, vol * .3); },
+  recipe(q) { return q.mix.length < 2 ? 'Grundfarbe' : Klecks.recipe(q); }
+};
+const LAND = [[62, 446], [84, 424], [112, 408], [134, 402], [150, 418], [180, 426], [210, 418], [226, 400], [256, 388], [288, 398], [312, 424], [322, 446], [300, 474], [262, 494], [205, 506], [150, 502], [100, 486], [74, 466]], SHORE = 12;      // Umriss der Insel; die ersten zwölf Punkte sind die Oberseite
+const PLANTS = { blume: ['Blume', 60], baum: ['Baum', 130], pilz: ['Pilz', 45], palme: ['Palme', 110] };      // Name und Durst
+
+const Isle = new (class extends Flock {
+  constructor() {
+    super();
+    Object.assign(this, { MOST: 5, exact: true, stride: 9, leap: .75, R: 4.6, CELLS: 40, tank: new Tank(), bars: [], strokes: [], plants: [], soil: [], tool: 'pour', color: 0, seed: 'blume', open: false, time: 0, wait: 0, old: 0, rain: 0, notes: [], cur: null, k: 1, ox: 0, oy: 0 });
+    this.hand = { on: false, x: 0, y: 0, vx: 0, vy: 0, down: false, still: 1, finger: null }; new Octo(this);
+  }
+  get w() { return RIVER_W; }
+  get h() { return RIVER_H; }
+  get water() { return this.tank; }
+  get walls() { return this.bars; }
+  get touch() { return this.hand; }
+  get most() { return 52; }
+  get deep() { return this.tank.level > 40; }
+  get data() { return Store.data.isle; }
+  get paint() { return Book.all[this.color]; }
+
+  /* ---- Speichern ---- */
+  fresh() { return { book: [0, 1, 2, 3], plants: [{ k: 'blume', x: 118, n: 0, p: [0, 0, 0], t: 0 }], strokes: [], blobs: [], soil: [] }; }
+  clean(q) {
+    const f = this.fresh(); if (!q || typeof q !== 'object') return f; const num = (v, a, b) => typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b, dye = o => Array.isArray(o.p) && o.p.length === 3 && o.p.every(v => num(v, 0, 1)) && num(o.t, 0, 1), list = (a, n) => Array.isArray(a) ? a.slice(0, n) : [], r3 = p => p.map(v => Math.round(v * 1000) / 1000);
+    f.book = [...new Set([0, 1, 2, 3, ...list(q.book, 99).filter(i => Number.isInteger(i) && i >= 0 && i < PAGES.length)])];
+    if (Array.isArray(q.plants)) f.plants = list(q.plants, 24).filter(o => o && Object.keys(PLANTS).includes(o.k) && num(o.x, 60, 324) && num(o.n, 0, 500) && dye(o)).map(o => ({ k: o.k, x: o.x, n: Math.min(o.n, PLANTS[o.k][1]), p: r3(o.p), t: o.t }));
+    f.strokes = list(q.strokes, 24).filter(s => Array.isArray(s) && s.length > 1 && s.length < 80 && s.every(p => Array.isArray(p) && num(p[0], 0, RIVER_W) && num(p[1], 0, RIVER_H))).map(s => s.map(p => [Math.round(p[0]), Math.round(p[1])]));
+    f.blobs = list(q.blobs, 5).filter(o => o && num(o.x, 0, RIVER_W) && num(o.y, 0, RIVER_H) && num(o.r, 6, 70) && dye(o)).map(o => ({ x: Math.round(o.x), y: Math.round(o.y), r: Math.round(o.r * 10) / 10, p: r3(o.p), t: o.t }));
+    f.soil = list(q.soil, 40).map(o => o && num(o.k, 0, 1) && dye(o) ? { k: Math.round(o.k * 100) / 100, p: r3(o.p), t: o.t } : 0);
+    return f;
+  }
+  save() {
+    if (!this.open) return; const pack = b => ({ x: clamp(b.x, 0, RIVER_W), y: clamp(b.y, 0, RIVER_H), r: b.r, p: b.p, t: b.top });
+    Store.data.isle = this.clean({ book: this.data.book, plants: this.plants.map(q => ({ k: q.k, x: q.x, n: q.n, p: q.p, t: q.t })), strokes: this.strokes, blobs: this.list.filter(b => b.loose && b.area > 60).map(pack), soil: this.soil }); this.old = 0; Store.flush();
+  }
+
+  /* ---- Aufbau ---- */
+  top(x) { for (let i = 1; i < SHORE; i++) { const a = LAND[i - 1], b = LAND[i]; if (x <= b[0] && x >= a[0]) return lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0])); } return null; }
+  start(d = this.data) {
+    const t = this.tank; if (!t.cap) { t.fit(0, 0, RIVER_W, RIVER_H, 4.6, 2500, 2); Object.assign(t, { drag: .9, blend: .0004, vivid: .6, part: .07 }); }
+    this.strokes = d.strokes.map(s => s.map(p => p.slice())); this.plants = d.plants.map(q => ({ ...q, p: q.p.slice(), s: 0, v: 0, joy: 0, seen: q.n >= PLANTS[q.k][1] })); this.soil = Array.from({ length: this.CELLS }, (_, i) => d.soil[i] ? { ...d.soil[i], p: d.soil[i].p.slice() } : { k: 0, p: [0, 0, 0], t: 0 });
+    Object.assign(this, { list: [], grip: null, splats: [], ring: null, notes: [], cur: null, time: 0, wait: 0, old: 0, rain: 0, open: true }); this.lay();
+    for (const o of d.blobs) { const b = new Blob(o.x, o.y, o.r, o.p); b.top = o.t; b.age = 2; this.add(b); }
+    this.flood(112); this.octo.leave(); this.layout(); this.show();
+  }
+  leave() { if (!this.open) return; this.save(); this.open = false; this.cur = null; this.grip = null; }
+  lay() {                                                 // fest sind die Insel und alle Rampen
+    const t = this.tank; t.ground(); this.bars = []; const add = (a, b, r) => { t.block(a[0], a[1], b[0], b[1], r); this.bars.push({ ax: a[0], ay: a[1], bx: b[0], by: b[1], x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, r, vx: 0, vy: 0 }); };
+    LAND.forEach((p, i) => add(p, LAND[(i + 1) % LAND.length], 6)); for (const q of [[92, 448, 296, 448, 18], [112, 466, 268, 474, 22], [244, 422, 292, 424, 20], [96, 434, 128, 424, 14]]) t.block(...q);
+    for (const s of this.strokes) for (let i = 1; i < s.length; i++) add(s[i - 1], s[i], this.R);
+  }
+  flood(level) {                                          // das Meer rund um die Insel, in ruhigen Streifen
+    const t = this.tank, s = t.s, L = t.land, ps = [[0, .22, .88], [.02, .32, .8], [0, .12, .6], [.03, .36, .7]]; t.n = 0; t.fresh = true; t.most = t.cap;
+    for (let y = t.h - s * .5; y > t.h - level; y -= s * .97) for (let x = s * .5; x < t.w; x += s * .99) if (L.d[Math.round(y / L.G) * L.W + Math.round(x / L.G)] > s * .4 && t.n < t.cap - 400) t.add(x, y, 0, 0, ps[(x / t.w * 4 + Math.sin(y * .05)) & 3]);
+    this.full = t.n; t.tops.fill(t.h - level);
+  }
+  layout() {                                              // quer stehen die Werkzeuge rechts neben der Insel
+    const short = view.ch < 480, top = short ? 16 : 76, h = view.ch - top - (short ? 9 : 172); this.k = Math.min(view.cw / RIVER_W, h / RIVER_H); this.ox = (view.cw - RIVER_W * this.k) / 2; this.oy = top + (h - RIVER_H * this.k) / 2;
+  }
+
+  /* ---- Ablauf ---- */
+  step() {
+    if (!this.open || $('vBook').classList.contains('on')) return;
+    this.time += DT; const t = Touch, h = this.hand, k = this.k; Object.assign(h, { on: t.on, down: t.down, still: t.still, x: (t.x - this.ox) / k, y: (t.y - this.oy) / k, vx: t.vx / k, vy: t.vy / k });
+    super.step(DT); this.fade(DT); this.octo.live(DT);
+    for (const q of this.notes) { q.t += DT; q.y -= 20 * DT; } if (this.notes.length) this.notes = this.notes.filter(q => q.t < 2.2);
+    for (const q of this.plants) { q.v += (-q.s * 60 - q.v * 5) * DT; q.s += q.v * DT; q.joy = Math.max(0, q.joy - DT); }
+    if ((this.wait += DT) < 1 / 60) return; this.wait = 0; const w = this.tank;
+    if (this.rain && h.down) this.pour(h.x, h.y); else this.rain = 0;
+    this.drink(); w.movers = this.movers;
+    for (let i = 0; i < 12 && w.n > this.full + 420; i++) { let q = Math.random() * w.n | 0; for (let m = 0; m < 5; m++) { const j = Math.random() * w.n | 0; if (w.y[j] > w.y[q]) q = j; } w.drop(q); }      // was zu viel ist, versickert am Meeresgrund
+    w.step(1 / 60, 1000 * Tilt.gx + Tilt.px, 1000 * Tilt.gy + Tilt.py, Math.min(.01, Tilt.shake * .008));
+    if (this.time % .5 < 1 / 60) for (const b of this.list) if (b.loose && b.area > 300) this.find(b.p, b.top, b.x, b.y - b.R - 14);
+    if ((this.old += 1 / 60) > 20) this.save();
+  }
+  pour(x, y) {
+    const w = this.tank, q = this.paint; if (w.n > w.cap - 160) for (let i = 0; i < 3; i++) w.drop(Math.random() * w.n | 0);
+    for (let i = 0; i < 3; i++) { const j = w.add1(x + rand(-3.5, 3.5), Math.max(16, y) + rand(0, 7), rand(-8, 8), rand(150, 210), q.p); w.top[j] = q.top; } this.rain++; if (this.rain % 16 === 1) Sound.glug(rand(.4, .8));
+  }
+  drink() {                                               // Pflanzen trinken, der Boden saugt sich voll
+    const w = this.tank, gone = [];
+    for (let i = 0; i < w.n; i++) {
+      const x = w.x[i], y = w.y[i]; if (x < 60 || x > 324 || y > 452) continue; const top = this.top(x); if (top === null) continue; const up = top - y; if (up > 84 || up < -4) continue;
+      let taken = false; for (const q of this.plants) { const need = PLANTS[q.k][1]; if (q.n >= need || Math.abs(x - q.x) > 13 || up > 16 + q.n / need * 50 || Math.random() > .34) continue; const k = 1 / (q.n + 1); q.p = [lerp(q.p[0], w.r[i], k), lerp(q.p[1], w.ye[i], k), lerp(q.p[2], w.b[i], k)]; q.t = lerp(q.t, w.top[i], k); q.n++; q.v += rand(-.5, .5); gone.push(i); taken = true; if (q.n >= need) this.bloom(q); break; }
+      if (!taken && up < 15 && Math.abs(w.vx[i]) + Math.abs(w.vy[i]) < 140 && Math.random() < .03) { const s = this.soil[clamp((x - 62) / 260 * this.CELLS | 0, 0, this.CELLS - 1)], k = .12; s.p = [lerp(s.p[0], w.r[i], s.k ? k : 1), lerp(s.p[1], w.ye[i], s.k ? k : 1), lerp(s.p[2], w.b[i], s.k ? k : 1)]; s.t = lerp(s.t, w.top[i], s.k ? k : 1); s.k = Math.min(1, s.k + .03); if (Math.random() < .35) gone.push(i); }
+    }
+    for (let i = gone.length - 1; i >= 0; i--) w.drop(gone[i]); if (gone.length) w.calm = 0;
+  }
+  bloom(q) { q.joy = 2.5; q.v += 5; const [c] = Book.near(q.p, q.t); Book.ring(c.i); this.find(q.p, q.t, q.x, this.top(q.x) - 90); q.seen = true; this.save(); }
+  find(p, top, x, y) {                                    // steht diese Mischung schon im Farbbuch?
+    const [q, d] = Book.near(p, top); if (d > Book.NEAR || this.data.book.includes(q.i)) return false;
+    this.data.book.push(q.i); const all = this.data.book.length === PAGES.length; Wallet.earn(all ? 210 : 10); this.notes.push({ x: clamp(x, 80, RIVER_W - 80), y: clamp(y, 60, 400) + this.notes.length * 30, t: 0, text: 'Neu: ' + q.name + '!', css: q.css }); Book.ring(q.i, .26); Sound.cling(); if (all) burstConfetti(); toast(all ? 'Alle ' + PAGES.length + ' Farben entdeckt! +210 Münzen' : q.name + ' steht jetzt im Farbbuch. +10 Münzen'); this.save(); this.show(); return true;
+  }
+
+  /* ---- Finger ---- */
+  spot(e) { return [(e.clientX - this.ox) / this.k, (e.clientY - this.oy) / this.k]; }
+  plantAt(x, y) { return this.plants.find(q => { const h = 24 + q.n / PLANTS[q.k][1] * 60, top = this.top(q.x); return Math.abs(x - q.x) < 20 && y < top + 8 && y > top - h; }); }
+  down(e) {
+    const [x, y] = this.spot(e); if (x < -4 || x > RIVER_W + 4 || y < -20 || y > RIVER_H + 4) return;
+    if (this.tool === 'wipe') { this.wipe(x, y); this.rub = true; return; }
+    const b = this.at(x, y); if (b) { this.grip = b; b.awake = 0; this.from = [x, y, Touch.now()]; Sound.pick(); return; }
+    const q = this.plantAt(x, y); if (q && q.n > 4) { q.joy = 1.2; q.v += 4; Book.ring(Book.near(q.p, q.t)[0].i); if (this.tool !== 'pour') return; }
+    if (!q && this.octo.over(x, y)) { this.octo.poke(); return; }
+    if (this.tool === 'pour') { this.rain = 1; return; }
+    if (this.tool === 'draw') { if (this.strokes.length >= 24) { toast('Mehr Rampen passen nicht auf die Insel. Radiere eine weg.'); return; } this.cur = [[clamp(x, 0, RIVER_W), clamp(y, 34, RIVER_H)]]; this.strokes.push(this.cur); return; }
+    if (this.tool === 'seed') { this.sow(x); return; }
+    if (this.tool === 'blob') { if (this.list.filter(b => !b.crumb).length >= this.MOST) { toast('Fünf Kleckse sind genug für eine Insel.'); return; } const q = this.paint, n = new Blob(clamp(x, 24, RIVER_W - 24), clamp(y, 40, 380), 20, q.p); n.top = q.top; n.age = .5; n.joy = 1; this.add(n); Sound.glug(.6); this.save(); }
+  }
+  sow(x) {
+    x = clamp(x, 68, 316); if (this.plants.length >= 24) { toast('Die Insel ist voll. Radiere eine Pflanze weg.'); return false; } if (this.plants.some(q => Math.abs(q.x - x) < 15)) { Sound.bad(); toast('Hier wächst schon etwas. Such dir einen freien Platz.'); return false; }
+    this.plants.push({ k: this.seed, x: Math.round(x), n: 0, p: [0, 0, 0], t: 0, s: 0, v: 3, joy: 0 }); Sound.drop(); this.save(); return true;
+  }
+  move(e) {
+    if (this.rub) { this.wipe(...this.spot(e)); return; } if (!this.cur) return;
+    for (const z of e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]) { const s = this.cur, l = s[s.length - 1], q = this.spot(z), p = [clamp(q[0], 0, RIVER_W), clamp(q[1], 34, RIVER_H)]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 9 || s.length > 70) continue; s.push(p); this.tank.block(...l, ...p, this.R); }
+  }
+  wipe(x, y) {
+    let hit = false; const n = this.plants.length, m = this.strokes.length, b = this.at(x, y); if (b) { this.melt(b); hit = true; }
+    const q = this.plantAt(x, y); if (q) this.plants = this.plants.filter(p => p !== q); this.strokes = this.strokes.filter(s => !s.some((p, i) => i && Worlds.near(x, y, ...s[i - 1], ...p) < 13)); if (m !== this.strokes.length) this.lay(); if (hit || n !== this.plants.length || m !== this.strokes.length) { Sound.drop(); this.save(); }
+  }
+  up(e) {
+    const s = this.cur, b = this.grip, f = this.from; this.cur = null; this.rain = 0; this.rub = false; this.grip = null; this.from = null; if (!this.open) return;
+    if (s) { if (s.length < 2) this.strokes.pop(); this.lay(); this.save(); }
+    if (b && f) { const [x, y] = this.spot(e); if (Math.hypot(x - f[0], y - f[1]) < 10 && Touch.now() - f[2] < 350) { b.joy = 1; b.hop(260); const [q] = Book.near(b.p, b.top); Book.ring(q.i); } }
+  }
+  async clear() {
+    if (!await Ask.open('Insel leer räumen?', 'Alle Pflanzen, Rampen und Kleckse verschwinden. Dein Farbbuch bleibt.', 'Leer räumen', 'Abbrechen') || !this.open) return;
+    const book = this.data.book, f = this.fresh(); f.book = book; f.plants = []; Store.data.isle = f; Store.flush(); this.start(); toast('Platz für eine neue Insel.');
+  }
+
+  /* ---- Leisten ---- */
+  use(tool) { this.tool = tool; this.show(); Sound.pick(); }
+  show() {
+    for (const k of ['pour', 'seed', 'draw', 'blob', 'wipe']) $('is-' + k).setAttribute('aria-pressed', String(this.tool === k)); $('isCount').textContent = this.data.book.length + '/' + PAGES.length;
+    const box = $('isPick'), kind = this.tool === 'pour' || this.tool === 'blob' ? 'c' + this.data.book.length : this.tool; if (this.kind !== kind) {
+      this.kind = kind; box.textContent = ''; const add = (key, label, css, act) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.key = key; if (css) { const i = document.createElement('i'); i.className = 'drip'; i.style.background = css; b.append(i); } const s = document.createElement('small'); s.textContent = label; b.append(s); b.onclick = act; box.append(b); };
+      if (kind[0] === 'c') for (const i of this.data.book) { const q = Book.all[i]; add('c' + i, q.name, q.css, () => { this.color = i; Book.ring(i, .14); this.show(); }); }
+      else if (kind === 'seed') for (const k in PLANTS) add(k, PLANTS[k][0], '', () => { this.seed = k; this.show(); Sound.pick(); });
+      else if (kind === 'wipe') add('all', 'Alles wegräumen', '', () => this.clear()); else { const p = document.createElement('p'); p.textContent = 'Zieh eine Linie. Farbe und Kleckse rutschen darüber.'; box.append(p); }
+    }
+    for (const b of box.children) if (b.dataset && b.dataset.key) b.setAttribute('aria-pressed', String(b.dataset.key === 'c' + this.color || b.dataset.key === this.seed));
+  }
+  book() {
+    const box = $('bkList'), have = this.data.book; box.textContent = ''; $('bkCount').textContent = have.length + ' von ' + PAGES.length + ' entdeckt';
+    for (const q of Book.all) {
+      const b = document.createElement('button'), i = document.createElement('i'), n = document.createElement('b'), s = document.createElement('small'), on = have.includes(q.i); b.type = 'button'; i.className = 'drip'; if (on) i.style.background = q.css; else { const m = document.createElement('span'); m.textContent = '?'; i.append(m); } n.textContent = on ? q.name : 'Geheim'; s.textContent = on ? Book.recipe(q) : 'aus ' + new Set(q.mix).size + ' Farben'; b.append(i, n, s); b.className = on ? 'got' : '';
+      b.onclick = () => { if (!on) { Sound.drop(); return; } Book.ring(q.i); this.color = q.i; if (this.tool !== 'blob') this.tool = 'pour'; this.show(); $('bkSay').textContent = q.name + ' ist jetzt deine Gießfarbe.'; }; box.append(b);
+    }
+    $('bkSay').textContent = 'Lass eine Pflanze zwei Farben trinken oder zieh Kleckse zusammen.'; $('vBook').classList.add('on'); $('bkDone').focus({ preventScroll: true });
+  }
+
+  /* ---- Bild ---- */
+  css(p, t, k = 0) { const o = [0, 0, 0]; paintRgb(p[0], p[1], p[2], t, o); return 'rgb(' + o.map(v => Math.round(k < 0 ? v * (1 + k) : lerp(v, 255, k))).join() + ')'; }
+  plant(c, q) {
+    const need = PLANTS[q.k][1], g = Math.min(1, q.n / need), y = this.top(q.x) - 2, e = .25 + g * .75, sway = (Prefs.calm ? 0 : Math.sin(this.time * 1.4 + q.x) * .035) + clamp(q.s, -.4, .4), full = g >= 1, dye = q.n ? this.css(q.p, q.t) : '#ffffff', soft = q.n ? this.css(q.p, q.t, .45) : '#ffffff', dark = q.n ? this.css(q.p, q.t, -.35) : '#b9b2dd', green = '#5fd6a2';
+    c.save(); c.translate(q.x, y); c.rotate(sway); c.lineCap = 'round'; const blob = (x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+    const face = (x, y, s) => { if (g < .6) return; const shut = q.joy > 1.8 || (this.time + q.x) % 4 < .12; c.fillStyle = c.strokeStyle = '#2a1458'; c.lineWidth = 1.3 * s; for (const d of [-1, 1]) { c.beginPath(); if (shut) { c.arc(x + d * 3.1 * s, y - .4 * s, 1.5 * s, Math.PI, 0); c.stroke(); } else { c.arc(x + d * 3.1 * s, y - 1 * s, 1.35 * s, 0, 7); c.fill(); } } c.beginPath(); c.arc(x, y + 1.4 * s, (q.joy > 0 ? 2.6 : 1.9) * s, .15, Math.PI - .15); c.stroke(); };
+    if (q.n < need * .1) { c.strokeStyle = green; c.lineWidth = 2.6; c.beginPath(); c.moveTo(0, 2); c.lineTo(0, -8); c.stroke(); c.fillStyle = green; for (const d of [-1, 1]) { c.beginPath(); c.ellipse(d * 5, -10, 5.5, 2.8, d * -.5, 0, 7); c.fill(); } c.restore(); return; }
+    if (q.k === 'blume') {
+      const h = 50 * e; c.strokeStyle = green; c.lineWidth = 3.4; c.beginPath(); c.moveTo(0, 2); c.quadraticCurveTo(5 * e, -h * .5, 0, -h); c.stroke(); c.fillStyle = green; for (const d of [-1, 1]) { c.beginPath(); c.ellipse(d * 7 * e, -h * .36, 8 * e, 3.2 * e, d * -.55, 0, 7); c.fill(); }
+      for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + this.time * (full ? .12 : 0); blob(Math.cos(a) * 10 * e, -h + Math.sin(a) * 10 * e, 6.8 * e, dark); } for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + this.time * (full ? .12 : 0); blob(Math.cos(a) * 10 * e, -h + Math.sin(a) * 10 * e, 5.6 * e, dye); } blob(0, -h, 8 * e, '#fff6cf'); face(0, -h, 1.05 * e);
+    } else if (q.k === 'baum') {
+      const h = 52 * e; c.fillStyle = '#c9a5e8'; c.beginPath(); c.moveTo(-6 * e, 3); c.quadraticCurveTo(-2.5 * e, -h * .5, -3 * e, -h); c.lineTo(3 * e, -h); c.quadraticCurveTo(2.5 * e, -h * .5, 6 * e, 3); c.fill(); const at = [[-13, -h / e - 4, 14], [13, -h / e - 3, 14], [0, -h / e - 17, 17], [0, -h / e, 14]]; for (const [x, y, r] of at) blob(x * e, y * e, (r + 1.6) * e, dark); for (const [x, y, r] of at) blob(x * e, y * e, r * e, dye); blob(-5 * e, -h - 22 * e, 5 * e, soft); if (full) for (const [x, y] of [[-14, -h - 2], [13, -h - 8], [3, -h - 27]]) blob(x, y, 2.6, '#fff6cf'); face(0, -h - 7 * e, 1.5 * e);
+    } else if (q.k === 'pilz') {
+      const h = 20 * e; c.fillStyle = '#fff3e2'; c.beginPath(); c.moveTo(-7 * e, 3); c.quadraticCurveTo(-4 * e, -h * .5, -6 * e, -h); c.lineTo(6 * e, -h); c.quadraticCurveTo(4 * e, -h * .5, 7 * e, 3); c.fill(); face(0, -h * .5, .95 * e); c.fillStyle = dark; c.beginPath(); c.ellipse(0, -h, 18.5 * e, 15.5 * e, 0, Math.PI, 0); c.quadraticCurveTo(0, -h + 6 * e, -18.5 * e, -h); c.fill(); c.fillStyle = dye; c.beginPath(); c.ellipse(0, -h - .8, 17 * e, 13.6 * e, 0, Math.PI, 0); c.quadraticCurveTo(0, -h + 4 * e, -17 * e, -h - .8); c.fill(); for (const [x, y, r] of [[-8, -5, 2.6], [2, -9, 3.2], [9, -4, 2.2]]) blob(x * e, -h + y * e, r * e, '#fff');
+    } else {
+      const h = 58 * e; c.strokeStyle = '#c9a5e8'; c.lineWidth = 6 * e; c.beginPath(); c.moveTo(0, 2); c.quadraticCurveTo(11 * e, -h * .5, 4 * e, -h); c.stroke(); c.lineWidth = 7.5 * e; for (const k of [0, 1]) { c.strokeStyle = k ? dye : dark; c.lineWidth = (k ? 5 : 8) * e; for (const [x, y] of [[-26, 6], [-21, -9], [-7, -20], [13, -19], [27, -7], [31, 8]]) { c.beginPath(); c.moveTo(4 * e, -h); c.quadraticCurveTo((4 + x) * .55 * e, -h + (y - 13) * e, (4 + x) * e, -h + y * e); c.stroke(); } } for (const [x, y] of [[-1, 5], [8, 6]]) blob(x * e, -h + y * e, 4.4 * e, '#fff6cf'); face(4 * e, -h - 1, 1.1 * e);
+    }
+    if (q.joy > 0 && !Prefs.calm) for (let i = 0; i < 4; i++) { const k = (this.time * .9 + i / 4) % 1; c.globalAlpha = (1 - k) * Math.min(1, q.joy); blob(Math.sin(i * 2.4 + k * 3) * 16, -46 * e - k * 34, 2.2, soft); } c.restore();
+  }
+  land(c) {                                               // Insel aus Zuckerstein; die Oberseite trägt die Farbe, die sie getrunken hat
+    const path = () => { c.beginPath(); LAND.forEach((p, i) => { const n = LAND[(i + 1) % LAND.length], m = [(p[0] + n[0]) / 2, (p[1] + n[1]) / 2]; if (i) c.quadraticCurveTo(p[0], p[1], m[0], m[1]); else c.moveTo(m[0], m[1]); }); const a = LAND[0], b = LAND[1]; c.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); c.closePath(); };
+    path(); c.lineJoin = 'round'; c.lineWidth = 12; c.strokeStyle = '#7d6bc4'; c.stroke(); const g = c.createLinearGradient(0, 390, 0, 510); g.addColorStop(0, '#efe8ff'); g.addColorStop(.45, '#b9a8ee'); g.addColorStop(1, '#6d59b8'); c.fillStyle = g; c.fill(); c.save(); path(); c.clip();
+    const band = f => { const e = c.createLinearGradient(62, 0, 322, 0); this.soil.forEach((s, i) => e.addColorStop((i + .5) / this.CELLS, f(s))); return e; }, rgba = (s, k) => (s.k ? this.css(s.p, s.t) : 'rgb(239,232,255)').replace('rgb', 'rgba').replace(')', ',' + k.toFixed(3) + ')');
+    c.fillStyle = band(s => rgba(s, s.k ? .3 + s.k * .65 : 0)); c.fillRect(56, 380, 272, 100);        // die getrunkene Farbe, nach unten hin schwächer
+    const v = c.createLinearGradient(0, 398, 0, 480); v.addColorStop(0, 'rgba(226,217,252,0)'); v.addColorStop(.45, 'rgba(178,160,234,.45)'); v.addColorStop(1, 'rgb(142,123,208)'); c.fillStyle = v; c.fillRect(50, 398, 290, 82);
+    const u = c.createLinearGradient(0, 480, 0, 510); u.addColorStop(0, 'rgb(142,123,208)'); u.addColorStop(1, 'rgb(109,89,184)'); c.fillStyle = u; c.fillRect(50, 479, 290, 40); c.restore();
+    c.lineCap = 'round'; c.lineWidth = 8; c.strokeStyle = band(s => s.k ? this.css(s.p, s.t, .55 - s.k * .4) : '#f7f2ff'); c.beginPath(); for (let x = 63; x < 322; x += 6) { const y = this.top(x) - 2; if (x === 63) c.moveTo(x, y); else c.lineTo(x, y); } c.stroke();
+  }
+  scene(c) {
+    c.save(); c.lineCap = c.lineJoin = 'round'; this.tank.show(c, .97, { shade: .4, gx: Tilt.gx, gy: Tilt.gy, fine: 2 }, null); this.bathe(c); this.land(c);
+    for (const s of this.strokes) if (s.length > 1) River.tube(c, s, this.R, '#f4f0ff', '#a99be0'); for (const q of this.plants) this.plant(c, q);
+    this.over(c); this.mess(c);
+    if (this.rain && this.hand.down) { const x = this.hand.x, y = Math.max(16, this.hand.y) - 10; for (const [f, d] of [['rgba(36,19,79,.28)', 2], ['#ffffff', 0]]) { c.fillStyle = f; for (const [a, b, r] of [[-15, 0, 10], [0, -6, 14], [15, 0, 10], [0, 3, 10]]) { c.beginPath(); c.arc(x + a, y + b + d, r, 0, 7); c.fill(); } } c.fillStyle = this.paint.css; c.beginPath(); c.ellipse(x, y + 7, 13, 4, 0, 0, 7); c.fill(); }      // die Gießwolke
+    c.textAlign = 'center'; c.textBaseline = 'middle'; for (const q of this.notes) { c.globalAlpha = clamp((2.2 - q.t) / .5, 0, 1); c.font = '900 24px system-ui, sans-serif'; c.lineWidth = 7; c.strokeStyle = 'rgba(24,8,58,.85)'; c.strokeText(q.text, q.x, q.y); c.fillStyle = q.css; c.fillText(q.text, q.x, q.y); } c.globalAlpha = 1; c.restore();
+  }
+  sky(c) {                                                // Mond und zwei Wolken ziehen langsam vorbei
+    const t = Prefs.calm ? 0 : this.time; c.fillStyle = 'rgba(255,246,207,.16)'; c.beginPath(); c.arc(292, 74, 34, 0, 7); c.fill(); c.fillStyle = '#fff3c4'; c.beginPath(); c.arc(292, 74, 23, 0, 7); c.fill(); c.fillStyle = 'rgba(236,206,140,.6)'; for (const [x, y, r] of [[285, 68, 5], [299, 80, 4], [297, 64, 2.6]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+    c.fillStyle = 'rgba(255,255,255,.13)'; for (const [x0, y, s, v] of [[60, 120, 1, 3], [250, 190, .8, 2]]) { const x = (x0 + t * v) % 460 - 50; for (const [a, b, r] of [[-22, 0, 13], [0, -8, 19], [22, 0, 13], [0, 4, 14]]) { c.beginPath(); c.arc(x + a * s, y + b * s, r * s, 0, 7); c.fill(); } }
+  }
+  draw(c) {
+    if (Screens.seen !== 'isle' || !this.tank.cap) return; River.sky(c, 232); const d = view.dpr * this.k; c.setTransform(d, 0, 0, d, this.ox * view.dpr, this.oy * view.dpr);
+    c.save(); c.beginPath(); c.roundRect(-3, -14, RIVER_W + 6, RIVER_H + 17, 18); c.clip(); this.sky(c); this.scene(c); c.restore(); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.roundRect(-3, -14, RIVER_W + 6, RIVER_H + 17, 18); c.stroke(); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  }
+  poster(cv) {                                            // Bild für die Spielauswahl, einmal gezeichnet
+    if (cv.width === 440 || !cv.getContext) return; const c = cv.getContext('2d'), keep = Sound.on, B = Book.all, own = (k, x, i) => ({ k, x, n: PLANTS[k][1], p: B[i].p, t: B[i].top }); cv.width = 440; cv.height = 500; Sound.on = false;
+    this.start({ book: [0], strokes: [], blobs: [], plants: [own('palme', 100, 11), own('pilz', 140, 13), own('blume', 176, 8), own('baum', 262, 15), own('blume', 300, 0)], soil: Array.from({ length: 40 }, (_, i) => ({ k: 1, p: B[[4, 17, 19, 8, 6, 15][i / 7 | 0]].p, t: B[[4, 17, 19, 8, 6, 15][i / 7 | 0]].top })) });
+    this.kind = ''; this.time = 1; for (let i = 0; i < 30; i++) this.tank.step(1 / 60, 0, 1000); c.setTransform(1.5, 0, 0, 1.5, 220 - 192 * 1.5, 500 - 562 * 1.5); this.sky(c); this.scene(c); c.setTransform(1, 0, 0, 1, 0, 0); this.open = false; this.tank.n = 0; this.list = []; Sound.on = keep;
+  }
+})();
+
+/* =====================================================================
    TUTORIAL  –  im ersten Level jedes Spiels
    Eine Sprechblase sagt, was zu tun ist, und eine Hand macht es an der
    richtigen Stelle vor. Der nächste Schritt kommt, sobald man es selbst
@@ -6697,7 +6998,7 @@ const Klecks = new (class extends Flock {
    ===================================================================== */
 const Coach = {
   id: '', i: 0, t: 0, wait: 0, off: '', text: null, plan: { key: '', n: 0, way: [] },
-  VEILS: ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass', 'vRace', 'vRiver', 'vMap'],
+  VEILS: ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass', 'vRace', 'vRiver', 'vMap', 'vBook'],
 
   /* ---- Hilfen für die Klassiker: der nächste gute Zug ---- */
   at(i) { const g = glasses[i]; return g ? [g.hx * view.s, (g.hy + DEPTH * .5) * view.s] : null; },
@@ -6726,12 +7027,16 @@ const Coach = {
       few: { on: () => this.track('few'), steps: [{ say: 'Hier zählt jeder Zug! Oben steht, wie viele du noch hast.' }, { say: 'Überleg vorher, welche Farbe wohin muss. Fang zum Beispiel so an.', hand: () => this.show(), done: () => Game.hist.length > 0 && !pours.length }] },
       race: { once: true, on: () => Screens.seen === 'game' && Game.free === 'race', steps: [{ say: 'Löse so viele Rätsel, wie du schaffst. Jedes gelöste bringt neue Sekunden.' }, { say: 'Die Uhr läuft ab deinem ersten Zug. Los!', hand: () => this.show(), done: () => Game.hist.length > 0 }] },
       river: { on: () => Screens.seen === 'river' && River.level === 1, steps: [
-        { say: 'Das Glas hat Durst! Zieh mit dem Finger eine Rampe, damit die Farbe hineinläuft.', hand: () => ({ drag: River.map.way[0].map(R) }), done: () => River.strokes.length > 0 },
-        { say: 'Die Farbe rutscht über deine Rampe. Geht etwas daneben? Mal einfach noch eine Linie dazu.', done: () => River.won }] },
+        { say: 'Der kleine Klecks hat Durst! Zieh mit dem Finger eine Rampe, damit die Farbe in seinen Mund läuft.', hand: () => ({ drag: River.map.way[0].map(R) }), done: () => River.strokes.length > 0 },
+        { say: 'Die Farbe rutscht über deine Rampe. Geht etwas daneben? Mal noch eine Linie dazu oder tipp den Oktopus an.', done: () => River.won }] },
       klecks: { on: () => Screens.seen === 'klecks' && Klecks.level === 1, steps: [
         { say: 'Das sind Kleckse. Zieh einen mit dem Finger zum anderen, dann verschmelzen sie!', hand: () => { const l = free(); return l.length > 1 && !Klecks.grip ? { drag: [K(l[0]), [K(l[0])[0], K(l[0])[1] - 90 * Klecks.k], K(l[l.length - 1])] } : null; }, done: () => Klecks.list.some(b => b.area > Klecks.SIZE ** 2 * 1.6 && b.loose) },
         { say: 'Noch mehr! Je größer der Klecks, desto mehr Punkte.', hand: () => { const l = free(); return l.length > 1 && !Klecks.grip ? { drag: [K(l[0]), [K(l[0])[0], K(l[0])[1] - 90 * Klecks.k], K(l[l.length - 1])] } : null; }, done: () => !!hot() || Klecks.at0 > 0 },
         { say: 'Er zittert! Tipp ihn jetzt an, dann platzt er und bringt am meisten Punkte.', hand: () => { const b = hot(); return b ? { tap: K(b) } : null; }, done: () => Klecks.at0 > 0 }] },
+      isle: { once: true, on: () => Screens.seen === 'isle' && Isle.open, steps: [
+        { say: 'Das ist deine Insel! Halt den Finger über das Pflänzchen, dann regnet es Farbe.', hand: () => { const q = Isle.plants[0]; return { tap: [Isle.ox + (q ? q.x : 118) * Isle.k, Isle.oy + 250 * Isle.k] }; }, done: () => Isle.plants.some(q => q.n > 24) },
+        { say: 'Es trinkt und wächst. Nimm jetzt unten eine andere Farbe und gieß weiter, dann mischt es sie.', hand: () => { const b = $('isPick').children[Isle.color === 1 ? 0 : 1]; if (!b || !b.getBoundingClientRect || Isle.rain) return null; const z = b.getBoundingClientRect(); return { tap: [(z.left + z.right) / 2, (z.top + z.bottom) / 2] }; }, done: () => Isle.plants.some(q => q.n >= PLANTS[q.k][1]) },
+        { say: 'Schön! Neue Mischungen kommen oben ins Farbbuch. Unten kannst du säen, Rampen malen und Kleckse aussetzen.' }] },
       duel: { once: true, on: () => Screens.seen === 'duel', steps: [{ say: 'Hier trittst du gegen andere an. Alle bekommen genau dasselbe Rätsel.' }, { say: 'Löse es, schick den Link weiter und schau, wer besser ist. Zum Üben gibt es jeden Tag das Tagesrätsel.' }] },
       mixer: { once: true, on: () => Screens.seen === 'mixer' && !!Mixer.glass, steps: [
         { say: 'Such dir oben eine Farbe für das Rohr aus.', hand: () => ({ tap: mid('mxBase1') }), done: () => Mixer.base !== this.was || Mixer.units > .05 },
@@ -6785,7 +7090,7 @@ const Coach = {
    von Browser und Handy zum vorherigen Bildschirm führt.
    ===================================================================== */
 const Screens = {
-  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit', 'duel', 'mixer', 'modes', 'river', 'klecks'], stack: ['menu'],
+  names: ['menu', 'game', 'levels', 'settings', 'shop', 'look', 'build', 'edit', 'duel', 'mixer', 'modes', 'river', 'klecks', 'isle'], stack: ['menu'],
   seen: 'menu', timer: 0,                                 // seen: was gerade zu sehen ist, hinkt beim Wechsel kurz hinterher
   get now() { return this.stack[this.stack.length - 1]; },
 
@@ -6818,8 +7123,9 @@ const Screens = {
 
   show(first) {                                           // Spielzustand sofort, das Bild wechselt hinter dem Farbvorhang
     const s = this.now;
-    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass', 'vRace', 'vRiver', 'vMap']) $(id).classList.remove('on');
+    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass', 'vRace', 'vRiver', 'vMap', 'vBook']) $(id).classList.remove('on');
     if (Ask.cancel) Ask.cancel();
+    if (s !== 'isle') Isle.leave();
     if (s !== 'mixer' && Mixer.data) { Mixer.stop(); Mixer.held = false; }
     if (s !== 'build' && Craft.busy) { Craft.stop(); Craft.note = ''; }
     if (s !== 'game' && Game.free === 'duel') { Duel.stop(); Game.load(); }
@@ -6837,7 +7143,7 @@ const Screens = {
     clearTimeout(this.timer); this.timer = 0;
     document.body.classList.remove('turning');
     document.body.dataset.screen = s;
-    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit'], ['sDuel', 'duel'], ['sMixer', 'mixer'], ['sModes', 'modes'], ['sRiver', 'river'], ['sKlecks', 'klecks']]) $(id).hidden = s !== name;
+    for (const [id, name] of [['sMenu', 'menu'], ['sLevels', 'levels'], ['sSettings', 'settings'], ['sShop', 'shop'], ['sLook', 'look'], ['sBuild', 'build'], ['sEdit', 'edit'], ['sDuel', 'duel'], ['sMixer', 'mixer'], ['sModes', 'modes'], ['sRiver', 'river'], ['sKlecks', 'klecks'], ['sIsle', 'isle']]) $(id).hidden = s !== name;
     Paint.buttons();
     if (s === 'menu') Menu.show(); else Menu.lift();
     if (s === 'levels') Overview.show();
@@ -6850,6 +7156,7 @@ const Screens = {
     if (s === 'modes') Modes.show();
     if (s === 'river') River.start(River.level);
     if (s === 'klecks') Klecks.start(Klecks.level);
+    if (s === 'isle') Isle.start();
     if (s === 'shop') Wallet.skins = '';
     Wallet.show();
     Curtain.open();
@@ -7646,8 +7953,8 @@ for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () 
 canvas.addEventListener('pointerleave', () => { Special.hover(-1); Brush.at = null; });
 // Zeiger und Finger wirken auf jedem Bildschirm auf Becken, Strahlen und Tasten
 window.addEventListener('pointerdown', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Touch.down = true; }, { capture: true, passive: true });
-window.addEventListener('pointermove', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Reach.move(e); if (Screens.now === 'menu') Menu.move(e.clientX, e.clientY); if (Screens.now === 'river') River.move(e); }, { passive: true });
-for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { Touch.down = false; Jelly.free(); River.up(); Klecks.up(e); Menu.lift(ev === 'pointerup' && e.target === canvas ? e.clientX : undefined, e.clientY); if (e.pointerType !== 'mouse') { Touch.lift(); Reach.leave(); Brush.at = null; } });
+window.addEventListener('pointermove', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Reach.move(e); if (Screens.now === 'menu') Menu.move(e.clientX, e.clientY); if (Screens.now === 'river') River.move(e); if (Screens.now === 'isle') Isle.move(e); }, { passive: true });
+for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { Touch.down = false; Jelly.free(); River.up(); Klecks.up(e); Isle.up(e); Menu.lift(ev === 'pointerup' && e.target === canvas ? e.clientX : undefined, e.clientY); if (e.pointerType !== 'mouse') { Touch.lift(); Reach.leave(); Brush.at = null; } });
 document.addEventListener('pointerleave', () => { Touch.lift(); Reach.leave(); });
 $('bPlay').addEventListener('pointerdown', () => { if (!Prefs.calm && Prefs.effects) { Jelly.press(); Sound.pick(); } });
 for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => Special.release());
@@ -7657,6 +7964,7 @@ canvas.addEventListener('pointerdown', e => {
   if (Screens.timer) return;
   if (Screens.now === 'menu') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Menu.down(e.clientX, e.clientY); return; }
   if (Screens.now === 'river') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } River.down(e); return; }
+  if (Screens.now === 'isle') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Isle.down(e); return; }
   if (Screens.now === 'klecks') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Klecks.down(e); return; }
   if (Screens.now === 'mixer') { Mixer.down(e.clientX); return; }
   if (Screens.now !== 'game') return;
@@ -7696,11 +8004,11 @@ window.addEventListener('keydown', e => {
   else if ($('vRiver').classList.contains('on')) Finish.press('again');
   else if ($('vMap').classList.contains('on')) $('vMap').classList.remove('on');
   else if (Duel.waiting) Duel.quit();
-  else if (['vRecipes', 'vDaily', 'vLook', 'vGlass'].some(id => $(id).classList.contains('on'))) { for (const id of ['vRecipes', 'vDaily', 'vLook', 'vGlass']) $(id).classList.remove('on'); }
+  else if (['vRecipes', 'vDaily', 'vLook', 'vGlass', 'vBook'].some(id => $(id).classList.contains('on'))) { for (const id of ['vRecipes', 'vDaily', 'vLook', 'vGlass', 'vBook']) $(id).classList.remove('on'); }
   else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
   else Screens.back();
 });
-window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'klecks') Klecks.layout(); if (Screens.seen === 'levels') Overview.show(); });
+window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'klecks') Klecks.layout(); if (Screens.seen === 'isle') Isle.layout(); if (Screens.seen === 'levels') Overview.show(); });
 
 $('bPlay').onclick = () => Menu.play();
 $('bClassic').onclick = () => Screens.play();
@@ -7778,6 +8086,8 @@ $('bResume').onclick = () => Screens.pause(false);
 $('bGiveUp').onclick = () => Game.giveUp();
 $('bHome').onclick = $('bWinHome').onclick = () => Screens.home();
 $('gaRiver').onclick = () => { River.level = River.data.max; Screens.go('river'); };
+$('gaIsle').onclick = () => Screens.go('isle'); $('isBack').onclick = () => Screens.back(); $('isBook').onclick = () => { Sound.pick(); Isle.book(); }; $('bkDone').onclick = () => $('vBook').classList.remove('on');
+for (const k of ['pour', 'seed', 'draw', 'blob', 'wipe']) $('is-' + k).onclick = () => Isle.use(k);
 $('gaKlecks').onclick = () => { Klecks.level = Klecks.data.max; Screens.go('klecks'); }; $('klBack').onclick = () => Screens.back(); $('klAgain').onclick = () => { Sound.pick(); Klecks.again(); }; $('klMap').onclick = () => { Sound.pick(); Atlas.show(Klecks); };
 $('rvBack').onclick = () => Screens.back(); $('rvUndo').onclick = () => River.undo(); $('rvWipe').onclick = () => River.wipe(); $('rvNext').onclick = () => Finish.press('next'); $('rvAgain').onclick = () => Finish.press('again'); $('rvHome').onclick = () => Screens.back();
 $('rvTip').onclick = () => River.tip(); $('rvMap').onclick = () => { Sound.pick(); Atlas.show(River); }; $('rvPrev').onclick = () => Atlas.show(null, Atlas.page - 1); $('rvMore').onclick = () => Atlas.show(null, Atlas.page + 1); $('rvShut').onclick = () => $('vMap').classList.remove('on');
@@ -7812,7 +8122,7 @@ function frame(now) {
 }
 document.addEventListener('visibilitychange', () => {
   last = performance.now(); acc = 0;
-  if (document.hidden) Sound.flow(0, 0);
+  if (document.hidden) { Sound.flow(0, 0); if (!stale) Isle.save(); }      // wer die App wegwischt, verliert nichts auf seiner Insel
 });
 
 // Ist das Fenster verdeckt, ruht die Bildschleife. Begonnene Güsse laufen dann ohne Bild weiter,

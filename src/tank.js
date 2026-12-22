@@ -79,7 +79,7 @@ class Tank {
       const v = Math.hypot(vx[i], vy[i]); if (v > top) { vx[i] *= top / v; vy[i] *= top / v; } if (v > fast) fast = v;
       x[i] += vx[i] * dt; y[i] += vy[i] * dt;
     }
-    this.melt = mix * 4; this.keep(o); this.apart(mix); this.keep(o);
+    this.melt = mix * 4; this.keep(o); this.apart(mix); this.keep(o); if (this.part) this.clear(dt);
     this.toGrid(); this.solve(dt); this.toParts(); this.shore();
     this.calm = fast < 26 && gx === this.gx && gy === this.gy ? this.calm + 1 : 0; this.gx = gx; this.gy = gy; this.fresh = true;
   }
@@ -124,6 +124,10 @@ class Tank {
         r[i] += a0; r[j] -= a0; ye[i] += a1; ye[j] -= a1; b[i] += a2; b[j] -= a2; top[i] += a3; top[j] -= a3;
       }
     }
+  }
+  clear(dt) {                                             // gegen Braun: was alle drei Malfarben gemeinsam haben, setzt sich langsam ab, der Farbton bleibt; je Schritt ein Achtel
+    const { n, r, ye, b } = this, k = Math.min(1, this.part * dt * 8); this.turn = ((this.turn | 0) + 1) % 8;
+    for (let i = this.turn; i < n; i += 8) { const lo = Math.min(r[i], ye[i], b[i]); if (lo < .01) continue; const hi = Math.max(r[i], ye[i], b[i]), q = lo * k, up = hi / (hi - q || 1); r[i] = (r[i] - q) * up; ye[i] = (ye[i] - q) * up; b[i] = (b[i] - q) * up; }
   }
   toGrid() {                                              // Schwung der Teilchen auf die Kanten der Zellen verteilen
     const { n, x, y, vx, vy, u, v, wu, wv, den, wet, open, skin, W, H, C, gx0, gy0 } = this, k = 1 / C, N = W * H, B = this.solids[0] && this.solids[0].va !== undefined ? this.solids[0] : null;

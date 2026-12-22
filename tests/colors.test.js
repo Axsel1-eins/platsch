@@ -96,3 +96,10 @@ test('Dickere Strahlen wühlen das Becken stärker auf', () => {
     for (let i = 0; i < 90; i++) advance(1 / 60); if (w) Acts.run(Acts.front, 20, 300, w, 1); let sum = 0; for (let i = 0; i < 120; i++) { Pool.owed = 9e3; advance(1 / 60); for (let k = 0; k < Pool.n; k++) sum += Pool.vx[k] ** 2 + Pool.vy[k] ** 2; } return sum / 120 / Pool.n; };
   const rest = stir(0), thin = stir(4) - rest, thick = stir(20) - rest; assert.ok(thin > 1 && thick > thin * 3, rest + ' ' + thin + ' ' + thick);      // rest: so viel Schwung gibt die Schwerkraft auch dem ruhenden Becken in jedem Schritt
 });
+
+test('Braun setzt sich im Becken langsam ab: der Farbton bleibt, reine Farben ändern sich nicht', () => {
+  const g = require('./harness').start({ width: 375, height: 760 }); g.stop(); const t = new (g.T.Isle.tank.constructor)(); t.fit(0, 0, 200, 200, 6, 60, 2); t.part = .07;
+  const put = [[.5, .4, .3], [.6, .6, 0], [0, 0, .8], [.4, .4, .4], [0, 0, 0]]; put.forEach((p, i) => t.add(20 + i * 30, 100, 0, 0, p)); const at = i => [t.r[i], t.ye[i], t.b[i]], near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-5);
+  for (let i = 0; i < 60 * 60; i++) t.clear(1 / 60); const q = at(0); assert.ok(q[2] < .03 && Math.abs(q[0] - .5) < 1e-3 && q[1] > .1 && q[1] < q[0], 'aus Braun wird Orange: ' + q);
+  for (const i of [1, 2, 3, 4]) assert.ok(near(at(i), put[i]), i + ': ' + at(i));
+});

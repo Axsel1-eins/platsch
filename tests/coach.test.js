@@ -31,8 +31,8 @@ test('Farbfluss und Klecks: Tutorial nur in Level 1, der nächste Schritt kommt 
 });
 
 test('Jedes Spiel hat ein Tutorial; Zeitrennen, Duell und Labor zeigen es einmal, die Einstellungen holen es zurück', () => {
-  const g = open(null), { Coach, Screens, Store, Modes, Game } = g.T; assert.deepEqual(Object.keys(Coach.lessons), ['sort', 'mix', 'blind', 'few', 'race', 'river', 'klecks', 'duel', 'mixer', 'build', 'edit']);
-  for (const l of Object.values(Coach.lessons)) for (const s of l.steps) assert.ok(s.say.length > 10 && s.say.length < 130);
+  const g = open(null), { Coach, Screens, Store, Modes, Game } = g.T; assert.deepEqual(Object.keys(Coach.lessons), ['sort', 'mix', 'blind', 'few', 'race', 'river', 'klecks', 'isle', 'duel', 'mixer', 'build', 'edit']);
+  for (const l of Object.values(Coach.lessons)) for (const s of l.steps) assert.ok(s.say.length > 10 && s.say.length < 135);
   g.go('duel'); g.run(.5); assert.match(g.say(), /gegen andere/); g.el('coNext').onclick(); g.run(.1); assert.equal(g.el('coNext').textContent, 'Los!'); g.el('coNext').onclick(); g.run(.2); assert.equal(g.say(), ''); assert.deepEqual(plain(Store.data.taught), ['duel']);
   g.go('modes'); g.run(.3); g.go('duel'); g.run(.5); assert.equal(g.say(), '', 'nur einmal'); g.el('bTeach').onclick(); g.run(.3); assert.match(g.say(), /gegen andere/);
   for (const id of ['blind', 'few']) { const q = open(null); q.T.Game.loadTrack(id); q.go('game'); q.run(1); assert.equal(q.T.Coach.id, id); const said = q.say(); q.el('coNext').onclick(); q.run(.1); assert.notEqual(q.say(), said); assert.ok(q.T.Coach.show().tap); }

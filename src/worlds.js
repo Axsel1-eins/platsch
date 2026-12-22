@@ -10,7 +10,7 @@ const TINTS = { gelb: '#ffd21f', blau: '#1f6bff', rot: '#ff2d45', weiß: '#fffff
 /* pipes: x und Farbe. drinks: x, Oberkante y, gewünschte Mischung. walls: feste Balken. fans: x, y, Richtung, Reichweite. jumps: Trampoline.
    gates: Eingang und Ausgang eines Sternentors. ink: Farbe zum Malen als Länge. three, two: bis zu dieser Länge gibt es drei oder zwei Sterne. way: eine Lösung */
 const HAND = [
-  { name: 'Erster Schluck', pipes: [[90, 'gelb']], drinks: [[247, 430, ['gelb']]], walls: [], ink: 620, say: 'Mal mit dem Finger eine Rampe. Das Glas hat Durst auf Gelb.', way: [[[56, 226], [140, 290]]] },
+  { name: 'Erster Schluck', pipes: [[90, 'gelb']], drinks: [[247, 430, ['gelb']]], walls: [], ink: 620, say: 'Mal mit dem Finger eine Rampe. Der Klecks hat Durst auf Gelb.', way: [[[56, 226], [140, 290]]] },
   { name: 'Um die Ecke', pipes: [[280, 'rot']], drinks: [[107, 450, ['rot']]], walls: [[120, 250, 200, 250], [120, 250, 120, 330]], ink: 720, say: 'Der Balken ist im Weg. Findest du einen Weg darum herum?', way: [[[314, 290], [210, 350]]] },
   { name: 'Zwei werden eins', pipes: [[90, 'gelb'], [270, 'blau']], drinks: [[180, 460, ['gelb', 'blau']]], walls: [], ink: 760, say: 'Gelb und Blau ergeben Grün. Lass die beiden sich treffen.', way: [[[58, 200], [166, 290]], [[302, 200], [194, 290]]] },
   { name: 'Der Umweg', pipes: [[60, 'blau'], [180, 'rot'], [300, 'gelb']], drinks: [[111, 460, ['blau']], [240, 470, ['rot', 'gelb']]], walls: [[170, 340, 170, 440]], ink: 820, say: 'Blau bleibt für sich. Rot und Gelb gehören zusammen.', way: [[[34, 330], [66, 372]], [[148, 210], [226, 290]], [[332, 210], [254, 290]]] },
@@ -60,7 +60,7 @@ const Worlds = {
   words(m, n) {
     const w = this.of(n), first = (n - 1) % this.SIZE === 0, r = this.realm(w); if (first && r.say) return r.say; if (n % this.SIZE === 0) return 'Das letzte Level hier. Danach wartet eine neue Welt!';
     const l = m.drinks.filter(d => new Set(d[2]).size > 1).map(d => { const q = d[2].slice().sort(), c = {}; q.forEach(k => { c[k] = (c[k] || 0) + 1; }); return (BLENDS[q.join('+')] || 'Mischung') + ' = ' + Object.keys(c).sort((a, b) => c[b] - c[a]).map(k => (c[k] > 1 ? c[k] + ' × ' : '') + k[0].toUpperCase() + k.slice(1)).join(' + '); });
-    return l.length ? l.join(', ') : m.drinks.length > 1 ? 'Jedes Glas mag nur seine eigene Farbe.' : 'Bring die Farbe ins Glas.';
+    return l.length ? l.join(', ') : m.drinks.length > 1 ? 'Jeder Klecks mag nur seine eigene Farbe.' : 'Bring die Farbe zum Klecks.';
   },
 
   near(x, y, a, b, c, d) { const ux = c - a, uy = d - b, t = clamp(((x - a) * ux + (y - b) * uy) / (ux * ux + uy * uy || 1), 0, 1); return Math.hypot(x - a - ux * t, y - b - uy * t); },

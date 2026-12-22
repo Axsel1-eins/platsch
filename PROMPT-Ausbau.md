@@ -479,8 +479,8 @@ Ersetzt das frühere einzelne Maskottchen und die alte Beschreibung des Spiels *
 
 ### Später in den Spielen
 - **Klecks:** siehe Abschnitt 25.
-- **Farbfluss:** Die Kleckse sind die Figuren, die ihre Farbe trinken wollen. Tinto gibt Tipps.
-- **Farbinsel:** Beide wohnen dort. Neue Mischungen kommen ins Farbbuch.
+- **Farbfluss:** siehe Abschnitt 29.
+- **Farbinsel:** siehe Abschnitt 28.
 
 ## 25. Das Spiel „Klecks“
 
@@ -507,6 +507,33 @@ Ersetzt das frühere einzelne Maskottchen und die alte Beschreibung des Spiels *
 - Beim Sortieren führt die Hand Zug für Zug zur Lösung. Wer etwas anderes tut, bekommt einen neuen Weg gezeigt.
 - Spiele mit Leveln zeigen es immer im ersten Level. Zeitrennen, Duelle, Mischlabor und Bauplatz zeigen es beim ersten Besuch. In den Einstellungen holt man es zurück.
 
+## 28. Farbinsel und Farbbuch
+
+- **Idee:** eine eigene kleine Insel im Meer. Kein Ziel, keine Uhr, nichts geht verloren. Alles wird gespeichert.
+- **Gießen:** Finger halten, dann regnet es aus einer Wolke. Pflanzen trinken, was sie berührt, wachsen und bekommen genau die Farbe, die sie getrunken haben. Auch der Boden saugt sich voll.
+- **Säen:** Blume, Baum, Pilz und Palme, höchstens 24. Ausgewachsen haben sie ein Gesicht und freuen sich beim Antippen.
+- **Rampe:** Linien malen, über die Farbe und Kleckse rutschen.
+- **Klecks:** bis zu fünf Kleckse aussetzen. Sie hüpfen herum, verschmelzen und mischen ihre Farben. Im Meer wohnt der Oktopus.
+- **Radieren** nimmt einzelne Dinge weg, „Alles wegräumen“ fragt vorher nach. Das Farbbuch bleibt immer.
+- **Farbbuch:** 24 Farben mit Namen. Vier Grundfarben sind von Anfang an da, der Rest entsteht durch Mischen, in Pflanzen oder mit Klecksen. Jede neue Farbe bringt 10 Münzen, das volle Buch 200 dazu. Geheime Farben verraten nur, aus wie vielen Farben sie bestehen.
+- **Gießfarbe:** Mit jeder entdeckten Farbe kann man danach selbst gießen.
+- **Töne:** Jede Farbe hat ihren eigenen Ton. Wer Pflanzen antippt, spielt auf seiner Insel Musik.
+- **Meer:** Was zu viel ist, versickert am Grund. Das Meer läuft nie über.
+
+## 29. Kleckse und Oktopus im Farbfluss
+
+- **Durstige Kleckse statt Gläser:** Sie sitzen mit offenem Mund da und schauen nach oben. Ihre Haut zeigt blass die Farbe, die sie wollen, dazu schwebt der Wunsch als Blase daneben.
+- **Trinken:** Der Bauch füllt sich von unten, der Klecks wächst ein wenig. Ist er satt, macht er den Mund zu, wird ein runder Tropfen und hüpft vor Freude. Falsche Farbe schüttelt ihn.
+- **Oktopus:** Er schaut unten aus einem kleinen Brunnen, immer in der größten Lücke. Auf breiten Bildschirmen sitzt er neben dem Spielfeld. Er nimmt die Farbe an, die an ihm vorbeiläuft.
+- **Tipp:** Antippen zeigt die nächste Rampe, sein Arm deutet dorthin. Wer lange nichts tut, dem bietet er einmal Hilfe an. Seine Sprechblase verdeckt nie einen Wunsch.
+- **Regeln und Level bleiben gleich.** Jede bisherige Lösung gilt weiter.
+- **Querformat:** Die Knöpfe stehen rechts, die Aufgabe links, das Spielfeld bleibt frei.
+
+## 30. Das Becken bleibt farbenfroh
+
+- Braun setzt sich langsam ab: Was alle drei Malfarben gemeinsam haben, verschwindet nach und nach, der Farbton bleibt. Grün, Orange und Lila bleiben also Mischfarben, nur Matsch entsteht keiner.
+- Nach zweieinhalb Minuten Dauerregen müssen noch mindestens 70 % der Farbe kräftig sein.
+
 ## Stand
 
 | Etappe | Stand |
@@ -520,7 +547,8 @@ Ersetzt das frühere einzelne Maskottchen und die alte Beschreibung des Spiels *
 | Platsch: neues Startmenü mit schwimmendem Knopf, Becken aus Teilchen, Farbfluss mit unendlich vielen Leveln | fertig |
 | Kleckse und Oktopus im Startmenü | fertig |
 | Spiel *Klecks*, Knopf als schwimmender Körper, Tutorials in allen Spielen | fertig |
-| Farbinsel mit Farbbuch, Kleckse und Oktopus im Farbfluss | offen |
+| Farbinsel mit Farbbuch | fertig |
+| Kleckse und Oktopus im Farbfluss, Becken ohne Braun | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/water-sort-puzzle/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

@@ -164,9 +164,9 @@
 <main class="screen sheet" id="sModes" hidden>
   <div class="bar"><button class="back" id="bMoBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2>Spiele</h2></div>
   <div class="opts wide">
-    <button class="hero" id="gaRiver" type="button"><canvas id="gaPic-river" aria-hidden="true"></canvas><span><b>Farbfluss</b><small>Mal Rampen, misch die Farben unterwegs und gib den durstigen Gläsern, was sie wollen.</small><em id="gaAt-river"></em></span></button>
+    <button class="hero" id="gaRiver" type="button"><canvas id="gaPic-river" aria-hidden="true"></canvas><span><b>Farbfluss</b><small>Mal Rampen, misch die Farben unterwegs und gib den durstigen Klecksen, was sie wollen.</small><em id="gaAt-river"></em></span></button>
     <button class="hero kl" id="gaKlecks" type="button"><canvas id="gaPic-klecks" aria-hidden="true"></canvas><span><b>Klecks</b><small>Zieh Kleckse zusammen, triff die Wunschfarbe und lass den Riesen im richtigen Moment platzen.</small><em id="gaAt-klecks"></em></span></button>
-    <p class="note soon">In Arbeit: <b>Farbinsel</b>, deine eigene Insel zum Gießen.</p>
+    <button class="hero is" id="gaIsle" type="button"><canvas id="gaPic-isle" aria-hidden="true"></canvas><span><b>Farbinsel</b><small>Deine eigene Insel: Lass Farbe regnen, zieh Pflanzen groß und füll dein Farbbuch.</small><em id="gaAt-isle"></em></span></button>
     <h3>Klassiker</h3>
     <div class="tiles">
       <button class="tile" id="bClassic" type="button"><canvas id="moPic-classic" aria-hidden="true"></canvas><b>Sortieren</b><small id="moAt-classic"></small></button>
@@ -195,6 +195,11 @@
   <div class="bar"><button class="back" id="klBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="grow"><h2 id="klTitle"></h2><div id="klInfo"><span id="klScore"></span><span id="klLeft"></span></div></div><button class="back" id="klMap" type="button" aria-label="Welten und Level"><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg></button></div>
   <div id="klWish" aria-live="polite"><i class="drip" id="klDrop"></i><span><b id="klName"></b><small id="klMix"></small></span><span id="klNext"><small>danach</small><i class="drip" id="klNextDrop"></i><small id="klNextName"></small></span></div>
   <div id="klTools"><p id="klSay"></p><button class="tool" id="klAgain" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 3v5h5"/></svg>Von vorn</button></div>
+</main>
+
+<main class="screen" id="sIsle" hidden>
+  <div class="bar"><button class="back" id="isBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2 class="grow">Farbinsel</h2><button class="back wide" id="isBook" type="button" aria-label="Farbbuch öffnen"><svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500V19"/></svg><b id="isCount"></b></button></div>
+  <div id="isTools"><div id="isPick" role="group" aria-label="Auswahl"></div><div id="isRow"><button class="tool" id="is-pour" type="button"><svg viewBox="0 0 24 24"><path d="M7 15a4 4 0 0 1 .600-7.900A5 5 0 0 1 17 8a3.500 3.500 0 0 1 0 7M9 18l-1 2.500M13 18l-1 2.500M17 18l-1 2.500"/></svg>Gießen</button><button class="tool" id="is-seed" type="button"><svg viewBox="0 0 24 24"><path d="M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2.500-5-6.500-5 0 3.500 2.500 5 6.500 5z"/></svg>Säen</button><button class="tool" id="is-draw" type="button"><svg viewBox="0 0 24 24"><path d="M4 7l16 9M4 7a1.500 1.500 0 1 0-.1 0M20 16a1.500 1.500 0 1 0 .1 0"/></svg>Rampe</button><button class="tool" id="is-blob" type="button"><svg viewBox="0 0 24 24"><path d="M12 3c4 5 6.500 7.500 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 10.500 8 8 12 3zM9.800 14v.1M14.200 14v.1M10 17.200c1.200 1 2.800 1 4 0"/></svg>Klecks</button><button class="tool" id="is-wipe" type="button"><svg viewBox="0 0 24 24"><path d="m5 15 8.500-9.500 6 5.500-8 9H8zM9.500 10.500l6 5.500M11 20h9"/></svg>Radieren</button></div></div>
 </main>
 
 <main class="screen sheet" id="sDuel" hidden>
@@ -228,6 +233,16 @@
     <div id="wCoins" hidden></div>
     <p id="wWhy"></p>
     <div class="row"><button class="main" id="bNext" type="button">Nächstes Level</button><button id="bWinLevels" type="button">Levelübersicht</button><button id="bWinHome" type="button">Startmenü</button></div>
+  </div>
+</div>
+
+<div class="veil" id="vBook" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
+  <div class="card">
+    <h2 id="bkTitle">Farbbuch</h2>
+    <p id="bkCount"></p>
+    <div id="bkList"></div>
+    <p class="note" id="bkSay" role="status"></p>
+    <div class="row"><button class="main" id="bkDone" type="button">Zurück zur Insel</button></div>
   </div>
 </div>
 
