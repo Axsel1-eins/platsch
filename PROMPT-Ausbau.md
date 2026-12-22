@@ -440,6 +440,14 @@ Man zeichnet mit begrenzter Tinte Rampen und lenkt Farbstrahlen in Gläser. Jede
 - Je zehn Level bilden eine Welt mit eigener Farbe und Besonderheit: Wind, Trampoline, Sternentore, Mischen mit Weiß. Danach entstehen neue Welten mit je zwei Besonderheiten.
 - Bis zu drei Sterne nach verbrauchter Tinte, Münzen für jeden Sieg, eine Zugabe für jede geschaffte Welt.
 
+### Tägliche Belohnung
+
+- Für jeden der sieben Tage gibt es ein eigenes Fläschchen mit Namen und Farben, vom „Goldtropfen“ bis zur „Wundertüte“.
+- Antippen: Es rüttelt, der Korken fliegt, Farbe spritzt heraus, und die Geschenke springen als Bilder hervor. Im Startmenü landet etwas von der Farbe im Becken.
+- Darunter steht die ganze Woche als Bilder: Münzstapel, Boni und am siebten Tag der Skin, den man bekommt. Antippen erklärt, was drin ist.
+- Gutgeschrieben wird sofort beim Antippen und genau einmal, auch wenn man mitten in der Animation schließt.
+- Danach zeigt ein Zähler, wann das nächste Fläschchen kommt.
+
 ### Später
 
 *Klecks* (ein rollender Farbtropfen färbt eine graue Welt), *Farbinsel* (Sandkasten), Farbbuch mit gemischten Farben und ein Ton für jede Farbe.
@@ -449,7 +457,7 @@ Man zeichnet mit begrenzter Tinte Rampen und lenkt Farbstrahlen in Gläser. Jede
 | Etappe | Stand |
 |---|---|
 | Engine-API, Menü, Levelübersicht, unendliche Level, Farben, Spezialgläser, Mischlabor | fertig |
-| Münzen, Boni, tägliche Belohnung, Shop, Skins | fertig |
+| Münzen, Boni, tägliche Belohnung mit Fläschchen und Bildern, Shop, Skins | fertig |
 | Generator, Editor, eigene Level, Teilen per Link | fertig |
 | Glasformen, Shop mit Bildern, freies Mischlabor mit Rohr, Bau-Sandbox mit Korrektur, Startmenü nur mit Farbpool | fertig |
 | Bessere Physik für Strahlen, Becken und Gläser, Spielmodi Zeitrennen, Blindmodus und Wenige Züge | fertig |

@@ -276,8 +276,10 @@
 
 <div class="veil" id="vDaily" role="dialog" aria-modal="true" aria-labelledby="dTitle">
   <div class="card">
-    <h2 id="dTitle">Tägliche Belohnung</h2>
-    <p id="dText"></p>
+    <small id="dKind">Tägliche Belohnung</small>
+    <h2 id="dTitle"></h2>
+    <button id="dStage" type="button"><canvas id="dPic" aria-hidden="true"></canvas><span id="dLoot"></span></button>
+    <p id="dText" aria-live="polite"></p>
     <div id="dList"></div>
     <div class="row"><button class="main" id="bDaily" type="button">Abholen</button></div>
   </div>

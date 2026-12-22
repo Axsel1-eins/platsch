@@ -44,7 +44,7 @@ test('Tägliche Belohnung: Reihe, ausgelassene Tage, zurückgestellte Uhr', () =
   day = '2030-03-20'; assert.equal(Wallet.step(), 1); Wallet.take(); assert.equal(Wallet.data.step, 2);
   for (const d of ['21', '22', '23', '24']) { day = '2030-03-' + d; Wallet.take(); } assert.equal(Wallet.data.step, 6);
   day = '2030-03-25'; assert.match(Wallet.take(), /Skin/); assert.equal(Store.data.own.length, 1); assert.equal(Wallet.data.step, 0);
-  g.T.Screens.go('menu'); Wallet.openDaily();
+  g.T.Screens.go('menu'); Wallet.openDaily(); assert.equal(g.T.Gift.phase, 'rest');
   for (const p of Object.values(g.T.PARTS)) if (p.price && !g.T.Look.owns(p.id)) Store.data.own.push(p.id);
   Wallet.data.step = 6; day = '2030-03-26'; const was = Wallet.data.coins; Wallet.take(); assert.equal(Wallet.data.coins, was + 300);
 });
@@ -86,4 +86,18 @@ test('In jeder Palette bleiben alle Farben unterscheidbar', () => {
 test('Gespeicherter Look übersteht das Neuladen, jeder Hintergrund auch', () => {
   const first = start(); first.stop();
   for (const [key] of first.T.SLOTS.back.parts) { const g = start({ storage: save({ own: ['back.' + key], look: { back: key } }) }); g.stop(); g.T.advance(.02); assert.equal(g.T.Look.of('back'), key); }
+});
+
+test('Fläschchen: jeder Tag öffnet sich mit Bildern, gutgeschrieben wird genau einmal, auch bei schnellem Tippen oder Abbruch', () => {
+  const g = start(), { Wallet, Gift, Store, Settings, DAILY } = g.T; g.stop(); let day = 1; Wallet.today = () => '2030-05-' + String(day).padStart(2, '0');
+  const run = s => { for (let i = 0; i < s * 60; i++) g.T.advance(1 / 60); };
+  for (; day <= 7; day++) {
+    const coins = Wallet.data.coins, own = Store.data.own.length, d = DAILY[day - 1]; g.el('bGift').onclick(); assert.equal(Gift.phase, 'wait'); assert.equal(Gift.day, day - 1); run(1);
+    g.el('dStage').onclick(); g.el('bDaily').onclick(); assert.equal(Gift.phase, 'shake', 'doppelt getippt schließt nicht'); assert.equal(Wallet.data.coins, coins + (d.coins || 0), 'sofort gutgeschrieben'); assert.equal(Store.data.own.length, own + (d.skin ? 1 : 0));
+    run(1); assert.equal(Gift.phase, 'open'); assert.ok(Gift.drops.length > 20, 'Farbe spritzt'); assert.equal(Gift.cards.length, Gift.loot.length); run(3); assert.equal(Gift.phase, 'done'); assert.equal(Gift.drops.length, 0); assert.match(g.el('dText').textContent, /Gehört dir! .+ gibt es in .*\d+ Min\./);
+    g.el('bDaily').onclick(); assert.ok(!g.el('vDaily').classList.contains('on')); assert.equal(Wallet.data.coins, coins + (d.coins || 0));
+  }
+  day = 7; Wallet.openDaily(); assert.equal(Gift.phase, 'rest'); assert.equal(Gift.now, 7, 'am siebten Tag ist die Reihe voll'); g.el('vDaily').classList.remove('on'); run(.1); assert.equal(Gift.on, false);
+  day = 9; const was = Wallet.data.coins; Wallet.openDaily(); Gift.press(); g.el('vDaily').classList.remove('on'); run(2); assert.equal(Wallet.data.coins, was + 30, 'geschlossen während es rüttelt: nichts verloren'); assert.equal(Wallet.gift(), false);
+  Settings.toggle('calm'); day = 10; Wallet.openDaily(); Gift.press(); assert.equal(Gift.phase, 'done', 'ohne Bewegung sofort offen'); assert.equal(Gift.drops.length, 0);
 });

@@ -147,9 +147,15 @@
   .part { min-height: 62px; padding: 8px 6px; } .part b, .part small { display: block; } .part b { font-size: 15px; } .part small { font-size: 13px; color: var(--ink-soft); }
   .part.on { border: 2px solid #ffd23e; background: rgba(90, 64, 170, .9); }
   #lkSaved button { flex: 1 1 28%; min-height: 46px; font-size: 14.5px; font-weight: 650; color: var(--ink-soft); } #lkSaved .full { color: var(--ink); background: rgba(90, 64, 170, .8); }
-  #dList { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 18px; }
-  .day { position: relative; min-height: 74px; padding: 8px 3px; border-radius: 11px; background: rgba(12, 6, 36, .45); font-size: 12.5px; line-height: 1.25; } .day b { display: block; margin-bottom: 3px; } .day span { display: block; }
-  .day:last-child { grid-column: span 2; background: rgba(255, 190, 40, .25); } .day.now { outline: 3px solid #ffd23e; } .day.done { opacity: .5; } .day i { position: absolute; right: 5px; top: 4px; color: #7dffb0; font: 800 14px system-ui; }
+  #dKind { display: block; font-size: 13.5px; font-weight: 700; color: var(--ink-soft); } #vDaily .card { width: min(100%, 366px); padding: 18px 18px 20px; } #vDaily h2 { margin: 0; font-size: 26px; } #vDaily p { min-height: 44px; margin: 4px 0 12px; font-size: 15px; }
+  #vDaily #dStage { position: relative; display: block; width: 302px; max-width: 100%; height: 206px; min-height: 0; margin: 0 auto; padding: 0; border: 0; background: none; overflow: visible; } #dPic { position: static; width: 302px; height: 206px; margin: 0 auto; }
+  #dLoot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px; pointer-events: none; }
+  .loot { display: grid; justify-items: center; gap: 2px; min-width: 112px; padding: 12px 12px 10px; border-radius: 26px; color: #fff; background: rgba(28, 13, 66, .84); border: 2px solid rgba(255, 255, 255, .5); box-shadow: 0 10px 26px rgba(8, 2, 30, .5), inset 0 3px 0 rgba(255, 255, 255, .16); font-size: 15px; animation: loot .7s calc(.18s + var(--i) * .16s) cubic-bezier(.2, 1.7, .4, 1) backwards; } .loot b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  @keyframes loot { from { transform: translateY(46px) scale(.1) rotate(-24deg); opacity: 0; } }
+  #dList { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 14px; }
+  .card .day { position: relative; overflow: visible; min-height: 76px; min-width: 0; padding: 9px 2px 6px; display: grid; justify-items: center; align-content: end; gap: 1px; border: 1.5px solid transparent; border-radius: 14px; background: linear-gradient(rgba(38, 20, 92, .93), rgba(24, 10, 62, .93)) padding-box, linear-gradient(150deg, var(--a), var(--b)) border-box; font-size: 13px; line-height: 1.2; } .day .pics { display: flex; justify-content: center; } .day .pic { margin: 0; } .day .pic + .pic { margin-left: -3px; }
+  .day > i { position: absolute; left: -5px; top: -5px; width: 21px; height: 21px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(150deg, var(--a), var(--b)); color: #1d0b40; font: 800 12px/1 system-ui, sans-serif; } .day b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card .day:last-child { grid-column: span 2; } .card .day.now { box-shadow: 0 0 0 2.5px #fff, 0 0 18px var(--a); } .card .day.done .pics, .card .day.done b { opacity: .38; } .card .day.done > i { background: #2fbf71; color: #fff; }
   #wCoins { margin: -8px 0 4px; font-size: 22px; font-weight: 800; color: var(--accent); } .card #wWhy { font-size: 14.5px; margin-bottom: 16px; } #wWhy:empty { display: none; }
   .card input { width: 100%; min-height: 48px; margin-bottom: 14px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(12, 6, 36, .6); color: var(--ink); font: 700 17px system-ui, sans-serif; user-select: text; -webkit-user-select: text; }
   .corner { display: flex; gap: 9px; } #bSettings { width: 46px; height: 46px; display: grid; place-items: center; }
@@ -261,6 +267,7 @@
   }
   .card { max-height: 100%; overflow-y: auto; }
 
+  @media (max-height: 620px) and (min-width: 640px) { #vDaily .card { width: min(100%, 690px); display: grid; grid-template-columns: 302px 1fr; column-gap: 20px; align-content: center; } #dKind, #dTitle, #vDaily p, #dList, #vDaily .row { grid-column: 2; } #vDaily #dStage { grid-column: 1; grid-row: 1 / 6; align-self: center; } }
   @media (max-height: 480px) {
     #menuCol { gap: 46px; padding-top: 30px; } #title { font-size: 54px; } #bPlay { min-height: 70px; } #bPlay b { font-size: 26px; }
     .big { min-height: 50px; } .big b { font-size: 19px; } .two { gap: 8px; }
@@ -281,4 +288,4 @@
     #sMixer { display: grid; grid-template: auto auto 1fr / 1fr min(44%, 380px); } #mxBar { grid-column: 1 / 3; } #mxBases { grid-column: 1; margin-bottom: 14px; } #mxBases button { min-height: 44px; } #mxBases i { width: 14px; height: 14px; } #mxStage { grid-column: 1; } #mxTools { grid-column: 2; grid-row: 2 / 4; border-radius: 18px 0 0 0; overflow-y: auto; }
     #vGlass .card { width: min(100%, 640px); } #gzShapes { grid-template-columns: repeat(8, 1fr); }
   }
-  @media (prefers-reduced-motion: reduce) { .card, #toast, .veil, button { transition: none; } .tool:hover svg, #bGift.ready { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .card, #toast, .veil, button { transition: none; } .tool:hover svg, #bGift.ready, .loot { animation: none; } }

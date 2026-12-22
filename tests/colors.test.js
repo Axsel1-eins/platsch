@@ -92,6 +92,6 @@ test('Farben mischen sich wie beim Malen', () => {
 });
 
 test('Dickere Strahlen wühlen das Becken stärker auf', () => {
-  const stir = w => { const g = start({ width: 375, height: 760 }), { Pool, Acts, Jelly, advance } = g.T; g.stop(); Acts.drizzle = () => {}; g.el('bPlay').getBoundingClientRect = () => ({ left: 37, right: 337, top: 330, bottom: 422, width: 300, height: 92 }); g.T.Menu.layout(); Pool.fill(160); for (let i = 0; i < 90; i++) advance(1 / 60); Acts.run(Acts.front, 20, 300, w, 1); let sum = 0; for (let i = 0; i < 120; i++) { Pool.owed = 9e3; advance(1 / 60); for (let k = 0; k < Pool.n; k++) sum += Pool.vx[k] ** 2 + Pool.vy[k] ** 2; } return sum / 120 / Pool.n; };
-  const thin = stir(4), thick = stir(20); assert.ok(thin > 1 && thick > thin * 1.5, thin + ' ' + thick);
+  const stir = w => { const g = start({ width: 375, height: 760 }), { Pool, Acts, Jelly, advance } = g.T; g.stop(); Acts.drizzle = () => {}; g.el('bPlay').getBoundingClientRect = () => ({ left: 37, right: 337, top: 330, bottom: 422, width: 300, height: 92 }); g.T.Menu.layout(); Pool.fill(160); for (let i = 0; i < 90; i++) advance(1 / 60); if (w) Acts.run(Acts.front, 20, 300, w, 1); let sum = 0; for (let i = 0; i < 120; i++) { Pool.owed = 9e3; advance(1 / 60); for (let k = 0; k < Pool.n; k++) sum += Pool.vx[k] ** 2 + Pool.vy[k] ** 2; } return sum / 120 / Pool.n; };
+  const rest = stir(0), thin = stir(4) - rest, thick = stir(20) - rest; assert.ok(thin > 1 && thick > thin * 3, rest + ' ' + thin + ' ' + thick);      // rest: so viel Schwung gibt die Schwerkraft auch dem ruhenden Becken in jedem Schritt
 });

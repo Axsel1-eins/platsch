@@ -412,7 +412,7 @@ $('gzSize').oninput = () => { Mixer.draft.ml = +$('gzSize').value; $('gzMl').tex
 $('gzYes').onclick = () => Mixer.take(); $('gzNo').onclick = () => $('vGlass').classList.remove('on');
 $('bShop').onclick = () => Screens.go('shop');
 $('bShLook').onclick = () => Screens.go('look');
-$('bGift').onclick = () => Wallet.openDaily();
+$('bGift').onclick = () => Wallet.openDaily(); $('bDaily').onclick = $('dStage').onclick = () => Gift.press();
 $('bLkBuy').onclick = () => Look.buy();
 $('bDice').onclick = () => Look.dice();
 $('oWild').onclick = () => { Store.data.wild = !Store.data.wild; Store.flush(); Sound.pick(); Look.list(); };
@@ -484,7 +484,7 @@ function advance(dt) {
   let q = 0, fill = 0;
   for (const p of pours) if (p.flow > 0) { q = Math.max(q, p.flow / QMAX); fill = volume(p.B) / CAP; }
   Sound.flow(q, fill);
-  Tilt.step(dt); Touch.step(dt); Flows.step(dt); Duel.step(); Race.step(dt);
+  Tilt.step(dt); Touch.step(dt); Flows.step(dt); Duel.step(); Race.step(dt); Gift.step(dt);
   render(acc / DT);
   stepConfetti(dt);
   Pace.note(performance.now() - began, dt);

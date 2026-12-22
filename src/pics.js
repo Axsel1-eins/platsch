@@ -79,6 +79,16 @@ const Pics = {
     Look.inPool(c, key, w, h, d * .9); c.restore();
   },
   frame(c, w, h) { c.beginPath(); c.moveTo(9, 0); c.arcTo(w, 0, w, h, 9); c.arcTo(w, h, 0, h, 9); c.arcTo(0, h, 0, 0, 9); c.arcTo(0, 0, w, 0, 9); c.closePath(); c.clip(); },
+  coins(c, key, w, h) {                                   // je mehr Münzen, desto höher die Stapel
+    const n = Number(key), all = clamp(Math.round(n / 12), 2, 14), k = Math.min(w / 46, h / 40), piles = all < 4 ? [[0, all]] : all < 8 ? [[-9, all >> 1], [10, all - (all >> 1)]] : [[-13, all * .3 | 0], [13, all * .3 | 0], [0, all - 2 * (all * .3 | 0)]];
+    c.save(); c.translate(w / 2, h / 2 + 15 * k); c.scale(k, k);
+    for (const [x, m] of piles) for (let i = 0; i < m; i++) {
+      const y = -i * 4.6 - (x ? 0 : -2) * (piles.length > 2 ? 1 : 0), top = i === m - 1; c.fillStyle = '#a85c00'; c.beginPath(); c.ellipse(x, y + 2.4, 11, 4.8, 0, 0, 7); c.fill();
+      const g = c.createLinearGradient(x - 11, 0, x + 11, 0); g.addColorStop(0, '#fff0a0'); g.addColorStop(.45, '#ffc62e'); g.addColorStop(1, '#e08a00'); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, 11, 4.8, 0, 0, 7); c.fill(); c.strokeStyle = '#8f4c00'; c.lineWidth = .8; c.stroke();
+      if (top) { c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 1.3; c.beginPath(); c.ellipse(x, y, 7.4, 2.9, 0, 0, 7); c.stroke(); }
+    }
+    c.restore();
+  },
   bonus(c, key, w, h) {
     const r = Math.min(w, h) / 2 - 3, x = w / 2, y = h / 2;
     if (key === 'extra') {

@@ -85,7 +85,7 @@ const Wallet = {
   take() {
     if (!this.gift()) return '';
     const w = this.data, i = this.step(), d = DAILY[i];
-    let text;
+    let text; this.loot = Gift.inside(d);
     if (d.skin) {
       const p = Look.gift();
       if (p) { Store.data.own.push(p.id); text = 'Skin „' + p.name + '“'; } else { this.earn(300); text = coinText(300); }
@@ -98,25 +98,7 @@ const Wallet = {
     Store.flush(); this.show();
     return text;
   },
-  openDaily() {
-    const box = $('dList'), can = this.gift(), now = !can && this.data.step === 0 && this.data.day ? DAILY.length : this.step();
-    box.textContent = '';
-    DAILY.forEach((d, i) => {
-      const e = document.createElement('div'), t = (tag, s) => { const x = document.createElement(tag); x.textContent = s; e.appendChild(x); };
-      const done = i < now;
-      e.className = 'day' + (done ? ' done' : i === now && can ? ' now' : '');
-      t('b', 'Tag ' + (i + 1)); t('span', d.skin ? 'Ein Skin' : this.parts(d).map(s => s.replace(' Münzen', ' ●')).join(' + ')); if (done) t('i', '✓');
-      box.appendChild(e);
-    });
-    $('dText').textContent = can ? 'Tag ' + (now + 1) + ' wartet auf dich.' : 'Heute hast du schon alles abgeholt. Morgen geht es weiter.';
-    $('bDaily').textContent = can ? 'Abholen' : 'Schließen';
-    $('bDaily').onclick = () => {
-      if (!this.gift()) { $('vDaily').classList.remove('on'); return; }
-      const got = this.take(); this.openDaily(); $('dText').textContent = 'Du hast bekommen: ' + got + '.';
-      Sound.win(); burstConfetti();
-    };
-    $('vDaily').classList.add('on'); $('bDaily').focus({ preventScroll: true });
-  },
+  openDaily() { Gift.open(); },
 
   show() {                                                // alle Anzeigen von Münzen und Vorräten
     const n = this.data.coins.toLocaleString('de-DE');
