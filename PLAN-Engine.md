@@ -16,7 +16,7 @@ Ziel: Wer die Engine sehen will, kommt mit einem Link direkt in ein Labor, in de
 ## Was ihr fehlt
 
 - **Knopf und Kleckse** in den Spielen nutzen noch ihre eigene, ältere Rechnung und nicht die neuen Körper aus dem Labor.
-- **Weitere Stoffe.** Honig, Sand oder Eis gehen noch nicht.
+- **Weitere Stoffe.** Honig und Sand gehen seit Dezember, Eis, Dampf und Lava noch nicht.
 - **Mehrere Verfahren nebeneinander** (flach, auf Tasten und in 3D), das macht jede Neuerung aufwendiger.
 - **Das flache Becken rechnet auf einem einzigen Kern** und hat deshalb höchstens 6600 Teilchen. In 3D ist das schon gelöst.
 
@@ -60,7 +60,7 @@ Rund 60 % der Zeit kostet es, Teilchen auseinanderzuschieben (`apart`), rund 20 
 - Ein Stresstest-Regler zeigt, wie viele Teilchen das eigene Gerät schafft.
 
 ### 4. Mehr Stoffe (mittel, je Stoff ein eigener Schritt)
-- Öl (schwimmt auf Wasser) ist erledigt. Offen: Honig (zäh), Sand (bildet Haufen), Luftblasen.
+- Öl (schwimmt auf Wasser), Honig (zäh) und Sand (bildet Haufen) sind erledigt. Offen: Luftblasen.
 - Wärme: Eis schmilzt, Wasser verdampft, Lava wird fest.
 
 ### 5. Engine zum Mitnehmen (mittel)

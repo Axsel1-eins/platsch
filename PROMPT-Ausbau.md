@@ -740,6 +740,17 @@ Prompt: „Der Pool ist nicht realistisch: Er steigt einfach irgendwie an, vermi
 - **Strahlen:** Dicke Strahlen haben einen satten Kern und reißen später. Jeder Klumpen, der einschlägt, drückt eine Mulde, wirft eine kleine Krone und Tropfen in seiner Farbe hoch.
 - **Knopf:** Er wippt nach dem Hineinfallen kurz und liegt dann ruhig, etwa zu 60 Prozent im Wasser. Am Handy hat er sich vorher mit dem Wasser aufgeschaukelt, weil es kaum an ihm vorbeikam (`Jelly.CALM`, `Jelly.GAP`).
 
+## 51. Honig und Sand (Labor)
+
+Auftrag: *„mach alles was sonst noch geht“*, hier Etappe 4 aus dem Plan der Engine.
+
+- **Honig** ist zäh. Im Gitter nimmt jede Zelle ihre Nachbarn mit, an der Wand haftet er. Er türmt sich unter dem Strahl auf, läuft langsam breit und zieht Fäden über Kanten. Ein Stein sinkt darin etwa fünfmal so langsam wie im Wasser, ein Ball schwimmt.
+- **Sand** besteht aus Körnern, die sich berühren und aneinander reiben. Wer nur auf einer Seite gestützt ist, rollt herunter. So entstehen Haufen mit rund 30 Grad Hang, gleich ob klein, groß, von weit oben oder von nahem geschüttet. Ein Aufprall schluckt fast allen Schwung, darum spritzt Sand nicht.
+- **Sand und Wasser:** Wasser sickert hinein und wird dabei langsamer, nasser Sand wird dunkel. Starke Strömung nimmt lose Körner mit.
+- **Körper:** Kisten, Steine und Kugeln liegen auf dem Sand und drücken ihn weg.
+- **Szenen:** *Honig* (links Honig, rechts Wasser, derselbe Weg), *Sandburg* (eine Flut läuft gegen einen Sandhügel) und die *Sanduhr* jetzt mit echtem Sand.
+- Alles steht in `src/grain.js`. Ohne Honig und Sand rechnet nichts davon mit, Startmenü und Spiele bleiben unverändert.
+
 ## Stand
 
 | Etappe | Stand |
@@ -770,6 +781,7 @@ Prompt: „Der Pool ist nicht realistisch: Er steigt einfach irgendwie an, vermi
 | Farbfluss zum Nachdenken: Würfe, Mischungen von zwei Seiten, knappe Farbe | fertig |
 | 3D-Spielplatz mit fliegender Kamera | fertig |
 | Becken: steigt nur durch Zulauf, deckende Farben, echte Schwaden und Wirbel | fertig |
+| Honig und Sand im Labor | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

@@ -9,9 +9,9 @@
    Alles Feste steht in Anteilen der Breite und Höhe, damit eine Szene
    auf jeden Bildschirm passt und das Drehen des Handys übersteht.
    ===================================================================== */
-const RIG_INKS = [['Gelb', '#ffd21f'], ['Blau', '#1f6bff'], ['Rot', '#ff2d45'], ['Weiß', '#ffffff'], ['Bunt', ''], ['Wasser', 'linear-gradient(#dff4ff, #62b4f5)'], ['Öl', 'linear-gradient(#ffe27a, #f0a010)']];
-const RIG_ORDER = [5, 6, 1, 2, 0, 3, 4];                 // so stehen sie in der Leiste: zuerst Wasser und Öl
-const RIG_PIPE = i => ['#ffd21f', '#1f6bff', '#ff2d45', '#ffffff', '#ff8ad8', '#8fd0ff', '#ffc53a'][i];      // Ring am Rohr
+const RIG_INKS = [['Gelb', '#ffd21f'], ['Blau', '#1f6bff'], ['Rot', '#ff2d45'], ['Weiß', '#ffffff'], ['Bunt', ''], ['Wasser', 'linear-gradient(#dff4ff, #62b4f5)'], ['Öl', 'linear-gradient(#ffe27a, #f0a010)'], ['Honig', 'linear-gradient(#ffb325, #a84a00)'], ['Sand', 'radial-gradient(circle at 35% 30%, #f7e2ae, #cfa65f 70%)']];
+const RIG_ORDER = [5, 6, 7, 8, 1, 2, 0, 3, 4];                 // so stehen sie in der Leiste: zuerst Wasser und Öl
+const RIG_PIPE = i => ['#ffd21f', '#1f6bff', '#ff2d45', '#ffffff', '#ff8ad8', '#8fd0ff', '#ffc53a', '#c96a08', '#e3c07c'][i];      // Ring am Rohr
 const RIG_VIEWS = { farbe: 'Farbe', teile: 'Teilchen', tempo: 'Tempo', druck: 'Druck', gitter: 'Gitter' };
 const RIG_HEAT = [[43, 52, 190], [24, 160, 236], [70, 226, 150], [255, 222, 66], [255, 96, 52], [255, 246, 236]];      // von wenig nach viel
 const RIG_THINGS = { kiste: 'Kiste', stein: 'Stein', ball: 'Ball', brett: 'Brett', boot: 'Boot', seil: 'Seil' };
@@ -21,6 +21,13 @@ const RIG_SCENES = {
     b.fill(0, .22, u, 1, 5); b.fill(u, .965, 1, 1, 2);
     const n = b.w > b.h ? 5 : 4, U = Math.min(b.U, (1 - u) * b.w * .8 / n), x = b.w * (u + (1 - u) * .56); for (let j = 0; j < n; j++) for (let i = 0; i < n - j; i++) b.put('kiste', x + (i - (n - 1 - j) / 2) * (U + 1), b.h - U * (j + .5), U); b.put('ball', x, b.h - U * n - 14, U * .8); } },
   oel: { name: 'Öl und Wasser', say: 'Öl ist leichter. Es steigt durch das Wasser und bleibt oben.', build(b) { b.fill(0, .4, 1, .76, 5); b.fill(0, .76, 1, 1, 6); } },
+  honig: { name: 'Honig', say: 'Links Honig, rechts Wasser: derselbe Weg, ein anderes Tempo.', build(b) {
+    const { w, h, U } = b, tall = w < h; b.wall([[.5, 0], [.5, 1]]);
+    for (const e of [0, 1]) { const X = x => e ? 1 - x : x; b.wall([[X(0), .26], [X(.33), .34]]); b.wall([[X(.5), .5], [X(.17), .58]]); b.tap(X(.09), e ? 5 : 7, tall ? .8 : 1); b.put('ball', w * X(.3), h * .8, U * .8); b.put('stein', w * X(.4), h * .72, U * .8); }
+    for (const e of [0, .5]) b.fill(e, .84, e + .5, 1, e ? 5 : 7); b.limit = .42; } },
+  strand: { name: 'Sandburg', say: 'Hält der Sand die Flut auf?', build(b) {
+    const { w, h, U } = b, u = w > h ? .26 : .3; b.gate(u, .1, 1, 1, { at: 2.4, gone: true }); b.fill(0, .3, u, 1, 5);
+    const m = .66, k = Math.min((1 - m - .02), .42 * h / w * 1.7), top = y => k * (y - .56) / .44; b.fill(u, .5, 1, 1, 8, (x, y) => y > .56 && Math.abs(x - m) < top(y) || y > .955); b.put('kiste', w * m, h * .56 - U * .45, U * .8); b.put('ball', w * (m + .2), h * .7, U * .7); b.limit = .7; } },
   regen: { name: 'Farbregen', say: 'Tropfen sinken durch das Öl und platzen erst im Wasser auf.', build(b) {
     b.fill(0, .3, 1, .52, 6); b.fill(0, .52, 1, 1, 5); const n = clamp(Math.round(b.w / 170), 2, 6); for (let i = 0; i < n; i++) b.tap((i + .5) / n, i % 3, .7, () => (b.time * .55 + i * .37) % 1 < .07); b.limit = .75; } },
   tinte: { name: 'Tinte', say: 'Farbe sinkt in Schleiern und löst sich im Wasser auf.', build(b) {
@@ -45,9 +52,9 @@ const RIG_SCENES = {
     const n = clamp(Math.round(b.w / b.h * .9), 1, 3), r = Math.min(b.h * .24, b.w / n * .36); for (let i = 0; i < n; i++) b.wheel((i + .5) / n, .66, r, i % 2 ? -3.4 : 3.4);
     b.fill(0, .36, .34, 1, 0); b.fill(.34, .36, .67, 1, 1); b.fill(.67, .36, 1, 1, 2); } },
   uhr: { name: 'Sanduhr', say: 'Ist sie oben leer, dreht sie sich um.', build(b) {
-    const q = Math.min(b.w, b.h * .72) * .43, k = q / b.w, g = Math.max(8, b.tank.s * 1.8) / b.w, left = [[.5 - k, .04], [.5 - k, .2], [.5 - g, .47], [.5 - g, .53], [.5 - k, .8], [.5 - k, .96]];
+    const q = Math.min(b.w, b.h * .72) * .43, k = q / b.w, g = b.tank.s * 3.4 / b.w, left = [[.5 - k, .04], [.5 - k, .2], [.5 - g, .47], [.5 - g, .53], [.5 - k, .8], [.5 - k, .96]];
     b.wall(left); b.wall(left.map(([x, y]) => [1 - x, y])); b.wall([[.5 - k, .04], [.5 + k, .04]]); b.wall([[.5 - k, .96], [.5 + k, .96]]); b.turns = true; const x = 16 / b.w, y = 16 / b.h; for (const e of [-1, 1]) { b.mass([.5 + e * (k + x), .04], [.5 + e * (k + x), .96]); b.mass([.5 - k, .5 + e * (.46 + y)], [.5 + k, .5 + e * (.46 + y)]); }
-    const inside = (x, y) => Math.abs(x - .5) < (y < .2 ? k : lerp(k, g, (y - .2) / .27)); b.fill(.5 - k, .1, .5, .47, 1, inside); b.fill(.5, .1, .5 + k, .47, 0, inside); } },
+    const inside = (x, y) => Math.abs(x - .5) < (y < .2 ? k : lerp(k, g, (y - .2) / .27)); b.fill(.5 - k, .06, .5 + k, .47, 8, inside); } },
   tor: { name: 'Schleuse', say: 'Tipp auf ein Tor, dann geht es auf oder zu.', build(b) {
     b.gate(.34, .1, 1, .26, { at: 1.4 }); b.gate(.67, .1, 1, .26, { at: 5 }); b.fill(0, .22, .34, 1, 1); b.fill(.34, .55, .67, 1, 0); b.fill(.67, .86, 1, 1, 2);
     b.tap(.1, 1, 1, () => !b.gates[0].want && b.high(.17) > .24); b.drain = () => !b.gates[1].want && b.high(.84) < .84 ? [.7, 1] : null; } },
@@ -57,7 +64,7 @@ const RIG_SCENES = {
 class Bench {
   constructor() {
     this.crew = new Bodies(); this.thing = 'kiste'; this.grab = null; this.line = null; this.TICK = 1 / 60; this.R = 5; this.OWN = 40; this.tank = new Tank(); Object.assign(this.tank, { crew: this.crew, vmax: 1600, swift: 9, kinds: true, drag: .1, blend: .0004, vivid: .6, part: .03, twice: true });
-    this.x = this.y = this.w = this.h = 0; this.pace = -1; this.open = false; this.scene = ''; this.view = 'farbe'; this.tool = 'pour'; this.panel = 'pour'; this.ink = 1; this.rub = false; this.still = false; this.slow = false; this.wait = 0; this.ms = 0; this.fps = 60; this.steps = 0; this.poured = 0; this.hand = { on: false, x: 0, y: 0 }; this.reset();
+    this.x = this.y = this.w = this.h = 0; this.pace = -1; this.open = false; this.scene = ''; this.view = 'farbe'; this.tool = 'pour'; this.panel = 'pour'; this.ink = 1; this.rub = false; this.still = false; this.slow = false; this.wait = 0; this.ms = 0; this.fps = 60; this.steps = 0; this.poured = 0; this.hand = { on: false, x: 0, y: 0 }; this.crew.tank = this.tank; this.reset();
   }
   reset() { Object.assign(this, { walls: [], masses: [], gates: [], taps: [], wheels: [], drain: null, turns: false, spin: 0, dry: 0, limit: .62, cur: null, time: 0, grab: null, line: null }); this.crew.clear(); this.tank.n = 0; this.tank.most = this.tank.cap; this.tank.fresh = true; this.tank.calm = 0; if (this.tank.dye) this.tank.dye.clear(); }
 
@@ -69,7 +76,7 @@ class Bench {
   wheel(u, v, r, om) { this.wheels.push({ u, v, r: r / this.h, om, a: 0 }); }
   get U() { return clamp(Math.min(this.w, this.h) * .115, 30, 62); }      // Kantenlänge einer Kiste
   put(kind, x, y, k = this.U, o) { const c = this.crew; return kind === 'ball' || kind === 'kugel' ? c.ball(kind, x, y, k / 2, o) : kind === 'boot' ? c.boat(x, y - k * .15, k, o) : kind === 'brett' ? c.box(kind, x, y, k, Math.max(11, this.U * .27), o) : c.box(kind, x, y, k, kind === 'stein' ? k * .78 : k, o); }
-  paint(i) { if (i > 4) return i === 5 ? WATER : OIL; if (RIG_INKS[i][1]) return paintOf(RIG_INKS[i][1]); const h = this.time * .5 % 3, a = [0, 2, 1].map(k => paintOf(RIG_INKS[k][1])), j = h | 0, k = h - j; return a[j].map((v, m) => lerp(v, a[(j + 1) % 3][m], k)); }
+  paint(i) { if (i > 4) return [WATER, OIL, HONEY, SAND][i - 5]; if (RIG_INKS[i][1]) return paintOf(RIG_INKS[i][1]); const h = this.time * .5 % 3, a = [0, 2, 1].map(k => paintOf(RIG_INKS[k][1])), j = h | 0, k = h - j; return a[j].map((v, m) => lerp(v, a[(j + 1) % 3][m], k)); }
   fill(u0, v0, u1, v1, ink, inside) {
     const t = this.tank, s = t.s, p = this.paint(ink), x0 = Math.max(u0 * this.w, 0) + s * .5, x1 = u1 * this.w - s * .3; this.lay();
     for (let y = v1 * this.h - s * .5; y > v0 * this.h; y -= s * .97) for (let x = x0; x < x1; x += s * .99) if (t.n < t.cap && this.clear(x, y) > s * .45 && (!inside || inside(x / this.w, y / this.h))) t.add(x, y, 0, 0, p);

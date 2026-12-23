@@ -36,22 +36,22 @@ const Gpu = {
   DOTS: `layout(location=0) in float ax; layout(location=1) in float ay; layout(location=2) in float ar; layout(location=3) in float ag; layout(location=4) in float ab; layout(location=5) in float at; layout(location=6) in float aa; layout(location=7) in float au; layout(location=8) in float av;
     
     #ifdef STUFF
-    layout(location=9) in float aw; layout(location=10) in float ao; out vec2 kind;
+    layout(location=9) in float aw; layout(location=10) in float ao; layout(location=11) in float am; layout(location=12) in float as; out vec3 kind;
     #endif
     uniform vec4 box; uniform vec3 dot3; out vec4 col; out float fresh; flat out vec4 egg;
     void main() { vec2 q = (vec2(ax, ay) - box.xy) / box.zw; gl_Position = vec4(q * 2. - 1., 0, 1); gl_PointSize = dot3.x; col = vec4(ar, ag, ab, at); fresh = clamp(1. - (dot3.y - aa) / .3, 0., 1.);
       float v = length(vec2(au, av)), k = 1. + min(1.1, v / 420.), r = .62 + .75 * pow(fract(sin(float(gl_VertexID) * 12.9898) * 43758.5453), 2.); 
       #ifdef STUFF
-      kind = vec2(aw, ao);
+      kind = vec3(aw, ao, am); if (as > 0.) { gl_Position = vec4(3, 3, 3, 1); gl_PointSize = 1.; }                  // Sand wird für sich gezeichnet (GRITF)
       #endif
       egg = vec4(v > 1. ? vec2(au, av) / v : vec2(0, 1), 1. / (r * k), sqrt(k) / r); }`,
   DOTF: `uniform vec3 dot3; in vec4 col; in float fresh; flat in vec4 egg; layout(location=0) out vec4 a; layout(location=1) out vec4 b;
     #ifdef STUFF
-    in vec2 kind; layout(location=2) out vec4 k;
+    in vec3 kind; layout(location=2) out vec4 k;
     #endif
     void main() { vec2 q = gl_PointCoord * 2. - 1.; float d = dot(q, q); if (d > 1.) discard; float w = (1. - d) * (1. - d), u = dot(q, egg.xy) * egg.z, z = dot(q, vec2(-egg.y, egg.x)) * egg.w, e = max(0., 1. - (u * u + z * z) * dot3.z); float m = w * w; 
       #ifdef STUFF
-      m *= 1. - kind.y; k = vec4(w * kind.y, kind.x * m, 0., 0.);                  // Öl: wie viel hier ist; Wasser: wie klar es ist
+      m *= (1. - kind.y) * (1. - kind.z); k = vec4(w * kind.y, kind.x * m, w * kind.z, 0.);                  // Öl und Honig: wie viel hier ist; Wasser: wie klar es ist
       #endif
       a = col * m; b = vec4(w, fresh * m, e * e, m); }`,
   // Strömung zieht die Farbe mit; geschärfte Abtastung (Catmull-Rom), begrenzt auf die Nachbarn, damit nichts überschwingt
@@ -99,14 +99,14 @@ const Gpu = {
         o = a; if (heal > 0.) { vec4 m = vec4(0); float x = 0., z = 0.; ivec2 top = textureSize(D, 0) - 1; for (int i = 0; i < 16; i++) { float w = float(i) * 2.3999; vec2 g = q + vec2(cos(w), sin(w)) * heal * (.35 + .11 * float(i)) / dim; ivec2 t = clamp(ivec2(g / texel), ivec2(0), top); vec4 n = texelFetch(D, t, 0); if (n.w > .99) { float s = 1. / (1. + float(i) * .4); m += n * s; x += texelFetch(E, t, 0).x * s; z += s; } }
           if (z > 0.) { float h = 1. - smoothstep(.4, .9, young); o = mix(a, m / z, h); o2.x = mix(o2.x, x / z, h); } }
       }
-      if (k.x > .72 * all) { o = vec4(0); o2 = vec4(0); }                                     // unter Öl ist keine Farbe
+      if (k.x + k.z > .72 * all) { o = vec4(0); o2 = vec4(0); }                                     // unter Öl und Honig ist keine Farbe
       #endif
     }`,
   // glättet die Dichte: Aus ihr kommt die Rundung, sonst glitzert jedes Teilchen einzeln
   CALM: `uniform sampler2D B; uniform vec2 dim, way; uniform vec4 box; uniform float size, first; in vec2 uv; out vec4 o;
     #ifdef STUFF
-    #define VEC vec2
-    uniform sampler2D K; vec2 G(vec2 q) { return first < .5 ? texture(B, q).xy : vec2(texture(B, q).x, texture(K, q).x); }
+    #define VEC vec3
+    uniform sampler2D K; vec3 G(vec2 q) { return first < .5 ? texture(B, q).xyz : vec3(texture(B, q).x, texture(K, q).xz); }
     #else
     #define VEC float
     float G(vec2 q) { return texture(B, q).x; }
@@ -117,7 +117,7 @@ const Gpu = {
     }
     void main() { vec2 p = box.xy + uv * box.zw; VEC s = at(p) * .268; for (int i = 1; i < 5; i++) { float k = float(i) * .5; s += (at(p + way * size * k) + at(p - way * size * k)) * .268 * exp(-k * k * .9); } 
       #ifdef STUFF
-      o = vec4(s, 0., 1.);
+      o = vec4(s, 1.);
       #else
       o = vec4(s);
       #endif
@@ -150,6 +150,7 @@ const Gpu = {
       if (p.x < r) w += B1(vec2(-p.x, p.y)).x; if (p.x > dim.x - r) w += B1(vec2(2. * dim.x - p.x, p.y)).x; if (p.y < r) w += B1(vec2(p.x, -p.y)).x; if (p.y > dim.y - r) w += B1(vec2(p.x, 2. * dim.y - p.y)).x; return vec2(w, b.y); }
     float high(vec2 p) { vec2 q = (p - box.xy) / box.zw; float s = texture(S, q).x; return clamp(max((s - .7) / 2.8, (texture(B, q).z - .42) * 1.5 * (1. - smoothstep(.5, 1.5, s))), 0., 1.); }
     float oily(vec2 p) { vec2 s = texture(S, (p - box.xy) / box.zw).xy; return s.y / max(s.x, 1e-3); }
+    float gummy(vec2 p) { vec3 s = texture(S, (p - box.xy) / box.zw).xyz; return s.z / max(s.x, 1e-3); }
     float dense(vec2 p) { vec4 e = texture(E, p / dim); return e.w > .97 ? e.x : 0.; }
     /* Farbe und Deckkraft an der Stelle p; z: 0 oben, 1 unten; full: wie sehr es deckende Farbe ist; glint: Glanz auf dem Öl */
     vec4 stuff(vec2 p, float z, vec4 base, vec4 amp, out float full, out float glint) {
@@ -169,6 +170,13 @@ const Gpu = {
         vec3 gold = mix(vec3(1., .79, .2), vec3(.93, .55, .06), clamp(z * .6 + .25 * (1. - up), 0., 1.)); gold *= .62 + .38 * up + .16 * dot(m, vec3(-.395, -.677, .621)); gold += vec3(1., .72, .2) * .55 * (1. - up) * smoothstep(.1, .9, dot(m.xy, vec2(.5, .866))) + .1 * net * vec3(1., .9, .5);      // gebündeltes Licht auf der Rückseite
         c = mix(c * (1. - .35 * smoothstep(.12, .5, phi) * (1. - oil)), gold, oil); cover = mix(max(cover, .5 * smoothstep(.2, .5, phi)), .84, oil); glint = shine(m) * oil * (1. - k) * 1.1; full *= 1. - oil;
       }
+      // Honig: dicht und bernsteinfarben, das Licht glüht unten in ihm nach
+      float psi = gummy(p), gw = max(fwidth(psi), 1e-4), gum = clamp((psi - .5) / gw + .5, 0., 1.);
+      if (gum > 0.) {
+        float r = size * .7; vec2 g = vec2(gummy(p + vec2(r, 0)) - gummy(p - vec2(r, 0)), gummy(p + vec2(0, r)) - gummy(p - vec2(0, r))) / (2. * r); float k = clamp((psi - .5) / .46, 0., 1.), up = sqrt(1. - (1. - k) * (1. - k)), body = high(p); vec3 m = normalize(vec3(-g * size * 2.6 * (1. - k), up + .08));
+        vec3 amber = mix(vec3(1., .70, .10), vec3(.80, .34, .02), smoothstep(.1, 1., body * .75 + z * .35)); amber *= .78 + .22 * up + .14 * dot(m, vec3(-.395, -.677, .621)); amber += vec3(1., .62, .12) * (.38 * (1. - body) + .1 * net * (1. - body));
+        c = mix(c, amber, gum); cover = mix(cover, .95, gum); glint = max(glint, shine(m) * gum * (1. - k)); full *= 1. - gum; oil = max(oil, gum);
+      }
       #endif
       float foam = ok ? smoothstep(.03, .7, x.y) * (1. - oil) : 0.; c = mix(c, vec3(.94, .98, 1.), foam * .8); cover = max(cover, foam * .85);
       return vec4(c, cover);
@@ -185,6 +193,17 @@ const Gpu = {
       vec3 glass = mix(c * (.82 + .3 * dot(n, vec3(-.395, -.677, .621))), room, fres) + c * .5 * smoothstep(.2, .85, rim) * smoothstep(.25, .95, dot(n.xy, vec2(.5, .866))); glass = mix(glass, vec3(1), .85 * sh); float ga = clamp(max(cover, fres) + .85 * sh, 0., 1.);
       float solid = max(full, base.w); vec3 q = mix(glass, wet(c, n, 1.), solid); float qa = mix(ga, 1., solid); q = mix(q, vec3(1., .98, .9), clamp(glint, 0., 1.)); qa = max(qa, glint); o = vec4(q * qa * al, qa * al);
     }`,
+  // Sand: jedes Teilchen ein Häufchen aus einzelnen Körnern, zuerst (layer 0) der dunkle Grund, damit nichts durchscheint
+  GRITV: `layout(location=0) in float ax; layout(location=1) in float ay; layout(location=12) in float as; uniform sampler2D S; uniform vec4 box; uniform vec2 dim, shift; uniform float size, zoom, layer; flat out float seed, damp; flat out vec2 turn;
+    void main() { vec2 p = vec2(ax, ay) - shift; float k = fract(sin(as * 9871.37) * 43758.5453); gl_Position = as > 0. ? vec4(p.x / dim.x * 2. - 1., 1. - p.y / dim.y * 2., 0, 1) : vec4(3, 3, 3, 1); gl_PointSize = as * size * (layer < .5 ? 1.7 : 2.3) * zoom + 1.;
+      seed = k; float a = k * 6.2831; turn = vec2(cos(a), sin(a)); damp = smoothstep(.5, 1.6, texture(S, (p - box.xy) / box.zw).x); }`,
+  GRITF: `uniform float layer, zoom, size; flat in float seed, damp; flat in vec2 turn; out vec4 o;
+    void main() { vec2 q = gl_PointCoord * 2. - 1.; float px = 1.7 / (size * zoom); vec3 c;
+      if (layer < .5) { float d = length(q), al = clamp((1. - d) / (px * 1.4) , 0., 1.); if (al <= 0.) discard; c = mix(vec3(.66, .47, .25), vec3(.80, .61, .35), seed); c *= mix(1., .55, damp); o = vec4(c * al, al); return; }
+      q = vec2(q.x * turn.x - q.y * turn.y, q.x * turn.y + q.y * turn.x); o = vec4(0);
+      for (int i = 0; i < 6; i++) { float f = float(i), a = f * 2.39996 + seed * 3., h = fract(seed * (17.3 + f * 7.1)), d = sqrt((f + .4) / 6.) * .74, r = .23 + .11 * h; vec2 e = (q - vec2(cos(a), sin(a)) * d) / r; float l = dot(e, e), al = clamp((1. - sqrt(l)) * r / px, 0., 1.); if (al <= 0.) continue;
+        vec2 w = vec2(e.x * turn.x + e.y * turn.y, -e.x * turn.y + e.y * turn.x); vec3 g = h < .1 ? vec3(.99, .95, .84) : h < .2 ? vec3(.63, .44, .25) : mix(vec3(.84, .65, .38), vec3(.98, .85, .57), fract(h * 5.7)); float t = .84 + .3 * dot(w, vec2(-.4, -.75)); g *= t; g *= mix(1., .58, damp); o = vec4(mix(o.rgb, g, al), max(o.a, al)); }
+      if (o.a <= 0.) discard; o.rgb *= o.a; }`,
   init() {
     if (this.ok !== null) return this.ok;
     this.ok = false;
@@ -197,7 +216,7 @@ const Gpu = {
         gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
         const at = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i).name; at[u] = gl.getUniformLocation(p, u); } return { p, at };
       };
-      this.dots = make(this.DOTS, this.DOTF); this.flow = make(this.QUAD, this.FLOW); this.calm = make(this.QUAD, this.CALM); this.look = make(this.QUAD, this.LIGHT + this.LOOK); this.make = make; const K = '#define STUFF\n'; this.dots2 = make(this.DOTS, this.DOTF, K); this.flow2 = make(this.QUAD, this.FLOW, K); this.calm2 = make(this.QUAD, this.CALM, K); this.look2 = make(this.QUAD, this.LIGHT + this.WEB + this.BODY + this.STUFF);
+      this.dots = make(this.DOTS, this.DOTF); this.flow = make(this.QUAD, this.FLOW); this.calm = make(this.QUAD, this.CALM); this.look = make(this.QUAD, this.LIGHT + this.LOOK); this.make = make; const K = '#define STUFF\n'; this.dots2 = make(this.DOTS, this.DOTF, K); this.flow2 = make(this.QUAD, this.FLOW, K); this.calm2 = make(this.QUAD, this.CALM, K); this.look2 = make(this.QUAD, this.LIGHT + this.WEB + this.BODY + this.STUFF); this.sandy = make(this.GRITV, this.GRITF);
       this.none = gl.createVertexArray(); this.ok = gl.getError() === gl.NO_ERROR;
       const t = this.texture(8, 8), f = this.frame([t]); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) this.ok = false; gl.deleteFramebuffer(f); gl.deleteTexture(t);
     } catch (e) { this.ok = false; console.warn('Ohne Grafikkarte: ' + e.message); }
@@ -223,9 +242,9 @@ class Dye {
     if (key === this.key) return; this.key = key; if (this.gen === Gpu.gen) this.free(); this.gen = Gpu.gen;
     this.M = t.s * 2.4; this.k = Math.min(1, 3.4 / t.s); this.CW = Math.ceil((t.w + 2 * this.M) * this.k); this.CH = Math.ceil((t.h + 2 * this.M) * this.k);
     this.FW = Math.ceil(t.w * t.sharp); this.FH = Math.ceil(t.h * t.sharp);
-    this.a = Gpu.texture(this.CW, this.CH); this.b = Gpu.texture(this.CW, this.CH); this.mixed = K ? Gpu.texture(this.CW, this.CH) : null; this.coat = Gpu.frame(K ? [this.a, this.b, this.mixed] : [this.a, this.b]); this.s = [0, 1].map(() => Gpu.texture(this.CW, this.CH, true)); this.fs = this.s.map(q => Gpu.frame([q])); this.v = Gpu.texture(t.W, t.H, true); this.vel = new Float32Array(t.W * t.H * 2);
+    this.a = Gpu.texture(this.CW, this.CH); this.b = Gpu.texture(this.CW, this.CH); this.mixed = K ? Gpu.texture(this.CW, this.CH) : null; this.coat = Gpu.frame(K ? [this.a, this.b, this.mixed] : [this.a, this.b]); this.s = [0, 1].map(() => Gpu.texture(this.CW, this.CH, !K)); this.fs = this.s.map(q => Gpu.frame([q])); this.v = Gpu.texture(t.W, t.H, true); this.vel = new Float32Array(t.W * t.H * 2);
     this.d = [0, 1].map(() => Gpu.texture(this.FW, this.FH)); this.e = K ? [0, 1].map(() => Gpu.texture(this.FW, this.FH)) : []; this.fd = this.d.map((q, i) => { const f = Gpu.frame(K ? [q, this.e[i]] : [q]); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return f; });
-    this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); this.buf = ['x', 'y', 'r', 'ye', 'b', 'top', 'age', 'vx', 'vy', ...K ? ['wat', 'oil'] : []].map((name, i) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, t.cap * 4, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 1, gl.FLOAT, false, 0, 0); return [name, b]; });
+    this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); this.buf = ['x', 'y', 'r', 'ye', 'b', 'top', 'age', 'vx', 'vy', ...K ? ['wat', 'oil', 'gum', 'sand'] : []].map((name, i) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, t.cap * 4, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 1, gl.FLOAT, false, 0, 0); return [name, b]; });
     gl.bindVertexArray(null);
   }
   free() { const gl = Gpu.gl; if (!this.d) return; for (const q of [this.a, this.b, this.v, ...this.mixed ? [this.mixed] : [], ...this.s, ...this.d, ...this.e]) gl.deleteTexture(q); for (const q of [this.coat, ...this.fs, ...this.fd]) gl.deleteFramebuffer(q); for (const q of this.buf) gl.deleteBuffer(q[1]); gl.deleteVertexArray(this.vao); this.d = null; }
@@ -261,7 +280,9 @@ class Dye {
     if (Gpu.cv.width < w || Gpu.cv.height < h) { Gpu.cv.width = Math.max(Gpu.cv.width, w); Gpu.cv.height = Math.max(Gpu.cv.height, h); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.bindVertexArray(Gpu.none);
     const base = look.base || [0, 0, 0], amp = look.amp || [0, 0, 0, 0], r = t.core;
-    Gpu.use(this.kinds ? Gpu.look2 : Gpu.look, { E: this.e[0], K: this.mixed, time: t.time, relief: t.relief, S: this.s[1], soft: look.soft === undefined ? .55 : look.soft, D: this.d[0], A: this.a, B: this.b, dim, down: [ux, uy], box, core: r ? [r.x - t.X, r.y - t.Y, r.w, r.r] : [0, 0, 0, 0], base: [...base.map(v => v / 255), look.base ? look.tint || .62 : 0], amp: [amp[0] / 255, amp[1] / 255, amp[2] / 255, amp[3]], deep: [far - span, far, look.shade || 0], size: t.s, cut: look.cut || 1.9, vivid: look.base ? 0 : t.vivid }); gl.drawArrays(gl.TRIANGLES, 0, 3); Gpu.rim(0, 0, w, h);
+    Gpu.use(this.kinds ? Gpu.look2 : Gpu.look, { E: this.e[0], K: this.mixed, time: t.time, relief: t.relief, S: this.s[1], soft: look.soft === undefined ? .55 : look.soft, D: this.d[0], A: this.a, B: this.b, dim, down: [ux, uy], box, core: r ? [r.x - t.X, r.y - t.Y, r.w, r.r] : [0, 0, 0, 0], base: [...base.map(v => v / 255), look.base ? look.tint || .62 : 0], amp: [amp[0] / 255, amp[1] / 255, amp[2] / 255, amp[3]], deep: [far - span, far, look.shade || 0], size: t.s, cut: look.cut || 1.9, vivid: look.base ? 0 : t.vivid }); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (this.kinds && t.sandy && t.n) { gl.bindVertexArray(this.vao); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for (const layer of [0, 1]) { Gpu.use(Gpu.sandy, { S: this.s[1], box, dim, shift: [t.X, t.Y], size: t.s, zoom: q, layer }); gl.drawArrays(gl.POINTS, 0, t.n); } gl.disable(gl.BLEND); gl.bindVertexArray(Gpu.none); }
+    Gpu.rim(0, 0, w, h);
     t.copy = [Gpu.cv, 0, Gpu.cv.height - h, w, h]; c.save(); c.globalAlpha *= alpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(Gpu.cv, 0, Gpu.cv.height - h, w, h, t.X, t.Y, t.w, t.h); c.restore();
   }
 }

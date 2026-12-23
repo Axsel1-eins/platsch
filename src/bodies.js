@@ -117,7 +117,14 @@ class Bodies {
       let a = S[i], b = S[j]; const m = Math.min(a.reach + b.reach, 26); if (b.x0 > a.x1 + 60) break; if (b.x0 > a.x1 + m || a.y0 > b.y1 + m || b.y0 > a.y1 + m || a.thin && b.thin) continue; const pair = this.key(a, b); if (this.apart.has(pair)) continue; if (a.id > b.id) [a, b] = [b, a];
       for (let p = 0; p < a.parts.length; p++) for (let q = 0; q < b.parts.length; q++) this.meet(a, b, a.parts[p], b.parts[q], pair + ':' + (p * 32 + q) + ':', m);
     }
-    for (const b of L) this.bound(b);
+    for (const b of L) this.bound(b); const t = this.tank; if (t && t.sandy) for (const b of L) if (!b.thin && !b.fixed) this.bed(t, b);
+  }
+  bed(t, b) {                                             // ruhender Sand trägt: Jedes Korn an der Haut ist ein Stück Boden
+    const { W, H, C, gx0, gy0, first, ids, sand, x, y, vx, vy, X, Y, s } = t, o = [0, 0], m = Math.min(12, b.reach) + s, i0 = clamp((b.x0 - m + X - gx0) / C | 0, 0, W - 1), i1 = clamp((b.x1 + m + X - gx0) / C | 0, 0, W - 1), j0 = clamp((b.y0 - m + Y - gy0) / C | 0, 0, H - 1), j1 = clamp((b.y1 + m + Y - gy0) / C | 0, 0, H - 1);
+    for (let j = j0; j <= j1; j++) for (let z = first[j * W + i0], e = first[j * W + i1 + 1]; z < e; z++) {
+      const i = ids[z]; if (i >= t.n || !sand[i] || !t.sup || !t.sup[i] && y[i] - Y < this.h - s || Math.abs(vx[i]) + Math.abs(vy[i]) > 90) continue; const r = s * t.GRIT * .5 * sand[i], u = x[i] - X, v = y[i] - Y;
+      for (const q of b.parts) { const d = Bodies.skin(q, u, v, m, o) - r; if (d < m - s && d > -r * 2) this.hit(this.rock, b, b.id + 's' + i, -o[0], -o[1], u - o[0] * (r + d / 2), v - o[1] * (r + d / 2), d + 1); }      // ein Bildpunkt darf es einsinken
+    }
   }
   meet(a, b, p, q, key, m) {
     if (p.r && q.r) { const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy), s = d - p.r - q.r; if (s < m) { const nx = d ? dx / d : 0, ny = d ? dy / d : 1; this.hit(a, b, key, nx, ny, p.x + nx * (p.r + s / 2), p.y + ny * (p.r + s / 2), s); } return; }
@@ -209,15 +216,19 @@ class Bodies {
     const { W, H, C, gx0, gy0, X, Y } = t, N = W * H, m = t.s; if (!this.near || this.near.length !== N) { this.near = new Int32Array(N); this.head = new Int32Array(N); this.bu = new Float32Array(N); this.bv = new Float32Array(N); this.slot = new Int32Array(N); this.P = new Float32Array(N); } this.near.fill(0); this.nb = [null]; this.nn = [0];
     for (const b of this.list) if (!b.thin) { const i0 = clamp((b.x0 - m + X - gx0) / C | 0, 0, W - 1), i1 = clamp((b.x1 + m + X - gx0) / C | 0, 0, W - 1), j0 = clamp((b.y0 - m + Y - gy0) / C | 0, 0, H - 1), j1 = clamp((b.y1 + m + Y - gy0) / C | 0, 0, H - 1); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { this.nb.push(b); this.nn.push(this.near[j * W + i]); this.near[j * W + i] = this.nb.length - 1; } }
   }
+  static skin(q, u, v, far, o) {                          // Abstand eines Punkts zur Haut dieses Teils und Richtung nach außen
+    if (q.r) { const dx = u - q.x, dy = v - q.y, l = Math.hypot(dx, dy) || 1; o[0] = dx / l; o[1] = dy / l; return l - q.r; }
+    let d = -1e9; for (let j = 0; j < q.n; j++) { const s = (u - q.X[j]) * q.NX[j] + (v - q.Y[j]) * q.NY[j]; if (s > d) { d = s; o[0] = q.NX[j]; o[1] = q.NY[j]; if (d > far) break; } } return d;
+  }
   push(t, speed) {                                        // Teilchen aus den Körpern schieben; speed: auch nicht weiter hineinströmen lassen
     const { n, x, y, vx, vy, W, H, C, gx0, gy0, X, Y } = t, k = 1 / C, near = this.near, p = t.s * .42, skin = t.s * 2.2, most = 2; if (speed) { t.mirror = 0; if (most > 2) for (const b of this.list) { const a = b.x0 - t.s * 1.5, e = b.x1 + t.s * 1.5, l = t.surface(X + (a > 4 ? a : e)) - Y, q = t.surface(X + (e < this.w - 4 ? e : a)) - Y; b.sea = [a, l, (q - l) / (e - a)]; } }
     for (let i = 0; i < n; i++) {
-      let z = near[clamp((y[i] - gy0) * k | 0, 0, H - 1) * W + clamp((x[i] - gx0) * k | 0, 0, W - 1)]; if (!z) continue;
+      if (t.sandy && t.sand[i]) continue; let z = near[clamp((y[i] - gy0) * k | 0, 0, H - 1) * W + clamp((x[i] - gx0) * k | 0, 0, W - 1)]; if (!z) continue;
       for (; z; z = this.nn[z]) {
         const b = this.nb[z]; for (let e = 0; e < b.parts.length; e++) {
           const q = b.parts[e], u = x[i] - X, v = y[i] - Y; let d = -1e9, nx = 0, ny = 0;
           if (q.r) { const dx = u - q.x, dy = v - q.y, l = Math.hypot(dx, dy) || 1; d = l - q.r; nx = dx / l; ny = dy / l; } else for (let j = 0; j < q.n; j++) { const s = (u - q.X[j]) * q.NX[j] + (v - q.Y[j]) * q.NY[j]; if (s > d) { d = s; nx = q.NX[j]; ny = q.NY[j]; if (d > (speed ? skin : p)) break; } }
-          if (speed && d < skin && d > -p && n + t.mirror < t.cap) for (let l = 0; l < most && n + t.mirror < t.cap; l++) { const o = d + p + l * t.s * .9, a = x[i] - nx * o, e = y[i] - ny * o; if (l > 1 && e - Y < b.sea[1] + (a - X - b.sea[0]) * b.sea[2] + t.s) break; const m = n + t.mirror++; x[m] = a; y[m] = e; vx[m] = vy[m] = 0; t.r[m] = t.r[i]; t.ye[m] = t.ye[i]; t.b[m] = t.b[i]; t.top[m] = t.top[i]; t.age[m] = t.age[i]; t.wat[m] = t.wat[i]; t.oil[m] = t.oil[i]; }      // nur fürs Bild: Punkte unter der Haut, damit das Wasser bis an den Körper reicht. In 3D sind die Körper schmaler als das Becken, da füllen sie ihn bis zur Wasserlinie aus.
+          if (speed && d < skin && d > -p && n + t.mirror < t.cap) for (let l = 0; l < most && n + t.mirror < t.cap; l++) { const o = d + p + l * t.s * .9, a = x[i] - nx * o, e = y[i] - ny * o; if (l > 1 && e - Y < b.sea[1] + (a - X - b.sea[0]) * b.sea[2] + t.s) break; const m = n + t.mirror++; x[m] = a; y[m] = e; vx[m] = vy[m] = 0; t.r[m] = t.r[i]; t.ye[m] = t.ye[i]; t.b[m] = t.b[i]; t.top[m] = t.top[i]; t.age[m] = t.age[i]; t.wat[m] = t.wat[i]; t.oil[m] = t.oil[i]; t.gum[m] = t.gum[i]; t.sand[m] = 0; }      // nur fürs Bild: Punkte unter der Haut, damit das Wasser bis an den Körper reicht. In 3D sind die Körper schmaler als das Becken, da füllen sie ihn bis zur Wasserlinie aus.
           if (d >= (speed ? p + 1 : p)) continue; if (!speed) { x[i] += nx * (p - d); y[i] += ny * (p - d); continue; }
           const m = (vx[i] - b.vx + b.w * (v - b.y)) * nx + (vy[i] - b.vy - b.w * (u - b.x)) * ny; if (m < 0) { vx[i] -= nx * m; vy[i] -= ny * m; }
         }
