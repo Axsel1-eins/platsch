@@ -95,12 +95,12 @@ function placeSpots(n, topPx, aw, ah) {                   // selbst gebaute Leve
    mitgerechnet, damit sich die Größe beim Hinzufügen nicht ändert. */
 function layout(snap) {
   view.cw = Math.max(1, window.innerWidth); view.ch = Math.max(1, window.innerHeight);
-  view.dpr = clamp(window.devicePixelRatio || 1, 1, 3);
+  view.raw = window.devicePixelRatio; view.dpr = clamp(view.raw || 1, 1, 3);
   /* Genau so viele Bildpunkte, wie der Schirm hat. Bei 125 oder 150 % Windows-Skalierung ist das Fenster eine krumme Zahl von CSS-Punkten groß; wer da rundet, bekommt ein minimal gestrecktes und damit weiches Bild */
   const root = document.documentElement, box = root && root.getBoundingClientRect ? root.getBoundingClientRect() : { width: view.cw, height: view.ch }, exact = (v, w) => Math.abs(v - w) < 1.5 ? v : w, pw = Math.ceil(exact(box.width, view.cw) * view.dpr - .02), ph = Math.ceil(exact(box.height, view.ch) * view.dpr - .02);
   if (canvas.width !== pw || canvas.height !== ph) {
     canvas.width = pw; canvas.height = ph; canvas.style.width = pw / view.dpr + 'px'; canvas.style.height = ph / view.dpr + 'px';
-    confCanvas.width = Math.round(view.cw); confCanvas.height = Math.round(view.ch);
+    view.cs = Math.min(view.dpr, 2); confCanvas.width = Math.round(view.cw * view.cs); confCanvas.height = Math.round(view.ch * view.cs);
     paintBackground(pw, ph);
   }
   const topPx = document.querySelector('header').offsetHeight + Coach.room(), botPx = document.querySelector('footer').offsetHeight;
@@ -392,24 +392,24 @@ function burstConfetti() {
 let confDirty = false;
 function stepConfetti(dt) {
   if (!confetti.length && !confDirty && !Curtain.on) return;
-  cctx.setTransform(1, 0, 0, 1, 0, 0);
+  const z = view.cs || 1; cctx.setTransform(1, 0, 0, 1, 0, 0);
   cctx.clearRect(0, 0, confCanvas.width, confCanvas.height);
   confDirty = confetti.length > 0 || Curtain.on;
   for (let i = confetti.length - 1; i >= 0; i--) {
     const c = confetti[i];
     if (c.t < 0) { c.t += dt; continue; }                 // Rakete wartet noch
-    if (c.rain) { c.y += c.vy * dt; if (c.y > view.ch + 30) { confetti.splice(i, 1); continue; } cctx.setTransform(1, 0, 0, 1, c.x, c.y); cctx.fillStyle = c.c; pill(cctx, -c.s / 2, -26, c.s, 34); cctx.fill(); continue; }
+    if (c.rain) { c.y += c.vy * dt; if (c.y > view.ch + 30) { confetti.splice(i, 1); continue; } cctx.setTransform(z, 0, 0, z, c.x * z, c.y * z); cctx.fillStyle = c.c; pill(cctx, -c.s / 2, -26, c.s, 34); cctx.fill(); continue; }
     if (c.end && c.t > c.end) { confetti.splice(i, 1); continue; }
     const drag = Math.exp(-1.5 * dt);
     c.t += dt; c.vx *= drag; c.vy = c.vy * drag + 620 * dt; c.x += (c.vx + Math.sin(c.t * 5 + c.f) * 32) * dt; c.y += c.vy * dt; c.a += c.va * dt;
     if (c.y > view.ch + 20 && c.vy > 0) { confetti.splice(i, 1); continue; }
     const co = Math.cos(c.a), si = Math.sin(c.a);
-    cctx.setTransform(co, si, -si, co, c.x, c.y);
+    cctx.setTransform(co * z, si * z, -si * z, co * z, c.x * z, c.y * z);
     cctx.fillStyle = c.c;
     if (c.star) { cctx.globalAlpha = clamp(2.2 * (1 - c.t / c.end), 0, 1); Look.star(cctx, 0, 0, c.s * 1.6); cctx.globalAlpha = 1; continue; }
     const h = c.s * .62 * Math.cos(c.t * 7 + c.f);
     cctx.fillRect(-c.s / 2, -h / 2, c.s, h);
   }
-  cctx.setTransform(1, 0, 0, 1, 0, 0);
+  cctx.setTransform(z, 0, 0, z, 0, 0);
   Curtain.draw(cctx, dt);
 }

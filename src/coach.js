@@ -89,7 +89,7 @@ const Coach = {
   skip() { if (this.id) this.end(); Sound.pick(); },
   hide() { if (this.text) { this.text = null; $('coach').hidden = true; } this.point(null); },
   /* Am Handy rücken die Gläser unter die Karte, damit sie nichts verdeckt, und bleiben dort bis zum nächsten Level */
-  room() { return this.tall === Game.session && Screens.seen === 'game' && view.cw < 700 && view.ch > 600 ? 146 : 0; },
+  room() { return this.tall === Game.session && Screens.seen === 'game' && view.cw < 700 && view.ch > 540 && view.ch > view.cw ? view.ch > 600 ? 146 : 104 : 0; },
   fit() { const k = this.room(); if (k !== this.held) { this.held = k; layout(false); } },
   again() { Store.data.taught = []; Store.flush(); this.off = ''; this.id = ''; Sound.pick(); toast('Die Tutorials kommen wieder, sobald du ein Spiel öffnest.'); },
 

@@ -393,7 +393,8 @@ window.addEventListener('keydown', e => {
   else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
   else Screens.back();
 });
-window.addEventListener('resize', () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'klecks') Klecks.layout(); if (Screens.seen === 'isle') Isle.layout(); if (Screens.seen === 'rig') Rig.layout(); if (Screens.seen === 'levels') Overview.show(); });
+const refit = () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'klecks') Klecks.layout(); if (Screens.seen === 'isle') Isle.layout(); if (Screens.seen === 'rig') Rig.layout(); if (Screens.seen === 'levels') Overview.show(); };
+window.addEventListener('resize', refit);
 
 $('bPlay').onclick = e => { if (Jelly.moved && !(e && e.detail === 0)) Jelly.moved = false; else Menu.play(); };      // verschoben ist nicht gedrückt
 for (const [id, mode] of [['bClassic', 'classic'], ['gaRiver', 'river'], ['gaKlecks', 'klecks'], ['gaIsle', 'isle'], ['mo-race', 'race'], ['mo-blind', 'blind'], ['mo-few', 'few'], ['bMix', 'mix']]) $(id).onclick = () => Hub.open(mode);      // erst das Menü des Spiels
@@ -504,7 +505,7 @@ function advance(dt) {
   if (!(Rig.open && Rig.many)) Pace.note(performance.now() - began, dt);      // ein Stresstest soll nicht das ganze Spiel sparsamer machen
 }
 function frame(now) {
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); if (window.devicePixelRatio !== view.raw) refit();      // auf einen anderen Monitor gezogen: gleich wieder scharf
   lastFrame = performance.now();
   const dt = (now - last) / 1000; last = now;
   advance(dt);

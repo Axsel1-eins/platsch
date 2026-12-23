@@ -5,8 +5,10 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Pro
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || !url.href.startsWith(self.registration.scope)) return;
-  const saved = () => caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true }));
-  const fresh = fetch(e.request, e.request.mode === 'navigate' ? { cache: 'no-cache' } : {}).then(r => {
+  const main = url.origin + url.pathname.replace(/index\.html$/, '').replace(/([^/])$/, '$1/');      // „waffen“ und „waffen/index.html“ meinen „waffen/“
+  const saved = () => caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true }).then(r => r || (e.request.mode === 'navigate' && main !== url.href ? c.match(main).then(m => m && Response.redirect(main)) : r)));
+  // immer nachfragen, ob es Neues gibt: sonst trifft nach einem Update die neue Seite auf die alte Engine
+  const fresh = fetch(e.request, { cache: 'no-cache' }).then(r => {
     if (!r.ok && r.status >= 500) throw new Error('Server');
     return r;
   });

@@ -20,14 +20,20 @@
 <nav id="links" aria-label="Weitere Seiten"><a href="../">Platsch</a><a href="../rennen/">Rennen</a><a href="../waffen/">Waffen</a><a href="https://github.com/Axsel1-eins/platsch/tree/main/engine">Anleitung</a></nav>
 <script src="platsch-engine.js"></script>
 <script>
-  const W = innerWidth, H = innerHeight, world = new Platsch.World(document.getElementById('see'), { width: W, height: H, breakable: true });
+  const world = new Platsch.World(document.getElementById('see'), { width: innerWidth, height: innerHeight, breakable: true });
+  let W, H, tap, wait, late;
 
-  world.fill(0, H * .68, W, H, 'water');
-  const tap = world.tap(W * .2, W < 600 ? 205 : 150, '#ff2d6a', { width: 16 });
-  world.wall([W * .06, H * .42], [W * .36, H * .47]);
-  world.add('boat', W * .76, H * .62, Math.min(170, W * .36));
+  function build() {
+    W = innerWidth; H = innerHeight; world.clear().resize(W, H);
+    world.fill(0, H * .68, W, H, 'water');
+    tap = world.tap(W * .2, H < 480 ? 95 : W < 600 ? 205 : 150, '#ff2d6a', { width: 16 });
+    world.wall([W * .06, H * .42], [W * .36, H * .47]);
+    world.add('boat', W * .76, H * .62, Math.min(170, W * .36));
+    clearTimeout(wait); wait = setTimeout(() => { tap.on = false; }, 3000);
+  }
+  build();
   world.touch().start();
-  setTimeout(() => { tap.on = false; }, 3000);
+  addEventListener('resize', () => { clearTimeout(late); late = setTimeout(() => { if (innerWidth !== W || innerHeight !== H) build(); }, 200); });      // Handy gedreht oder Fenster vergrößert
 
   const names = { box: 'Kiste', ball: 'Ball', iron: 'Eisen', ice: 'Eis', glass: 'Glas', barrel: 'Fass', pudding: 'Pudding', bear: 'Gummibär' }, button = (label, act) => { const b = document.createElement('button'); b.textContent = label; b.onclick = act; document.getElementById('nav').append(b); };
   for (const kind in names) button(names[kind], () => world.add(kind, W * (.45 + .45 * Math.random()), 150, kind === 'pudding' || kind === 'bear' ? 90 : 52));

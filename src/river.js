@@ -151,7 +151,7 @@ const River = {
   show() {
     const m = this.map; $('rvName').textContent = this.level + '. ' + m.name; $('rvSay').textContent = m.say; $('rvSay').dataset.long = m.say.length > 42;
     const n = this.stars, k = this.spare, pct = Math.ceil(k * 100); Stars.row($('rvBar'), [n > 1 ? 1 : Math.max(.22, k), n > 2 ? 1 : n > 1 ? Math.max(.22, k) : 0, n > 2 ? Math.max(.22, k) : 0], n > 1 ? 'Bis du einen verlierst, darfst du noch ' + pct + ' Prozent malen.' : 'Übrige Farbe zum Malen: ' + pct + ' Prozent.');
-    $('rvLeft').textContent = 'Noch ' + pct + ' %' + (view.cw < 460 ? n > 1 ? '' : ', letzter Stern' : ' für ' + (n > 1 ? n + ' Sterne' : 'den letzten Stern')); $('rvLeft').dataset.low = String(k < .3);
+    $('rvLeft').textContent = 'Noch ' + pct + ' %' + (view.cw < 460 || view.ch < 480 ? n > 1 ? '' : ', letzter Stern' : ' für ' + (n > 1 ? n + ' Sterne' : 'den letzten Stern')); $('rvLeft').dataset.low = String(k < .3);
     $('rvUndo').disabled = $('rvWipe').disabled = !this.strokes.length;
     $('rvTip').disabled = this.tips >= m.way.length;
   },

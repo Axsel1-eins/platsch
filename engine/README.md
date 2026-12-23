@@ -96,7 +96,7 @@ Steuern mit `.gas` und `.lean` (neigen, von -1 bis 1), ablesen mit `.x`, `.y`, `
 | `level(x)` | `y` der Oberfläche an dieser Stelle |
 | `temperature(x, y)` | Grad an dieser Stelle, ohne Flüssigkeit `null` |
 | `count` | Zahl der Teilchen |
-| `clear()`, `resize(breite, höhe)` | leeren, Größe ändern. `resize` nimmt weiche Körper heraus |
+| `clear()`, `resize(breite, höhe)` | leeren, Größe ändern. `resize` nimmt weiche Körper heraus. Ändert sich nur die Punktdichte, zum Beispiel auf einem anderen Monitor, passt sich das eigene Canvas von selbst an |
 
 Ohne Canvas rechnet die Welt nur, auch in Node:
 

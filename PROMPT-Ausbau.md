@@ -852,6 +852,15 @@ Eine zweite eigene Seite: `/platsch/waffen/`. Verspielt, nicht blutig: Ziel sind
 - Die Zeit läuft auf jedem Bildschirm gleich schnell, von 30 bis 360 Bildern je Sekunde.
 - Rumms: Die Level 1 bis 120 hat ein Testschütze jeweils in einem Format gelöst. Fällt die letzte Dose erst nach dem letzten Schuss, zählt das als geschafft.
 
+## 62. Dritte Fehlersuche: kaputte Daten, kleine Schirme, Monitorwechsel
+
+- Kein kaputter Spielstand darf eine Seite lahmlegen. Flitz und Rumms prüfen ihn beim Laden, das offene Level folgt aus den Sternen. Zwei offene Tabs verlieren keine Sterne.
+- Beim Wechsel auf einen Monitor mit anderer Skalierung und beim Zoomen bleibt alles scharf, auch Farbvorhang und Konfetti.
+- Die Engine-Seite baut sich neu auf, wenn das Handy gedreht oder das Fenster vergrößert wird.
+- Kleine Handys, hoch und quer (320 × 568, 568 × 320, 640 × 360, 667 × 375): kein Text und kein Knopf abgeschnitten, die Tutorialkarte verdeckt nichts Wichtiges.
+- Wer in Flitz mit Gas feststeckt, wird zurückgesetzt. Wer in Rumms die Waffe wechselt, beendet damit, was gerade läuft.
+- Ohne Internet gehen auch Adressen ohne Schrägstrich. Nach einem Update passen Seite und Engine immer zusammen.
+
 ## Stand
 
 | Etappe | Stand |
@@ -892,7 +901,7 @@ Eine zweite eigene Seite: `/platsch/waffen/`. Verspielt, nicht blutig: Ziel sind
 | Engine mit Autos, Geschossen, Explosionen, Zerbrechen, Laser und schwarzem Loch | fertig |
 | Eigene Seite *Flitz*: Rennen mit endlosen Strecken und Garage | fertig |
 | Eigene Seite *Rumms*: Burgen einreißen mit sechs Waffen und Spielplatz | fertig |
-| Zweite Fehlersuche auf allen Seiten | fertig |
+| Zweite und dritte Fehlersuche auf allen Seiten | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |
