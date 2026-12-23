@@ -14,7 +14,7 @@ const RIG_ORDER = [5, 6, 7, 8, 9, 10, 1, 2, 0, 3, 4];                 // so steh
 const RIG_PIPE = i => ['#ffd21f', '#1f6bff', '#ff2d45', '#ffffff', '#ff8ad8', '#8fd0ff', '#ffc53a', '#c96a08', '#e3c07c', '#ff5a00', '#dff4ff'][i];      // Ring am Rohr
 const RIG_VIEWS = { farbe: 'Farbe', teile: 'Teilchen', tempo: 'Tempo', druck: 'Druck', waerme: 'Wärme', gitter: 'Gitter' };
 const RIG_HEAT = [[43, 52, 190], [24, 160, 236], [70, 226, 150], [255, 222, 66], [255, 96, 52], [255, 246, 236]];      // von wenig nach viel
-const RIG_THINGS = { kiste: 'Kiste', stein: 'Stein', ball: 'Ball', brett: 'Brett', boot: 'Boot', eis: 'Eis', seil: 'Seil' };
+const RIG_THINGS = { kiste: 'Kiste', stein: 'Stein', ball: 'Ball', brett: 'Brett', boot: 'Boot', eis: 'Eis', pudding: 'Pudding', seil: 'Seil' };
 const RIG_SCENES = {
   damm: { name: 'Dammbruch', say: 'Gleich gibt die Wand nach.', build(b) {
     const u = b.w > b.h ? .3 : .4; b.gate(u, .12, 1, 1, { at: 1, gone: true });
@@ -66,6 +66,9 @@ const RIG_SCENES = {
   tor: { name: 'Schleuse', say: 'Tipp auf ein Tor, dann geht es auf oder zu.', build(b) {
     b.gate(.34, .1, 1, .26, { at: 1.4 }); b.gate(.67, .1, 1, .26, { at: 5 }); b.fill(0, .22, .34, 1, 1); b.fill(.34, .55, .67, 1, 0); b.fill(.67, .86, 1, 1, 2);
     b.tap(.1, 1, 1, () => !b.gates[0].want && b.high(.17) > .24); b.drain = () => !b.gates[1].want && b.high(.84) < .84 ? [.7, 1] : null; } },
+  pudding: { name: 'Wackelpudding', say: 'Zieh daran, wirf ihn, stapel ihn! Tipp auf die Herdplatte, dann schmilzt der Bär.', build(b) {
+    const { w, h, U } = b, t = b.tank, wide = w > h, k = U * 1.75, y = wide ? .52 : .5, a = wide ? .5 : .56, l = (k * .75) / w; b.wall([[a - l, y], [a + l, y]]); b.wall([[1, y], [1 - l * (wide ? 1.9 : 1.55), y]]); b.plate(1 - l * (wide ? 1.75 : 1.4), 1, y, 34); b.plates[0].on = false;
+    b.fill(0, .74, 1, 1, 5); const x = a * w, f = y * h - b.R; t.jello('pudding', x, f - k * .4, k, 0); t.jello('pudding', x, f - k * 1.2, k * .85, 2); t.jello('stern', w * (wide ? .16 : .2), h * .66, k, 4); if (wide) t.jello('pudding', w * .3, h * .5, k * 1.1, 1); t.jello('baer', w * (1 - l * (wide ? .85 : .7)), f - k * .62, k, 3); b.put('ball', w * (wide ? .72 : .75), h * .7, U); b.limit = .8; } },
   stress: { name: 'Stresstest', say: 'Wie viele Teilchen schafft dein Gerät? Zieh am Regler oder tipp auf „Von selbst“.', build(b) {
     b.swing = true; b.limit = .7; b.fill(0, .52, .34, 1, 1); b.fill(.34, .52, .67, 1, 5); b.fill(.67, .52, 1, 1, 2); } },
   leer: { name: 'Leer', say: 'Dein Becken. Gieß hinein, was du magst.', build() { } }
@@ -76,7 +79,7 @@ class Bench {
     this.crew = new Bodies(); this.thing = 'kiste'; this.grab = null; this.line = null; this.TICK = 1 / 60; this.R = 5; this.OWN = 40; this.tank = new Tank(); Object.assign(this.tank, { crew: this.crew, vmax: 1600, swift: 9, kinds: true, drag: .1, blend: .0004, vivid: .6, part: .03, twice: true });
     this.x = this.y = this.w = this.h = 0; this.pace = -1; this.open = false; this.scene = ''; this.view = 'farbe'; this.tool = 'pour'; this.panel = 'pour'; this.ink = 1; this.rub = false; this.still = false; this.slow = false; this.many = 0; this.wait = 0; this.ms = 0; this.fps = 60; this.steps = 0; this.poured = 0; this.hand = { on: false, x: 0, y: 0 }; this.crew.tank = this.tank; this.reset();
   }
-  reset() { Object.assign(this, { walls: [], masses: [], gates: [], taps: [], wheels: [], plates: [], vents: [], drain: null, turns: false, swing: false, auto: null, spin: 0, dry: 0, limit: .62, cur: null, time: 0, grab: null, line: null }); this.crew.clear(); this.tank.cool(); this.tank.n = 0; this.tank.most = this.tank.cap; this.tank.fresh = true; this.tank.calm = 0; if (this.tank.dye) this.tank.dye.clear(); }
+  reset() { Object.assign(this, { walls: [], masses: [], gates: [], taps: [], wheels: [], plates: [], vents: [], drain: null, turns: false, swing: false, auto: null, spin: 0, dry: 0, limit: .62, cur: null, time: 0, grab: null, line: null }); this.crew.clear(); this.tank.cool(); this.tank.jells = []; this.tank.tug = null; this.tank.n = 0; this.tank.most = this.tank.cap; this.tank.fresh = true; this.tank.calm = 0; if (this.tank.dye) this.tank.dye.clear(); }
 
   /* ---- Bausteine der Szenen, alles in Anteilen von Breite und Höhe ---- */
   wall(p) { this.walls.push({ p, own: false }); }
@@ -106,7 +109,7 @@ class Bench {
   }
   size(x, y, w, h, few = 1) {
     this.x = x; this.y = y; this.pace = Pace.grain; if (w === this.w && h === this.h && this.tank.cap && this.level === Pace.grain) return; this.w = w; this.h = h; this.level = Pace.grain;
-    const crew = this.crew, back = crew.list.some(b => b.fixed) || crew.joints.some(j => j.kind === 'pin'); crew.fit(w, h); crew.MOST = [48, 32, 20][Pace.level];
+    const crew = this.crew, back = crew.list.some(b => b.fixed) || crew.joints.some(j => j.kind === 'pin') || this.tank.jells.length; crew.fit(w, h); crew.MOST = [48, 32, 20][Pace.level];
     const cap = this.many ? Math.ceil(this.many * 1.3) : Math.floor(clamp(5400 * Math.sqrt(w * h / 3e5), 3600, 7600) * Pace.grain * few), s = Math.sqrt(w * h * .62 / cap / .95); this.R = clamp(s * .9, 5, 8); this.tank.fit(0, 0, w, h, s, cap, Math.min(1.6, Math.sqrt((Pace.level ? 5e5 : 1.1e6) / (w * h)))); if (back && this.scene) this.load(this.scene); else this.lay();      // Räder und Brücken passen nur neu gebaut
   }
   layout() {
@@ -137,7 +140,8 @@ class Bench {
     const p = this.taps.find(p => Math.hypot(x - p.u * this.w, y - 14) < 28); if (p) { p.on = !p.on; Sound.pick(); return; }
     Object.assign(this.hand, { on: true, x, y, due: 0 }); const c = this.crew, thing = this.tool === 'body' && this.thing, b = this.tool === 'stir' || thing ? c.at(x, y, 10) : null;
     if (thing === 'seil') { const q = b && !b.thin ? b : null; this.line = { a: q, p: q ? q.local(x, y) : [x, y], x, y }; return; }
-    if (b) { this.grab = c.hold(b, x, y); Sound.pick(); return; }
+    if (b) { this.grab = c.hold(b, x, y); Sound.pick(); return; } if ((this.tool === 'stir' || thing) && this.tank.take(x, y)) { Sound.glug(.6); return; }
+    if (thing === 'pudding') { const t = this.tank; if (t.jells.length >= 8) { this.hand.on = false; toast('Acht Puddings sind genug. Unter „Wand“ kannst du welche löschen.'); return; } const g = t.jello(['pudding', 'stern', 'baer'][this.served = ((this.served || 0) + 1) % 3], x, y, this.U * 1.75, Math.random() * JELLOS.length | 0); t.tug = { g, qx: 0, qy: 0, x, y }; Sound.glug(.4); return; }
     if (thing) { if (c.count >= c.MOST) { this.hand.on = false; toast('Mehr Körper passen nicht hinein. Unter „Wand“ kannst du welche löschen.'); return; } const q = this.put(thing, clamp(x, 20, this.w - 20), clamp(y, 20, this.h - 20), thing === 'boot' ? this.U * 3 : thing === 'brett' ? this.U * 2.4 : this.U, { own: true }); this.grab = c.hold(q, q.x, q.y); Sound.pick(); return; }
     if (this.tool === 'wall') { if (this.rub) { this.erase(x, y); return; } if (this.walls.filter(q => q.own).length >= this.OWN) { toast('Mehr Wände passen nicht hinein. Lösch zuerst eine.'); return; } this.cur = { p: [this.rel(x, y)], own: true }; this.cur.px = [this.px(this.cur.p[0])]; this.walls.push(this.cur); }
   }
@@ -145,20 +149,20 @@ class Bench {
   move(e) {
     const h = this.hand; if (!h.on) return;
     for (const z of e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]) {
-      const [x, y] = this.spot(z); h.x = x; h.y = y; if (this.grab) this.grab.p = [clamp(x, 4, this.w - 4), clamp(y, 4, this.h - 4)]; if (this.line) { this.line.x = clamp(x, 2, this.w - 2); this.line.y = clamp(y, 2, this.h - 2); } if (this.tool !== 'wall') continue; if (this.rub) { this.erase(x, y); continue; }
+      const [x, y] = this.spot(z); h.x = x; h.y = y; if (this.tank.tug) { this.tank.tug.x = clamp(x, 4, this.w - 4); this.tank.tug.y = clamp(y, 4, this.h - 4); } if (this.grab) this.grab.p = [clamp(x, 4, this.w - 4), clamp(y, 4, this.h - 4)]; if (this.line) { this.line.x = clamp(x, 2, this.w - 2); this.line.y = clamp(y, 2, this.h - 2); } if (this.tool !== 'wall') continue; if (this.rub) { this.erase(x, y); continue; }
       const q = this.cur, l = q && q.px[q.px.length - 1], p = this.rel(x, y), a = this.px(p); if (!q || q.p.length > 150 || Math.hypot(a[0] - l[0], a[1] - l[1]) < 6) continue; q.p.push(p); q.px.push(a); this.tank.block(...l, ...a, this.R);
     }
   }
   let() {                                                 // losgelassen: Körper fällt oder fliegt weiter, das Seil wird festgemacht
-    const c = this.crew, l = this.line; if (this.grab) c.free(this.grab); this.grab = this.line = null; if (!l) return; const p = l.a ? l.a.world(...l.p) : l.p, at = c.at(l.x, l.y, 8), b = at && !at.thin && at !== l.a ? at : null;
+    const c = this.crew, l = this.line; this.tank.tug = null; if (this.grab) c.free(this.grab); this.grab = this.line = null; if (!l) return; const p = l.a ? l.a.world(...l.p) : l.p, at = c.at(l.x, l.y, 8), b = at && !at.thin && at !== l.a ? at : null;
     if (Math.hypot(l.x - p[0], l.y - p[1]) < 26 || !l.a && !b) { toast('Zieh das Seil von einem Körper zu einem anderen oder an eine freie Stelle.'); return; } if (c.joints.filter(j => j.nodes).length >= 10) { toast('Mehr Seile passen nicht hinein.'); return; } c.rope(l.a, p[0], p[1], b, l.x, l.y); Sound.drop();
   }
   up() { this.let(); const q = this.cur; this.hand.on = false; this.cur = null; if (!q) return; if (q.p.length < 2) this.walls.pop(); else Sound.drop(); this.lay(); }
-  erase(x, y) { const b = this.crew.at(x, y, 5); if (b) { this.crew.away(b); Sound.drop(); }
+  erase(x, y) { const b = this.crew.at(x, y, 5); if (b) { this.crew.away(b); Sound.drop(); } const g = this.tank.jells.length && this.tank.jellAt(x, y, 4); if (g && g.g) { this.tank.spoon(g.g); Sound.drop(); }
     const l = this.tank.rocks, m = l.length; if (m) { this.tank.rocks = l.filter(q => Math.hypot(q.x - x, q.y - y) > 16); if (m !== this.tank.rocks.length) { this.tank.bake = 1; this.lay(); } }
     const n = this.walls.length; this.walls = this.walls.filter(q => !q.px.some((p, i) => i && Worlds.near(x, y, ...q.px[i - 1], ...p) < 14)); if (n !== this.walls.length) { this.lay(); Sound.drop(); } }
   empty() {                                               // erst das Wasser, dann auch alles Feste
-    Sound.drop(); if (this.tank.n) { this.tank.n = 0; this.tank.fresh = true; if (this.tank.dye) this.tank.dye.clear(); if (this.crew.list.length || this.walls.length || this.taps.length || this.wheels.length || this.gates.length) toast('Noch einmal „Leeren“ räumt auch alles andere weg.'); for (const p of this.taps) p.on = false; this.spin = 0; return; }
+    Sound.drop(); if (this.tank.n) { this.tank.n = 0; this.tank.jells = []; this.tank.fresh = true; if (this.tank.dye) this.tank.dye.clear(); if (this.crew.list.length || this.walls.length || this.taps.length || this.wheels.length || this.gates.length) toast('Noch einmal „Leeren“ räumt auch alles andere weg.'); for (const p of this.taps) p.on = false; this.spin = 0; return; }
     this.load('leer'); this.show();
   }
 
@@ -171,9 +175,9 @@ class Bench {
     if (this.spin) { this.spin += dt / 1.1; if (this.spin >= 1) this.flip(); return; }
     let moved = false; for (const g of this.gates) { if (g.at && this.time > g.at) { g.want = true; g.at = 0; Sound.glug(.6); } const k = clamp(g.k + (g.want ? dt : -dt) * (g.gone ? 5 : 1.6), 0, 1); if (k !== g.k) { g.k = k; moved = true; } } if (moved) this.lay();
     for (const p of this.taps) if (p.on && (!p.when || p.when())) this.jet(p, p.u * this.w, 24, this.paint(p.ink), dt, p.wide);
-    if (this.drain) { const d = this.drain(); if (d) for (let k = 0; k < 3; k++) { let q = -1; for (let i = 0; i < 40; i++) { const j = Math.random() * t.n | 0; if (t.x[j] > d[0] * this.w && t.x[j] < d[1] * this.w && (q < 0 || t.y[j] > t.y[q])) q = j; } if (q >= 0) t.drop(q); } }
+    if (this.drain) { const d = this.drain(); if (d) for (let k = 0; k < 3; k++) { let q = -1; for (let i = 0; i < 40; i++) { const j = Math.random() * t.n | 0; if (!t.gel[j] && t.x[j] > d[0] * this.w && t.x[j] < d[1] * this.w && (q < 0 || t.y[j] > t.y[q])) q = j; } if (q >= 0) t.drop(q); } }
     if (h.on && this.tool === 'pour' && h.y > 0 && this.clear(h.x, h.y) > 0) { const n = t.n; this.jet(h, clamp(h.x, 4, this.w - 4), clamp(h.y, 4, this.h - 6), this.paint(this.ink), dt, 1); this.poured += dt; if (n < 40) t.calm = 0; }
-    const f = Touch.finger, stir = this.tool === 'stir' && !this.grab && f && (h.on || Touch.kind === 'mouse'); const at = stir && this.spot({ clientX: f.x, clientY: f.y }); t.finger = stir ? { x: at[0], y: at[1], vx: f.vx, vy: f.vy, r: Math.max(36, Math.min(this.w, this.h) * .1) } : null;
+    const f = Touch.finger, stir = this.tool === 'stir' && !this.grab && !t.tug && f && (h.on || Touch.kind === 'mouse'); const at = stir && this.spot({ clientX: f.x, clientY: f.y }); t.finger = stir ? { x: at[0], y: at[1], vx: f.vx, vy: f.vy, r: Math.max(36, Math.min(this.w, this.h) * .1) } : null;
     t.movers = []; for (const q of this.wheels) { q.a += q.om * dt; for (const [e, k] of [[1, .5], [.55, .4]]) for (const s of [0, Math.PI]) { const r = q.r * this.h * e, a = q.a + s, c = Math.cos(a), n = Math.sin(a); t.movers.push({ x: q.u * this.w + c * r, y: q.v * this.h + n * r, vx: -n * r * q.om, vy: c * r * q.om, r: q.r * this.h * .34, k }); } }
     if (this.plates.length) t.stoves = this.plates.map(q => ({ x0: q.u0 * this.w, x1: q.u1 * this.w, y: q.v * this.h - this.R, power: q.power, on: q.on }));
     for (const q of this.vents) if (q.on && t.airs.length < 60 && (q.due -= dt) < 0) { q.due = q.every * rand(.6, 1.5); const r = rand(4, 10); t.bubble(q.u * this.w + rand(-9, 9), q.v * this.h - r, Math.PI * r * r); }
@@ -211,7 +215,7 @@ class Bench {
   }
   count(now) {                                            // die Zahlen oben, viermal je Sekunde
     const at = performance.now(); if (this.last) this.fps += (1000 / Math.max(1, at - this.last) - this.fps) * .05; if (!now) { this.last = at; this.rush(at); } if (!now && at - (this.told || 0) < 250) return; this.told = at;
-    this.facts = [num(this.tank.n) + ' Teilchen', ...this.crew.count ? [num(this.crew.count) + ' Körper'] : [], ...this.still ? ['Schritt ' + num(this.steps)] : [this.ms.toFixed(1).replace('.', ',') + ' ms je Schritt', Math.round(this.fps) + ' Bilder je Sekunde']]; $('rgStat').textContent = this.still ? 'Angehalten' : this.slow ? 'Zeitlupe' : RIG_SCENES[this.scene || 'leer'].name;
+    this.facts = [num(this.tank.n) + ' Teilchen', ...this.crew.count + this.tank.jells.length ? [num(this.crew.count + this.tank.jells.length) + ' Körper'] : [], ...this.still ? ['Schritt ' + num(this.steps)] : [this.ms.toFixed(1).replace('.', ',') + ' ms je Schritt', Math.round(this.fps) + ' Bilder je Sekunde']]; $('rgStat').textContent = this.still ? 'Angehalten' : this.slow ? 'Zeitlupe' : RIG_SCENES[this.scene || 'leer'].name;
   }
 
   /* ---- Bild ---- */
@@ -249,7 +253,7 @@ class Bench {
     if (spin) { c.translate(w / 2, h / 2); c.rotate(spin); c.translate(-w / 2, -h / 2); }
     const T = this.tank, warm = T.heats && this.view === 'farbe'; T.crag(c); for (const q of this.plates) Bench.stove(c, q.u0 * w, q.u1 * w, q.v * h, q.on);
     if (this.view === 'farbe') T.show(c, .98, { shade: .3, gx: Tilt.gx, gy: Tilt.gy, fine: 2 }, null); else if (this.view === 'gitter') this.mesh(c); else this.dots(c, view);
-    if (warm) T.glow(c); if (this.view === 'farbe') Wood.draw(c, this.crew); else Wood.xray(c, this.crew, this.view === 'druck');
+    if (warm) T.glow(c); if (this.view === 'farbe') T.jelly(c); if (this.view === 'farbe') Wood.draw(c, this.crew); else Wood.xray(c, this.crew, this.view === 'druck');
     if (T.heats) T.haze(c); for (const q of this.vents) { const x = q.u * w, y = q.v * h; c.fillStyle = '#6d59b8'; c.beginPath(); c.roundRect(x - 13, y - 1, 26, 9, 4); c.fill(); c.fillStyle = '#d9d0ff'; for (const e of [-7, 0, 7]) { c.beginPath(); c.arc(x + e, y + 2, 1.7, 0, 7); c.fill(); } }
     for (const q of this.wheels) { const x = q.u * w, y = q.v * h, r = q.r * h; for (const e of [0, 1]) { const a = q.a + e * Math.PI, u = x + Math.cos(a) * r, v = y + Math.sin(a) * r; River.tube(c, [[x, y], [u, v]], 4, '#f4f0ff', '#a99be0'); const n = [-Math.sin(a) * r * .3, Math.cos(a) * r * .3]; River.tube(c, [[u - n[0], v - n[1]], [u + n[0], v + n[1]]], 5, '#fff3c4', '#ffb52b'); } c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); c.fillStyle = '#6d59b8'; c.beginPath(); c.arc(x, y, 3.4, 0, 7); c.fill(); }
     for (const q of this.walls) if (q.px && q.px.length > 1) River.tube(c, q.px, this.R, '#f4f0ff', q.own ? '#8fd0ff' : '#a99be0');
@@ -271,7 +275,7 @@ class Bench {
     c.fillStyle = '#2b2440'; c.beginPath(); c.roundRect(x0 - 10, y + 3, x1 - x0 + 20, 15, 6); c.fill(); const n = Math.max(3, Math.round((x1 - x0) / 34)); c.save(); if (on) { c.shadowColor = '#ff5a1a'; c.shadowBlur = 14; } c.strokeStyle = on ? '#ff7a2e' : '#6a5f86'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i < n; i++) { const a = x0 + (i + .2) / n * (x1 - x0), e = x0 + (i + .8) / n * (x1 - x0); c.moveTo(a, y + 10); c.lineTo(e, y + 10); } c.stroke(); c.restore();
   }
   static icon(kind) {                                     // kleines Bild für die Leiste
-    const v = document.createElement('canvas'), c = v.getContext('2d'); v.width = 90; v.height = 60; v.className = 'pic'; c.setTransform(2, 0, 0, 2, 45, 30); const w = new Bodies(); if (kind === 'seil') { c.strokeStyle = '#6b4320'; c.lineWidth = 5; const l = () => { c.beginPath(); c.moveTo(-17, -9); c.bezierCurveTo(-8, 14, 6, 14, 17, -9); c.stroke(); }; l(); c.strokeStyle = '#e9c48a'; c.lineWidth = 2.6; l(); return v; }
+    const v = document.createElement('canvas'), c = v.getContext('2d'); v.width = 90; v.height = 60; v.className = 'pic'; c.setTransform(2, 0, 0, 2, 45, 30); const w = new Bodies(); if (kind === 'pudding') { const k = 27, g = { kind, k, css: '', c: channels(JELLOS[0][0]), a: 0 }; g.skin = Mold.get(kind).map(p => [p[0] * k, p[1] * k]); Mold.draw(c, g, q => q); return v; } if (kind === 'seil') { c.strokeStyle = '#6b4320'; c.lineWidth = 5; const l = () => { c.beginPath(); c.moveTo(-17, -9); c.bezierCurveTo(-8, 14, 6, 14, 17, -9); c.stroke(); }; l(); c.strokeStyle = '#e9c48a'; c.lineWidth = 2.6; l(); return v; }
     const b = kind === 'ball' ? w.ball(kind, 0, 0, 12) : kind === 'eis' ? w.ice(0, 0, 25) : kind === 'boot' ? w.boat(0, -5, 38) : kind === 'brett' ? w.box(kind, 0, 0, 38, 9) : w.box(kind, 0, 0, kind === 'stein' ? 28 : 24, kind === 'stein' ? 20 : 24); if (kind === 'boot') { b.y = 0; } b.id = 3; Wood.body(c, b); return v;
   }
   /* Bild für die Spielauswahl: links die Farbe, rechts der Röntgenblick */

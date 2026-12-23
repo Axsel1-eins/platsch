@@ -4984,7 +4984,7 @@ function vividRgb(o, k) {
    jeder Bildpunkt die Farbe des nächsten Teilchens (paint).
    ===================================================================== */
 const WATER = Object.assign([0, 0, 0], { wat: 1, oil: 0 }), OIL = Object.assign([.2, 1, 0], { wat: 0, oil: 1 });      // Malfarbe rot, gelb, blau; wat: Anteil klares Wasser
-const GRAINS = ['x', 'y', 'vx', 'vy', 'r', 'ye', 'b', 'top', 'age', 'wat', 'oil', 'gum', 'sand', 'heat', 'seed'];      // was jedes Teilchen bei sich trägt
+const GRAINS = ['x', 'y', 'vx', 'vy', 'r', 'ye', 'b', 'top', 'age', 'wat', 'oil', 'gum', 'sand', 'heat', 'seed', 'gel', 'qx', 'qy'];      // was jedes Teilchen bei sich trägt
 class Tank {
   constructor() { this.kinds = false; this.swift = 0; this.oily = 0; this.n = 0; this.s = 4; this.cap = 0; this.solids = []; this.shape = null; this.finger = null; this.movers = null; this.land = null; this.crew = null; this.mirror = 0; this.vmax = 1300; this.drag = 0; this.loose = false; this.blend = .0022; this.vivid = 0; this.part = 0; this.flip = 0; this.thick = 0; this.tint = 0; this.fuse = 0; this.quick = .55; this.relief = 1; this.heal = 0; this.pure = 0; this.lone = .2; this.sink = 0; this.gooey = 0; this.sandy = 0; this.LIFE = 3; this.warm = 0; this.suck = 1; this.fly = null; this.time = 0; this.fresh = true; this.owed = 0; this.calm = 0; this.sharp = 1; }
 
@@ -5037,7 +5037,7 @@ class Tank {
     let i;
     if (this.n < this.most) i = this.n++;
     else { i = Math.random() * this.n | 0; for (let k = 0; k < 14; k++) { const j = Math.random() * this.n | 0; if (this.age[j] < this.age[i]) i = j; } }
-    this.x[i] = px; this.y[i] = py; this.vx[i] = vx; this.vy[i] = vy; this.r[i] = p[0]; this.ye[i] = p[1]; this.b[i] = p[2]; this.top[i] = Math.max(p[0], p[1], p[2]); this.age[i] = this.time; this.wat[i] = p.wat || 0; this.oil[i] = p.oil || 0; this.gum[i] = p.gum || 0; this.heat[i] = p.heat === undefined ? 20 : p.heat; this.seed[i] = Math.random(); if (p.heat > 100) this.thaw(); this.sand[i] = p.sand ? rand(.84, 1.12) : 0; if (p.gum) this.gooey = 1; if (p.sand) this.sandy = 1; this.calm = 0;      // die Zahl bei sand ist die Größe des Korns
+    this.x[i] = px; this.y[i] = py; this.vx[i] = vx; this.vy[i] = vy; this.r[i] = p[0]; this.ye[i] = p[1]; this.b[i] = p[2]; this.top[i] = Math.max(p[0], p[1], p[2]); this.age[i] = this.time; this.wat[i] = p.wat || 0; this.oil[i] = p.oil || 0; this.gum[i] = p.gum || 0; this.heat[i] = p.heat === undefined ? 20 : p.heat; this.seed[i] = Math.random(); this.gel[i] = 0; if (p.heat > 100) this.thaw(); this.sand[i] = p.sand ? rand(.84, 1.12) : 0; if (p.gum) this.gooey = 1; if (p.sand) this.sandy = 1; this.calm = 0;      // die Zahl bei sand ist die Größe des Korns
     return i;
   }
   add1(x, y, vx, vy, p) { return Tank.prototype.add.call(this, clamp(x, this.X + 2, this.X + this.w - 2), clamp(y, this.Y + 2, this.Y + this.h - 2), vx, vy, p); }
@@ -5053,11 +5053,11 @@ class Tank {
     if (this.calm > 40 && !f && this.gx === gx && this.gy === gy && !mix && (!crew || crew.still > 60)) return true;          // ruht völlig: nichts zu rechnen
     if (n > 700 && (this.tidied = (this.tidied | 0) + 1) % 24 === 0) this.tidy();
     if (this.land && this.land.new) this.doors(); if (crew) crew.mark(this); this.team = crew; this.dt = dt;
-    const slow = Math.exp(-this.drag * dt), K = this.kinds, { wat, oil, gum, sand, den, W, H, C, gx0, gy0 } = this, grit = K && this.sandy, pull = Math.hypot(gx, gy) * dt, deep = this.rest * .7, S = K && this.oily ? this.pull : null, inv = 1 / C, fall = this.sink;
+    const slow = Math.exp(-this.drag * dt), K = this.kinds, { wat, oil, gum, sand, den, W, H, C, gx0, gy0 } = this, grit = K && this.sandy, J = K && this.jells.length, gel = this.gel, pull = Math.hypot(gx, gy) * dt, deep = this.rest * .7, S = K && this.oily ? this.pull : null, inv = 1 / C, fall = this.sink;
     for (let i = 0; i < n; i++) {
       let ax = gx, ay = gy;
       if (K) {                                            // im Wasser zählt, was leichter und was schwerer ist: Öl steigt auf, Farbe sinkt, frische am schnellsten
-        const o = oil[i], e = o ? this.OIL : gum[i] ? this.GUM * gum[i] : grit && sand[i] ? 0 : (this.INK + (fall ? fall * Math.max(0, 1 - (this.time - this.age[i]) / this.LIFE) : 0)) * (1 - wat[i]), c = clamp((y[i] - gy0) * inv | 0, 0, H - 1) * W + clamp((x[i] - gx0) * inv | 0, 0, W - 1);
+        const o = oil[i], e = o ? this.OIL : J && gel[i] ? this.BOB : gum[i] ? this.GUM * gum[i] : grit && sand[i] ? 0 : (this.INK + (fall ? fall * Math.max(0, 1 - (this.time - this.age[i]) / this.LIFE) : 0)) * (1 - wat[i]), c = clamp((y[i] - gy0) * inv | 0, 0, H - 1) * W + clamp((x[i] - gx0) * inv | 0, 0, W - 1);
         if (e && den[c] > deep) { ax += gx * e; ay += gy * e; } if (grit && sand[i] && this.sod) { const k = 1 - this.damp(c) / this.DENSE; ax *= k; ay *= k; } if (S) { const q = o ? this.MEET : -this.MEET; ax += S[2 * c] * q; ay += S[2 * c + 1] * q; }      // Öl findet zu Öl
       }
       vx[i] = vx[i] * slow + ax * dt; vy[i] = vy[i] * slow + ay * dt;
@@ -5067,7 +5067,7 @@ class Tank {
       }
       if (movers) for (const m of movers) { const dx = x[i] - m.x, dy = y[i] - m.y, d = dx * dx + dy * dy; if (d < m.r * m.r) { const k = m.k * (1 - Math.sqrt(d) / m.r); vx[i] += (m.vx - vx[i]) * k; vy[i] += (m.vy - vy[i]) * k; } }      // Kleckse und Tintos Arme nehmen Wasser mit
       const v = Math.hypot(vx[i], vy[i]); if (v > top) { vx[i] *= top / v; vy[i] *= top / v; } const go = grit && sand[i] ? v - pull : v; if (go > fast) fast = go;
-    } if (grit) this.poise();
+    } if (grit) this.poise(); if (J) this.wobble(dt);
     const parts = this.swift ? clamp(Math.ceil(Math.min(fast, top) * dt / this.swift), 2, 5) : this.twice ? 2 : 1, way = dt / parts;      // in kleinen Schritten, damit nichts durch eine dünne Wand springt
     for (let k = 0; k < parts; k++) { for (let i = 0; i < n; i++) { x[i] += vx[i] * way; y[i] += vy[i] * way; } this.keep(o); }
     this.melt = mix * 4; if (this.twice) this.gently(mix); else this.part2(mix); this.keep(o); if (grit) this.heap(dt, gx, gy); if (this.part) this.clear(dt);
@@ -5124,7 +5124,7 @@ class Tank {
   }
   part2(mix) { if (this.kinds) this.mingle(mix); else this.apart(mix); }
   mingle(mix) {                                           // wie apart, für verschiedene Stoffe: Wasser löst Farbe auf, Öl gibt an beide nichts ab
-    const { n, x, y, r, ye, b, top, wat, oil, gum, sand, W, H, first, ids, cell, s } = this, Z = this.sandy, s2 = s * s, m0 = Math.min(.5, this.blend + mix), soak = this.SOAK, last = first.length - 1, own = this.px && this.px.length === this.cap ? this : Object.assign(this, { px: new Float32Array(this.cap), py: new Float32Array(this.cap) }), { px, py } = own; this.sort(); for (let a = 0; a < n; a++) { const i = ids[a]; px[a] = x[i]; py[a] = y[i]; }      // px, py: Orte in der Reihenfolge der Zellen, so liest der Rechner sie in einem Zug
+    const { n, x, y, r, ye, b, top, wat, oil, gum, sand, W, H, first, ids, cell, s } = this, Z = this.sandy, J = this.jells.length ? this.gel : null, s2 = s * s, m0 = Math.min(.5, this.blend + mix), soak = this.SOAK, last = first.length - 1, own = this.px && this.px.length === this.cap ? this : Object.assign(this, { px: new Float32Array(this.cap), py: new Float32Array(this.cap) }), { px, py } = own; this.sort(); for (let a = 0; a < n; a++) { const i = ids[a]; px[a] = x[i]; py[a] = y[i]; }      // px, py: Orte in der Reihenfolge der Zellen, so liest der Rechner sie in einem Zug
     for (let turn = 0; turn < 2; turn++) for (let a = 0; a < n; a++) {
       const i = ids[a], c = cell[i], low = c + W; let xa = px[a], ya = py[a];
       for (let half = 0; half < 2; half++) {              // jedes Paar nur einmal: rechts daneben und die Reihe darunter
@@ -5132,7 +5132,7 @@ class Tank {
         for (; k < e; k++) {
           const dx = px[k] - xa, dy = py[k] - ya, d2 = dx * dx + dy * dy; if (d2 >= s2) continue; const j = ids[k]; if (Z && (sand[i] || sand[j])) continue;
           if (d2 < 1e-6) { px[k] += .02 * s; ya += .013 * s; continue; }
-          const d = Math.sqrt(d2), q = .5 * (s - d) / d; xa -= dx * q; ya -= dy * q; px[k] += dx * q; py[k] += dy * q; if (oil[i] !== oil[j] || gum[i] !== gum[j]) continue;
+          const d = Math.sqrt(d2), q = .5 * (s - d) / d; xa -= dx * q; ya -= dy * q; px[k] += dx * q; py[k] += dy * q; if (oil[i] !== oil[j] || gum[i] !== gum[j] || J && (J[i] || J[j])) continue;
           const w = wat[j] - wat[i], top2 = Math.max(wat[i], wat[j]), m = m0 + soak * Math.abs(w) * 2 * top2 * top2; if (oil[i] || m < 1e-6) continue; const a0 = (r[j] - r[i]) * m, a1 = (ye[j] - ye[i]) * m, a2 = (b[j] - b[i]) * m, a3 = (top[j] - top[i]) * m, a4 = w * m;
           r[i] += a0; r[j] -= a0; ye[i] += a1; ye[j] -= a1; b[i] += a2; b[j] -= a2; top[i] += a3; top[j] -= a3; wat[i] += a4; wat[j] -= a4;
         }
@@ -5650,7 +5650,7 @@ class Bodies {
         const b = this.nb[z]; for (let e = 0; e < b.parts.length; e++) {
           const q = b.parts[e], u = x[i] - X, v = y[i] - Y; let d = -1e9, nx = 0, ny = 0;
           if (q.r) { const dx = u - q.x, dy = v - q.y, l = Math.hypot(dx, dy) || 1; d = l - q.r; nx = dx / l; ny = dy / l; } else for (let j = 0; j < q.n; j++) { const s = (u - q.X[j]) * q.NX[j] + (v - q.Y[j]) * q.NY[j]; if (s > d) { d = s; nx = q.NX[j]; ny = q.NY[j]; if (d > (speed ? skin : p)) break; } }
-          if (speed && d < skin && d > -p && n + t.mirror < t.cap) for (let l = 0; l < most && n + t.mirror < t.cap; l++) { const o = d + p + l * t.s * .9, a = x[i] - nx * o, e = y[i] - ny * o; if (l > 1 && e - Y < b.sea[1] + (a - X - b.sea[0]) * b.sea[2] + t.s) break; const m = n + t.mirror++; x[m] = a; y[m] = e; vx[m] = vy[m] = 0; t.r[m] = t.r[i]; t.ye[m] = t.ye[i]; t.b[m] = t.b[i]; t.top[m] = t.top[i]; t.age[m] = t.age[i]; t.wat[m] = t.wat[i]; t.oil[m] = t.oil[i]; t.gum[m] = t.gum[i]; t.sand[m] = 0; t.heat[m] = t.heat[i]; t.seed[m] = t.seed[i]; }      // nur fürs Bild: Punkte unter der Haut, damit das Wasser bis an den Körper reicht. In 3D sind die Körper schmaler als das Becken, da füllen sie ihn bis zur Wasserlinie aus.
+          if (speed && d < skin && d > -p && n + t.mirror < t.cap) for (let l = 0; l < most && n + t.mirror < t.cap; l++) { const o = d + p + l * t.s * .9, a = x[i] - nx * o, e = y[i] - ny * o; if (l > 1 && e - Y < b.sea[1] + (a - X - b.sea[0]) * b.sea[2] + t.s) break; const m = n + t.mirror++; x[m] = a; y[m] = e; vx[m] = vy[m] = 0; t.r[m] = t.r[i]; t.ye[m] = t.ye[i]; t.b[m] = t.b[i]; t.top[m] = t.top[i]; t.age[m] = t.age[i]; t.wat[m] = t.wat[i]; t.oil[m] = t.oil[i]; t.gum[m] = t.gum[i]; t.sand[m] = 0; t.heat[m] = t.heat[i]; t.seed[m] = t.seed[i]; t.gel[m] = t.gel[i]; }      // nur fürs Bild: Punkte unter der Haut, damit das Wasser bis an den Körper reicht. In 3D sind die Körper schmaler als das Becken, da füllen sie ihn bis zur Wasserlinie aus.
           if (d >= (speed ? p + 1 : p)) continue; if (!speed) { x[i] += nx * (p - d); y[i] += ny * (p - d); continue; }
           const m = (vx[i] - b.vx + b.w * (v - b.y)) * nx + (vy[i] - b.vy - b.w * (u - b.x)) * ny; if (m < 0) { vx[i] -= nx * m; vy[i] -= ny * m; }
         }
@@ -5904,6 +5904,114 @@ Body.prototype.shrink = function (k) {                    // alles wird um diese
 Bodies.prototype.ice = function (x, y, s, o) { const a = s / 2, e = s * .16, p = [[-a + e, -a], [a - e, -a], [a, -a + e], [a, a - e], [a - e, a], [-a + e, a], [-a, a - e], [-a, -a + e]]; return this.add(new Body('eis', x, y, [{ p }], { bw: s, bh: s, ring: s * 3.6, melt: 0, ...o })); };
 
 /* =====================================================================
+   WACKELPUDDING  –  weiche Körper aus denselben Teilchen wie das Wasser
+   Jedes Teilchen merkt sich seinen Platz in der Form (qx, qy). In jedem
+   Schritt wird gesucht, wie die Form gerade liegt und gedreht ist, und jedes
+   Teilchen wird sanft an seinen Platz gezogen. Auftrieb, Druck, Stöße und
+   Gewicht muss hier niemand rechnen, das macht der Tank wie für Wasser.
+   Wird er zu heiß oder fehlt zu viel, wird Saft daraus.
+   ===================================================================== */
+const MOLDS = {                                           // Formen, etwa 1 breit und hoch, y nach unten
+  pudding: () => Mold.even(Mold.cut([[-.3, -.4], [.3, -.4], [.5, .38], [-.5, .38]], 3)),
+  stern: () => Mold.even(Mold.cut(Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5, r = i % 2 ? .31 : .6; return [Math.sin(a) * r, -Math.cos(a) * r]; }), 2)),
+  baer: () => { const B = [[0, -.33, .27], [-.22, -.53, .11], [.22, -.53, .11], [0, .12, .31], [-.34, .0, .12], [.34, .0, .12], [-.2, .45, .16], [.2, .45, .16]], f = (x, y) => { let s = 0; for (const [a, b, r] of B) s += Math.exp(-14 * (Math.hypot(x - a, y - b) - r)); return -Math.log(s) / 14; }; return Mold.even(Array.from({ length: 150 }, (_, i) => { const a = i / 150 * Math.PI * 2, x = Math.sin(a), y = -Math.cos(a); let r = .85; while (r > .05 && f(x * r, y * r) > 0) r -= .008; return [x * r, y * r]; })); }
+};
+const Mold = {
+  cut(p, turns) { for (; turns--;) p = p.flatMap((a, i) => { const b = p[(i + 1) % p.length]; return [[lerp(a[0], b[0], .25), lerp(a[1], b[1], .25)], [lerp(a[0], b[0], .75), lerp(a[1], b[1], .75)]]; }); return p; },      // Ecken abrunden
+  even(p, n = 56) { const far = [0]; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; far.push(far[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); }); return Array.from({ length: n }, (_, k) => { const want = far[p.length] * k / n; let i = 0; while (far[i + 1] < want) i++; const a = p[i], b = p[(i + 1) % p.length], t = (want - far[i]) / (far[i + 1] - far[i] || 1); return [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]; }); },      // Punkte mit gleichem Abstand
+  inside(p, x, y) { let on = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > y !== p[j][1] > y && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) on = !on; return on; },
+  shapes: {}, get(k) { return this.shapes[k] || (this.shapes[k] = MOLDS[k]()); }
+};
+const JELLOS = [['#ff3355', 2], ['#4fd13c', 1], ['#ffc21a', 0], ['#ff7ac8', 2], ['#3aa8ff', 1]];
+
+Object.assign(Tank.prototype, {
+  jells: [], tug: null, BOB: -.13, WOB: 2100, LOOSE: .3, STEADY: 2.6, GLUE: 45, MELT: 58,      // BOB: leichter als Wasser; WOB: so fest zieht die Form; LOOSE: so weit darf sie sich im Ganzen verbiegen; STEADY: wie schnell das Wackeln nachlässt; GLUE: Reibung an Festem; ab MELT Grad schmilzt er
+
+  /* einen Pudding hineinsetzen: kind ist die Form, k seine Größe in Bildpunkten */
+  jello(kind, x, y, k, hue = this.jells.length) {
+    if (!Object.prototype.hasOwnProperty.call(this, 'jells')) this.jells = []; const s = this.s, out = Mold.get(kind).map(p => [p[0] * k, p[1] * k]), tight = out.map(p => { const l = Math.hypot(p[0], p[1]) || 1, m = Math.max(0, l - s * .42) / l; return [p[0] * m, p[1] * m]; }), id = this.jells.reduce((a, g) => Math.max(a, g.id), 0) + 1, css = JELLOS[hue % JELLOS.length][0], p = paintOf(css);
+    x = clamp(x, this.X + k * .52, this.X + this.w - k * .52); y = clamp(y, this.Y + k * .62, this.Y + this.h - k * .5);
+    for (let i = 0; i < this.n; i++) if (!this.gel[i] && Mold.inside(out, this.x[i] - x, this.y[i] - y)) { this.y[i] = Math.max(this.Y + 2, Math.min(this.surface(this.x[i]), y - k * .5) - rand(.3, 1.4) * s); this.vx[i] = this.vy[i] = 0; }      // was hier war, weicht nach oben aus
+    const g = { id, kind, k, css, c: channels(css), out, x, y, a: 0, n0: 0, m: 0, hot: 20, born: this.time }; let odd = 0; for (let v = -k * .7; v < k * .7; v += s * .97, odd++) for (let u = -k * .7 + (odd % 2) * s * .25; u < k * .7; u += s * .99) if (Mold.inside(tight, u, v)) { const i = this.add(x + u, y + v, 0, 0, p); this.gel[i] = id; this.qx[i] = u; this.qy[i] = v; this.age[i] = this.time + 1e6; g.n0++; }
+    g.m = g.n0; this.jells.push(g); this.calm = 0; return g;
+  },
+  /* die Form suchen und jedes Teilchen zu seinem Platz ziehen */
+  wobble(dt) {
+    const { n, gel, qx, qy, x, y, vx, vy, heat } = this, at = [], L = this.jells; for (const g of L) { at[g.id] = g; g.m = g.X = g.Y = g.U = g.V = g.QX = g.QY = g.H = g.xx = g.xy = g.yx = g.yy = g.pp = g.pq = g.qq = g.w = g.I = 0; }
+    for (let i = 0; i < n; i++) if (gel[i]) { const g = at[gel[i]]; if (!g) { gel[i] = 0; continue; } g.m++; g.X += x[i]; g.Y += y[i]; g.U += vx[i]; g.V += vy[i]; g.QX += qx[i]; g.QY += qy[i]; g.H += heat[i]; }
+    let gone = false; for (const g of L) { if (g.m < g.n0 * .5 || g.H / g.m > this.MELT) { g.gone = gone = true; continue; } for (const k of ['X', 'Y', 'U', 'V', 'QX', 'QY']) g[k] /= g.m; g.hot = g.H / g.m; }
+    if (gone) { for (let i = 0; i < n; i++) if (gel[i] && at[gel[i]] && at[gel[i]].gone) { gel[i] = 0; this.age[i] = this.time; } this.jells = L.filter(g => !g.gone); this.melted = (this.melted || 0) + 1; }
+    for (let i = 0; i < n; i++) if (gel[i]) { const g = at[gel[i]], p = qx[i] - g.QX, q = qy[i] - g.QY, dx = x[i] - g.X, dy = y[i] - g.Y; g.xx += dx * p; g.xy += dx * q; g.yx += dy * p; g.yy += dy * q; g.pp += p * p; g.pq += p * q; g.qq += q * q; g.w += dx * (vy[i] - g.V) - dy * (vx[i] - g.U); g.I += dx * dx + dy * dy; }
+    for (const g of this.jells) {
+      g.a = Math.atan2(g.yx - g.xy, g.xx + g.yy); const c = Math.cos(g.a), s = Math.sin(g.a), D = g.pp * g.qq - g.pq * g.pq || 1; let a = (g.xx * g.qq - g.xy * g.pq) / D, b = (g.xy * g.pp - g.xx * g.pq) / D, e = (g.yx * g.qq - g.yy * g.pq) / D, f = (g.yy * g.pp - g.yx * g.pq) / D; const V = a * f - b * e, k = V > .2 ? 1 / Math.sqrt(V) : 0, l = k ? this.LOOSE : 0;      // so weit, wie er sich im Ganzen verbogen hat, darf ein Teil bleiben, nur die Fläche nicht
+      g.A = lerp(c, a * k, l); g.B = lerp(-s, b * k, l); g.C = lerp(s, e * k, l); g.D = lerp(c, f * k, l); g.w /= g.I || 1;
+    }
+    const T = this.tug, W = this.WOB * dt, still = 1 - Math.exp(-this.STEADY * dt), most = this.s * 5; for (let i = 0; i < n; i++) if (gel[i]) {
+      const g = at[gel[i]], p = qx[i] - g.QX, q = qy[i] - g.QY; let fx = g.X + g.A * p + g.B * q - x[i], fy = g.Y + g.C * p + g.D * q - y[i]; const d = Math.hypot(fx, fy); if (d > most) { fx *= most / d; fy *= most / d; }
+      vx[i] += fx * W + (g.U - g.w * (y[i] - g.Y) - vx[i]) * still; vy[i] += fy * W + (g.V + g.w * (x[i] - g.X) - vy[i]) * still;
+      if (T && T.g === g) { const u = qx[i] - T.qx, v = qy[i] - T.qy, k = Math.exp(-(u * u + v * v) / (g.k * g.k * .05)), c = Math.cos(g.a), s = Math.sin(g.a); if (k > .02) { let ex = T.x + u * c - v * s - x[i], ey = T.y + u * s + v * c - y[i]; const l = Math.hypot(ex, ey), m = Math.min(1, 90 / (l || 1)) * k; vx[i] += (ex * m * 15 - vx[i] * k) * .4; vy[i] += (ey * m * 15 - vy[i] * k) * .4; } }      // am Finger
+    }
+    if (this.jells.length > 1) this.clash(dt, at); this.stick(dt, at);     if (T) this.calm = 0;
+  },
+  /* Zwei Puddings gehen nicht durcheinander: Jedes Teilchen, das im Umriss eines anderen steckt, wird zur nächsten Stelle des Rands geschoben, der andere im selben Maß zurück */
+  clash(dt, at) {
+    const { gel, x, y, vx, vy, s } = this, L = this.jells, lists = []; for (const g of L) lists[g.id] = []; for (let i = 0; i < this.n; i++) if (gel[i] && lists[gel[i]]) lists[gel[i]].push(i);
+    for (const a of L) for (const b of L) {
+      if (a === b || Math.hypot(a.X - b.X, a.Y - b.Y) > (a.k + b.k) * .68) continue; const D = b.A * b.D - b.B * b.C || 1, out = b.out;
+      for (const i of lists[a.id]) {
+        const dx = x[i] - b.X, dy = y[i] - b.Y; if (dx * dx + dy * dy > b.k * b.k * .5) continue; const u = (b.D * dx - b.B * dy) / D + b.QX, v = (b.A * dy - b.C * dx) / D + b.QY; if (!Mold.inside(out, u, v)) continue;
+        let near = 1e9, k = 0; for (let j = 0; j < out.length; j++) { const d = (out[j][0] - u) ** 2 + (out[j][1] - v) ** 2; if (d < near) { near = d; k = j; } } const p = out[(k + out.length - 1) % out.length], q = out[(k + 1) % out.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nu = (q[1] - p[1]) / l, nv = (p[0] - q[0]) / l, deep = Math.min(s * 2, (out[k][0] - u) * nu + (out[k][1] - v) * nv + s * .35); if (deep <= 0) continue;
+        const nx = b.A * nu + b.B * nv, ny = b.C * nu + b.D * nv; let W = 0; const by = []; for (const j of lists[b.id]) { const e = (x[j] - x[i]) ** 2 + (y[j] - y[i]) ** 2; if (e < s * s * 5) { const w = 1 - e / (s * s * 5); by.push(j, w); W += w; } }
+        const go = deep * .3, rel = (vx[i] - b.U) * nx + (vy[i] - b.V) * ny, kick = Math.min(420, deep * 24) * dt * 14 - Math.min(0, rel) * .35; x[i] += nx * go; y[i] += ny * go; vx[i] += nx * kick; vy[i] += ny * kick; for (let j = 0; j < by.length; j += 2) { const w = by[j + 1] / W; x[by[j]] -= nx * go * w; y[by[j]] -= ny * go * w; vx[by[j]] -= nx * kick * w; vy[by[j]] -= ny * kick * w; }
+      }
+    }
+  },
+  /* Haften: Am Boden, an Wänden und aufeinander rutscht er nicht wie auf Eis. Wer ruht, merkt sich seinen Platz und bleibt dort, bis ihn etwas weiter als ein paar Punkte schiebt. */
+  stick(dt, at) {
+    const { n, gel, x, y, vx, vy, W, H, C, gx0, gy0 } = this, hold = this.s * 1.05, bite = Math.exp(-this.GLUE * dt), M = this.where && this.where.length === W * H ? this.where.fill(0) : (this.where = new Uint8Array(W * H)), D = Math.sign(this.gy || 1); for (const g of this.jells) { g.nx = g.ny = g.touch = 0; g.on = []; }
+    for (let i = 0; i < n; i++) if (gel[i]) M[clamp((y[i] - gy0) / C | 0, 0, H - 1) * W + clamp((x[i] - gx0) / C | 0, 0, W - 1)] = gel[i];
+    for (let i = 0; i < n; i++) if (gel[i]) {
+      const g = at[gel[i]], low = M[clamp((y[i] + D * C - gy0) / C | 0, 0, H - 1) * W + clamp((x[i] - gx0) / C | 0, 0, W - 1)]; if (low && low !== gel[i]) { g.on[low] = (g.on[low] || 0) + 1; const o = at[low]; if (o) vx[i] += (o.U - o.w * (y[i] - o.Y) - vx[i]) * .25; }
+      if (this.gapAt(x[i], y[i]) > hold) continue; let a = this.gapAt(x[i] + 2, y[i]) - this.gapAt(x[i] - 2, y[i]), b = this.gapAt(x[i], y[i] + 2) - this.gapAt(x[i], y[i] - 2); const l = Math.hypot(a, b); if (l < .5) continue; a /= l; b /= l; g.touch++; g.nx += a; g.ny += b;
+      const m = vx[i] * a + vy[i] * b; vx[i] = m * a + (vx[i] - m * a) * bite; vy[i] = m * b + (vy[i] - m * b) * bite;
+    }
+    for (const g of this.jells) {
+      let o = null; if (g.touch < 3) g.on.forEach((k, id) => { if (k > 2 && (!o || k > g.on[o.id])) o = at[id]; }); const l = Math.hypot(g.nx, g.ny), tx = o ? 1 : l ? -g.ny / l : 0, ty = o ? 0 : l ? g.nx / l : 0, key = o ? o.id : l > 2 ? -1 : 0, X = g.X - (o ? o.X : 0), Y = g.Y - (o ? o.Y : 0), v = (g.U - (o ? o.U : 0)) * tx + (g.V - (o ? o.V : 0)) * ty; g.go = 0;
+      if (!key || Math.abs(v) > 60 || this.tug && this.tug.g === g) { g.base = 0; continue; } if (g.base !== key) { g.base = key; g.hx = X; g.hy = Y; } let d = (g.hx - X) * tx + (g.hy - Y) * ty; if (Math.abs(d) > 4) { const e = d - Math.sign(d) * 4; g.hx -= tx * e; g.hy -= ty * e; d = Math.sign(d) * 4; } g.go = 1; g.px = tx * (d * 5 - v * .3); g.py = ty * (d * 5 - v * .3);
+    }
+    for (let i = 0; i < n; i++) if (gel[i]) { const g = at[gel[i]]; if (g.go) { vx[i] += g.px; vy[i] += g.py; } }
+  },
+  jellAt(px, py, more = 0) { let best = -1, near = (this.s * 1.1 + more) ** 2; for (let i = 0; i < this.n; i++) if (this.gel[i]) { const d = (this.x[i] - px) ** 2 + (this.y[i] - py) ** 2; if (d < near) { near = d; best = i; } } return best < 0 ? null : { g: this.jells.find(g => g.id === this.gel[best]), i: best }; },
+  take(px, py) { const q = this.jells.length && this.jellAt(px, py, 6); return q && q.g ? this.tug = { g: q.g, qx: this.qx[q.i], qy: this.qy[q.i], x: px, y: py } : null; },
+  spoon(g) { for (let i = this.n - 1; i >= 0; i--) if (this.gel[i] === g.id) this.drop(i); this.jells = this.jells.filter(q => q !== g); if (this.tug && this.tug.g === g) this.tug = null; this.calm = 0; },      // weglöffeln
+
+  /* ---- Bild: Der Umriss folgt den Teilchen, die in Ruhe neben ihm liegen ---- */
+  bend(g, l, pts) {
+    const c = Math.cos(g.a), s = Math.sin(g.a), { x, y, qx, qy } = this, w0 = 1 / (this.s * this.s * 2.6), QX = g.QX || 0, QY = g.QY || 0, X = g.X || g.x, Y = g.Y || g.y;
+    let mx = 0, my = 0; for (const i of l) { mx += x[i]; my += y[i]; } mx = l.length ? mx / l.length : X; my = l.length ? my / l.length : Y; const off = l.map(i => { const p = qx[i] - QX, q = qy[i] - QY; return [x[i] - mx - p * c + q * s, y[i] - my - p * s - q * c]; });
+    return pts.map(([a, b]) => { let u = 0, v = 0, w = 1e-7; l.forEach((i, k) => { const e = Math.exp(-((qx[i] - a) ** 2 + (qy[i] - b) ** 2) * w0); u += off[k][0] * e; v += off[k][1] * e; w += e; }); const p = a - QX, q = b - QY; return [mx + p * c - q * s + u / w, my + p * s + q * c + v / w]; });
+  },
+  jelly(c) {
+    if (!this.jells.length) return; const lists = {}; for (const g of this.jells) lists[g.id] = []; for (let i = 0; i < this.n; i++) if (this.gel[i] && lists[this.gel[i]]) lists[this.gel[i]].push(i);
+    for (const g of this.jells) { const l = lists[g.id]; if (!l.length) continue; g.skin = this.bend(g, l, g.out); Mold.draw(c, g, q => this.bend(g, l, q)); }
+  }
+});
+Object.assign(Mold, {
+  trace(c, p) { const n = p.length; c.beginPath(); c.moveTo((p[0][0] + p[n - 1][0]) / 2, (p[0][1] + p[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const q = p[(i + 1) % n]; c.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + q[0]) / 2, (p[i][1] + q[1]) / 2); } c.closePath(); },
+  draw(c, g, bend) {
+    const p = g.skin, k = g.k, tint = (q, m, a) => 'rgba(' + g.c.map((v, i) => Math.round(lerp(v, q[i], m))).join() + ',' + a + ')'; let mx = 0, my = 0, y0 = 1e9, y1 = -1e9; for (const [x, y] of p) { mx += x / p.length; my += y / p.length; y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    c.save(); c.lineCap = c.lineJoin = 'round'; this.trace(c, p); let f = c.createLinearGradient(0, y0, 0, y1); f.addColorStop(0, tint([255, 255, 255], .2, .9)); f.addColorStop(.35, tint([0, 0, 0], .02, .86)); f.addColorStop(1, tint([40, 0, 60], .34, .94)); c.fillStyle = f; c.fill(); c.save(); c.clip();
+    f = c.createRadialGradient(mx + k * .1, my + k * .22, 0, mx + k * .06, my + k * .12, k * .55); f.addColorStop(0, tint([255, 255, 255], .5, .75)); f.addColorStop(.6, tint([255, 255, 255], .25, .2)); f.addColorStop(1, tint([255, 255, 255], .2, 0)); c.fillStyle = f; c.fillRect(mx - k, my - k, k * 2, k * 2);      // Licht, das hindurchgeht und sich unten sammelt
+    c.strokeStyle = tint([30, 0, 60], .45, .55); c.lineWidth = k * .09; this.trace(c, p); c.stroke(); c.strokeStyle = tint([255, 255, 255], .45, .5); c.lineWidth = k * .035; c.stroke();
+    if (g.kind === 'pudding') { c.strokeStyle = tint([40, 0, 60], .3, .35); c.lineWidth = k * .028; for (const u of [-.6, -.2, .2, .6]) { const q = bend([[u * .3, -.36], [u * .39, 0], [u * .48, .37]].map(([a, b]) => [a * k, b * k])); c.beginPath(); c.moveTo(...q[0]); c.quadraticCurveTo(q[1][0] * 2 - (q[0][0] + q[2][0]) / 2, q[1][1] * 2 - (q[0][1] + q[2][1]) / 2, ...q[2]); c.stroke(); } }
+    c.restore(); const shine = []; for (let i = 0; i < p.length; i++) { const a = p[(i + p.length - 1) % p.length], b = p[(i + 1) % p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l, ny = (a[0] - b[0]) / l, e = -nx * .55 - ny * .83; shine.push(e > .72 ? [p[i][0] - nx * k * .085, p[i][1] - ny * k * .085] : null); }      // Glanz auf allem, was nach links oben zeigt
+    c.strokeStyle = 'rgba(255,255,255,.78)'; c.lineWidth = Math.max(1.6, k * .045); for (let i = 0, n = p.length; i < n; i++) { const a = shine[i], b = shine[(i + 1) % n]; if (a && b) { c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); } }
+    if (g.kind === 'baer') { const q = bend([[-.1, -.37], [.1, -.37], [0, -.28], [0, -.22]].map(([a, b]) => [a * k, b * k])); c.fillStyle = tint([20, 0, 40], .75, .9); for (const i of [0, 1]) { c.beginPath(); c.arc(q[i][0], q[i][1], k * .034, 0, 7); c.fill(); } c.beginPath(); c.ellipse(q[2][0], q[2][1], k * .045, k * .032, g.a, 0, 7); c.fill(); c.strokeStyle = c.fillStyle; c.lineWidth = k * .02; c.beginPath(); c.arc(q[3][0], q[3][1] - k * .02, k * .05, g.a + .4, g.a + Math.PI - .4); c.stroke(); }
+    c.restore();
+  }
+});
+
+/* =====================================================================
    FARBE AUF DER GRAFIKKARTE  –  zeichnet einen Tank (tank.js)
    Die Teilchen sagen nur, wo Wasser ist und wohin es strömt. Die Farbe
    selbst liegt als feines Bild darüber und wird von der Strömung
@@ -5941,13 +6049,13 @@ const Gpu = {
   DOTS: `layout(location=0) in float ax; layout(location=1) in float ay; layout(location=2) in float ar; layout(location=3) in float ag; layout(location=4) in float ab; layout(location=5) in float at; layout(location=6) in float aa; layout(location=7) in float au; layout(location=8) in float av; layout(location=14) in float ax0;
     
     #ifdef STUFF
-    layout(location=9) in float aw; layout(location=10) in float ao; layout(location=11) in float am; layout(location=12) in float as; layout(location=13) in float ah; out vec4 kind;
+    layout(location=9) in float aw; layout(location=10) in float ao; layout(location=11) in float am; layout(location=12) in float as; layout(location=13) in float ah; layout(location=15) in float aj; out vec4 kind;
     #endif
     uniform vec4 box; uniform vec3 dot3; out vec4 col; out float fresh; flat out vec4 egg;
     void main() { vec2 q = (vec2(ax, ay) - box.xy) / box.zw; gl_Position = vec4(q * 2. - 1., 0, 1); gl_PointSize = dot3.x; col = vec4(ar, ag, ab, at); fresh = clamp(1. - (dot3.y - aa) / .3, 0., 1.);
       float v = length(vec2(au, av)), k = 1. + min(1.1, v / 420.), r = .62 + .75 * pow(ax0, 2.); 
       #ifdef STUFF
-      kind = vec4(aw, ao, min(am, 1.), am > 1.5 ? clamp(ah / 1100., .3, 1.) : 0.); if (as > 0.) { gl_Position = vec4(3, 3, 3, 1); gl_PointSize = 1.; }                  // Sand wird für sich gezeichnet (GRITF)
+      kind = vec4(aw, ao, min(am, 1.), am > 1.5 ? clamp(ah / 1100., .3, 1.) : 0.); if (as > 0. || aj > 0.) { gl_Position = vec4(3, 3, 3, 1); gl_PointSize = 1.; }                  // Sand (GRITF) und Pudding (Mold) werden für sich gezeichnet
       #endif
       egg = vec4(v > 1. ? vec2(au, av) / v : vec2(0, 1), 1. / (r * k), sqrt(k) / r); }`,
   DOTF: `uniform vec3 dot3; in vec4 col; in float fresh; flat in vec4 egg; layout(location=0) out vec4 a; layout(location=1) out vec4 b;
@@ -6153,7 +6261,7 @@ class Dye {
     this.FW = Math.ceil(t.w * t.sharp); this.FH = Math.ceil(t.h * t.sharp);
     this.a = Gpu.texture(this.CW, this.CH); this.b = Gpu.texture(this.CW, this.CH); this.mixed = K ? Gpu.texture(this.CW, this.CH) : null; this.coat = Gpu.frame(K ? [this.a, this.b, this.mixed] : [this.a, this.b]); this.s = [0, 1].map(() => Gpu.texture(this.CW, this.CH, !K)); this.fs = this.s.map(q => Gpu.frame([q])); this.v = Gpu.texture(t.W, t.H, true); this.vel = new Float32Array(t.W * t.H * 2);
     this.d = [0, 1].map(() => Gpu.texture(this.FW, this.FH)); this.e = K ? [0, 1].map(() => Gpu.texture(this.FW, this.FH)) : []; this.fd = this.d.map((q, i) => { const f = Gpu.frame(K ? [q, this.e[i]] : [q]); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return f; });
-    this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); this.buf = ['x', 'y', 'r', 'ye', 'b', 'top', 'age', 'vx', 'vy', ...K ? ['wat', 'oil', 'gum', 'sand', 'heat'] : [], 'seed'].map((name, k) => { const i = name === 'seed' ? 14 : k, b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, t.cap * 4, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 1, gl.FLOAT, false, 0, 0); return [name, b]; });
+    this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); this.buf = ['x', 'y', 'r', 'ye', 'b', 'top', 'age', 'vx', 'vy', ...K ? ['wat', 'oil', 'gum', 'sand', 'heat'] : [], 'seed', ...K ? ['gel'] : []].map((name, k) => { const i = name === 'seed' ? 14 : name === 'gel' ? 15 : k, b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, t.cap * 4, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 1, gl.FLOAT, false, 0, 0); return [name, b]; });
     gl.bindVertexArray(null);
   }
   free() { const gl = Gpu.gl; if (!this.d) return; for (const q of [this.a, this.b, this.v, ...this.mixed ? [this.mixed] : [], ...this.s, ...this.d, ...this.e]) gl.deleteTexture(q); for (const q of [this.coat, ...this.fs, ...this.fd]) gl.deleteFramebuffer(q); for (const q of this.buf) gl.deleteBuffer(q[1]); gl.deleteVertexArray(this.vao); this.d = null; }
@@ -8898,7 +9006,7 @@ const RIG_ORDER = [5, 6, 7, 8, 9, 10, 1, 2, 0, 3, 4];                 // so steh
 const RIG_PIPE = i => ['#ffd21f', '#1f6bff', '#ff2d45', '#ffffff', '#ff8ad8', '#8fd0ff', '#ffc53a', '#c96a08', '#e3c07c', '#ff5a00', '#dff4ff'][i];      // Ring am Rohr
 const RIG_VIEWS = { farbe: 'Farbe', teile: 'Teilchen', tempo: 'Tempo', druck: 'Druck', waerme: 'Wärme', gitter: 'Gitter' };
 const RIG_HEAT = [[43, 52, 190], [24, 160, 236], [70, 226, 150], [255, 222, 66], [255, 96, 52], [255, 246, 236]];      // von wenig nach viel
-const RIG_THINGS = { kiste: 'Kiste', stein: 'Stein', ball: 'Ball', brett: 'Brett', boot: 'Boot', eis: 'Eis', seil: 'Seil' };
+const RIG_THINGS = { kiste: 'Kiste', stein: 'Stein', ball: 'Ball', brett: 'Brett', boot: 'Boot', eis: 'Eis', pudding: 'Pudding', seil: 'Seil' };
 const RIG_SCENES = {
   damm: { name: 'Dammbruch', say: 'Gleich gibt die Wand nach.', build(b) {
     const u = b.w > b.h ? .3 : .4; b.gate(u, .12, 1, 1, { at: 1, gone: true });
@@ -8950,6 +9058,9 @@ const RIG_SCENES = {
   tor: { name: 'Schleuse', say: 'Tipp auf ein Tor, dann geht es auf oder zu.', build(b) {
     b.gate(.34, .1, 1, .26, { at: 1.4 }); b.gate(.67, .1, 1, .26, { at: 5 }); b.fill(0, .22, .34, 1, 1); b.fill(.34, .55, .67, 1, 0); b.fill(.67, .86, 1, 1, 2);
     b.tap(.1, 1, 1, () => !b.gates[0].want && b.high(.17) > .24); b.drain = () => !b.gates[1].want && b.high(.84) < .84 ? [.7, 1] : null; } },
+  pudding: { name: 'Wackelpudding', say: 'Zieh daran, wirf ihn, stapel ihn! Tipp auf die Herdplatte, dann schmilzt der Bär.', build(b) {
+    const { w, h, U } = b, t = b.tank, wide = w > h, k = U * 1.75, y = wide ? .52 : .5, a = wide ? .5 : .56, l = (k * .75) / w; b.wall([[a - l, y], [a + l, y]]); b.wall([[1, y], [1 - l * (wide ? 1.9 : 1.55), y]]); b.plate(1 - l * (wide ? 1.75 : 1.4), 1, y, 34); b.plates[0].on = false;
+    b.fill(0, .74, 1, 1, 5); const x = a * w, f = y * h - b.R; t.jello('pudding', x, f - k * .4, k, 0); t.jello('pudding', x, f - k * 1.2, k * .85, 2); t.jello('stern', w * (wide ? .16 : .2), h * .66, k, 4); if (wide) t.jello('pudding', w * .3, h * .5, k * 1.1, 1); t.jello('baer', w * (1 - l * (wide ? .85 : .7)), f - k * .62, k, 3); b.put('ball', w * (wide ? .72 : .75), h * .7, U); b.limit = .8; } },
   stress: { name: 'Stresstest', say: 'Wie viele Teilchen schafft dein Gerät? Zieh am Regler oder tipp auf „Von selbst“.', build(b) {
     b.swing = true; b.limit = .7; b.fill(0, .52, .34, 1, 1); b.fill(.34, .52, .67, 1, 5); b.fill(.67, .52, 1, 1, 2); } },
   leer: { name: 'Leer', say: 'Dein Becken. Gieß hinein, was du magst.', build() { } }
@@ -8960,7 +9071,7 @@ class Bench {
     this.crew = new Bodies(); this.thing = 'kiste'; this.grab = null; this.line = null; this.TICK = 1 / 60; this.R = 5; this.OWN = 40; this.tank = new Tank(); Object.assign(this.tank, { crew: this.crew, vmax: 1600, swift: 9, kinds: true, drag: .1, blend: .0004, vivid: .6, part: .03, twice: true });
     this.x = this.y = this.w = this.h = 0; this.pace = -1; this.open = false; this.scene = ''; this.view = 'farbe'; this.tool = 'pour'; this.panel = 'pour'; this.ink = 1; this.rub = false; this.still = false; this.slow = false; this.many = 0; this.wait = 0; this.ms = 0; this.fps = 60; this.steps = 0; this.poured = 0; this.hand = { on: false, x: 0, y: 0 }; this.crew.tank = this.tank; this.reset();
   }
-  reset() { Object.assign(this, { walls: [], masses: [], gates: [], taps: [], wheels: [], plates: [], vents: [], drain: null, turns: false, swing: false, auto: null, spin: 0, dry: 0, limit: .62, cur: null, time: 0, grab: null, line: null }); this.crew.clear(); this.tank.cool(); this.tank.n = 0; this.tank.most = this.tank.cap; this.tank.fresh = true; this.tank.calm = 0; if (this.tank.dye) this.tank.dye.clear(); }
+  reset() { Object.assign(this, { walls: [], masses: [], gates: [], taps: [], wheels: [], plates: [], vents: [], drain: null, turns: false, swing: false, auto: null, spin: 0, dry: 0, limit: .62, cur: null, time: 0, grab: null, line: null }); this.crew.clear(); this.tank.cool(); this.tank.jells = []; this.tank.tug = null; this.tank.n = 0; this.tank.most = this.tank.cap; this.tank.fresh = true; this.tank.calm = 0; if (this.tank.dye) this.tank.dye.clear(); }
 
   /* ---- Bausteine der Szenen, alles in Anteilen von Breite und Höhe ---- */
   wall(p) { this.walls.push({ p, own: false }); }
@@ -8990,7 +9101,7 @@ class Bench {
   }
   size(x, y, w, h, few = 1) {
     this.x = x; this.y = y; this.pace = Pace.grain; if (w === this.w && h === this.h && this.tank.cap && this.level === Pace.grain) return; this.w = w; this.h = h; this.level = Pace.grain;
-    const crew = this.crew, back = crew.list.some(b => b.fixed) || crew.joints.some(j => j.kind === 'pin'); crew.fit(w, h); crew.MOST = [48, 32, 20][Pace.level];
+    const crew = this.crew, back = crew.list.some(b => b.fixed) || crew.joints.some(j => j.kind === 'pin') || this.tank.jells.length; crew.fit(w, h); crew.MOST = [48, 32, 20][Pace.level];
     const cap = this.many ? Math.ceil(this.many * 1.3) : Math.floor(clamp(5400 * Math.sqrt(w * h / 3e5), 3600, 7600) * Pace.grain * few), s = Math.sqrt(w * h * .62 / cap / .95); this.R = clamp(s * .9, 5, 8); this.tank.fit(0, 0, w, h, s, cap, Math.min(1.6, Math.sqrt((Pace.level ? 5e5 : 1.1e6) / (w * h)))); if (back && this.scene) this.load(this.scene); else this.lay();      // Räder und Brücken passen nur neu gebaut
   }
   layout() {
@@ -9021,7 +9132,8 @@ class Bench {
     const p = this.taps.find(p => Math.hypot(x - p.u * this.w, y - 14) < 28); if (p) { p.on = !p.on; Sound.pick(); return; }
     Object.assign(this.hand, { on: true, x, y, due: 0 }); const c = this.crew, thing = this.tool === 'body' && this.thing, b = this.tool === 'stir' || thing ? c.at(x, y, 10) : null;
     if (thing === 'seil') { const q = b && !b.thin ? b : null; this.line = { a: q, p: q ? q.local(x, y) : [x, y], x, y }; return; }
-    if (b) { this.grab = c.hold(b, x, y); Sound.pick(); return; }
+    if (b) { this.grab = c.hold(b, x, y); Sound.pick(); return; } if ((this.tool === 'stir' || thing) && this.tank.take(x, y)) { Sound.glug(.6); return; }
+    if (thing === 'pudding') { const t = this.tank; if (t.jells.length >= 8) { this.hand.on = false; toast('Acht Puddings sind genug. Unter „Wand“ kannst du welche löschen.'); return; } const g = t.jello(['pudding', 'stern', 'baer'][this.served = ((this.served || 0) + 1) % 3], x, y, this.U * 1.75, Math.random() * JELLOS.length | 0); t.tug = { g, qx: 0, qy: 0, x, y }; Sound.glug(.4); return; }
     if (thing) { if (c.count >= c.MOST) { this.hand.on = false; toast('Mehr Körper passen nicht hinein. Unter „Wand“ kannst du welche löschen.'); return; } const q = this.put(thing, clamp(x, 20, this.w - 20), clamp(y, 20, this.h - 20), thing === 'boot' ? this.U * 3 : thing === 'brett' ? this.U * 2.4 : this.U, { own: true }); this.grab = c.hold(q, q.x, q.y); Sound.pick(); return; }
     if (this.tool === 'wall') { if (this.rub) { this.erase(x, y); return; } if (this.walls.filter(q => q.own).length >= this.OWN) { toast('Mehr Wände passen nicht hinein. Lösch zuerst eine.'); return; } this.cur = { p: [this.rel(x, y)], own: true }; this.cur.px = [this.px(this.cur.p[0])]; this.walls.push(this.cur); }
   }
@@ -9029,20 +9141,20 @@ class Bench {
   move(e) {
     const h = this.hand; if (!h.on) return;
     for (const z of e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]) {
-      const [x, y] = this.spot(z); h.x = x; h.y = y; if (this.grab) this.grab.p = [clamp(x, 4, this.w - 4), clamp(y, 4, this.h - 4)]; if (this.line) { this.line.x = clamp(x, 2, this.w - 2); this.line.y = clamp(y, 2, this.h - 2); } if (this.tool !== 'wall') continue; if (this.rub) { this.erase(x, y); continue; }
+      const [x, y] = this.spot(z); h.x = x; h.y = y; if (this.tank.tug) { this.tank.tug.x = clamp(x, 4, this.w - 4); this.tank.tug.y = clamp(y, 4, this.h - 4); } if (this.grab) this.grab.p = [clamp(x, 4, this.w - 4), clamp(y, 4, this.h - 4)]; if (this.line) { this.line.x = clamp(x, 2, this.w - 2); this.line.y = clamp(y, 2, this.h - 2); } if (this.tool !== 'wall') continue; if (this.rub) { this.erase(x, y); continue; }
       const q = this.cur, l = q && q.px[q.px.length - 1], p = this.rel(x, y), a = this.px(p); if (!q || q.p.length > 150 || Math.hypot(a[0] - l[0], a[1] - l[1]) < 6) continue; q.p.push(p); q.px.push(a); this.tank.block(...l, ...a, this.R);
     }
   }
   let() {                                                 // losgelassen: Körper fällt oder fliegt weiter, das Seil wird festgemacht
-    const c = this.crew, l = this.line; if (this.grab) c.free(this.grab); this.grab = this.line = null; if (!l) return; const p = l.a ? l.a.world(...l.p) : l.p, at = c.at(l.x, l.y, 8), b = at && !at.thin && at !== l.a ? at : null;
+    const c = this.crew, l = this.line; this.tank.tug = null; if (this.grab) c.free(this.grab); this.grab = this.line = null; if (!l) return; const p = l.a ? l.a.world(...l.p) : l.p, at = c.at(l.x, l.y, 8), b = at && !at.thin && at !== l.a ? at : null;
     if (Math.hypot(l.x - p[0], l.y - p[1]) < 26 || !l.a && !b) { toast('Zieh das Seil von einem Körper zu einem anderen oder an eine freie Stelle.'); return; } if (c.joints.filter(j => j.nodes).length >= 10) { toast('Mehr Seile passen nicht hinein.'); return; } c.rope(l.a, p[0], p[1], b, l.x, l.y); Sound.drop();
   }
   up() { this.let(); const q = this.cur; this.hand.on = false; this.cur = null; if (!q) return; if (q.p.length < 2) this.walls.pop(); else Sound.drop(); this.lay(); }
-  erase(x, y) { const b = this.crew.at(x, y, 5); if (b) { this.crew.away(b); Sound.drop(); }
+  erase(x, y) { const b = this.crew.at(x, y, 5); if (b) { this.crew.away(b); Sound.drop(); } const g = this.tank.jells.length && this.tank.jellAt(x, y, 4); if (g && g.g) { this.tank.spoon(g.g); Sound.drop(); }
     const l = this.tank.rocks, m = l.length; if (m) { this.tank.rocks = l.filter(q => Math.hypot(q.x - x, q.y - y) > 16); if (m !== this.tank.rocks.length) { this.tank.bake = 1; this.lay(); } }
     const n = this.walls.length; this.walls = this.walls.filter(q => !q.px.some((p, i) => i && Worlds.near(x, y, ...q.px[i - 1], ...p) < 14)); if (n !== this.walls.length) { this.lay(); Sound.drop(); } }
   empty() {                                               // erst das Wasser, dann auch alles Feste
-    Sound.drop(); if (this.tank.n) { this.tank.n = 0; this.tank.fresh = true; if (this.tank.dye) this.tank.dye.clear(); if (this.crew.list.length || this.walls.length || this.taps.length || this.wheels.length || this.gates.length) toast('Noch einmal „Leeren“ räumt auch alles andere weg.'); for (const p of this.taps) p.on = false; this.spin = 0; return; }
+    Sound.drop(); if (this.tank.n) { this.tank.n = 0; this.tank.jells = []; this.tank.fresh = true; if (this.tank.dye) this.tank.dye.clear(); if (this.crew.list.length || this.walls.length || this.taps.length || this.wheels.length || this.gates.length) toast('Noch einmal „Leeren“ räumt auch alles andere weg.'); for (const p of this.taps) p.on = false; this.spin = 0; return; }
     this.load('leer'); this.show();
   }
 
@@ -9055,9 +9167,9 @@ class Bench {
     if (this.spin) { this.spin += dt / 1.1; if (this.spin >= 1) this.flip(); return; }
     let moved = false; for (const g of this.gates) { if (g.at && this.time > g.at) { g.want = true; g.at = 0; Sound.glug(.6); } const k = clamp(g.k + (g.want ? dt : -dt) * (g.gone ? 5 : 1.6), 0, 1); if (k !== g.k) { g.k = k; moved = true; } } if (moved) this.lay();
     for (const p of this.taps) if (p.on && (!p.when || p.when())) this.jet(p, p.u * this.w, 24, this.paint(p.ink), dt, p.wide);
-    if (this.drain) { const d = this.drain(); if (d) for (let k = 0; k < 3; k++) { let q = -1; for (let i = 0; i < 40; i++) { const j = Math.random() * t.n | 0; if (t.x[j] > d[0] * this.w && t.x[j] < d[1] * this.w && (q < 0 || t.y[j] > t.y[q])) q = j; } if (q >= 0) t.drop(q); } }
+    if (this.drain) { const d = this.drain(); if (d) for (let k = 0; k < 3; k++) { let q = -1; for (let i = 0; i < 40; i++) { const j = Math.random() * t.n | 0; if (!t.gel[j] && t.x[j] > d[0] * this.w && t.x[j] < d[1] * this.w && (q < 0 || t.y[j] > t.y[q])) q = j; } if (q >= 0) t.drop(q); } }
     if (h.on && this.tool === 'pour' && h.y > 0 && this.clear(h.x, h.y) > 0) { const n = t.n; this.jet(h, clamp(h.x, 4, this.w - 4), clamp(h.y, 4, this.h - 6), this.paint(this.ink), dt, 1); this.poured += dt; if (n < 40) t.calm = 0; }
-    const f = Touch.finger, stir = this.tool === 'stir' && !this.grab && f && (h.on || Touch.kind === 'mouse'); const at = stir && this.spot({ clientX: f.x, clientY: f.y }); t.finger = stir ? { x: at[0], y: at[1], vx: f.vx, vy: f.vy, r: Math.max(36, Math.min(this.w, this.h) * .1) } : null;
+    const f = Touch.finger, stir = this.tool === 'stir' && !this.grab && !t.tug && f && (h.on || Touch.kind === 'mouse'); const at = stir && this.spot({ clientX: f.x, clientY: f.y }); t.finger = stir ? { x: at[0], y: at[1], vx: f.vx, vy: f.vy, r: Math.max(36, Math.min(this.w, this.h) * .1) } : null;
     t.movers = []; for (const q of this.wheels) { q.a += q.om * dt; for (const [e, k] of [[1, .5], [.55, .4]]) for (const s of [0, Math.PI]) { const r = q.r * this.h * e, a = q.a + s, c = Math.cos(a), n = Math.sin(a); t.movers.push({ x: q.u * this.w + c * r, y: q.v * this.h + n * r, vx: -n * r * q.om, vy: c * r * q.om, r: q.r * this.h * .34, k }); } }
     if (this.plates.length) t.stoves = this.plates.map(q => ({ x0: q.u0 * this.w, x1: q.u1 * this.w, y: q.v * this.h - this.R, power: q.power, on: q.on }));
     for (const q of this.vents) if (q.on && t.airs.length < 60 && (q.due -= dt) < 0) { q.due = q.every * rand(.6, 1.5); const r = rand(4, 10); t.bubble(q.u * this.w + rand(-9, 9), q.v * this.h - r, Math.PI * r * r); }
@@ -9095,7 +9207,7 @@ class Bench {
   }
   count(now) {                                            // die Zahlen oben, viermal je Sekunde
     const at = performance.now(); if (this.last) this.fps += (1000 / Math.max(1, at - this.last) - this.fps) * .05; if (!now) { this.last = at; this.rush(at); } if (!now && at - (this.told || 0) < 250) return; this.told = at;
-    this.facts = [num(this.tank.n) + ' Teilchen', ...this.crew.count ? [num(this.crew.count) + ' Körper'] : [], ...this.still ? ['Schritt ' + num(this.steps)] : [this.ms.toFixed(1).replace('.', ',') + ' ms je Schritt', Math.round(this.fps) + ' Bilder je Sekunde']]; $('rgStat').textContent = this.still ? 'Angehalten' : this.slow ? 'Zeitlupe' : RIG_SCENES[this.scene || 'leer'].name;
+    this.facts = [num(this.tank.n) + ' Teilchen', ...this.crew.count + this.tank.jells.length ? [num(this.crew.count + this.tank.jells.length) + ' Körper'] : [], ...this.still ? ['Schritt ' + num(this.steps)] : [this.ms.toFixed(1).replace('.', ',') + ' ms je Schritt', Math.round(this.fps) + ' Bilder je Sekunde']]; $('rgStat').textContent = this.still ? 'Angehalten' : this.slow ? 'Zeitlupe' : RIG_SCENES[this.scene || 'leer'].name;
   }
 
   /* ---- Bild ---- */
@@ -9133,7 +9245,7 @@ class Bench {
     if (spin) { c.translate(w / 2, h / 2); c.rotate(spin); c.translate(-w / 2, -h / 2); }
     const T = this.tank, warm = T.heats && this.view === 'farbe'; T.crag(c); for (const q of this.plates) Bench.stove(c, q.u0 * w, q.u1 * w, q.v * h, q.on);
     if (this.view === 'farbe') T.show(c, .98, { shade: .3, gx: Tilt.gx, gy: Tilt.gy, fine: 2 }, null); else if (this.view === 'gitter') this.mesh(c); else this.dots(c, view);
-    if (warm) T.glow(c); if (this.view === 'farbe') Wood.draw(c, this.crew); else Wood.xray(c, this.crew, this.view === 'druck');
+    if (warm) T.glow(c); if (this.view === 'farbe') T.jelly(c); if (this.view === 'farbe') Wood.draw(c, this.crew); else Wood.xray(c, this.crew, this.view === 'druck');
     if (T.heats) T.haze(c); for (const q of this.vents) { const x = q.u * w, y = q.v * h; c.fillStyle = '#6d59b8'; c.beginPath(); c.roundRect(x - 13, y - 1, 26, 9, 4); c.fill(); c.fillStyle = '#d9d0ff'; for (const e of [-7, 0, 7]) { c.beginPath(); c.arc(x + e, y + 2, 1.7, 0, 7); c.fill(); } }
     for (const q of this.wheels) { const x = q.u * w, y = q.v * h, r = q.r * h; for (const e of [0, 1]) { const a = q.a + e * Math.PI, u = x + Math.cos(a) * r, v = y + Math.sin(a) * r; River.tube(c, [[x, y], [u, v]], 4, '#f4f0ff', '#a99be0'); const n = [-Math.sin(a) * r * .3, Math.cos(a) * r * .3]; River.tube(c, [[u - n[0], v - n[1]], [u + n[0], v + n[1]]], 5, '#fff3c4', '#ffb52b'); } c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); c.fillStyle = '#6d59b8'; c.beginPath(); c.arc(x, y, 3.4, 0, 7); c.fill(); }
     for (const q of this.walls) if (q.px && q.px.length > 1) River.tube(c, q.px, this.R, '#f4f0ff', q.own ? '#8fd0ff' : '#a99be0');
@@ -9155,7 +9267,7 @@ class Bench {
     c.fillStyle = '#2b2440'; c.beginPath(); c.roundRect(x0 - 10, y + 3, x1 - x0 + 20, 15, 6); c.fill(); const n = Math.max(3, Math.round((x1 - x0) / 34)); c.save(); if (on) { c.shadowColor = '#ff5a1a'; c.shadowBlur = 14; } c.strokeStyle = on ? '#ff7a2e' : '#6a5f86'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i < n; i++) { const a = x0 + (i + .2) / n * (x1 - x0), e = x0 + (i + .8) / n * (x1 - x0); c.moveTo(a, y + 10); c.lineTo(e, y + 10); } c.stroke(); c.restore();
   }
   static icon(kind) {                                     // kleines Bild für die Leiste
-    const v = document.createElement('canvas'), c = v.getContext('2d'); v.width = 90; v.height = 60; v.className = 'pic'; c.setTransform(2, 0, 0, 2, 45, 30); const w = new Bodies(); if (kind === 'seil') { c.strokeStyle = '#6b4320'; c.lineWidth = 5; const l = () => { c.beginPath(); c.moveTo(-17, -9); c.bezierCurveTo(-8, 14, 6, 14, 17, -9); c.stroke(); }; l(); c.strokeStyle = '#e9c48a'; c.lineWidth = 2.6; l(); return v; }
+    const v = document.createElement('canvas'), c = v.getContext('2d'); v.width = 90; v.height = 60; v.className = 'pic'; c.setTransform(2, 0, 0, 2, 45, 30); const w = new Bodies(); if (kind === 'pudding') { const k = 27, g = { kind, k, css: '', c: channels(JELLOS[0][0]), a: 0 }; g.skin = Mold.get(kind).map(p => [p[0] * k, p[1] * k]); Mold.draw(c, g, q => q); return v; } if (kind === 'seil') { c.strokeStyle = '#6b4320'; c.lineWidth = 5; const l = () => { c.beginPath(); c.moveTo(-17, -9); c.bezierCurveTo(-8, 14, 6, 14, 17, -9); c.stroke(); }; l(); c.strokeStyle = '#e9c48a'; c.lineWidth = 2.6; l(); return v; }
     const b = kind === 'ball' ? w.ball(kind, 0, 0, 12) : kind === 'eis' ? w.ice(0, 0, 25) : kind === 'boot' ? w.boat(0, -5, 38) : kind === 'brett' ? w.box(kind, 0, 0, 38, 9) : w.box(kind, 0, 0, kind === 'stein' ? 28 : 24, kind === 'stein' ? 20 : 24); if (kind === 'boot') { b.y = 0; } b.id = 3; Wood.body(c, b); return v;
   }
   /* Bild für die Spielauswahl: links die Farbe, rechts der Röntgenblick */

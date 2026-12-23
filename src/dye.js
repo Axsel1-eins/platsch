@@ -36,13 +36,13 @@ const Gpu = {
   DOTS: `layout(location=0) in float ax; layout(location=1) in float ay; layout(location=2) in float ar; layout(location=3) in float ag; layout(location=4) in float ab; layout(location=5) in float at; layout(location=6) in float aa; layout(location=7) in float au; layout(location=8) in float av; layout(location=14) in float ax0;
     
     #ifdef STUFF
-    layout(location=9) in float aw; layout(location=10) in float ao; layout(location=11) in float am; layout(location=12) in float as; layout(location=13) in float ah; out vec4 kind;
+    layout(location=9) in float aw; layout(location=10) in float ao; layout(location=11) in float am; layout(location=12) in float as; layout(location=13) in float ah; layout(location=15) in float aj; out vec4 kind;
     #endif
     uniform vec4 box; uniform vec3 dot3; out vec4 col; out float fresh; flat out vec4 egg;
     void main() { vec2 q = (vec2(ax, ay) - box.xy) / box.zw; gl_Position = vec4(q * 2. - 1., 0, 1); gl_PointSize = dot3.x; col = vec4(ar, ag, ab, at); fresh = clamp(1. - (dot3.y - aa) / .3, 0., 1.);
       float v = length(vec2(au, av)), k = 1. + min(1.1, v / 420.), r = .62 + .75 * pow(ax0, 2.); 
       #ifdef STUFF
-      kind = vec4(aw, ao, min(am, 1.), am > 1.5 ? clamp(ah / 1100., .3, 1.) : 0.); if (as > 0.) { gl_Position = vec4(3, 3, 3, 1); gl_PointSize = 1.; }                  // Sand wird für sich gezeichnet (GRITF)
+      kind = vec4(aw, ao, min(am, 1.), am > 1.5 ? clamp(ah / 1100., .3, 1.) : 0.); if (as > 0. || aj > 0.) { gl_Position = vec4(3, 3, 3, 1); gl_PointSize = 1.; }                  // Sand (GRITF) und Pudding (Mold) werden für sich gezeichnet
       #endif
       egg = vec4(v > 1. ? vec2(au, av) / v : vec2(0, 1), 1. / (r * k), sqrt(k) / r); }`,
   DOTF: `uniform vec3 dot3; in vec4 col; in float fresh; flat in vec4 egg; layout(location=0) out vec4 a; layout(location=1) out vec4 b;
@@ -248,7 +248,7 @@ class Dye {
     this.FW = Math.ceil(t.w * t.sharp); this.FH = Math.ceil(t.h * t.sharp);
     this.a = Gpu.texture(this.CW, this.CH); this.b = Gpu.texture(this.CW, this.CH); this.mixed = K ? Gpu.texture(this.CW, this.CH) : null; this.coat = Gpu.frame(K ? [this.a, this.b, this.mixed] : [this.a, this.b]); this.s = [0, 1].map(() => Gpu.texture(this.CW, this.CH, !K)); this.fs = this.s.map(q => Gpu.frame([q])); this.v = Gpu.texture(t.W, t.H, true); this.vel = new Float32Array(t.W * t.H * 2);
     this.d = [0, 1].map(() => Gpu.texture(this.FW, this.FH)); this.e = K ? [0, 1].map(() => Gpu.texture(this.FW, this.FH)) : []; this.fd = this.d.map((q, i) => { const f = Gpu.frame(K ? [q, this.e[i]] : [q]); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return f; });
-    this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); this.buf = ['x', 'y', 'r', 'ye', 'b', 'top', 'age', 'vx', 'vy', ...K ? ['wat', 'oil', 'gum', 'sand', 'heat'] : [], 'seed'].map((name, k) => { const i = name === 'seed' ? 14 : k, b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, t.cap * 4, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 1, gl.FLOAT, false, 0, 0); return [name, b]; });
+    this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); this.buf = ['x', 'y', 'r', 'ye', 'b', 'top', 'age', 'vx', 'vy', ...K ? ['wat', 'oil', 'gum', 'sand', 'heat'] : [], 'seed', ...K ? ['gel'] : []].map((name, k) => { const i = name === 'seed' ? 14 : name === 'gel' ? 15 : k, b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, t.cap * 4, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 1, gl.FLOAT, false, 0, 0); return [name, b]; });
     gl.bindVertexArray(null);
   }
   free() { const gl = Gpu.gl; if (!this.d) return; for (const q of [this.a, this.b, this.v, ...this.mixed ? [this.mixed] : [], ...this.s, ...this.d, ...this.e]) gl.deleteTexture(q); for (const q of [this.coat, ...this.fs, ...this.fd]) gl.deleteFramebuffer(q); for (const q of this.buf) gl.deleteBuffer(q[1]); gl.deleteVertexArray(this.vao); this.d = null; }

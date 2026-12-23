@@ -778,6 +778,14 @@ Auftrag: *„mach alles was sonst noch geht“*, hier Etappe 4 aus dem Plan der 
 - **Oktopusse:** Ihr Kopf besteht aus demselben Gelee, das Gesicht geht mit.
 - Regeln, Größen und Punkte in den Spielen bleiben gleich, nur die Bewegung ist neu.
 
+## 55. Wackelpudding im Labor
+
+- **Weiche Körper aus Teilchen** (`src/pudding.js`): Pudding, Stern und Gummibär bestehen aus denselben Teilchen wie das Wasser. Jedes merkt sich seinen Platz in der Form und wird sanft dorthin gezogen. Auftrieb, Druck und Wellen stimmen dadurch von selbst.
+- **Haften und Stapeln:** Am Boden und aufeinander rutschen sie nicht weg. Wer im Umriss eines anderen steckt, wird hinausgeschoben, der andere im selben Maß zurück. Drei übereinander bleiben ein Stapel.
+- **Packen und ziehen** mit *Rühren* oder *Körper*: Nur die gepackte Stelle folgt dem Finger, der Rest wackelt hinterher.
+- **Schmelzen:** Ab 58 Grad oder wenn mehr als die Hälfte fehlt, wird Saft in seiner Farbe daraus.
+- **Bild:** Der Umriss folgt den Teilchen daneben, dazu Glanz auf allem, was nach oben links zeigt. Neu: die Szene *Wackelpudding* und *Pudding* in der Leiste *Körper*, höchstens acht auf einmal.
+
 ## Stand
 
 | Etappe | Stand |
@@ -812,6 +820,7 @@ Auftrag: *„mach alles was sonst noch geht“*, hier Etappe 4 aus dem Plan der 
 | Wärme im Labor: Eis, Dampf, Lava, Luftblasen | fertig |
 | Fast doppelt so schnelle Physik, Stresstest mit Regler | fertig |
 | Weiche Körper: Kleckse und Oktopusse aus Gelee | fertig |
+| Wackelpudding im Labor | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |
