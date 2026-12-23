@@ -70,7 +70,7 @@ const Gift = {
 
   step(dt) {
     if (!this.on) return; if (!$('vDaily').classList.contains('on')) { this.on = false; return; }
-    if (this.phase === 'rest' || this.phase === 'done') { if (this.left() !== this.minute) this.words(); }
+    if (this.phase === 'rest' || this.phase === 'done') { if (this.left() !== this.minute) { if (Wallet.gift()) { Wallet.show(); this.open(); } else this.words(); } }      // nach Mitternacht steht gleich das nächste da
     if (this.still) return;
     this.t += dt; this.time += dt; const h = Math.min(dt, .033), k = this.cork;
     this.phiV += (-this.phi * 110 - this.phiV * 2.4) * h; this.phi = clamp(this.phi + this.phiV * h, -.5, .5);

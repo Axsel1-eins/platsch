@@ -342,7 +342,7 @@ const Klecks = new (class extends Flock {
   shelf() {                                               // die Sammlung: der größte Klecks jeder Farbe
     const d = this.data, box = $('kcList'); box.textContent = ''; let got = 0; if (!this.map) this.map = this.plan(d.n); for (const k of KINDS) {
       const s = d.best[k] || 0, e = document.createElement('div'), cv = document.createElement('canvas'), n = document.createElement('b'), t = document.createElement('small'), c = cv.getContext && cv.getContext('2d'); cv.width = cv.height = 132; e.className = s ? 'got' : ''; n.textContent = s ? big(k) + ' ' + num(s) : 'Geheim'; t.textContent = HUES[k].length > 1 ? HUES[k].map(big).join(' + ') : 'Aus dem Rohr'; got += !!s;
-      if (c) { c.setTransform(2, 0, 0, 2, 0, 0); const b = new Piece(this, 33, 42, k, s || 1); b.r = 20; b.blink = 1; b.look = [0, 0]; b.joy = s ? 1 : 0; b.sit = 0; if (!s) c.filter = 'brightness(0) opacity(.35)'; b.show(c); c.filter = 'none'; } e.append(cv, n, t); box.append(e);
+      if (c) { c.setTransform(2, 0, 0, 2, 0, 0); const b = new Piece(this, 33, 42, k, s || 1); b.r = 20; b.blink = 1; b.look = [0, 0]; b.joy = s ? 1 : 0; b.sit = 0; b.show(c); if (!s) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = 'rgba(0, 0, 0, .35)'; c.fillRect(0, 0, 132, 132); } } e.append(cv, n, t); box.append(e);
     }
     const most = Math.max(0, ...Object.values(d.best)); $('kcCount').textContent = got + ' von ' + KINDS.length + ' Farben'; $('kcSay').textContent = most ? 'Größte Zahl: ' + num(most) + '. Schon ' + num(d.merged) + ' Mal zusammengeführt.' : 'Führ zwei gleiche Kleckse zusammen, dann landet der erste hier.'; $('vShelf').classList.add('on'); $('kcDone').focus({ preventScroll: true });
   }

@@ -10,7 +10,8 @@ const Solver = {
     try {
       const code = coreModule.toString() + '\nconst core = coreModule();\n' +
         'onmessage = e => { const d = e.data; postMessage({ id: d.id, result: d.level ? core.packLevel(d.level, d.formula) : core.solve(core.Position.read(d.text), d.limit) }); };';
-      const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+      // window.Blob, denn Blob allein ist hier die Klecks-Figur
+      const url = URL.createObjectURL(new window.Blob([code], { type: 'text/javascript' }));
       this.worker = new Worker(url);
       this.worker.onmessage = e => {
         const j = this.jobs.get(e.data.id);

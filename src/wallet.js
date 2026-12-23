@@ -23,13 +23,14 @@ const Wallet = {
     }
     w.coins = n(s.coins, MAX_COINS);
     for (const k of Object.keys(BONUS)) w.bag[k] = n((s.bag || {})[k], 9999);
-    w.day = day(s.day); w.step = n(s.step, 6); w.repeatDay = day(s.repeatDay); w.repeats = n(s.repeats, REPEATS); w.streak = n(s.streak, 1e6);
+    w.day = this.past(day(s.day)); w.step = n(s.step, 6); w.repeatDay = this.past(day(s.repeatDay)); w.repeats = n(s.repeats, REPEATS); w.streak = n(s.streak, 1e6);
     return w;
   },
   get data() { return Store.data.wallet; },
   get free() { return ['level', 'position', 'own'].includes(Game.free); },          // eigene und frei geladene Level kosten nichts
   gratis(k) { return this.free || Modes.gratis(Game.free, k); },
   today() { const d = new Date(), p = v => String(v).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); },
+  past(day) { const t = this.today(); return day > t ? t : day; },                    // ging die Uhr einmal vor, geht es morgen weiter und nicht erst in Jahren
   days(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); },
   has(k) { if (Game.free === 'duel') return k === 'undo' && Duel.on && !Duel.waiting && Duel.undos > 0; return !Modes.barred(Game.free, k) && (this.gratis(k) || this.data.bag[k] > 0); },
   use(k) { if (Game.free === 'duel') { Duel.undos--; this.show(); } else if (!this.gratis(k) && this.data.bag[k] > 0) { this.data.bag[k]--; Store.flush(); this.show(); } },

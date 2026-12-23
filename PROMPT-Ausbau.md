@@ -861,6 +861,14 @@ Eine zweite eigene Seite: `/platsch/waffen/`. Verspielt, nicht blutig: Ziel sind
 - Wer in Flitz mit Gas feststeckt, wird zurückgesetzt. Wer in Rumms die Waffe wechselt, beendet damit, was gerade läuft.
 - Ohne Internet gehen auch Adressen ohne Schrägstrich. Nach einem Update passen Seite und Engine immer zusammen.
 
+## 63. Vierte Fehlersuche: alte, schwache und ungewöhnliche Geräte
+
+- Die 3D-Welt und die Lösungssuche rechnen im Hintergrund (Web Worker). Im Code heißt eine Figur `Blob`, deshalb immer `window.Blob` schreiben, wenn der Baustein des Browsers gemeint ist. Ein Test prüft, dass der Hintergrund wirklich benutzt wird.
+- Ohne schnelle Grafik (WebGL2 fehlt oder fällt aus) bleibt Wasser durchscheinend blau und Farbe weich gemischt. Kommt die Grafik zurück, geht es normal weiter.
+- Ältere iPhones und Browser ohne `roundRect` bekommen einen Ersatz, geheime Kleckse bleiben auch ohne `ctx.filter` geheim.
+- Zurück-Taste in Flitz und Rumms: vom Spiel in die Pause, dann zum Startbild, erst danach von der Seite.
+- Ging die Uhr einmal vor, gibt es morgen wieder ein Geschenk. Bleibt das Spiel über Mitternacht offen, taucht das neue Geschenk von selbst auf.
+
 ## Stand
 
 | Etappe | Stand |
@@ -901,7 +909,7 @@ Eine zweite eigene Seite: `/platsch/waffen/`. Verspielt, nicht blutig: Ziel sind
 | Engine mit Autos, Geschossen, Explosionen, Zerbrechen, Laser und schwarzem Loch | fertig |
 | Eigene Seite *Flitz*: Rennen mit endlosen Strecken und Garage | fertig |
 | Eigene Seite *Rumms*: Burgen einreißen mit sechs Waffen und Spielplatz | fertig |
-| Zweite und dritte Fehlersuche auf allen Seiten | fertig |
+| Zweite, dritte und vierte Fehlersuche auf allen Seiten | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

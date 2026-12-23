@@ -6,7 +6,7 @@
     --accent: #ffd23e;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #150c38; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #150c38; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body {
     position: fixed; inset: 0; color: var(--ink);
     font-family: ui-rounded, "SF Pro Rounded", "Segoe UI Variable Display", "Segoe UI", Roboto, system-ui, sans-serif;

@@ -13,6 +13,10 @@
    Der Entwurf folgt bekannten Verfahren: Teilschritte mit weichen
    Berührungen wie in Box2D 3, Druck mit festen Körpern nach Batty 2007.
    ===================================================================== */
+if (typeof CanvasRenderingContext2D === 'function' && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {      // ältere iPhones und Browser kennen das nicht
+  const q = [0, 1, 2, 3].map(i => { const l = Array.isArray(r) ? r : [r || 0]; return Math.max(0, Math.min(l[l.length === 2 ? i % 2 : l.length === 3 && i === 3 ? 1 : Math.min(i, l.length - 1)], Math.abs(w) / 2, Math.abs(h) / 2)); });
+  this.moveTo(x + q[0], y); this.arcTo(x + w, y, x + w, y + h, q[1]); this.arcTo(x + w, y + h, x, y + h, q[2]); this.arcTo(x, y + h, x, y, q[3]); this.arcTo(x, y, x + w, y, q[0]); this.closePath();
+};
 const MATTER = {                                          // dens: Gewicht je Fläche, Wasser hat 1; mu: Reibung; hop: wie stark es zurückspringt
   kiste: { name: 'Kiste', dens: .45, mu: .55, hop: .05 }, stein: { name: 'Stein', dens: 2.4, mu: .65, hop: .02 }, ball: { name: 'Ball', dens: .2, mu: .5, hop: .55 }, brett: { name: 'Brett', dens: .5, mu: .5, hop: .05 },
   boot: { name: 'Boot', dens: .62, mu: .35, hop: .05 }, kugel: { name: 'Kugel', dens: 5, mu: .4, hop: .1 }, rad: { name: 'Rad', dens: .5, mu: .3, hop: 0 }, wippe: { name: 'Wippe', dens: .5, mu: .6, hop: 0 }, seil: { name: 'Seil', dens: 3, mu: .3, hop: 0 }

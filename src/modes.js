@@ -67,7 +67,7 @@ const Modes = {
     const d = this.fresh(), r = s && s.race, n = (v, top) => Number.isInteger(v) && v > 0 ? Math.min(v, top) : 0;
     if (!s || typeof s !== 'object') return d;
     d.blind = this.track(s.blind); d.few = this.track(s.few);
-    if (r && typeof r === 'object') d.race = { best: n(r.best, 9999), day: typeof r.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(r.day) ? r.day : '', coins: n(r.coins, Race.DAY) };
+    if (r && typeof r === 'object') d.race = { best: n(r.best, 9999), day: typeof r.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(r.day) ? Wallet.past(r.day) : '', coins: n(r.coins, Race.DAY) };
     return d;
   },
   // Was hier nichts kostet: Wer nicht alles sieht oder gegen die Uhr spielt, darf frei zurücknehmen und neu beginnen.

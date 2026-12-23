@@ -19,7 +19,7 @@ const Yard = {
   wire() {
     if (this.link) return; const got = d => this.got(d); this.link = null;
     if (typeof Worker !== 'undefined') try {
-      const code = crewModule + '\n' + seaModule + '\n' + worldModule + '\nconst run = worldModule(seaModule, crewModule).serve((m, t) => postMessage(m, t || [])); onmessage = e => run(e.data);', w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))); w.onmessage = e => got(e.data);
+      const code = crewModule + '\n' + seaModule + '\n' + worldModule + '\nconst run = worldModule(seaModule, crewModule).serve((m, t) => postMessage(m, t || [])); onmessage = e => run(e.data);', w = new Worker(URL.createObjectURL(new window.Blob([code], { type: 'text/javascript' }))); w.onmessage = e => got(e.data);
       w.onerror = e => { if (e.preventDefault) e.preventDefault(); console.warn('3D ohne Worker: ' + e.message); w.terminate(); this.alone(); if (this.open) this.load(this.scene); }; this.link = (m, t) => w.postMessage(m, t || []);
     } catch (e) { this.link = null; }
     if (!this.link) this.alone();

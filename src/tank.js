@@ -313,7 +313,7 @@ class Tank {
   /* ---- Bild ---- */
   show(c, alpha, look, tone) {
     if (Gpu.init()) { (this.dye || (this.dye = new Dye(this))).draw(c, alpha, look); return; }
-    if (this.fresh || tone) this.paint(tone);
+    if (this.fresh || tone || !this.cv) this.paint(tone);
     this.copy = [this.cv, 0, 0, this.cv.width, this.cv.height]; this.lies = null; this.stamp(c, alpha);
   }
   stamp(c, alpha) {                                       // das fertige Bild hinlegen; lies: genau auf diese Bildpunkte
@@ -323,18 +323,18 @@ class Tank {
     if (!this.copy || !who.length) return; c.save(); c.beginPath(); for (const b of who) b.outline(c); c.clip(); this.stamp(c, alpha); c.restore();
   }
   paint(tone) {
-    if (!this.cv) { this.best = new Float32Array(this.IW * this.IH).fill(1e9); this.cv = document.createElement('canvas'); this.cv.width = this.IW; this.cv.height = this.IH; this.g2 = this.cv.getContext('2d'); this.img = this.g2.createImageData(this.IW, this.IH); this.pix = new Uint32Array(this.img.data.buffer); }
-    const { x, y, s, q, Q, QW, QH, IW, IH, best, pix, sum, X, Y, w, h } = this, n = this.n && this.n + this.mirror, o = [0, 0, 0]; this.fresh = false;
-    if (this.box) { const [a, b, c, d] = this.box; for (let j = b; j <= d; j++) { best.fill(1e9, j * IW + a, j * IW + c + 1); pix.fill(0, j * IW + a, j * IW + c + 1); } }
+    if (!this.cv) { this.best = new Float32Array(this.IW * this.IH).fill(1e9); this.cv = document.createElement('canvas'); this.cv.width = this.IW; this.cv.height = this.IH; this.g2 = this.cv.getContext('2d'); this.img = this.g2.createImageData(this.IW, this.IH); this.pix = new Uint32Array(this.img.data.buffer); if (this.kinds) this.tint2(); }
+    const { x, y, s, q, Q, QW, QH, IW, IH, best, pix, sum, X, Y, w, h } = this, n = this.n && this.n + this.mirror, o = [0, 0, 0], soft = this.soft; this.fresh = false; if (soft) soft.hue.fill(0);
+    if (this.box) { const [a, b, c, d] = this.box; for (let j = b; j <= d; j++) { best.fill(1e9, j * IW + a, j * IW + c + 1); pix.fill(0, j * IW + a, j * IW + c + 1); if (soft) soft.pix.fill(0, j * IW + a, j * IW + c + 1); } }
     const last = this.box; this.box = null;
     if (!n) { if (last) this.g2.clearRect(0, 0, IW, IH); return; }
     sum.fill(0);
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const R = 2.2 * s / Q, k = 1 / (R * R), rc = 1.4 * s * q, rc2 = rc * rc;
     for (let i = 0; i < n; i++) {
-      const u = (x[i] - X) / Q, v = (y[i] - Y) / Q;
-      for (let j = Math.ceil(v - R); j <= v + R; j++) { const dy = j - v, e = 1 - dy * dy * k, jj = j < 0 ? -j : j * Q > h ? Math.max(0, Math.floor(2 * h / Q - j)) : j; if (jj >= QH) continue; for (let p = Math.ceil(u - R); p <= u + R; p++) { const dx = p - u, a = e - dx * dx * k; if (a <= 0) continue; const pp = p < 0 ? -p : p * Q > w ? Math.max(0, Math.floor(2 * w / Q - p)) : p; if (pp < QW) sum[jj * QW + pp] += a * a; } }      // am Rand gespiegelt, sonst wirkt es dort dünn
-      paintRgb(this.r[i], this.ye[i], this.b[i], this.top[i], o); if (this.vivid) vividRgb(o, this.vivid); if (tone) tone(o, x[i]);
-      const col = (255 << 24 | o[2] << 16 | o[1] << 8 | o[0]) >>> 0, cx = (x[i] - X) * q - .5, cy = (y[i] - Y) * q - .5; this.ink[i] = col;
+      const u = (x[i] - X) / Q, v = (y[i] - Y) / Q; let W = 0, A = 1; if (soft) { W = Math.min(1, this.wat[i]); const t = Math.max(.03, 1 - W); paintRgb(Math.min(1, this.r[i] / t), Math.min(1, this.ye[i] / t), Math.min(1, this.b[i] / t), Math.min(1, this.top[i] / t), o); } else paintRgb(this.r[i], this.ye[i], this.b[i], this.top[i], o); if (this.vivid) vividRgb(o, this.vivid); if (tone) tone(o, x[i]);
+      if (W) { const k = 1 - W; A = .5 + .5 * Math.sqrt(k); for (let e = 0; e < 3; e++) o[e] = lerp([52, 116, 204][e], o[e], Math.min(1, k * 1.6)); }      // klares Wasser: durchscheinend blau
+      for (let j = Math.ceil(v - R); j <= v + R; j++) { const dy = j - v, e = 1 - dy * dy * k, jj = j < 0 ? -j : j * Q > h ? Math.max(0, Math.floor(2 * h / Q - j)) : j; if (jj >= QH) continue; for (let p = Math.ceil(u - R); p <= u + R; p++) { const dx = p - u, a = e - dx * dx * k; if (a <= 0) continue; const pp = p < 0 ? -p : p * Q > w ? Math.max(0, Math.floor(2 * w / Q - p)) : p; if (pp < QW) { const c = jj * QW + pp, g = a * a; sum[c] += g; if (soft) { const H = soft.hue, z = c * 4, m = g * A; H[z] += o[0] * m; H[z + 1] += o[1] * m; H[z + 2] += o[2] * m; H[z + 3] += m; } } } }      // am Rand gespiegelt, sonst wirkt es dort dünn
+      const col = soft ? 0xffffffff : (255 << 24 | o[2] << 16 | o[1] << 8 | o[0]) >>> 0, cx = (x[i] - X) * q - .5, cy = (y[i] - Y) * q - .5; this.ink[i] = col;
       const a0 = Math.max(0, Math.ceil(cx - rc)), a1 = Math.min(IW - 1, Math.floor(cx + rc)), b0 = Math.max(0, Math.ceil(cy - rc)), b1 = Math.min(IH - 1, Math.floor(cy + rc));
       if (a0 < x0) x0 = a0; if (a1 > x1) x1 = a1; if (b0 < y0) y0 = b0; if (b1 > y1) y1 = b1;
       for (let j = b0; j <= b1; j++) { const dy = j - cy, m = rc2 - dy * dy; for (let p = a0, z = j * IW + a0; p <= a1; p++, z++) { const dx = p - cx, d = dx * dx; if (d < m && d + dy * dy < best[z]) { best[z] = d + dy * dy; pix[z] = col; } } }
@@ -352,12 +352,18 @@ class Tank {
           const f = l + (r - l) * ((p + .5) * step - gi), m = (f - cut) / .3 * (1 / q), ball = r0 + .5 - Math.sqrt(best[z]), al = m > ball ? m : ball;
           if (al <= 0) { pix[z] = 0; continue; }
           const hi = f > cut ? .8 * (1 - Math.min(1, (f - cut) / 1.5)) : ball > 0 ? .28 : 0, A = al >= 1 ? 255 : al * 255 | 0, R0 = col & 255, G0 = col >> 8 & 255, B0 = col >> 16 & 255;
+          if (soft) { pix[z] = (A << 24 | 0xffffff) >>> 0; soft.pix[z] = (A * hi << 24 | 0xffffff) >>> 0; continue; }
           pix[z] = (A << 24 | B0 + (255 - B0) * hi << 16 | G0 + (255 - G0) * hi << 8 | R0 + (255 - R0) * hi) >>> 0;
         }
       }
     }
     const [a, b, c, d] = last ? [Math.min(last[0], x0), Math.min(last[1], y0), Math.max(last[2], x1), Math.max(last[3], y1)] : this.box;
-    this.g2.globalCompositeOperation = 'source-over'; this.g2.putImageData(this.img, 0, 0, a, b, c - a + 1, d - b + 1);
+    this.g2.globalCompositeOperation = 'source-over'; this.g2.putImageData(this.img, 0, 0, a, b, c - a + 1, d - b + 1); if (!soft) return;
+    const H = soft.hue, F = soft.small.data; for (let z = 0; z < H.length; z += 4) { const m = H[z + 3], g = sum[z >> 2]; if (m > 0) { F[z] = H[z] / m; F[z + 1] = H[z + 1] / m; F[z + 2] = H[z + 2] / m; F[z + 3] = 255 * m / g; } else F[z + 3] = 0; } soft.sc.putImageData(soft.small, 0, 0); soft.hc.putImageData(soft.img, 0, 0, a, b, c - a + 1, d - b + 1);
+    const g = this.g2, e = Q * q; g.imageSmoothingEnabled = true; g.globalCompositeOperation = 'source-in'; g.drawImage(soft.scv, -e / 2, -e / 2, QW * e, QH * e); g.globalCompositeOperation = 'source-over'; g.drawImage(soft.hcv, 0, 0);
+  }
+  tint2() {                                               // ohne schnelle Grafik: Farbe auf einem groben Netz mitteln und weich über den scharfen Umriss legen
+    const { IW, IH, QW, QH } = this, neu = (w, h) => { const v = document.createElement('canvas'); v.width = w; v.height = h; return v; }, scv = neu(QW, QH), hcv = neu(IW, IH), sc = scv.getContext('2d'), hc = hcv.getContext('2d'), img = hc.createImageData(IW, IH); this.soft = { hue: new Float32Array(QW * QH * 4), scv, sc, small: sc.createImageData(QW, QH), hcv, hc, img, pix: new Uint32Array(img.data.buffer) };
   }
 }
 Object.assign(Tank.prototype, {                           // Kennzahlen der Stoffe

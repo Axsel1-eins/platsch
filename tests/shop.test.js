@@ -101,3 +101,11 @@ test('Fläschchen: jeder Tag öffnet sich mit Bildern, gutgeschrieben wird genau
   day = 9; const was = Wallet.data.coins; Wallet.openDaily(); Gift.press(); g.el('vDaily').classList.remove('on'); run(2); assert.equal(Wallet.data.coins, was + 30, 'geschlossen während es rüttelt: nichts verloren'); assert.equal(Wallet.gift(), false);
   Settings.toggle('calm'); day = 10; Wallet.openDaily(); Gift.press(); assert.equal(Gift.phase, 'done', 'ohne Bewegung sofort offen'); assert.equal(Gift.drops.length, 0);
 });
+
+test('Die Uhr ging einmal vor: morgen gibt es wieder ein Geschenk, nicht erst in Jahren', () => {
+  const morgen = new Date(Date.now() + 864e5 * 1.5), g = start({ storage: save({ wallet: { coins: 5, day: '2099-01-01', step: 3, repeatDay: '2099-01-01', repeats: 10 } }) }), { Wallet } = g.T; g.stop(); const p = v => String(v).padStart(2, '0');
+  assert.equal(Wallet.data.day, Wallet.today()); assert.equal(Wallet.data.repeatDay, Wallet.today()); assert.equal(Wallet.gift(), false, 'heute nicht noch eins'); Wallet.today = () => morgen.getFullYear() + '-' + p(morgen.getMonth() + 1) + '-' + p(morgen.getDate()); assert.ok(Wallet.gift()); Wallet.take(); assert.ok(Wallet.data.coins > 5);
+});
+test('Bleibt das Fenster mit dem Geschenk über Mitternacht offen, steht das nächste Fläschchen da', () => {
+  const g = start(), { Wallet, Gift } = g.T; g.stop(); let day = '2030-05-01'; Wallet.today = () => day; Wallet.take(); Wallet.openDaily(); assert.equal(Gift.phase, 'rest'); day = '2030-05-02'; Gift.minute = 'alt'; g.T.advance(1 / 60); assert.equal(Gift.phase, 'wait'); assert.equal(Gift.day, 1);
+});

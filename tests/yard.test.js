@@ -39,3 +39,7 @@ test('Ohne Grafikkarte geht es höflich zurück; Labor-Knopf und Link führen hi
 test('Bausteine für die Grafikkarte: kein Kommentar verschluckt die nächste Zeile, jede Klammer geht zu', () => {
   const g = start(); g.stop(); const L = g.T.Look3; for (const k of ['CAM', 'LIT', 'BODYV', 'BODYF', 'FLOORF', 'SKYF', 'DROP', 'SKINV', 'SKINF', 'EVEN', 'MISTV', 'MISTF', 'TONEV', 'TONEF', 'MIX', 'BALLV', 'BALLF', 'PANEV', 'PANEF', 'LAST']) { const s = L[k].replace(/\/\/.*$/gm, ''); for (const [a, b] of ['{}', '()', '[]']) assert.equal(s.split(a).length, s.split(b).length, k + ' ' + a + b); }
 });
+
+test('Die 3D-Welt und die Lösungssuche rechnen wirklich im Hintergrund, wenn der Browser das kann', () => {
+  const da = []; class W { constructor(url) { this.url = url; this.post = []; da.push(this); } postMessage(m) { this.post.push(m); } terminate() { this.weg = true; } } const g = start({ worker: W }), { Yard } = g.T; g.stop(); const vor = da.length; assert.ok(vor >= 1, 'Lösungssuche'); assert.ok(da.every(w => !w.weg && /^blob:/.test(w.url))); Yard.link = null; Yard.wire(); assert.equal(da.length, vor + 1); Yard.tell('load', 'damm'); assert.deepEqual(da[vor].post, [{ a: 'load', v: ['damm'] }]);
+});

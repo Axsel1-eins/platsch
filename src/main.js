@@ -535,6 +535,7 @@ function adopt() {
   Screens.show(true);
 }
 window.addEventListener('storage', e => { if (e.key === Store.KEY) stale = true; });
+setInterval(() => { if (!document.hidden && $('bGift').hidden === Wallet.gift()) Wallet.show(); }, 20000);      // bleibt das Spiel über Nacht offen, taucht das neue Geschenk von selbst auf
 window.addEventListener('focus', adopt);
 document.addEventListener('visibilitychange', adopt);
 document.addEventListener('pointerdown', adopt, { capture: true, passive: true });
