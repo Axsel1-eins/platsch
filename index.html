@@ -4983,7 +4983,7 @@ function vividRgb(o, k) {
    jeder Bildpunkt die Farbe des nächsten Teilchens (paint).
    ===================================================================== */
 const WATER = Object.assign([0, 0, 0], { wat: 1, oil: 0 }), OIL = Object.assign([.2, 1, 0], { wat: 0, oil: 1 });      // Malfarbe rot, gelb, blau; wat: Anteil klares Wasser
-const GRAINS = ['x', 'y', 'vx', 'vy', 'r', 'ye', 'b', 'top', 'age', 'wat', 'oil', 'gum', 'sand'];      // was jedes Teilchen bei sich trägt
+const GRAINS = ['x', 'y', 'vx', 'vy', 'r', 'ye', 'b', 'top', 'age', 'wat', 'oil', 'gum', 'sand', 'heat'];      // was jedes Teilchen bei sich trägt
 class Tank {
   constructor() { this.kinds = false; this.swift = 0; this.oily = 0; this.n = 0; this.s = 4; this.cap = 0; this.solids = []; this.shape = null; this.finger = null; this.movers = null; this.land = null; this.crew = null; this.mirror = 0; this.vmax = 1300; this.drag = 0; this.loose = false; this.blend = .0022; this.vivid = 0; this.part = 0; this.flip = 0; this.thick = 0; this.tint = 0; this.fuse = 0; this.quick = .55; this.relief = 1; this.heal = 0; this.pure = 0; this.lone = .2; this.sink = 0; this.gooey = 0; this.sandy = 0; this.LIFE = 3; this.warm = 0; this.suck = 1; this.fly = null; this.time = 0; this.fresh = true; this.owed = 0; this.calm = 0; this.sharp = 1; }
 
@@ -5000,7 +5000,7 @@ class Tank {
     this.wall();
     const Q = this.Q = s, q = this.q = sharp; this.QW = Math.ceil(w / Q) + 2; this.QH = Math.ceil(h / Q) + 2; this.sum = new Float32Array(this.QW * this.QH);
     this.IW = Math.ceil(w * q); this.IH = Math.ceil(h * q); this.cv = null; this.box = null; this.fresh = true; this.most = cap;
-    this.n = 0;
+    this.n = 0; if (old && this.rocks.length) for (const q of this.rocks) { q.x = x + (q.x - old.X) / old.w * w; q.y = y + (q.y - old.Y) / old.h * h; } if (old && this.heats) { this.airs = []; this.mist = []; }
     const m = old ? Math.min(cap, Math.round(old.n * old.area / (old.w * old.h) * w * h / this.area)) : 0;      // nach einer Größenänderung ist der Raum gleich voll, auch mit gröberen Teilchen
     for (let j = 0; j < m; j++) {
       const i = Math.floor(j * old.n / m), k = this.n++, e = m > old.n ? s : 0; this.x[k] = clamp(x + (old.x[i] - old.X) / old.w * w + rand(-e, e), x + 1, x + w - 1); this.y[k] = clamp(y + h - Math.max(0, old.Y + old.h - old.y[i]) / old.h * h + rand(-e, e), y + 1, y + h - 1);
@@ -5021,7 +5021,7 @@ class Tank {
     for (let j = 1; j < H; j++) for (let i = 1; i < W; i++) { const c = j * W + i, x = this.gx0 + i * C, y = this.gy0 + j * C; fu[c] = shut(x, y + C / 2, C / 4, 0); fv[c] = shut(x + C / 2, y, 0, C / 4); }
   }
   /* Feld der Abstände zu Balken und Rampen: ein Nachschlagen je Teilchen, egal wie viele es sind */
-  ground(G = 3) { const W = Math.ceil(this.w / G) + 2, H = Math.ceil(this.h / G) + 2; this.land = { G, W, H, d: new Float32Array(W * H).fill(14), new: true }; this.calm = 0; }
+  ground(G = 3) { const W = Math.ceil(this.w / G) + 2, H = Math.ceil(this.h / G) + 2; this.land = { G, W, H, d: new Float32Array(W * H).fill(14), new: true }; this.calm = 0; if (this.rocks.length) this.relay(); }
   block(ax, ay, bx, by, r) {
     this.land.busy = this.land.new = true;
     const { G, W, H, d } = this.land, m = r + 14, ux = bx - ax, uy = by - ay, l = ux * ux + uy * uy || 1;
@@ -5036,7 +5036,7 @@ class Tank {
     let i;
     if (this.n < this.most) i = this.n++;
     else { i = Math.random() * this.n | 0; for (let k = 0; k < 14; k++) { const j = Math.random() * this.n | 0; if (this.age[j] < this.age[i]) i = j; } }
-    this.x[i] = px; this.y[i] = py; this.vx[i] = vx; this.vy[i] = vy; this.r[i] = p[0]; this.ye[i] = p[1]; this.b[i] = p[2]; this.top[i] = Math.max(p[0], p[1], p[2]); this.age[i] = this.time; this.wat[i] = p.wat || 0; this.oil[i] = p.oil || 0; this.gum[i] = p.gum || 0; this.sand[i] = p.sand ? rand(.84, 1.12) : 0; if (p.gum) this.gooey = 1; if (p.sand) this.sandy = 1; this.calm = 0;      // die Zahl bei sand ist die Größe des Korns
+    this.x[i] = px; this.y[i] = py; this.vx[i] = vx; this.vy[i] = vy; this.r[i] = p[0]; this.ye[i] = p[1]; this.b[i] = p[2]; this.top[i] = Math.max(p[0], p[1], p[2]); this.age[i] = this.time; this.wat[i] = p.wat || 0; this.oil[i] = p.oil || 0; this.gum[i] = p.gum || 0; this.heat[i] = p.heat === undefined ? 20 : p.heat; if (p.heat > 100) this.thaw(); this.sand[i] = p.sand ? rand(.84, 1.12) : 0; if (p.gum) this.gooey = 1; if (p.sand) this.sandy = 1; this.calm = 0;      // die Zahl bei sand ist die Größe des Korns
     return i;
   }
   add1(x, y, vx, vy, p) { return Tank.prototype.add.call(this, clamp(x, this.X + 2, this.X + this.w - 2), clamp(y, this.Y + 2, this.Y + this.h - 2), vx, vy, p); }
@@ -5055,7 +5055,7 @@ class Tank {
     for (let i = 0; i < n; i++) {
       let ax = gx, ay = gy;
       if (K) {                                            // im Wasser zählt, was leichter und was schwerer ist: Öl steigt auf, Farbe sinkt, frische am schnellsten
-        const o = oil[i], e = o ? this.OIL : gum[i] ? this.GUM : grit && sand[i] ? 0 : (this.INK + (fall ? fall * Math.max(0, 1 - (this.time - this.age[i]) / this.LIFE) : 0)) * (1 - wat[i]), c = clamp((y[i] - gy0) * inv | 0, 0, H - 1) * W + clamp((x[i] - gx0) * inv | 0, 0, W - 1);
+        const o = oil[i], e = o ? this.OIL : gum[i] ? this.GUM * gum[i] : grit && sand[i] ? 0 : (this.INK + (fall ? fall * Math.max(0, 1 - (this.time - this.age[i]) / this.LIFE) : 0)) * (1 - wat[i]), c = clamp((y[i] - gy0) * inv | 0, 0, H - 1) * W + clamp((x[i] - gx0) * inv | 0, 0, W - 1);
         if (e && den[c] > deep) { ax += gx * e; ay += gy * e; } if (grit && sand[i] && this.sod) { const k = 1 - this.damp(c) / this.DENSE; ax *= k; ay *= k; } if (S) { const q = o ? this.MEET : -this.MEET; ax += S[2 * c] * q; ay += S[2 * c + 1] * q; }      // Öl findet zu Öl
       }
       vx[i] = vx[i] * slow + ax * dt; vy[i] = vy[i] * slow + ay * dt;
@@ -5182,7 +5182,7 @@ class Tank {
       if (!open[c] || !fv[c] || c >= W && !open[c - W]) v[c] = B && (skin[c] || c >= W && skin[c - W]) ? B.vy + B.va * (gx0 + (c % W + .5) * C - B.x) : 0;
       if (!open[c]) wet[c] = 0;
     }
-    if (this.team) this.team.rake(this, this.dt); this.pu.set(u); this.pv.set(v); if (this.kinds) { this.film(this.dt); if (this.gooey) this.goo(); } if (this.thick) this.syrup(this.thick);
+    if (this.airs.length) this.hollow(); if (this.team) this.team.rake(this, this.dt); this.pu.set(u); this.pv.set(v); if (this.kinds) { this.film(this.dt); if (this.gooey) this.goo(); } if (this.thick) this.syrup(this.thick);
   }
   syrup(q) {                                              // Farbe ist etwas dicker als Wasser: Nachbarn nehmen einander mit, darum gibt es runde Wellen statt Gezappel
     const { u, v, wu, wv, pu, pv, open, W, H } = this;     // pu und pv sind hier noch der Schwung von vorher, so hängt nichts von der Reihenfolge ab
@@ -5341,7 +5341,7 @@ Object.assign(Tank.prototype, {
   /* ---- Honig ---- */
   goo() {
     const { n, x, y, gum, W, H, C, gx0, gy0, den, open, u, v, wu, wv } = this, N = W * H, k = 1 / C, A = this.syr && this.syr.length === N ? this.syr.fill(0) : (this.syr = new Float32Array(N)); let any = 0;
-    for (let i = 0; i < n; i++) if (gum[i]) { any++; const a = clamp((x[i] - gx0) * k - .5, 0, W - 1.001), b = clamp((y[i] - gy0) * k - .5, 0, H - 1.001), ia = a | 0, ib = b | 0, p = a - ia, q = b - ib, c = ib * W + ia; A[c] += (1 - p) * (1 - q); A[c + 1] += p * (1 - q); A[c + W] += (1 - p) * q; A[c + W + 1] += p * q; }
+    for (let i = 0; i < n; i++) if (gum[i]) { any++; const a = clamp((x[i] - gx0) * k - .5, 0, W - 1.001), b = clamp((y[i] - gy0) * k - .5, 0, H - 1.001), ia = a | 0, ib = b | 0, p = a - ia, q = b - ib, c = ib * W + ia, m = this.visc(i); A[c] += (1 - p) * (1 - q) * m; A[c + 1] += p * (1 - q) * m; A[c + W] += (1 - p) * q * m; A[c + W + 1] += p * q * m; }
     this.gooey = any; if (!any) return; const near = this.team && this.team.near;      // um Körper herum gleitet er leichter, sonst bliebe ein Stein für immer hängen
     const L = this.gl0 && this.gl0.length === N ? this.gl0 : (this.gl0 = new Int32Array(N)); let m = 0; for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const c = j * W + i; A[c] = den[c] > .02 ? Math.min(1, A[c] / den[c]) * (near && (near[c] || near[c - 1] || near[c + 1] || near[c - W] || near[c + W]) ? this.SLIP : 1) : 0; } for (let c = W + 1; c < N - W - 1; c++) if (open[c] && (A[c] > .04 || A[c - 1] > .04 || A[c - W] > .04)) L[m++] = c;
     for (let turn = 0; turn < this.GOO; turn++) for (let z = 0; z < m; z++) {      // abwechselnd vorwärts und rückwärts, sonst zieht es zu einer Seite
@@ -5637,7 +5637,7 @@ class Bodies {
         const b = this.nb[z]; for (let e = 0; e < b.parts.length; e++) {
           const q = b.parts[e], u = x[i] - X, v = y[i] - Y; let d = -1e9, nx = 0, ny = 0;
           if (q.r) { const dx = u - q.x, dy = v - q.y, l = Math.hypot(dx, dy) || 1; d = l - q.r; nx = dx / l; ny = dy / l; } else for (let j = 0; j < q.n; j++) { const s = (u - q.X[j]) * q.NX[j] + (v - q.Y[j]) * q.NY[j]; if (s > d) { d = s; nx = q.NX[j]; ny = q.NY[j]; if (d > (speed ? skin : p)) break; } }
-          if (speed && d < skin && d > -p && n + t.mirror < t.cap) for (let l = 0; l < most && n + t.mirror < t.cap; l++) { const o = d + p + l * t.s * .9, a = x[i] - nx * o, e = y[i] - ny * o; if (l > 1 && e - Y < b.sea[1] + (a - X - b.sea[0]) * b.sea[2] + t.s) break; const m = n + t.mirror++; x[m] = a; y[m] = e; vx[m] = vy[m] = 0; t.r[m] = t.r[i]; t.ye[m] = t.ye[i]; t.b[m] = t.b[i]; t.top[m] = t.top[i]; t.age[m] = t.age[i]; t.wat[m] = t.wat[i]; t.oil[m] = t.oil[i]; t.gum[m] = t.gum[i]; t.sand[m] = 0; }      // nur fürs Bild: Punkte unter der Haut, damit das Wasser bis an den Körper reicht. In 3D sind die Körper schmaler als das Becken, da füllen sie ihn bis zur Wasserlinie aus.
+          if (speed && d < skin && d > -p && n + t.mirror < t.cap) for (let l = 0; l < most && n + t.mirror < t.cap; l++) { const o = d + p + l * t.s * .9, a = x[i] - nx * o, e = y[i] - ny * o; if (l > 1 && e - Y < b.sea[1] + (a - X - b.sea[0]) * b.sea[2] + t.s) break; const m = n + t.mirror++; x[m] = a; y[m] = e; vx[m] = vy[m] = 0; t.r[m] = t.r[i]; t.ye[m] = t.ye[i]; t.b[m] = t.b[i]; t.top[m] = t.top[i]; t.age[m] = t.age[i]; t.wat[m] = t.wat[i]; t.oil[m] = t.oil[i]; t.gum[m] = t.gum[i]; t.sand[m] = 0; t.heat[m] = t.heat[i]; }      // nur fürs Bild: Punkte unter der Haut, damit das Wasser bis an den Körper reicht. In 3D sind die Körper schmaler als das Becken, da füllen sie ihn bis zur Wasserlinie aus.
           if (d >= (speed ? p + 1 : p)) continue; if (!speed) { x[i] += nx * (p - d); y[i] += ny * (p - d); continue; }
           const m = (vx[i] - b.vx + b.w * (v - b.y)) * nx + (vy[i] - b.vy - b.w * (u - b.x)) * ny; if (m < 0) { vx[i] -= nx * m; vy[i] -= ny * m; }
         }
@@ -5733,6 +5733,9 @@ const Wood = {                                            // zeichnet Körper; x
       this.plank(c, -W / 2 + 1, -H / 2 + 1, W - 2, t, hi, lo, dark); this.plank(c, -W / 2 + 1, H / 2 - t - 1, W - 2, t, hi, lo, dark); this.plank(c, -W / 2 + 1, -H / 2 + t, t, H - 2 * t, hi, lo, dark); this.plank(c, W / 2 - t - 1, -H / 2 + t, t, H - 2 * t, hi, lo, dark); c.fillStyle = dark; for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { c.beginPath(); c.arc(x * (W / 2 - t / 2), y * (H / 2 - t / 2), 1.5, 0, 7); c.fill(); }
     } else if (b.kind === 'stein') {
       const g = c.createLinearGradient(-W * .3, -H / 2, W * .3, H / 2); g.addColorStop(0, '#c9cede'); g.addColorStop(.5, '#969db6'); g.addColorStop(1, '#666d8c'); this.path(c, b); c.fillStyle = g; c.fill(); c.lineWidth = 2; c.strokeStyle = '#424867'; c.stroke(); c.fillStyle = 'rgba(255, 255, 255, .45)'; c.beginPath(); c.ellipse(-W * .17, -H * .22, W * .15, H * .08, -.35, 0, 7); c.fill(); c.fillStyle = 'rgba(50, 56, 86, .35)'; for (let i = 0; i < 5; i++) { const a = i * 2.4 + b.id, q = .1 + .27 * ((i * 7 + b.id) % 5) / 5; c.beginPath(); c.ellipse(Math.cos(a) * W * q, Math.sin(a) * H * q + 2, W * .055, H * .038, a, 0, 7); c.fill(); }
+    } else if (b.kind === 'eis') {
+      const g = c.createLinearGradient(-W * .4, -H / 2, W * .4, H / 2); g.addColorStop(0, 'rgba(236, 250, 255, .93)'); g.addColorStop(.5, 'rgba(168, 218, 250, .78)'); g.addColorStop(1, 'rgba(112, 176, 235, .85)'); this.path(c, b); c.fillStyle = g; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(235, 249, 255, .95)'; c.stroke();
+      c.strokeStyle = 'rgba(255, 255, 255, .7)'; c.lineWidth = 1.2; c.beginPath(); const a = n - 1; c.moveTo(-W * .3, H * (.1 + .1 * a)); c.lineTo(-W * .05, -H * .02); c.lineTo(W * .08, H * .18); c.moveTo(-W * .05, -H * .02); c.lineTo(W * .12, -H * (.22 + .06 * a)); c.stroke(); c.fillStyle = 'rgba(255, 255, 255, .55)'; for (let i = 0; i < 4; i++) { const q = i * 2.4 + b.id, e = .14 + .06 * i; c.beginPath(); c.arc(Math.cos(q) * W * e, Math.sin(q) * H * e, Math.max(.7, W * .025), 0, 7); c.fill(); } c.fillStyle = 'rgba(255, 255, 255, .85)'; c.beginPath(); c.ellipse(-W * .24, -H * .3, W * .13, H * .05, -.3, 0, 7); c.fill();
     } else if (b.kind === 'ball') {
       const R = b.r, col = [['#ff4d6d', '#fff'], ['#2f7dff', '#fff'], ['#ffb020', '#fff']][n]; for (let i = 0; i < 6; i++) { c.fillStyle = col[i % 2]; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R, i * Math.PI / 3, (i + 1) * Math.PI / 3); c.fill(); } c.fillStyle = col[0]; c.beginPath(); c.arc(0, 0, R * .2, 0, 7); c.fill(); c.rotate(-b.a); this.gloss(c, R, 'rgba(30, 12, 80, .42)', '#2b1a63');
     } else if (b.kind === 'kugel') { const R = b.r, g = c.createRadialGradient(-R * .35, -R * .4, R * .1, 0, 0, R); g.addColorStop(0, '#8d94ad'); g.addColorStop(.45, '#454b66'); g.addColorStop(1, '#1b1e33'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill(); c.lineWidth = 1.6; c.strokeStyle = '#0f1122'; c.stroke(); c.rotate(-b.a); c.fillStyle = 'rgba(255, 255, 255, .7)'; c.beginPath(); c.ellipse(-R * .38, -R * .42, R * .2, R * .12, -.6, 0, 7); c.fill(); }
@@ -5754,6 +5757,136 @@ const Wood = {                                            // zeichnet Körper; x
     for (const b of w.list) if (!b.thin && !b.fixed) { const k = clamp(Math.sqrt(b.m) * .9, 12, 70) / G, q = b.show = b.show || [0, 0], l = b.lift || q; for (const i of [0, 1]) q[i] += (l[i] - q[i]) * .1; const m = Math.min(1, 90 / (Math.hypot(...q) * k + 1)); arrow(b.x, b.y, w.gx * k, w.gy * k, '#ff6b7d'); arrow(b.x, b.y, q[0] * k * m, q[1] * k * m, '#7df0ff'); }
   }
 };
+
+/* =====================================================================
+   WÄRME  –  Eis schmilzt, Wasser kocht, Lava wird zu Stein, dazu Luftblasen
+   Jedes Teilchen hat eine Temperatur in Grad. Über das Gitter gleicht sie
+   sich mit den Nachbarn aus. Daraus folgt alles Weitere:
+   Eis      ein Körper (bodies.js). Warmes Wasser nimmt ihm Fläche weg, sie
+            läuft als kaltes Wasser davon.
+   Dampf    Wasser über 100 Grad sammelt weiter Wärme und verdampft dann.
+            Tief unten wird es eine Blase, oben eine Wolke. Kühlt die Wolke
+            ab, tropft es zurück: Kein Teilchen geht verloren.
+   Lava     fließt zäh, je kälter, desto zäher. Unter 680 Grad wird sie
+            dort zu Stein, wo sie Halt hat. Stein ist fest wie eine Wand.
+   Blasen   zählen im Druckgitter als voll, wiegen aber nichts. Der Auftrieb
+            kommt allein daher, wie bei den Körpern.
+   Ohne Wärme und Blasen (heats ist 0) rechnet hier nichts.
+   ===================================================================== */
+const LAVA = Object.assign([.2, .5, .9], { wat: 0, oil: 0, gum: 5, heat: 1100 }), GAS = Object.assign([0, 0, 0], { air: true }), ROOM = 20;
+MATTER.eis = { name: 'Eis', dens: .9, mu: .06, hop: .05 };
+Object.assign(Tank.prototype, {
+  airs: [], mist: [], rocks: [], stoves: [], heats: 0,    // Blasen, Dampf, Stein, Herdplatten; ab dem ersten Gebrauch gehören sie dem Becken selbst
+  SPREAD: 4.5, BOIL: 160, HARD: 680, PUFF: 3.5, MISTS: 420, AIRS: 70, ROCKS: 3600,      // wie schnell Wärme wandert; so viel braucht Verdampfen; ab hier wird Lava fest; so viel mehr Platz braucht Dampf
+
+  thaw() { if (!Object.hasOwn(this, 'mist')) { this.airs = []; this.mist = []; this.rocks = []; this.dew = {}; } this.heats = 1; this.calm = 0; },
+  cool() { this.heats = 0; if (Object.hasOwn(this, 'mist')) { this.airs = []; this.mist = []; this.rocks = []; this.dew = {}; this.bake = 0; } this.stoves = []; },
+  visc(i) { return this.gum[i] > 1.5 ? clamp(1 - (this.heat[i] - 640) / 260 * .7, .3, 1) : 1; },      // Lava: heiß fließt sie leichter
+  cellAt(x, y) { return clamp((y - this.gy0) / this.C | 0, 0, this.H - 1) * this.W + clamp((x - this.gx0) / this.C | 0, 0, this.W - 1); },
+  depth(x, y) { const c = this.cellAt(x, y), { W, den, rest } = this; let k = 0; for (let z = c; z > W && k < 4 && den[z] > rest * .5; z -= W) k++; return k; },      // wie viele nasse Zellen darüber sind, höchstens 4
+  gapAt(x, y) { const L = this.land; let d = Math.min(x - this.X, this.X + this.w - x, this.Y + this.h - y); if (L && L.busy) d = Math.min(d, L.d[clamp(Math.round((y - this.Y) / L.G), 0, L.H - 1) * L.W + clamp(Math.round((x - this.X) / L.G), 0, L.W - 1)]); return d; },      // Abstand zum nächsten Festen
+
+  /* ---- ein Schritt Wärme, nach step() ---- */
+  warmth(dt) {
+    if (!this.heats) return; const { n, x, y, heat, gum, oil, sand, W, H, C, gx0, gy0, den, rest, open, s } = this, N = W * H, k = 1 / C, own = a => a && a.length === N ? a.fill(0) : new Float32Array(N), A = this.hA = own(this.hA), B = this.hB = own(this.hB), T = this.hT && this.hT.length === N ? this.hT : (this.hT = new Float32Array(N).fill(ROOM)), crew = this.crew; let hot = 0, ice = false;
+    for (let i = 0; i < n; i++) {
+      const a = clamp((x[i] - gx0) * k - .5, 0, W - 1.001), b = clamp((y[i] - gy0) * k - .5, 0, H - 1.001), ia = a | 0, ib = b | 0, p = a - ia, q = b - ib, c = ib * W + ia, h = gum[i] || oil[i] || sand[i] ? heat[i] : Math.min(100, heat[i]), w0 = (1 - p) * (1 - q), w1 = p * (1 - q), w2 = (1 - p) * q, w3 = p * q;
+      A[c] += h * w0; B[c] += w0; A[c + 1] += h * w1; B[c + 1] += w1; A[c + W] += h * w2; B[c + W] += w2; A[c + W + 1] += h * w3; B[c + W + 1] += w3;
+    }
+    if (crew) for (const b of crew.list) if (b.kind === 'eis') { ice = true; this.melt1(b, T, dt); for (const [u, v] of b.spots) { const [p, q] = b.world(u, v), c = this.cellAt(p + this.X, q + this.Y); B[c] += .7; } }      // 0 Grad: kühlt das Wasser daneben
+    for (let c = 0; c < N; c++) T[c] = B[c] > .05 ? A[c] / B[c] : ROOM;
+    const near = 1 - Math.exp(-dt * this.SPREAD), L = this.land, dead = []; let fixed = 0;
+    for (let i = 0; i < n; i++) {
+      const a = clamp((x[i] - gx0) * k - .5, 0, W - 1.001), b = clamp((y[i] - gy0) * k - .5, 0, H - 1.001), ia = a | 0, ib = b | 0, p = a - ia, q = b - ib, c = ib * W + ia; let S = 0, w = 0; for (const [z, m] of [[c, (1 - p) * (1 - q)], [c + 1, p * (1 - q)], [c + W, (1 - p) * q], [c + W + 1, p * q]]) if (B[z] > .05) { S += T[z] * m; w += m; } if (w) S /= w; else S = heat[i];
+      const stiff = gum[i] || oil[i] || sand[i], me = stiff ? heat[i] : Math.min(100, heat[i]); let h = heat[i] + (S - me) * near; const m = this.cellAt(x[i], y[i]), air = den[m - W > 0 ? m - W : m] < rest * .4 || den[m] < rest * .5, lava = gum[i] > 1.5;
+      if (lava) { const d = this.gapAt(x[i], y[i]); h -= (h - ROOM) * dt * ((air ? .05 : .006) + (d < s * 1.4 ? .05 : 0)); if (h < this.HARD && d < s * 1.35 && fixed < 40 && this.rocks.length < this.ROCKS) { dead.push(i); fixed++; heat[i] = h; continue; } }
+      else { if (air) h -= (h - ROOM) * dt * .012; if (!stiff && h > 100) h -= (h - 100) * dt * .07; }
+      for (const o of this.stoves) if (o.on && x[i] > o.x0 && x[i] < o.x1 && y[i] > o.y - s * 2.4 && y[i] < o.y + s) h += o.power * dt;
+      heat[i] = h; const off = Math.abs(h - ROOM); if (off > hot) hot = off;
+      if (!stiff && h > 100 + this.BOIL && dead.length < 60) dead.push(i);
+    }
+    for (let z = dead.length - 1; z >= 0; z--) { const i = dead[z]; if (gum[i]) this.rock(x[i], y[i], heat[i]); else this.steam(x[i], y[i], 1); this.drop(i); this.calm = 0; }
+    this.rise(dt); this.fog(dt); for (const q of this.rocks) if (q.T > 60) q.T -= q.T * dt * .3; if (hot > 4 && n) this.fresh = true;
+    if (hot < 2 && !ice && !this.airs.length && !this.mist.length && !this.stoves.some(o => o.on)) this.heats = 0;
+  },
+
+  /* ---- Stein ---- */
+  rock(x, y, T) { this.rocks.push({ x, y, T, k: Math.random() }); this.block(x - this.X, y - this.Y, x - this.X, y - this.Y, this.s * .52); this.bake = 1; },
+  relay() { for (const q of this.rocks) this.block(q.x - this.X, q.y - this.Y, q.x - this.X, q.y - this.Y, this.s * .52); this.bake = 1; },      // nach ground() steht der Stein wieder da
+
+  /* ---- Eis ---- */
+  melt1(b, T, dt) {
+    let Q = 0; const l = b.spots, step = b.ring / l.length; for (const [u, v] of l) { const [p, q] = b.world(u, v), c = this.cellAt(p + this.X, q + this.Y), wet = this.den[c] > this.rest * .3; Q += wet ? Math.max(0, T[c]) : ROOM * .12; }
+    const lost = Math.min(b.area * .2, Q * step * dt * .16); b.melt = (b.melt || 0) + lost; const area = b.area - lost; if (area < 90) { this.crew.drop(b); b.melt += area; } else b.shrink(Math.sqrt(area / b.area));
+    while (b.melt > this.area) { b.melt -= this.area; const low = l[Math.random() * l.length | 0], [p, q] = b.world(low[0] * 1.06, low[1] * 1.06); this.add1(p + this.X, q + this.Y, b.vx, b.vy, Object.assign([0, 0, 0], { wat: 1, heat: 1 })); }
+  },
+
+  /* ---- Dampf und Blasen ---- */
+  steam(x, y, w) {
+    if (this.depth(x, y) > 2) { const a = this.area * this.PUFF; for (const b of this.airs) if (Math.hypot(b.x - x, b.y - y) < b.r + this.s * 2 && b.r < 30) { b.a += a; b.w += w; b.r = Math.sqrt(b.a / Math.PI); return; } if (this.airs.length < this.AIRS) { this.bubble(x, y, a, w); return; } }
+    if (this.mist.length < this.MISTS) this.mist.push({ x, y, vx: rand(-14, 14), vy: rand(-80, -40), t: 0, life: rand(4, 7), k: Math.random(), w }); else for (let i = 0; i < w; i++) this.rain(x);
+  },
+  bubble(x, y, a, w = 0) { this.thaw(); this.airs.push({ x, y, a, w, r: Math.sqrt(a / Math.PI), vx: 0, vy: -20, k: Math.random() * 6, out: 0 }); },
+  hollow() {                                              // vor dem Druck: Eine Blase füllt ihre Zellen, hat dort aber kein Gewicht
+    const { W, H, C, gx0, gy0, u, v, wu, wv, den, wet, open, rest } = this;
+    for (const b of this.airs) { b.cells = []; const R = b.r + C * .2, i0 = Math.max(1, (b.x - R - gx0) / C | 0), i1 = Math.min(W - 2, (b.x + R - gx0) / C | 0), j0 = Math.max(1, (b.y - R - gy0) / C | 0), j1 = Math.min(H - 2, (b.y + R - gy0) / C | 0);
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const c = j * W + i, d = Math.hypot(gx0 + (i + .5) * C - b.x, gy0 + (j + .5) * C - b.y); if (d > R || !open[c]) continue; wet[c] = 1; if (den[c] < rest) den[c] = rest; b.cells.push(c); const k = clamp(1.3 - d / R, 0, 1); u[c] += (b.vx - u[c]) * k; u[c + 1] += (b.vx - u[c + 1]) * k; v[c] += (b.vy - v[c]) * k; v[c + W] += (b.vy - v[c + W]) * k; } }
+  },
+  rise(dt) {
+    const { airs, W, H, C, gx0, gy0, u, v, x, y, vx, vy, first, ids, s, hT, den, rest, syr } = this, G = Math.hypot(this.gx, this.gy) || 1; if (!airs.length) return; this.calm = 0;
+    for (const b of airs) {
+      let a = 0, e = 0; for (const c of b.cells || []) { a += (u[c] + u[c + 1]) / 2; e += (v[c] + v[c + W]) / 2; } const m = b.cells && b.cells.length, c = this.cellAt(b.x, b.y), thick = this.gooey && syr ? clamp(syr[c] * 1.5, 0, 1) : 0, top = 1.25 * Math.sqrt(G * b.r) * (1 - .86 * thick), k = Math.min(1, dt * 9), lift = -this.gy / G * top, side = -this.gx / G * top;
+      b.vx += ((m ? a / m : b.vx) * .4 + side + Math.sin(this.time * 7 + b.k) * top * .22 - b.vx) * k; b.vy += ((m ? e / m : 0) * .4 + lift - b.vy) * k; b.x += b.vx * dt; b.y += b.vy * dt; b.x = clamp(b.x, this.X + b.r, this.X + this.w - b.r); b.y = clamp(b.y, this.Y + b.r, this.Y + this.h - b.r);
+      const L = this.land; if (L && L.busy) { const d = this.gapAt(b.x, b.y); if (d < b.r) { const e = this.gapAt(b.x + 4, b.y) - this.gapAt(b.x - 4, b.y), f = this.gapAt(b.x, b.y + 4) - this.gapAt(b.x, b.y - 4), l = Math.hypot(e, f) || 1; b.x += e / l * Math.min(3, b.r - d); b.y += f / l * Math.min(3, b.r - d); } }      // an Wänden entlang
+      if (b.w && hT && b.r < 34) { const cold = Math.max(0, 92 - hT[c]); b.cold = (b.cold || 0) + cold * dt * .05 * b.r; while (b.cold > 1 && b.w > 0) { b.cold -= 1; b.w--; b.a -= this.area * this.PUFF; const h = Object.assign([0, 0, 0], { wat: 1, heat: 98 }); this.add1(b.x + rand(-2, 2), b.y + rand(-2, 2), b.vx, b.vy, h); } if (b.a < this.area) { b.gone = 1; for (; b.w > 0; b.w--) this.add1(b.x, b.y, 0, 0, Object.assign([0, 0, 0], { wat: 1, heat: 98 })); } b.r = Math.sqrt(Math.max(1, b.a) / Math.PI); }      // in kaltem Wasser fällt eine Dampfblase wieder zusammen
+      const R = b.r + s * .45, far = b.r * 1.7 + s, i0 = clamp((b.x - far - gx0) / C | 0, 0, W - 1), i1 = clamp((b.x + far - gx0) / C | 0, 0, W - 1), j0 = clamp((b.y - far - gy0) / C | 0, 0, H - 1), j1 = clamp((b.y + far - gy0) / C | 0, 0, H - 1);
+      for (let j = j0; j <= j1; j++) for (let z = first[j * W + i0], e = first[j * W + i1 + 1]; z < e; z++) { const i = ids[z]; if (i >= this.n) continue; const dx = x[i] - b.x, dy = y[i] - b.y, d = Math.hypot(dx, dy) || 1; if (d > far) continue; if (d < R) { const p = Math.min(R - d, 3); x[i] += dx / d * p; y[i] += dy / d * p; const q = (vx[i] - b.vx) * dx / d + (vy[i] - b.vy) * dy / d; if (q < 0) { vx[i] -= dx / d * q; vy[i] -= dy / d * q; } } const f = .05 * (1 - d / far); vx[i] += (b.vx - vx[i]) * f; vy[i] += (b.vy - vy[i]) * f; }
+      const up = this.cellAt(b.x - this.gx / G * (b.r + C * .7), b.y - this.gy / G * (b.r + C * .7)); if (den[up] < rest * .35 || b.y < this.Y + b.r + 1) b.out += dt; else b.out = 0;
+      if (b.out > .05) { b.gone = 1; this.pop = Math.max(this.pop || 0, b.r); for (; b.w > 0; b.w--) this.steam(b.x + rand(-b.r, b.r), b.y - b.r, 1); const n = Math.min(6, b.r / 3 | 0); for (let q = 0; q < n; q++) { const i = this.near(b.x + rand(-b.r, b.r) * 1.2, b.y - b.r); if (i >= 0) { vy[i] = -rand(80, 200) * Math.min(1.4, b.r / 11); vx[i] += rand(-50, 50); } } }
+    }
+    for (let i = 0; i < airs.length; i++) for (let j = i + 1; j < airs.length; j++) { const a = airs[i], b = airs[j]; if (a.gone || b.gone || a.a + b.a > 3600) continue; if (Math.hypot(a.x - b.x, a.y - b.y) < (a.r + b.r) * .92) { const m = a.a + b.a, k = b.a / m; for (const q of ['x', 'y', 'vx', 'vy']) a[q] += (b[q] - a[q]) * k; a.a = m; a.w += b.w; a.r = Math.sqrt(m / Math.PI); a.out = 0; b.gone = 1; } }      // zwei werden eine
+    if (airs.some(b => b.gone)) this.airs = airs.filter(b => !b.gone);
+  },
+  near(px, py) { const { W, H, C, first, ids } = this, i = clamp((px - this.gx0) / C | 0, 0, W - 1), j = clamp((py - this.gy0) / C | 0, 0, H - 1), c = j * W + i, a = first[c], e = first[c + 1]; if (e <= a) return -1; const q = ids[a + (Math.random() * (e - a) | 0)]; return q < this.n ? q : -1; },
+  fog(dt) {                                               // Wolken steigen, breiten sich unter der Decke aus und tropfen zurück
+    const t = this.time, G = Math.hypot(this.gx, this.gy) || 1, ux = -this.gx / G, uy = -this.gy / G, l = this.mist;
+    for (const q of l) {
+      q.t += dt; const e = q.t / q.life, lift = 95 * (1 - .75 * e), a = Math.sin(q.y * .021 + t * .9 + q.k * 6) * 26 + Math.sin(q.x * .013 - t * .6) * 16; q.vx += (ux * lift + a - q.vx) * dt * 1.6; q.vy += (uy * lift - q.vy) * dt * 1.6; q.x += q.vx * dt; q.y += q.vy * dt; const m = 10;
+      if (q.y < this.Y + m) { q.y = this.Y + m; q.vy = 0; q.vx += Math.sign(q.vx || q.k - .5) * 60 * dt; } if (q.x < this.X + m) { q.x = this.X + m; q.vx = 12; } if (q.x > this.X + this.w - m) { q.x = this.X + this.w - m; q.vx = -12; }
+      if (this.land && this.land.busy && this.gapAt(q.x, q.y) < 4) { q.vy = Math.max(q.vy, 0); q.vx += (q.k - .5) * 300 * dt; q.y += 1; }
+    }
+    if (l.some(q => q.t > q.life)) this.mist = l.filter(q => { if (q.t <= q.life) return true; for (let i = 0; i < q.w; i++) this.rain(q.x); return false; });
+  },
+  rain(x) { const d = this.dew, m = 46, k = Math.floor((x - this.X) / m); d[k] = (d[k] || 0) + 1; if (d[k] < 5) return; d[k] = 0; const a = clamp(this.X + (k + rand(.2, .8)) * m, this.X + 12, this.X + this.w - 12), s = this.s * .8, warm = Object.assign([0, 0, 0], { wat: 1, heat: 45 }); for (const [p, q] of [[0, 0], [-1, .5], [1, .5], [-.5, 1.4], [.5, 1.4]]) this.add1(a + p * s, this.Y + 6 + q * s, 0, 20, warm); },
+
+  /* ---- Bild: Stein unter dem Wasser, Glut, Blasen und Dampf darüber ---- */
+  crag(c) {
+    const l = this.rocks; if (!l.length) return; const s = this.s, key = l.length, now = performance.now(), q = 1.5; let v = this.cragged;
+    if (!v || this.bake && now - (this.baked || 0) > 220 || v.key !== key && now - (this.baked || 0) > 220) {
+      v = this.cragged = v || document.createElement('canvas'); this.bake = 0; this.baked = now; v.key = key; v.width = Math.ceil(this.w * q); v.height = Math.ceil(this.h * q); const g = v.getContext('2d'); g.setTransform(q, 0, 0, q, -this.X * q, -this.Y * q);
+      const all = (r, dx, dy, col, f) => { g.fillStyle = col; g.beginPath(); for (const p of l) if (!f || f(p)) { g.moveTo(p.x + dx + r, p.y + dy); g.arc(p.x + dx, p.y + dy, r * (.86 + .3 * p.k), 0, 7); } g.fill(); };
+      const chip = (r, col, f) => { g.fillStyle = col; g.beginPath(); for (const p of l) if (f(p.k)) { for (let i = 0; i < 5; i++) { const a = i * 1.257 + p.k * 90, e = r * (.7 + .5 * Math.abs(Math.sin(p.k * 700 + i * 2.1))); g[i ? 'lineTo' : 'moveTo'](p.x + Math.cos(a) * e, p.y + Math.sin(a) * e); } g.closePath(); } g.fill(); };      // eckige Flächen statt einzelner Kugeln
+      all(s * 1, 0, 0, '#17111f'); all(s * .84, 0, -.6, '#5b5064'); g.globalCompositeOperation = 'source-atop'; all(s * 1.02, .5, 2.2, '#3a3143'); chip(s * 1.9, 'rgba(94, 82, 104, .5)', k => k > .84); chip(s * 1.6, 'rgba(28, 21, 38, .5)', k => k < .13); chip(s * .8, 'rgba(126, 112, 136, .45)', k => k > .5 && k < .56); g.globalCompositeOperation = 'source-over';
+    }
+    c.drawImage(v, this.X, this.Y, this.w, this.h); c.save(); c.globalCompositeOperation = 'lighter'; for (const p of l) if (p.T > 130) { const k = clamp((p.T - 130) / 480, 0, 1); c.fillStyle = 'rgba(255, ' + (40 + 80 * k | 0) + ', 10, ' + (k * k * .85).toFixed(2) + ')'; c.beginPath(); c.arc(p.x, p.y, s * .8, 0, 7); c.fill(); } c.restore();
+  },
+  glow(c) {                                               // Schein um die Lava
+    const { hT, hB, W, H, C, gx0, gy0 } = this; if (!hT || !this.gooey || !this.heats) return; const v = this.soft1 = this.soft1 || Tank.sprite([[0, 'rgba(255, 120, 20, 1)'], [.4, 'rgba(255, 70, 10, .35)'], [1, 'rgba(255, 40, 0, 0)']]), m = 4; c.save(); c.globalCompositeOperation = 'lighter';
+    for (let j = 0; j < H; j += m) for (let i = 0; i < W; i += m) { let a = 0; for (let q = j; q < Math.min(H, j + m); q++) for (let p = i; p < Math.min(W, i + m); p++) { const z = q * W + p; if (hB[z] > .5 && hT[z] > 500) a += hT[z] - 500; } if (a < 200) continue; c.globalAlpha = Math.min(.3, a / m / m / 1500); const r = C * m * 2.6; c.drawImage(v, gx0 + (i + m / 2) * C - r, gy0 + (j + m / 2) * C - r, r * 2, r * 2); } c.restore();
+  },
+  haze(c) {
+    for (const b of this.airs) { const r = b.r, sq = clamp(Math.abs(b.vy) / 900, 0, .16); c.save(); c.translate(b.x, b.y); c.scale(1 + sq, 1 - sq); c.fillStyle = 'rgba(190, 225, 255, .16)'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.lineWidth = Math.max(1, r * .09); c.strokeStyle = 'rgba(225, 243, 255, .6)'; c.stroke(); c.strokeStyle = 'rgba(255, 255, 255, .95)'; c.lineCap = 'round'; c.lineWidth = Math.max(1.1, r * .14); c.beginPath(); c.arc(0, 0, r * .68, 3.5, 4.6); c.stroke(); c.restore(); }
+    if (!this.mist.length) return; const v = this.soft2 = this.soft2 || Tank.sprite([[0, 'rgba(238, 244, 255, .9)'], [.45, 'rgba(225, 235, 255, .42)'], [1, 'rgba(210, 225, 255, 0)']]);
+    for (const q of this.mist) { const e = q.t / q.life, r = 13 + 30 * Math.min(1, e * 1.6) + 10 * q.k; c.globalAlpha = .34 * Math.min(1, q.t * 3) * (1 - e * e); c.drawImage(v, q.x - r, q.y - r, r * 2, r * 2); } c.globalAlpha = 1;
+  }
+});
+Tank.sprite = stops => { const v = document.createElement('canvas'); v.width = v.height = 64; const g = v.getContext('2d'), k = g.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [a, col] of stops) k.addColorStop(a, col); g.fillStyle = k; g.fillRect(0, 0, 64, 64); return v; };
+
+Body.prototype.shrink = function (k) {                    // alles wird um diesen Faktor kleiner
+  for (const q of this.parts) if (q.r) { q.r *= k; q.lx *= k; q.ly *= k; } else for (const v of q.L) { v[0] *= k; v[1] *= k; }
+  this.bw *= k; this.bh *= k; this.ring *= k; this.far *= k; this.area *= k * k; this.m *= k * k; this.I *= k ** 4; this.im = 1 / this.m; this.ii = 1 / this.I; this.edge = null; this.place();
+};
+Bodies.prototype.ice = function (x, y, s, o) { const a = s / 2, e = s * .16, p = [[-a + e, -a], [a - e, -a], [a, -a + e], [a, a - e], [a - e, a], [-a + e, a], [-a, a - e], [-a, -a + e]]; return this.add(new Body('eis', x, y, [{ p }], { bw: s, bh: s, ring: s * 3.6, melt: 0, ...o })); };
 
 /* =====================================================================
    FARBE AUF DER GRAFIKKARTE  –  zeichnet einen Tank (tank.js)
@@ -5793,22 +5926,22 @@ const Gpu = {
   DOTS: `layout(location=0) in float ax; layout(location=1) in float ay; layout(location=2) in float ar; layout(location=3) in float ag; layout(location=4) in float ab; layout(location=5) in float at; layout(location=6) in float aa; layout(location=7) in float au; layout(location=8) in float av;
     
     #ifdef STUFF
-    layout(location=9) in float aw; layout(location=10) in float ao; layout(location=11) in float am; layout(location=12) in float as; out vec3 kind;
+    layout(location=9) in float aw; layout(location=10) in float ao; layout(location=11) in float am; layout(location=12) in float as; layout(location=13) in float ah; out vec4 kind;
     #endif
     uniform vec4 box; uniform vec3 dot3; out vec4 col; out float fresh; flat out vec4 egg;
     void main() { vec2 q = (vec2(ax, ay) - box.xy) / box.zw; gl_Position = vec4(q * 2. - 1., 0, 1); gl_PointSize = dot3.x; col = vec4(ar, ag, ab, at); fresh = clamp(1. - (dot3.y - aa) / .3, 0., 1.);
       float v = length(vec2(au, av)), k = 1. + min(1.1, v / 420.), r = .62 + .75 * pow(fract(sin(float(gl_VertexID) * 12.9898) * 43758.5453), 2.); 
       #ifdef STUFF
-      kind = vec3(aw, ao, am); if (as > 0.) { gl_Position = vec4(3, 3, 3, 1); gl_PointSize = 1.; }                  // Sand wird für sich gezeichnet (GRITF)
+      kind = vec4(aw, ao, min(am, 1.), am > 1.5 ? clamp(ah / 1100., .3, 1.) : 0.); if (as > 0.) { gl_Position = vec4(3, 3, 3, 1); gl_PointSize = 1.; }                  // Sand wird für sich gezeichnet (GRITF)
       #endif
       egg = vec4(v > 1. ? vec2(au, av) / v : vec2(0, 1), 1. / (r * k), sqrt(k) / r); }`,
   DOTF: `uniform vec3 dot3; in vec4 col; in float fresh; flat in vec4 egg; layout(location=0) out vec4 a; layout(location=1) out vec4 b;
     #ifdef STUFF
-    in vec3 kind; layout(location=2) out vec4 k;
+    in vec4 kind; layout(location=2) out vec4 k;
     #endif
     void main() { vec2 q = gl_PointCoord * 2. - 1.; float d = dot(q, q); if (d > 1.) discard; float w = (1. - d) * (1. - d), u = dot(q, egg.xy) * egg.z, z = dot(q, vec2(-egg.y, egg.x)) * egg.w, e = max(0., 1. - (u * u + z * z) * dot3.z); float m = w * w; 
       #ifdef STUFF
-      m *= (1. - kind.y) * (1. - kind.z); k = vec4(w * kind.y, kind.x * m, w * kind.z, 0.);                  // Öl und Honig: wie viel hier ist; Wasser: wie klar es ist
+      m *= (1. - kind.y) * (1. - kind.z); k = vec4(w * kind.y, kind.x * m, w * kind.z, w * kind.w);                  // Öl und Honig: wie viel hier ist; Wasser: wie klar es ist; w: Hitze der Lava
       #endif
       a = col * m; b = vec4(w, fresh * m, e * e, m); }`,
   // Strömung zieht die Farbe mit; geschärfte Abtastung (Catmull-Rom), begrenzt auf die Nachbarn, damit nichts überschwingt
@@ -5862,8 +5995,8 @@ const Gpu = {
   // glättet die Dichte: Aus ihr kommt die Rundung, sonst glitzert jedes Teilchen einzeln
   CALM: `uniform sampler2D B; uniform vec2 dim, way; uniform vec4 box; uniform float size, first; in vec2 uv; out vec4 o;
     #ifdef STUFF
-    #define VEC vec3
-    uniform sampler2D K; vec3 G(vec2 q) { return first < .5 ? texture(B, q).xyz : vec3(texture(B, q).x, texture(K, q).xz); }
+    #define VEC vec4
+    uniform sampler2D K; vec4 G(vec2 q) { return first < .5 ? texture(B, q) : vec4(texture(B, q).x, texture(K, q).xzw); }
     #else
     #define VEC float
     float G(vec2 q) { return texture(B, q).x; }
@@ -5874,7 +6007,7 @@ const Gpu = {
     }
     void main() { vec2 p = box.xy + uv * box.zw; VEC s = at(p) * .268; for (int i = 1; i < 5; i++) { float k = float(i) * .5; s += (at(p + way * size * k) + at(p - way * size * k)) * .268 * exp(-k * k * .9); } 
       #ifdef STUFF
-      o = vec4(s, 1.);
+      o = s;
       #else
       o = vec4(s);
       #endif
@@ -5932,7 +6065,11 @@ const Gpu = {
       if (gum > 0.) {
         float r = size * .7; vec2 g = vec2(gummy(p + vec2(r, 0)) - gummy(p - vec2(r, 0)), gummy(p + vec2(0, r)) - gummy(p - vec2(0, r))) / (2. * r); float k = clamp((psi - .5) / .46, 0., 1.), up = sqrt(1. - (1. - k) * (1. - k)), body = high(p); vec3 m = normalize(vec3(-g * size * 2.6 * (1. - k), up + .08));
         vec3 amber = mix(vec3(1., .70, .10), vec3(.80, .34, .02), smoothstep(.1, 1., body * .75 + z * .35)); amber *= .78 + .22 * up + .14 * dot(m, vec3(-.395, -.677, .621)); amber += vec3(1., .62, .12) * (.38 * (1. - body) + .1 * net * (1. - body));
-        c = mix(c, amber, gum); cover = mix(cover, .95, gum); glint = max(glint, shine(m) * gum * (1. - k)); full *= 1. - gum; oil = max(oil, gum);
+        vec4 s4 = texture(S, (p - box.xy) / box.zw); float hot = s4.w / max(s4.z, 1e-3), lava = smoothstep(.02, .12, hot);
+        if (lava > 0.) {                                   // Lava: innen gelb, außen rot, dunkle Haut, wo sie abkühlt
+          vec2 q = p * .055 + vec2(time * .12, -time * .07); q += .8 * vec2(sin(q.y * 1.7 + time * .3), sin(q.x * 1.4)); float n = abs(sin(q.x) + sin(q.y * 1.3 + 1.)) * .5, t = hot + .16 * (body - .7) - .2 * n * (1. - .5 * smoothstep(.8, 1., hot));
+          vec3 fire = mix(vec3(.13, .06, .08), vec3(.62, .07, .02), smoothstep(.42, .58, t)); fire = mix(fire, vec3(1., .33, .02), smoothstep(.56, .74, t)); fire = mix(fire, vec3(1., .82, .3), smoothstep(.76, 1.02, t)); amber = mix(amber, fire * (.9 + .1 * up), lava); }
+        c = mix(c, amber, gum); cover = mix(cover, mix(.95, 1., lava), gum); glint = max(glint, shine(m) * gum * (1. - k) * (1. - .8 * lava)); full *= 1. - gum; oil = max(oil, gum);
       }
       #endif
       float foam = ok ? smoothstep(.03, .7, x.y) * (1. - oil) : 0.; c = mix(c, vec3(.94, .98, 1.), foam * .8); cover = max(cover, foam * .85);
@@ -6001,7 +6138,7 @@ class Dye {
     this.FW = Math.ceil(t.w * t.sharp); this.FH = Math.ceil(t.h * t.sharp);
     this.a = Gpu.texture(this.CW, this.CH); this.b = Gpu.texture(this.CW, this.CH); this.mixed = K ? Gpu.texture(this.CW, this.CH) : null; this.coat = Gpu.frame(K ? [this.a, this.b, this.mixed] : [this.a, this.b]); this.s = [0, 1].map(() => Gpu.texture(this.CW, this.CH, !K)); this.fs = this.s.map(q => Gpu.frame([q])); this.v = Gpu.texture(t.W, t.H, true); this.vel = new Float32Array(t.W * t.H * 2);
     this.d = [0, 1].map(() => Gpu.texture(this.FW, this.FH)); this.e = K ? [0, 1].map(() => Gpu.texture(this.FW, this.FH)) : []; this.fd = this.d.map((q, i) => { const f = Gpu.frame(K ? [q, this.e[i]] : [q]); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return f; });
-    this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); this.buf = ['x', 'y', 'r', 'ye', 'b', 'top', 'age', 'vx', 'vy', ...K ? ['wat', 'oil', 'gum', 'sand'] : []].map((name, i) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, t.cap * 4, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 1, gl.FLOAT, false, 0, 0); return [name, b]; });
+    this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); this.buf = ['x', 'y', 'r', 'ye', 'b', 'top', 'age', 'vx', 'vy', ...K ? ['wat', 'oil', 'gum', 'sand', 'heat'] : []].map((name, i) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, t.cap * 4, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 1, gl.FLOAT, false, 0, 0); return [name, b]; });
     gl.bindVertexArray(null);
   }
   free() { const gl = Gpu.gl; if (!this.d) return; for (const q of [this.a, this.b, this.v, ...this.mixed ? [this.mixed] : [], ...this.s, ...this.d, ...this.e]) gl.deleteTexture(q); for (const q of [this.coat, ...this.fs, ...this.fd]) gl.deleteFramebuffer(q); for (const q of this.buf) gl.deleteBuffer(q[1]); gl.deleteVertexArray(this.vao); this.d = null; }
@@ -8654,12 +8791,12 @@ const Isle = new (class extends Flock {
    Alles Feste steht in Anteilen der Breite und Höhe, damit eine Szene
    auf jeden Bildschirm passt und das Drehen des Handys übersteht.
    ===================================================================== */
-const RIG_INKS = [['Gelb', '#ffd21f'], ['Blau', '#1f6bff'], ['Rot', '#ff2d45'], ['Weiß', '#ffffff'], ['Bunt', ''], ['Wasser', 'linear-gradient(#dff4ff, #62b4f5)'], ['Öl', 'linear-gradient(#ffe27a, #f0a010)'], ['Honig', 'linear-gradient(#ffb325, #a84a00)'], ['Sand', 'radial-gradient(circle at 35% 30%, #f7e2ae, #cfa65f 70%)']];
-const RIG_ORDER = [5, 6, 7, 8, 1, 2, 0, 3, 4];                 // so stehen sie in der Leiste: zuerst Wasser und Öl
-const RIG_PIPE = i => ['#ffd21f', '#1f6bff', '#ff2d45', '#ffffff', '#ff8ad8', '#8fd0ff', '#ffc53a', '#c96a08', '#e3c07c'][i];      // Ring am Rohr
-const RIG_VIEWS = { farbe: 'Farbe', teile: 'Teilchen', tempo: 'Tempo', druck: 'Druck', gitter: 'Gitter' };
+const RIG_INKS = [['Gelb', '#ffd21f'], ['Blau', '#1f6bff'], ['Rot', '#ff2d45'], ['Weiß', '#ffffff'], ['Bunt', ''], ['Wasser', 'linear-gradient(#dff4ff, #62b4f5)'], ['Öl', 'linear-gradient(#ffe27a, #f0a010)'], ['Honig', 'linear-gradient(#ffb325, #a84a00)'], ['Sand', 'radial-gradient(circle at 35% 30%, #f7e2ae, #cfa65f 70%)'], ['Lava', 'linear-gradient(#ffd84a, #ff5a00 55%, #7a1400)'], ['Luft', 'radial-gradient(circle at 35% 30%, #fff 14%, rgba(150, 215, 255, .35) 40%, #dff4ff 96%)']];
+const RIG_ORDER = [5, 6, 7, 8, 9, 10, 1, 2, 0, 3, 4];                 // so stehen sie in der Leiste: zuerst Wasser und Öl
+const RIG_PIPE = i => ['#ffd21f', '#1f6bff', '#ff2d45', '#ffffff', '#ff8ad8', '#8fd0ff', '#ffc53a', '#c96a08', '#e3c07c', '#ff5a00', '#dff4ff'][i];      // Ring am Rohr
+const RIG_VIEWS = { farbe: 'Farbe', teile: 'Teilchen', tempo: 'Tempo', druck: 'Druck', waerme: 'Wärme', gitter: 'Gitter' };
 const RIG_HEAT = [[43, 52, 190], [24, 160, 236], [70, 226, 150], [255, 222, 66], [255, 96, 52], [255, 246, 236]];      // von wenig nach viel
-const RIG_THINGS = { kiste: 'Kiste', stein: 'Stein', ball: 'Ball', brett: 'Brett', boot: 'Boot', seil: 'Seil' };
+const RIG_THINGS = { kiste: 'Kiste', stein: 'Stein', ball: 'Ball', brett: 'Brett', boot: 'Boot', eis: 'Eis', seil: 'Seil' };
 const RIG_SCENES = {
   damm: { name: 'Dammbruch', say: 'Gleich gibt die Wand nach.', build(b) {
     const u = b.w > b.h ? .3 : .4; b.gate(u, .12, 1, 1, { at: 1, gone: true });
@@ -8673,6 +8810,14 @@ const RIG_SCENES = {
   strand: { name: 'Sandburg', say: 'Hält der Sand die Flut auf?', build(b) {
     const { w, h, U } = b, u = w > h ? .26 : .3; b.gate(u, .1, 1, 1, { at: 2.4, gone: true }); b.fill(0, .3, u, 1, 5);
     const m = .66, k = Math.min((1 - m - .02), .42 * h / w * 1.7), top = y => k * (y - .56) / .44; b.fill(u, .5, 1, 1, 8, (x, y) => y > .56 && Math.abs(x - m) < top(y) || y > .955); b.put('kiste', w * m, h * .56 - U * .45, U * .8); b.put('ball', w * (m + .2), h * .7, U * .7); b.limit = .7; } },
+  lava: { name: 'Lava', say: 'Im Meer wird Lava zu Stein. So entstehen Inseln.', build(b) {
+    const tall = b.w < b.h; b.wall([[0, .2], [tall ? .26 : .22, .25], [tall ? .42 : .34, .3]]); b.fill(0, tall ? .74 : .66, 1, 1, 5); b.tap(.07, 9, tall ? .4 : .5, () => b.time < (tall ? 9 : 17) && b.tank.n < b.tank.most * .97); b.put('boot', b.w * .8, b.h * .55, b.U * (tall ? 2.4 : 3)); b.limit = .66; } },
+  kochen: { name: 'Kochtopf', say: 'Die Platte heizt. Es blubbert, dampft und tropft von oben zurück.', build(b) {
+    const tall = b.w < b.h, k = Math.min(.42, .5 * b.h / b.w); b.wall([[.5 - k, .42], [.5 - k, .93], [.5 + k, .93], [.5 + k, .42]]); b.plate(.5 - k * .8, .5 + k * .8, .93); b.fill(.5 - k, .56, .5 + k, .93, 5, (x, y) => Math.abs(x - .5) < k && y < .93, 62); b.put('ball', b.w * .5, b.h * .5, b.U * .7); } },
+  eis: { name: 'Eiswürfel', say: 'Eis schwimmt, kühlt das warme Wasser und schmilzt.', build(b) {
+    b.fill(0, .5, 1, 1, 5, null, 75); const n = b.w > b.h ? 6 : 4; for (let i = 0; i < n; i++) b.put('eis', b.w * (i + .7) / (n + .4), b.h * (.3 - .1 * (i % 2)), b.U * (1.25 + .25 * (i % 3))); } },
+  blasen: { name: 'Luftblasen', say: 'Kleine Blasen werden zu großen und heben alles hoch.', build(b) {
+    b.fill(0, .3, 1, 1, 5); const n = clamp(Math.round(b.w / 260), 2, 4); for (let i = 0; i < n; i++) b.vent((i + .5) / n, .985, .16 + .07 * (i % 3)); b.put('ball', b.w * .5, b.h * .2, b.U); b.put('boot', b.w * (b.w > b.h ? .25 : .5), b.h * .25, b.U * 2.8); b.put('kiste', b.w * .76, b.h * .2, b.U * .9); } },
   regen: { name: 'Farbregen', say: 'Tropfen sinken durch das Öl und platzen erst im Wasser auf.', build(b) {
     b.fill(0, .3, 1, .52, 6); b.fill(0, .52, 1, 1, 5); const n = clamp(Math.round(b.w / 170), 2, 6); for (let i = 0; i < n; i++) b.tap((i + .5) / n, i % 3, .7, () => (b.time * .55 + i * .37) % 1 < .07); b.limit = .75; } },
   tinte: { name: 'Tinte', say: 'Farbe sinkt in Schleiern und löst sich im Wasser auf.', build(b) {
@@ -8711,19 +8856,21 @@ class Bench {
     this.crew = new Bodies(); this.thing = 'kiste'; this.grab = null; this.line = null; this.TICK = 1 / 60; this.R = 5; this.OWN = 40; this.tank = new Tank(); Object.assign(this.tank, { crew: this.crew, vmax: 1600, swift: 9, kinds: true, drag: .1, blend: .0004, vivid: .6, part: .03, twice: true });
     this.x = this.y = this.w = this.h = 0; this.pace = -1; this.open = false; this.scene = ''; this.view = 'farbe'; this.tool = 'pour'; this.panel = 'pour'; this.ink = 1; this.rub = false; this.still = false; this.slow = false; this.wait = 0; this.ms = 0; this.fps = 60; this.steps = 0; this.poured = 0; this.hand = { on: false, x: 0, y: 0 }; this.crew.tank = this.tank; this.reset();
   }
-  reset() { Object.assign(this, { walls: [], masses: [], gates: [], taps: [], wheels: [], drain: null, turns: false, spin: 0, dry: 0, limit: .62, cur: null, time: 0, grab: null, line: null }); this.crew.clear(); this.tank.n = 0; this.tank.most = this.tank.cap; this.tank.fresh = true; this.tank.calm = 0; if (this.tank.dye) this.tank.dye.clear(); }
+  reset() { Object.assign(this, { walls: [], masses: [], gates: [], taps: [], wheels: [], plates: [], vents: [], drain: null, turns: false, spin: 0, dry: 0, limit: .62, cur: null, time: 0, grab: null, line: null }); this.crew.clear(); this.tank.cool(); this.tank.n = 0; this.tank.most = this.tank.cap; this.tank.fresh = true; this.tank.calm = 0; if (this.tank.dye) this.tank.dye.clear(); }
 
   /* ---- Bausteine der Szenen, alles in Anteilen von Breite und Höhe ---- */
   wall(p) { this.walls.push({ p, own: false }); }
   mass(...p) { this.masses.push(p); }                     // unsichtbar und dick: dahinter ist nichts, wohin Wasser entwischen könnte
   gate(u, from, to, lift, o) { this.gates.push({ u, from, to, lift, k: 0, want: false, ...o }); }      // Tor oder Damm; lift: so weit geht es hoch
   tap(u, ink, wide = 1, when) { this.taps.push({ u, ink, wide, when, on: true, due: 0 }); }
+  plate(u0, u1, v, power = 130) { this.plates.push({ u0, u1, v, power, on: true }); this.tank.thaw(); }      // Herdplatte
+  vent(u, v, every) { this.vents.push({ u, v, every, due: rand(0, every), on: true }); this.tank.thaw(); }      // hier steigen Blasen auf
   wheel(u, v, r, om) { this.wheels.push({ u, v, r: r / this.h, om, a: 0 }); }
   get U() { return clamp(Math.min(this.w, this.h) * .115, 30, 62); }      // Kantenlänge einer Kiste
-  put(kind, x, y, k = this.U, o) { const c = this.crew; return kind === 'ball' || kind === 'kugel' ? c.ball(kind, x, y, k / 2, o) : kind === 'boot' ? c.boat(x, y - k * .15, k, o) : kind === 'brett' ? c.box(kind, x, y, k, Math.max(11, this.U * .27), o) : c.box(kind, x, y, k, kind === 'stein' ? k * .78 : k, o); }
-  paint(i) { if (i > 4) return [WATER, OIL, HONEY, SAND][i - 5]; if (RIG_INKS[i][1]) return paintOf(RIG_INKS[i][1]); const h = this.time * .5 % 3, a = [0, 2, 1].map(k => paintOf(RIG_INKS[k][1])), j = h | 0, k = h - j; return a[j].map((v, m) => lerp(v, a[(j + 1) % 3][m], k)); }
-  fill(u0, v0, u1, v1, ink, inside) {
-    const t = this.tank, s = t.s, p = this.paint(ink), x0 = Math.max(u0 * this.w, 0) + s * .5, x1 = u1 * this.w - s * .3; this.lay();
+  put(kind, x, y, k = this.U, o) { const c = this.crew; return kind === 'ball' || kind === 'kugel' ? c.ball(kind, x, y, k / 2, o) : kind === 'eis' ? (this.tank.thaw(), c.ice(x, y, k, o)) : kind === 'boot' ? c.boat(x, y - k * .15, k, o) : kind === 'brett' ? c.box(kind, x, y, k, Math.max(11, this.U * .27), o) : c.box(kind, x, y, k, kind === 'stein' ? k * .78 : k, o); }
+  paint(i) { if (i > 4) return [WATER, OIL, HONEY, SAND, LAVA, GAS][i - 5]; if (RIG_INKS[i][1]) return paintOf(RIG_INKS[i][1]); const h = this.time * .5 % 3, a = [0, 2, 1].map(k => paintOf(RIG_INKS[k][1])), j = h | 0, k = h - j; return a[j].map((v, m) => lerp(v, a[(j + 1) % 3][m], k)); }
+  fill(u0, v0, u1, v1, ink, inside, heat) {
+    const t = this.tank, s = t.s, p = heat === undefined ? this.paint(ink) : Object.assign([], this.paint(ink), { heat }), x0 = Math.max(u0 * this.w, 0) + s * .5, x1 = u1 * this.w - s * .3; if (heat !== undefined) t.thaw(); this.lay();
     for (let y = v1 * this.h - s * .5; y > v0 * this.h; y -= s * .97) for (let x = x0; x < x1; x += s * .99) if (t.n < t.cap && this.clear(x, y) > s * .45 && (!inside || inside(x / this.w, y / this.h))) t.add(x, y, 0, 0, p);
   }
   clear(x, y) { const L = this.tank.land; return L ? L.d[clamp(Math.round(y / L.G), 0, L.H - 1) * L.W + clamp(Math.round(x / L.G), 0, L.W - 1)] : 14; }      // Abstand zum nächsten Festen
@@ -8757,6 +8904,7 @@ class Bench {
   down(e) {
     const [x, y] = this.spot(e); if (x < -8 || x > this.w + 8 || y < -8 || y > this.h + 8 || this.spin) return;
     const g = this.gates.find(g => !g.gone && Math.abs(x - g.u * this.w) < 22 && y > g.from * this.h - 20 && y < this.end(g) + 24); if (g) { g.want = !g.want; g.at = 0; Sound.glug(g.want ? .7 : .3); return; }
+    const o = this.plates.find(q => x > q.u0 * this.w - 10 && x < q.u1 * this.w + 10 && Math.abs(y - q.v * this.h - 8) < 20) || this.vents.find(q => Math.hypot(x - q.u * this.w, y - q.v * this.h) < 24); if (o) { o.on = !o.on; this.tank.thaw(); Sound.pick(); return; }
     const p = this.taps.find(p => Math.hypot(x - p.u * this.w, y - 14) < 28); if (p) { p.on = !p.on; Sound.pick(); return; }
     Object.assign(this.hand, { on: true, x, y, due: 0 }); const c = this.crew, thing = this.tool === 'body' && this.thing, b = this.tool === 'stir' || thing ? c.at(x, y, 10) : null;
     if (thing === 'seil') { const q = b && !b.thin ? b : null; this.line = { a: q, p: q ? q.local(x, y) : [x, y], x, y }; return; }
@@ -8778,6 +8926,7 @@ class Bench {
   }
   up() { this.let(); const q = this.cur; this.hand.on = false; this.cur = null; if (!q) return; if (q.p.length < 2) this.walls.pop(); else Sound.drop(); this.lay(); }
   erase(x, y) { const b = this.crew.at(x, y, 5); if (b) { this.crew.away(b); Sound.drop(); }
+    const l = this.tank.rocks, m = l.length; if (m) { this.tank.rocks = l.filter(q => Math.hypot(q.x - x, q.y - y) > 16); if (m !== this.tank.rocks.length) { this.tank.bake = 1; this.lay(); } }
     const n = this.walls.length; this.walls = this.walls.filter(q => !q.px.some((p, i) => i && Worlds.near(x, y, ...q.px[i - 1], ...p) < 14)); if (n !== this.walls.length) { this.lay(); Sound.drop(); } }
   empty() {                                               // erst das Wasser, dann auch alles Feste
     Sound.drop(); if (this.tank.n) { this.tank.n = 0; this.tank.fresh = true; if (this.tank.dye) this.tank.dye.clear(); if (this.crew.list.length || this.walls.length || this.taps.length || this.wheels.length || this.gates.length) toast('Noch einmal „Leeren“ räumt auch alles andere weg.'); for (const p of this.taps) p.on = false; this.spin = 0; return; }
@@ -8797,16 +8946,19 @@ class Bench {
     if (h.on && this.tool === 'pour' && h.y > 0 && this.clear(h.x, h.y) > 0) { const n = t.n; this.jet(h, clamp(h.x, 4, this.w - 4), clamp(h.y, 4, this.h - 6), this.paint(this.ink), dt, 1); this.poured += dt; if (n < 40) t.calm = 0; }
     const f = Touch.finger, stir = this.tool === 'stir' && !this.grab && f && (h.on || Touch.kind === 'mouse'); const at = stir && this.spot({ clientX: f.x, clientY: f.y }); t.finger = stir ? { x: at[0], y: at[1], vx: f.vx, vy: f.vy, r: Math.max(36, Math.min(this.w, this.h) * .1) } : null;
     t.movers = []; for (const q of this.wheels) { q.a += q.om * dt; for (const [e, k] of [[1, .5], [.55, .4]]) for (const s of [0, Math.PI]) { const r = q.r * this.h * e, a = q.a + s, c = Math.cos(a), n = Math.sin(a); t.movers.push({ x: q.u * this.w + c * r, y: q.v * this.h + n * r, vx: -n * r * q.om, vy: c * r * q.om, r: q.r * this.h * .34, k }); } }
+    if (this.plates.length) t.stoves = this.plates.map(q => ({ x0: q.u0 * this.w, x1: q.u1 * this.w, y: q.v * this.h - this.R, power: q.power, on: q.on }));
+    for (const q of this.vents) if (q.on && t.airs.length < 60 && (q.due -= dt) < 0) { q.due = q.every * rand(.6, 1.5); const r = rand(4, 10); t.bubble(q.u * this.w + rand(-9, 9), q.v * this.h - r, Math.PI * r * r); }
     t.probe = this.view === 'druck'; const began = performance.now(), m = Math.hypot(Tilt.px, Tilt.py) / 1000;
-    const c = this.crew, gx = Tilt.ax, gy = Tilt.ay; c.gx = gx; c.gy = gy; if (!t.step(dt, gx, gy, Math.min(.01, Tilt.shake * .008 + m * .001))) c.step(dt, gx, gy); if (c.loud > 90 && this.time > (this.hush || 0)) { this.hush = this.time + .07; Sound.knock(c.loud / 700); } this.ms += (performance.now() - began - this.ms) * .06;
+    const c = this.crew, gx = Tilt.ax, gy = Tilt.ay; c.gx = gx; c.gy = gy; if (!t.step(dt, gx, gy, Math.min(.01, Tilt.shake * .008 + m * .001))) c.step(dt, gx, gy); t.gx = gx; t.gy = gy; t.warmth(dt); if (t.pop) { if (this.time > (this.plop || 0)) { this.plop = this.time + .09; Sound.glug(clamp(t.pop / 26, .15, .8)); } t.pop = 0; } if (c.loud > 90 && this.time > (this.hush || 0)) { this.hush = this.time + .07; Sound.knock(c.loud / 700); } this.ms += (performance.now() - began - this.ms) * .06;
     if (this.turns && t.n) { let up = 0; for (let i = 0; i < t.n; i++) if (t.y[i] < this.h * .47) up++; this.dry = up < t.n * .012 ? this.dry + dt : 0; if (this.dry > 1.2) { this.dry = 0; this.spin = .001; } }
   }
   jet(q, x, y, p, dt, wide) {                             // Reihe für Reihe, so fällt der Strahl glatt
+    if (p.air) { q.puff = (q.puff || 0) - dt; if (q.puff < 0) { q.puff = .11; const r = rand(4, 11) * Math.min(1.3, wide); if (this.tank.at(x, y) > .5 && this.tank.airs.length < 60) this.tank.bubble(x + rand(-6, 6), y, Math.PI * r * r); } return; }
     const t = this.tank, s = t.s, v = 300, m = Math.max(1, Math.round(clamp(this.w * .022, 7, 15) * wide / s)); q.due = Math.min(3, (q.due || 0) + v * dt / s);
     for (; q.due >= 1; q.due--) for (let i = -m; i <= m; i++) { const a = x + i * s * .98, b = y + (q.due - 1) * s; if (a > 1 && a < this.w - 1 && this.clear(a, b) > s * .3) t.add(a, Math.min(b, this.h - 2), rand(-3, 3), v, p); }
   }
   flip() {                                                // die Sanduhr steht Kopf: jedes Teilchen auf die andere Seite
-    const t = this.tank; this.spin = 0; this.let(); this.crew.turn(); for (let i = 0; i < t.n; i++) { t.x[i] = this.w - t.x[i]; t.y[i] = this.h - t.y[i]; t.vx[i] = t.vy[i] = 0; } t.fresh = true; t.calm = 0; if (t.dye) t.dye.clear();
+    const t = this.tank; this.spin = 0; this.let(); this.crew.turn(); for (let i = 0; i < t.n; i++) { t.x[i] = this.w - t.x[i]; t.y[i] = this.h - t.y[i]; t.vx[i] = t.vy[i] = 0; } for (const q of t.rocks) { q.x = this.w - q.x; q.y = this.h - q.y; } if (t.rocks.length) this.lay(); t.fresh = true; t.calm = 0; if (t.dye) t.dye.clear();
   }
   pause(on = !this.still) { this.still = on; Sound.pick(); this.show(); }
   once() { this.still = true; this.tick(this.TICK); this.show(); Sound.tone(660, 660, .05, .08); }
@@ -8840,7 +8992,7 @@ class Bench {
     }
     const { pix, stamps, ramp } = this, o = [0, 0, 0], kind = this.view, top = this.h * .8 * 1000; pix.fill(0);
     for (let i = 0; i < t.n; i++) {
-      let col; if (kind === 'tempo') col = ramp[Math.min(255, Math.hypot(t.vx[i], t.vy[i]) * .42 | 0)]; else if (kind === 'druck') col = ramp[clamp(this.press(t.x[i], t.y[i]) / top * 255 | 0, 0, 255)]; else { paintRgb(t.r[i], t.ye[i], t.b[i], t.top[i], o); vividRgb(o, t.vivid); col = o[2] << 16 | o[1] << 8 | o[0]; }
+      let col; if (kind === 'tempo') col = ramp[Math.min(255, Math.hypot(t.vx[i], t.vy[i]) * .42 | 0)]; else if (kind === 'waerme') { const q = t.heat[i]; col = ramp[clamp(q < 100 ? q * 1.75 : 175 + (q - 100) * .08, 0, 255) | 0]; } else if (kind === 'druck') col = ramp[clamp(this.press(t.x[i], t.y[i]) / top * 255 | 0, 0, 255)]; else { paintRgb(t.r[i], t.ye[i], t.b[i], t.top[i], o); vividRgb(o, t.vivid); col = o[2] << 16 | o[1] << 8 | o[0]; }
       const x = t.x[i] * q, y = t.y[i] * q, a = x | 0, b = y | 0, l = stamps[((y - b) * 4 | 0) * 4 + ((x - a) * 4 | 0)];
       for (let k = 0; k < l.length; k += 3) { const u = a + l[k], v = b + l[k + 1]; if (u < 0 || v < 0 || u >= W || v >= H) continue; const z = v * W + u, e = l[k + 2]; if (e > pix[z] >>> 24) pix[z] = (e << 24 | col) >>> 0; }
     }
@@ -8862,8 +9014,10 @@ class Bench {
   stage(c) {
     const { w, h } = this, spin = this.spin ? (1 - Math.cos(Math.PI * this.spin)) / 2 * Math.PI : 0; c.save(); c.lineCap = c.lineJoin = 'round';
     if (spin) { c.translate(w / 2, h / 2); c.rotate(spin); c.translate(-w / 2, -h / 2); }
-    if (this.view === 'farbe') this.tank.show(c, .98, { shade: .3, gx: Tilt.gx, gy: Tilt.gy, fine: 2 }, null); else if (this.view === 'gitter') this.mesh(c); else this.dots(c, view);
-    if (this.view === 'farbe') Wood.draw(c, this.crew); else Wood.xray(c, this.crew, this.view === 'druck');
+    const T = this.tank, warm = T.heats && this.view === 'farbe'; T.crag(c); for (const q of this.plates) Bench.stove(c, q.u0 * w, q.u1 * w, q.v * h, q.on);
+    if (this.view === 'farbe') T.show(c, .98, { shade: .3, gx: Tilt.gx, gy: Tilt.gy, fine: 2 }, null); else if (this.view === 'gitter') this.mesh(c); else this.dots(c, view);
+    if (warm) T.glow(c); if (this.view === 'farbe') Wood.draw(c, this.crew); else Wood.xray(c, this.crew, this.view === 'druck');
+    if (T.heats) T.haze(c); for (const q of this.vents) { const x = q.u * w, y = q.v * h; c.fillStyle = '#6d59b8'; c.beginPath(); c.roundRect(x - 13, y - 1, 26, 9, 4); c.fill(); c.fillStyle = '#d9d0ff'; for (const e of [-7, 0, 7]) { c.beginPath(); c.arc(x + e, y + 2, 1.7, 0, 7); c.fill(); } }
     for (const q of this.wheels) { const x = q.u * w, y = q.v * h, r = q.r * h; for (const e of [0, 1]) { const a = q.a + e * Math.PI, u = x + Math.cos(a) * r, v = y + Math.sin(a) * r; River.tube(c, [[x, y], [u, v]], 4, '#f4f0ff', '#a99be0'); const n = [-Math.sin(a) * r * .3, Math.cos(a) * r * .3]; River.tube(c, [[u - n[0], v - n[1]], [u + n[0], v + n[1]]], 5, '#fff3c4', '#ffb52b'); } c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); c.fillStyle = '#6d59b8'; c.beginPath(); c.arc(x, y, 3.4, 0, 7); c.fill(); }
     for (const q of this.walls) if (q.px && q.px.length > 1) River.tube(c, q.px, this.R, '#f4f0ff', q.own ? '#8fd0ff' : '#a99be0');
     for (const g of this.gates) { const x = g.u * w, y = g.from * h, e = this.end(g); if (e > y + 2) River.tube(c, [[x, y], [x, e]], 6, '#fff3c4', '#ffb52b'); if (!g.gone) { c.fillStyle = g.want ? '#7dffb0' : '#ff7a8c'; c.beginPath(); c.arc(x, y, 9, 0, 7); c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke(); } }
@@ -8872,17 +9026,20 @@ class Bench {
   }
   legend(c) {                                             // links oben die Zahlen, rechts oben, was die Farben bedeuten
     if (this.facts) { c.font = '700 12px system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; const k = Math.max(...this.facts.map(q => c.measureText(q).width)); c.fillStyle = 'rgba(12, 5, 38, .6)'; c.beginPath(); c.roundRect(7, 7, k + 18, this.facts.length * 16 + 9, 11); c.fill(); c.fillStyle = '#efe8ff'; this.facts.forEach((q, i) => c.fillText(q, 16, 23 + i * 16)); }
-    if (this.view !== 'tempo' && this.view !== 'druck') return; const l = 92, x = this.w - l - 14, y = 14, g = c.createLinearGradient(x, 0, x + l, 0); for (let i = 0; i <= 5; i++) g.addColorStop(i / 5, 'rgb(' + this.heat(i / 5).join() + ')'); c.fillStyle = 'rgba(12, 5, 38, .6)'; c.beginPath(); c.roundRect(x - 8, y - 7, l + 16, 36, 11); c.fill(); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, l, 8, 4); c.fill();
-    c.fillStyle = '#efe8ff'; c.font = '700 12px system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillText(this.view === 'tempo' ? 'langsam' : 'wenig', x, y + 22); c.textAlign = 'right'; c.fillText(this.view === 'tempo' ? 'schnell' : 'viel', x + l, y + 22);
+    if (!['tempo', 'druck', 'waerme'].includes(this.view)) return; const [lo, hi] = { tempo: ['langsam', 'schnell'], druck: ['wenig', 'viel'], waerme: ['kalt', 'heiß'] }[this.view]; const l = 92, x = this.w - l - 14, y = 14, g = c.createLinearGradient(x, 0, x + l, 0); for (let i = 0; i <= 5; i++) g.addColorStop(i / 5, 'rgb(' + this.heat(i / 5).join() + ')'); c.fillStyle = 'rgba(12, 5, 38, .6)'; c.beginPath(); c.roundRect(x - 8, y - 7, l + 16, 36, 11); c.fill(); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, l, 8, 4); c.fill();
+    c.fillStyle = '#efe8ff'; c.font = '700 12px system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillText(lo, x, y + 22); c.textAlign = 'right'; c.fillText(hi, x + l, y + 22);
   }
   glass(c, f) { c.save(); c.beginPath(); c.roundRect(-2, -2, this.w + 4, this.h + 4, 16); c.clip(); c.fillStyle = 'rgba(10, 6, 40, .55)'; c.fillRect(-2, -2, this.w + 4, this.h + 4); f(); c.restore(); c.lineWidth = 2; c.strokeStyle = 'rgba(255, 255, 255, .34)'; c.beginPath(); c.roundRect(-2, -2, this.w + 4, this.h + 4, 16); c.stroke(); }
   draw(c) {
     if (Screens.seen !== 'rig' || !this.tank.cap) return; River.sky(c, 226); const d = view.dpr; c.setTransform(d, 0, 0, d, this.x * d, this.y * d);
     this.glass(c, () => { this.stage(c); this.legend(c); }); c.setTransform(d, 0, 0, d, 0, 0); this.count();
   }
+  static stove(c, x0, x1, y, on) {                       // Herdplatte mit glühenden Stäben
+    c.fillStyle = '#2b2440'; c.beginPath(); c.roundRect(x0 - 10, y + 3, x1 - x0 + 20, 15, 6); c.fill(); const n = Math.max(3, Math.round((x1 - x0) / 34)); c.save(); if (on) { c.shadowColor = '#ff5a1a'; c.shadowBlur = 14; } c.strokeStyle = on ? '#ff7a2e' : '#6a5f86'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i < n; i++) { const a = x0 + (i + .2) / n * (x1 - x0), e = x0 + (i + .8) / n * (x1 - x0); c.moveTo(a, y + 10); c.lineTo(e, y + 10); } c.stroke(); c.restore();
+  }
   static icon(kind) {                                     // kleines Bild für die Leiste
     const v = document.createElement('canvas'), c = v.getContext('2d'); v.width = 90; v.height = 60; v.className = 'pic'; c.setTransform(2, 0, 0, 2, 45, 30); const w = new Bodies(); if (kind === 'seil') { c.strokeStyle = '#6b4320'; c.lineWidth = 5; const l = () => { c.beginPath(); c.moveTo(-17, -9); c.bezierCurveTo(-8, 14, 6, 14, 17, -9); c.stroke(); }; l(); c.strokeStyle = '#e9c48a'; c.lineWidth = 2.6; l(); return v; }
-    const b = kind === 'ball' ? w.ball(kind, 0, 0, 12) : kind === 'boot' ? w.boat(0, -5, 38) : kind === 'brett' ? w.box(kind, 0, 0, 38, 9) : w.box(kind, 0, 0, kind === 'stein' ? 28 : 24, kind === 'stein' ? 20 : 24); if (kind === 'boot') { b.y = 0; } b.id = 3; Wood.body(c, b); return v;
+    const b = kind === 'ball' ? w.ball(kind, 0, 0, 12) : kind === 'eis' ? w.ice(0, 0, 25) : kind === 'boot' ? w.boat(0, -5, 38) : kind === 'brett' ? w.box(kind, 0, 0, 38, 9) : w.box(kind, 0, 0, kind === 'stein' ? 28 : 24, kind === 'stein' ? 20 : 24); if (kind === 'boot') { b.y = 0; } b.id = 3; Wood.body(c, b); return v;
   }
   /* Bild für die Spielauswahl: links die Farbe, rechts der Röntgenblick */
   static poster(cv) {

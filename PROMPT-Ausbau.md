@@ -751,6 +751,16 @@ Auftrag: *„mach alles was sonst noch geht“*, hier Etappe 4 aus dem Plan der 
 - **Szenen:** *Honig* (links Honig, rechts Wasser, derselbe Weg), *Sandburg* (eine Flut läuft gegen einen Sandhügel) und die *Sanduhr* jetzt mit echtem Sand.
 - Alles steht in `src/grain.js`. Ohne Honig und Sand rechnet nichts davon mit, Startmenü und Spiele bleiben unverändert.
 
+## 52. Wärme: Eis, Dampf, Lava und Luftblasen (Labor)
+
+- **Temperatur:** Jedes Teilchen hat eine, sie gleicht sich über das Gitter mit den Nachbarn aus. Der Röntgenblick hat dafür die Ansicht *Wärme*.
+- **Eis** ist ein Körper, der schwimmt. Warmes Wasser nimmt ihm Fläche weg, sie läuft als kaltes Wasser davon und kühlt den Rest. Neu in der Leiste *Körper*.
+- **Dampf:** Wasser über 100 Grad sammelt weiter Wärme und verdampft dann. Tief unten entstehen Blasen, oben Wolken. Sie kühlen unter der Decke ab und tropfen zurück. Ein Test prüft, dass dabei kein Teilchen verloren geht. In kaltem Wasser fallen Dampfblasen wieder zusammen.
+- **Lava** ist zäh, je kälter, desto zäher. Unter 680 Grad wird sie dort zu Stein, wo sie Halt hat. Stein ist fest wie eine gemalte Wand und lässt sich mit *Löschen* wegnehmen.
+- **Luftblasen** zählen im Druckgitter als voll, wiegen aber nichts, der Auftrieb kommt allein daher. Berühren sich zwei, werden sie eine. Oben platzen sie.
+- **Szenen:** *Lava*, *Kochtopf* (antippen schaltet die Platte aus), *Eiswürfel*, *Luftblasen*. Neu beim Gießen: *Lava* und *Luft*.
+- Alles steht in `src/heat.js`. Ohne Wärme und Blasen rechnet nichts davon mit.
+
 ## Stand
 
 | Etappe | Stand |
@@ -782,6 +792,7 @@ Auftrag: *„mach alles was sonst noch geht“*, hier Etappe 4 aus dem Plan der 
 | 3D-Spielplatz mit fliegender Kamera | fertig |
 | Becken: steigt nur durch Zulauf, deckende Farben, echte Schwaden und Wirbel | fertig |
 | Honig und Sand im Labor | fertig |
+| Wärme im Labor: Eis, Dampf, Lava, Luftblasen | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

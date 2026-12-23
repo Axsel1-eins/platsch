@@ -19,7 +19,7 @@ Object.assign(Tank.prototype, {
   /* ---- Honig ---- */
   goo() {
     const { n, x, y, gum, W, H, C, gx0, gy0, den, open, u, v, wu, wv } = this, N = W * H, k = 1 / C, A = this.syr && this.syr.length === N ? this.syr.fill(0) : (this.syr = new Float32Array(N)); let any = 0;
-    for (let i = 0; i < n; i++) if (gum[i]) { any++; const a = clamp((x[i] - gx0) * k - .5, 0, W - 1.001), b = clamp((y[i] - gy0) * k - .5, 0, H - 1.001), ia = a | 0, ib = b | 0, p = a - ia, q = b - ib, c = ib * W + ia; A[c] += (1 - p) * (1 - q); A[c + 1] += p * (1 - q); A[c + W] += (1 - p) * q; A[c + W + 1] += p * q; }
+    for (let i = 0; i < n; i++) if (gum[i]) { any++; const a = clamp((x[i] - gx0) * k - .5, 0, W - 1.001), b = clamp((y[i] - gy0) * k - .5, 0, H - 1.001), ia = a | 0, ib = b | 0, p = a - ia, q = b - ib, c = ib * W + ia, m = this.visc(i); A[c] += (1 - p) * (1 - q) * m; A[c + 1] += p * (1 - q) * m; A[c + W] += (1 - p) * q * m; A[c + W + 1] += p * q * m; }
     this.gooey = any; if (!any) return; const near = this.team && this.team.near;      // um Körper herum gleitet er leichter, sonst bliebe ein Stein für immer hängen
     const L = this.gl0 && this.gl0.length === N ? this.gl0 : (this.gl0 = new Int32Array(N)); let m = 0; for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const c = j * W + i; A[c] = den[c] > .02 ? Math.min(1, A[c] / den[c]) * (near && (near[c] || near[c - 1] || near[c + 1] || near[c - W] || near[c + W]) ? this.SLIP : 1) : 0; } for (let c = W + 1; c < N - W - 1; c++) if (open[c] && (A[c] > .04 || A[c - 1] > .04 || A[c - W] > .04)) L[m++] = c;
     for (let turn = 0; turn < this.GOO; turn++) for (let z = 0; z < m; z++) {      // abwechselnd vorwärts und rückwärts, sonst zieht es zu einer Seite

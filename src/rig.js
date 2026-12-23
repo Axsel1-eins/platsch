@@ -9,12 +9,12 @@
    Alles Feste steht in Anteilen der Breite und Höhe, damit eine Szene
    auf jeden Bildschirm passt und das Drehen des Handys übersteht.
    ===================================================================== */
-const RIG_INKS = [['Gelb', '#ffd21f'], ['Blau', '#1f6bff'], ['Rot', '#ff2d45'], ['Weiß', '#ffffff'], ['Bunt', ''], ['Wasser', 'linear-gradient(#dff4ff, #62b4f5)'], ['Öl', 'linear-gradient(#ffe27a, #f0a010)'], ['Honig', 'linear-gradient(#ffb325, #a84a00)'], ['Sand', 'radial-gradient(circle at 35% 30%, #f7e2ae, #cfa65f 70%)']];
-const RIG_ORDER = [5, 6, 7, 8, 1, 2, 0, 3, 4];                 // so stehen sie in der Leiste: zuerst Wasser und Öl
-const RIG_PIPE = i => ['#ffd21f', '#1f6bff', '#ff2d45', '#ffffff', '#ff8ad8', '#8fd0ff', '#ffc53a', '#c96a08', '#e3c07c'][i];      // Ring am Rohr
-const RIG_VIEWS = { farbe: 'Farbe', teile: 'Teilchen', tempo: 'Tempo', druck: 'Druck', gitter: 'Gitter' };
+const RIG_INKS = [['Gelb', '#ffd21f'], ['Blau', '#1f6bff'], ['Rot', '#ff2d45'], ['Weiß', '#ffffff'], ['Bunt', ''], ['Wasser', 'linear-gradient(#dff4ff, #62b4f5)'], ['Öl', 'linear-gradient(#ffe27a, #f0a010)'], ['Honig', 'linear-gradient(#ffb325, #a84a00)'], ['Sand', 'radial-gradient(circle at 35% 30%, #f7e2ae, #cfa65f 70%)'], ['Lava', 'linear-gradient(#ffd84a, #ff5a00 55%, #7a1400)'], ['Luft', 'radial-gradient(circle at 35% 30%, #fff 14%, rgba(150, 215, 255, .35) 40%, #dff4ff 96%)']];
+const RIG_ORDER = [5, 6, 7, 8, 9, 10, 1, 2, 0, 3, 4];                 // so stehen sie in der Leiste: zuerst Wasser und Öl
+const RIG_PIPE = i => ['#ffd21f', '#1f6bff', '#ff2d45', '#ffffff', '#ff8ad8', '#8fd0ff', '#ffc53a', '#c96a08', '#e3c07c', '#ff5a00', '#dff4ff'][i];      // Ring am Rohr
+const RIG_VIEWS = { farbe: 'Farbe', teile: 'Teilchen', tempo: 'Tempo', druck: 'Druck', waerme: 'Wärme', gitter: 'Gitter' };
 const RIG_HEAT = [[43, 52, 190], [24, 160, 236], [70, 226, 150], [255, 222, 66], [255, 96, 52], [255, 246, 236]];      // von wenig nach viel
-const RIG_THINGS = { kiste: 'Kiste', stein: 'Stein', ball: 'Ball', brett: 'Brett', boot: 'Boot', seil: 'Seil' };
+const RIG_THINGS = { kiste: 'Kiste', stein: 'Stein', ball: 'Ball', brett: 'Brett', boot: 'Boot', eis: 'Eis', seil: 'Seil' };
 const RIG_SCENES = {
   damm: { name: 'Dammbruch', say: 'Gleich gibt die Wand nach.', build(b) {
     const u = b.w > b.h ? .3 : .4; b.gate(u, .12, 1, 1, { at: 1, gone: true });
@@ -28,6 +28,14 @@ const RIG_SCENES = {
   strand: { name: 'Sandburg', say: 'Hält der Sand die Flut auf?', build(b) {
     const { w, h, U } = b, u = w > h ? .26 : .3; b.gate(u, .1, 1, 1, { at: 2.4, gone: true }); b.fill(0, .3, u, 1, 5);
     const m = .66, k = Math.min((1 - m - .02), .42 * h / w * 1.7), top = y => k * (y - .56) / .44; b.fill(u, .5, 1, 1, 8, (x, y) => y > .56 && Math.abs(x - m) < top(y) || y > .955); b.put('kiste', w * m, h * .56 - U * .45, U * .8); b.put('ball', w * (m + .2), h * .7, U * .7); b.limit = .7; } },
+  lava: { name: 'Lava', say: 'Im Meer wird Lava zu Stein. So entstehen Inseln.', build(b) {
+    const tall = b.w < b.h; b.wall([[0, .2], [tall ? .26 : .22, .25], [tall ? .42 : .34, .3]]); b.fill(0, tall ? .74 : .66, 1, 1, 5); b.tap(.07, 9, tall ? .4 : .5, () => b.time < (tall ? 9 : 17) && b.tank.n < b.tank.most * .97); b.put('boot', b.w * .8, b.h * .55, b.U * (tall ? 2.4 : 3)); b.limit = .66; } },
+  kochen: { name: 'Kochtopf', say: 'Die Platte heizt. Es blubbert, dampft und tropft von oben zurück.', build(b) {
+    const tall = b.w < b.h, k = Math.min(.42, .5 * b.h / b.w); b.wall([[.5 - k, .42], [.5 - k, .93], [.5 + k, .93], [.5 + k, .42]]); b.plate(.5 - k * .8, .5 + k * .8, .93); b.fill(.5 - k, .56, .5 + k, .93, 5, (x, y) => Math.abs(x - .5) < k && y < .93, 62); b.put('ball', b.w * .5, b.h * .5, b.U * .7); } },
+  eis: { name: 'Eiswürfel', say: 'Eis schwimmt, kühlt das warme Wasser und schmilzt.', build(b) {
+    b.fill(0, .5, 1, 1, 5, null, 75); const n = b.w > b.h ? 6 : 4; for (let i = 0; i < n; i++) b.put('eis', b.w * (i + .7) / (n + .4), b.h * (.3 - .1 * (i % 2)), b.U * (1.25 + .25 * (i % 3))); } },
+  blasen: { name: 'Luftblasen', say: 'Kleine Blasen werden zu großen und heben alles hoch.', build(b) {
+    b.fill(0, .3, 1, 1, 5); const n = clamp(Math.round(b.w / 260), 2, 4); for (let i = 0; i < n; i++) b.vent((i + .5) / n, .985, .16 + .07 * (i % 3)); b.put('ball', b.w * .5, b.h * .2, b.U); b.put('boot', b.w * (b.w > b.h ? .25 : .5), b.h * .25, b.U * 2.8); b.put('kiste', b.w * .76, b.h * .2, b.U * .9); } },
   regen: { name: 'Farbregen', say: 'Tropfen sinken durch das Öl und platzen erst im Wasser auf.', build(b) {
     b.fill(0, .3, 1, .52, 6); b.fill(0, .52, 1, 1, 5); const n = clamp(Math.round(b.w / 170), 2, 6); for (let i = 0; i < n; i++) b.tap((i + .5) / n, i % 3, .7, () => (b.time * .55 + i * .37) % 1 < .07); b.limit = .75; } },
   tinte: { name: 'Tinte', say: 'Farbe sinkt in Schleiern und löst sich im Wasser auf.', build(b) {
@@ -66,19 +74,21 @@ class Bench {
     this.crew = new Bodies(); this.thing = 'kiste'; this.grab = null; this.line = null; this.TICK = 1 / 60; this.R = 5; this.OWN = 40; this.tank = new Tank(); Object.assign(this.tank, { crew: this.crew, vmax: 1600, swift: 9, kinds: true, drag: .1, blend: .0004, vivid: .6, part: .03, twice: true });
     this.x = this.y = this.w = this.h = 0; this.pace = -1; this.open = false; this.scene = ''; this.view = 'farbe'; this.tool = 'pour'; this.panel = 'pour'; this.ink = 1; this.rub = false; this.still = false; this.slow = false; this.wait = 0; this.ms = 0; this.fps = 60; this.steps = 0; this.poured = 0; this.hand = { on: false, x: 0, y: 0 }; this.crew.tank = this.tank; this.reset();
   }
-  reset() { Object.assign(this, { walls: [], masses: [], gates: [], taps: [], wheels: [], drain: null, turns: false, spin: 0, dry: 0, limit: .62, cur: null, time: 0, grab: null, line: null }); this.crew.clear(); this.tank.n = 0; this.tank.most = this.tank.cap; this.tank.fresh = true; this.tank.calm = 0; if (this.tank.dye) this.tank.dye.clear(); }
+  reset() { Object.assign(this, { walls: [], masses: [], gates: [], taps: [], wheels: [], plates: [], vents: [], drain: null, turns: false, spin: 0, dry: 0, limit: .62, cur: null, time: 0, grab: null, line: null }); this.crew.clear(); this.tank.cool(); this.tank.n = 0; this.tank.most = this.tank.cap; this.tank.fresh = true; this.tank.calm = 0; if (this.tank.dye) this.tank.dye.clear(); }
 
   /* ---- Bausteine der Szenen, alles in Anteilen von Breite und Höhe ---- */
   wall(p) { this.walls.push({ p, own: false }); }
   mass(...p) { this.masses.push(p); }                     // unsichtbar und dick: dahinter ist nichts, wohin Wasser entwischen könnte
   gate(u, from, to, lift, o) { this.gates.push({ u, from, to, lift, k: 0, want: false, ...o }); }      // Tor oder Damm; lift: so weit geht es hoch
   tap(u, ink, wide = 1, when) { this.taps.push({ u, ink, wide, when, on: true, due: 0 }); }
+  plate(u0, u1, v, power = 130) { this.plates.push({ u0, u1, v, power, on: true }); this.tank.thaw(); }      // Herdplatte
+  vent(u, v, every) { this.vents.push({ u, v, every, due: rand(0, every), on: true }); this.tank.thaw(); }      // hier steigen Blasen auf
   wheel(u, v, r, om) { this.wheels.push({ u, v, r: r / this.h, om, a: 0 }); }
   get U() { return clamp(Math.min(this.w, this.h) * .115, 30, 62); }      // Kantenlänge einer Kiste
-  put(kind, x, y, k = this.U, o) { const c = this.crew; return kind === 'ball' || kind === 'kugel' ? c.ball(kind, x, y, k / 2, o) : kind === 'boot' ? c.boat(x, y - k * .15, k, o) : kind === 'brett' ? c.box(kind, x, y, k, Math.max(11, this.U * .27), o) : c.box(kind, x, y, k, kind === 'stein' ? k * .78 : k, o); }
-  paint(i) { if (i > 4) return [WATER, OIL, HONEY, SAND][i - 5]; if (RIG_INKS[i][1]) return paintOf(RIG_INKS[i][1]); const h = this.time * .5 % 3, a = [0, 2, 1].map(k => paintOf(RIG_INKS[k][1])), j = h | 0, k = h - j; return a[j].map((v, m) => lerp(v, a[(j + 1) % 3][m], k)); }
-  fill(u0, v0, u1, v1, ink, inside) {
-    const t = this.tank, s = t.s, p = this.paint(ink), x0 = Math.max(u0 * this.w, 0) + s * .5, x1 = u1 * this.w - s * .3; this.lay();
+  put(kind, x, y, k = this.U, o) { const c = this.crew; return kind === 'ball' || kind === 'kugel' ? c.ball(kind, x, y, k / 2, o) : kind === 'eis' ? (this.tank.thaw(), c.ice(x, y, k, o)) : kind === 'boot' ? c.boat(x, y - k * .15, k, o) : kind === 'brett' ? c.box(kind, x, y, k, Math.max(11, this.U * .27), o) : c.box(kind, x, y, k, kind === 'stein' ? k * .78 : k, o); }
+  paint(i) { if (i > 4) return [WATER, OIL, HONEY, SAND, LAVA, GAS][i - 5]; if (RIG_INKS[i][1]) return paintOf(RIG_INKS[i][1]); const h = this.time * .5 % 3, a = [0, 2, 1].map(k => paintOf(RIG_INKS[k][1])), j = h | 0, k = h - j; return a[j].map((v, m) => lerp(v, a[(j + 1) % 3][m], k)); }
+  fill(u0, v0, u1, v1, ink, inside, heat) {
+    const t = this.tank, s = t.s, p = heat === undefined ? this.paint(ink) : Object.assign([], this.paint(ink), { heat }), x0 = Math.max(u0 * this.w, 0) + s * .5, x1 = u1 * this.w - s * .3; if (heat !== undefined) t.thaw(); this.lay();
     for (let y = v1 * this.h - s * .5; y > v0 * this.h; y -= s * .97) for (let x = x0; x < x1; x += s * .99) if (t.n < t.cap && this.clear(x, y) > s * .45 && (!inside || inside(x / this.w, y / this.h))) t.add(x, y, 0, 0, p);
   }
   clear(x, y) { const L = this.tank.land; return L ? L.d[clamp(Math.round(y / L.G), 0, L.H - 1) * L.W + clamp(Math.round(x / L.G), 0, L.W - 1)] : 14; }      // Abstand zum nächsten Festen
@@ -112,6 +122,7 @@ class Bench {
   down(e) {
     const [x, y] = this.spot(e); if (x < -8 || x > this.w + 8 || y < -8 || y > this.h + 8 || this.spin) return;
     const g = this.gates.find(g => !g.gone && Math.abs(x - g.u * this.w) < 22 && y > g.from * this.h - 20 && y < this.end(g) + 24); if (g) { g.want = !g.want; g.at = 0; Sound.glug(g.want ? .7 : .3); return; }
+    const o = this.plates.find(q => x > q.u0 * this.w - 10 && x < q.u1 * this.w + 10 && Math.abs(y - q.v * this.h - 8) < 20) || this.vents.find(q => Math.hypot(x - q.u * this.w, y - q.v * this.h) < 24); if (o) { o.on = !o.on; this.tank.thaw(); Sound.pick(); return; }
     const p = this.taps.find(p => Math.hypot(x - p.u * this.w, y - 14) < 28); if (p) { p.on = !p.on; Sound.pick(); return; }
     Object.assign(this.hand, { on: true, x, y, due: 0 }); const c = this.crew, thing = this.tool === 'body' && this.thing, b = this.tool === 'stir' || thing ? c.at(x, y, 10) : null;
     if (thing === 'seil') { const q = b && !b.thin ? b : null; this.line = { a: q, p: q ? q.local(x, y) : [x, y], x, y }; return; }
@@ -133,6 +144,7 @@ class Bench {
   }
   up() { this.let(); const q = this.cur; this.hand.on = false; this.cur = null; if (!q) return; if (q.p.length < 2) this.walls.pop(); else Sound.drop(); this.lay(); }
   erase(x, y) { const b = this.crew.at(x, y, 5); if (b) { this.crew.away(b); Sound.drop(); }
+    const l = this.tank.rocks, m = l.length; if (m) { this.tank.rocks = l.filter(q => Math.hypot(q.x - x, q.y - y) > 16); if (m !== this.tank.rocks.length) { this.tank.bake = 1; this.lay(); } }
     const n = this.walls.length; this.walls = this.walls.filter(q => !q.px.some((p, i) => i && Worlds.near(x, y, ...q.px[i - 1], ...p) < 14)); if (n !== this.walls.length) { this.lay(); Sound.drop(); } }
   empty() {                                               // erst das Wasser, dann auch alles Feste
     Sound.drop(); if (this.tank.n) { this.tank.n = 0; this.tank.fresh = true; if (this.tank.dye) this.tank.dye.clear(); if (this.crew.list.length || this.walls.length || this.taps.length || this.wheels.length || this.gates.length) toast('Noch einmal „Leeren“ räumt auch alles andere weg.'); for (const p of this.taps) p.on = false; this.spin = 0; return; }
@@ -152,16 +164,19 @@ class Bench {
     if (h.on && this.tool === 'pour' && h.y > 0 && this.clear(h.x, h.y) > 0) { const n = t.n; this.jet(h, clamp(h.x, 4, this.w - 4), clamp(h.y, 4, this.h - 6), this.paint(this.ink), dt, 1); this.poured += dt; if (n < 40) t.calm = 0; }
     const f = Touch.finger, stir = this.tool === 'stir' && !this.grab && f && (h.on || Touch.kind === 'mouse'); const at = stir && this.spot({ clientX: f.x, clientY: f.y }); t.finger = stir ? { x: at[0], y: at[1], vx: f.vx, vy: f.vy, r: Math.max(36, Math.min(this.w, this.h) * .1) } : null;
     t.movers = []; for (const q of this.wheels) { q.a += q.om * dt; for (const [e, k] of [[1, .5], [.55, .4]]) for (const s of [0, Math.PI]) { const r = q.r * this.h * e, a = q.a + s, c = Math.cos(a), n = Math.sin(a); t.movers.push({ x: q.u * this.w + c * r, y: q.v * this.h + n * r, vx: -n * r * q.om, vy: c * r * q.om, r: q.r * this.h * .34, k }); } }
+    if (this.plates.length) t.stoves = this.plates.map(q => ({ x0: q.u0 * this.w, x1: q.u1 * this.w, y: q.v * this.h - this.R, power: q.power, on: q.on }));
+    for (const q of this.vents) if (q.on && t.airs.length < 60 && (q.due -= dt) < 0) { q.due = q.every * rand(.6, 1.5); const r = rand(4, 10); t.bubble(q.u * this.w + rand(-9, 9), q.v * this.h - r, Math.PI * r * r); }
     t.probe = this.view === 'druck'; const began = performance.now(), m = Math.hypot(Tilt.px, Tilt.py) / 1000;
-    const c = this.crew, gx = Tilt.ax, gy = Tilt.ay; c.gx = gx; c.gy = gy; if (!t.step(dt, gx, gy, Math.min(.01, Tilt.shake * .008 + m * .001))) c.step(dt, gx, gy); if (c.loud > 90 && this.time > (this.hush || 0)) { this.hush = this.time + .07; Sound.knock(c.loud / 700); } this.ms += (performance.now() - began - this.ms) * .06;
+    const c = this.crew, gx = Tilt.ax, gy = Tilt.ay; c.gx = gx; c.gy = gy; if (!t.step(dt, gx, gy, Math.min(.01, Tilt.shake * .008 + m * .001))) c.step(dt, gx, gy); t.gx = gx; t.gy = gy; t.warmth(dt); if (t.pop) { if (this.time > (this.plop || 0)) { this.plop = this.time + .09; Sound.glug(clamp(t.pop / 26, .15, .8)); } t.pop = 0; } if (c.loud > 90 && this.time > (this.hush || 0)) { this.hush = this.time + .07; Sound.knock(c.loud / 700); } this.ms += (performance.now() - began - this.ms) * .06;
     if (this.turns && t.n) { let up = 0; for (let i = 0; i < t.n; i++) if (t.y[i] < this.h * .47) up++; this.dry = up < t.n * .012 ? this.dry + dt : 0; if (this.dry > 1.2) { this.dry = 0; this.spin = .001; } }
   }
   jet(q, x, y, p, dt, wide) {                             // Reihe für Reihe, so fällt der Strahl glatt
+    if (p.air) { q.puff = (q.puff || 0) - dt; if (q.puff < 0) { q.puff = .11; const r = rand(4, 11) * Math.min(1.3, wide); if (this.tank.at(x, y) > .5 && this.tank.airs.length < 60) this.tank.bubble(x + rand(-6, 6), y, Math.PI * r * r); } return; }
     const t = this.tank, s = t.s, v = 300, m = Math.max(1, Math.round(clamp(this.w * .022, 7, 15) * wide / s)); q.due = Math.min(3, (q.due || 0) + v * dt / s);
     for (; q.due >= 1; q.due--) for (let i = -m; i <= m; i++) { const a = x + i * s * .98, b = y + (q.due - 1) * s; if (a > 1 && a < this.w - 1 && this.clear(a, b) > s * .3) t.add(a, Math.min(b, this.h - 2), rand(-3, 3), v, p); }
   }
   flip() {                                                // die Sanduhr steht Kopf: jedes Teilchen auf die andere Seite
-    const t = this.tank; this.spin = 0; this.let(); this.crew.turn(); for (let i = 0; i < t.n; i++) { t.x[i] = this.w - t.x[i]; t.y[i] = this.h - t.y[i]; t.vx[i] = t.vy[i] = 0; } t.fresh = true; t.calm = 0; if (t.dye) t.dye.clear();
+    const t = this.tank; this.spin = 0; this.let(); this.crew.turn(); for (let i = 0; i < t.n; i++) { t.x[i] = this.w - t.x[i]; t.y[i] = this.h - t.y[i]; t.vx[i] = t.vy[i] = 0; } for (const q of t.rocks) { q.x = this.w - q.x; q.y = this.h - q.y; } if (t.rocks.length) this.lay(); t.fresh = true; t.calm = 0; if (t.dye) t.dye.clear();
   }
   pause(on = !this.still) { this.still = on; Sound.pick(); this.show(); }
   once() { this.still = true; this.tick(this.TICK); this.show(); Sound.tone(660, 660, .05, .08); }
@@ -195,7 +210,7 @@ class Bench {
     }
     const { pix, stamps, ramp } = this, o = [0, 0, 0], kind = this.view, top = this.h * .8 * 1000; pix.fill(0);
     for (let i = 0; i < t.n; i++) {
-      let col; if (kind === 'tempo') col = ramp[Math.min(255, Math.hypot(t.vx[i], t.vy[i]) * .42 | 0)]; else if (kind === 'druck') col = ramp[clamp(this.press(t.x[i], t.y[i]) / top * 255 | 0, 0, 255)]; else { paintRgb(t.r[i], t.ye[i], t.b[i], t.top[i], o); vividRgb(o, t.vivid); col = o[2] << 16 | o[1] << 8 | o[0]; }
+      let col; if (kind === 'tempo') col = ramp[Math.min(255, Math.hypot(t.vx[i], t.vy[i]) * .42 | 0)]; else if (kind === 'waerme') { const q = t.heat[i]; col = ramp[clamp(q < 100 ? q * 1.75 : 175 + (q - 100) * .08, 0, 255) | 0]; } else if (kind === 'druck') col = ramp[clamp(this.press(t.x[i], t.y[i]) / top * 255 | 0, 0, 255)]; else { paintRgb(t.r[i], t.ye[i], t.b[i], t.top[i], o); vividRgb(o, t.vivid); col = o[2] << 16 | o[1] << 8 | o[0]; }
       const x = t.x[i] * q, y = t.y[i] * q, a = x | 0, b = y | 0, l = stamps[((y - b) * 4 | 0) * 4 + ((x - a) * 4 | 0)];
       for (let k = 0; k < l.length; k += 3) { const u = a + l[k], v = b + l[k + 1]; if (u < 0 || v < 0 || u >= W || v >= H) continue; const z = v * W + u, e = l[k + 2]; if (e > pix[z] >>> 24) pix[z] = (e << 24 | col) >>> 0; }
     }
@@ -217,8 +232,10 @@ class Bench {
   stage(c) {
     const { w, h } = this, spin = this.spin ? (1 - Math.cos(Math.PI * this.spin)) / 2 * Math.PI : 0; c.save(); c.lineCap = c.lineJoin = 'round';
     if (spin) { c.translate(w / 2, h / 2); c.rotate(spin); c.translate(-w / 2, -h / 2); }
-    if (this.view === 'farbe') this.tank.show(c, .98, { shade: .3, gx: Tilt.gx, gy: Tilt.gy, fine: 2 }, null); else if (this.view === 'gitter') this.mesh(c); else this.dots(c, view);
-    if (this.view === 'farbe') Wood.draw(c, this.crew); else Wood.xray(c, this.crew, this.view === 'druck');
+    const T = this.tank, warm = T.heats && this.view === 'farbe'; T.crag(c); for (const q of this.plates) Bench.stove(c, q.u0 * w, q.u1 * w, q.v * h, q.on);
+    if (this.view === 'farbe') T.show(c, .98, { shade: .3, gx: Tilt.gx, gy: Tilt.gy, fine: 2 }, null); else if (this.view === 'gitter') this.mesh(c); else this.dots(c, view);
+    if (warm) T.glow(c); if (this.view === 'farbe') Wood.draw(c, this.crew); else Wood.xray(c, this.crew, this.view === 'druck');
+    if (T.heats) T.haze(c); for (const q of this.vents) { const x = q.u * w, y = q.v * h; c.fillStyle = '#6d59b8'; c.beginPath(); c.roundRect(x - 13, y - 1, 26, 9, 4); c.fill(); c.fillStyle = '#d9d0ff'; for (const e of [-7, 0, 7]) { c.beginPath(); c.arc(x + e, y + 2, 1.7, 0, 7); c.fill(); } }
     for (const q of this.wheels) { const x = q.u * w, y = q.v * h, r = q.r * h; for (const e of [0, 1]) { const a = q.a + e * Math.PI, u = x + Math.cos(a) * r, v = y + Math.sin(a) * r; River.tube(c, [[x, y], [u, v]], 4, '#f4f0ff', '#a99be0'); const n = [-Math.sin(a) * r * .3, Math.cos(a) * r * .3]; River.tube(c, [[u - n[0], v - n[1]], [u + n[0], v + n[1]]], 5, '#fff3c4', '#ffb52b'); } c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); c.fillStyle = '#6d59b8'; c.beginPath(); c.arc(x, y, 3.4, 0, 7); c.fill(); }
     for (const q of this.walls) if (q.px && q.px.length > 1) River.tube(c, q.px, this.R, '#f4f0ff', q.own ? '#8fd0ff' : '#a99be0');
     for (const g of this.gates) { const x = g.u * w, y = g.from * h, e = this.end(g); if (e > y + 2) River.tube(c, [[x, y], [x, e]], 6, '#fff3c4', '#ffb52b'); if (!g.gone) { c.fillStyle = g.want ? '#7dffb0' : '#ff7a8c'; c.beginPath(); c.arc(x, y, 9, 0, 7); c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke(); } }
@@ -227,17 +244,20 @@ class Bench {
   }
   legend(c) {                                             // links oben die Zahlen, rechts oben, was die Farben bedeuten
     if (this.facts) { c.font = '700 12px system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; const k = Math.max(...this.facts.map(q => c.measureText(q).width)); c.fillStyle = 'rgba(12, 5, 38, .6)'; c.beginPath(); c.roundRect(7, 7, k + 18, this.facts.length * 16 + 9, 11); c.fill(); c.fillStyle = '#efe8ff'; this.facts.forEach((q, i) => c.fillText(q, 16, 23 + i * 16)); }
-    if (this.view !== 'tempo' && this.view !== 'druck') return; const l = 92, x = this.w - l - 14, y = 14, g = c.createLinearGradient(x, 0, x + l, 0); for (let i = 0; i <= 5; i++) g.addColorStop(i / 5, 'rgb(' + this.heat(i / 5).join() + ')'); c.fillStyle = 'rgba(12, 5, 38, .6)'; c.beginPath(); c.roundRect(x - 8, y - 7, l + 16, 36, 11); c.fill(); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, l, 8, 4); c.fill();
-    c.fillStyle = '#efe8ff'; c.font = '700 12px system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillText(this.view === 'tempo' ? 'langsam' : 'wenig', x, y + 22); c.textAlign = 'right'; c.fillText(this.view === 'tempo' ? 'schnell' : 'viel', x + l, y + 22);
+    if (!['tempo', 'druck', 'waerme'].includes(this.view)) return; const [lo, hi] = { tempo: ['langsam', 'schnell'], druck: ['wenig', 'viel'], waerme: ['kalt', 'heiß'] }[this.view]; const l = 92, x = this.w - l - 14, y = 14, g = c.createLinearGradient(x, 0, x + l, 0); for (let i = 0; i <= 5; i++) g.addColorStop(i / 5, 'rgb(' + this.heat(i / 5).join() + ')'); c.fillStyle = 'rgba(12, 5, 38, .6)'; c.beginPath(); c.roundRect(x - 8, y - 7, l + 16, 36, 11); c.fill(); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, l, 8, 4); c.fill();
+    c.fillStyle = '#efe8ff'; c.font = '700 12px system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillText(lo, x, y + 22); c.textAlign = 'right'; c.fillText(hi, x + l, y + 22);
   }
   glass(c, f) { c.save(); c.beginPath(); c.roundRect(-2, -2, this.w + 4, this.h + 4, 16); c.clip(); c.fillStyle = 'rgba(10, 6, 40, .55)'; c.fillRect(-2, -2, this.w + 4, this.h + 4); f(); c.restore(); c.lineWidth = 2; c.strokeStyle = 'rgba(255, 255, 255, .34)'; c.beginPath(); c.roundRect(-2, -2, this.w + 4, this.h + 4, 16); c.stroke(); }
   draw(c) {
     if (Screens.seen !== 'rig' || !this.tank.cap) return; River.sky(c, 226); const d = view.dpr; c.setTransform(d, 0, 0, d, this.x * d, this.y * d);
     this.glass(c, () => { this.stage(c); this.legend(c); }); c.setTransform(d, 0, 0, d, 0, 0); this.count();
   }
+  static stove(c, x0, x1, y, on) {                       // Herdplatte mit glühenden Stäben
+    c.fillStyle = '#2b2440'; c.beginPath(); c.roundRect(x0 - 10, y + 3, x1 - x0 + 20, 15, 6); c.fill(); const n = Math.max(3, Math.round((x1 - x0) / 34)); c.save(); if (on) { c.shadowColor = '#ff5a1a'; c.shadowBlur = 14; } c.strokeStyle = on ? '#ff7a2e' : '#6a5f86'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i < n; i++) { const a = x0 + (i + .2) / n * (x1 - x0), e = x0 + (i + .8) / n * (x1 - x0); c.moveTo(a, y + 10); c.lineTo(e, y + 10); } c.stroke(); c.restore();
+  }
   static icon(kind) {                                     // kleines Bild für die Leiste
     const v = document.createElement('canvas'), c = v.getContext('2d'); v.width = 90; v.height = 60; v.className = 'pic'; c.setTransform(2, 0, 0, 2, 45, 30); const w = new Bodies(); if (kind === 'seil') { c.strokeStyle = '#6b4320'; c.lineWidth = 5; const l = () => { c.beginPath(); c.moveTo(-17, -9); c.bezierCurveTo(-8, 14, 6, 14, 17, -9); c.stroke(); }; l(); c.strokeStyle = '#e9c48a'; c.lineWidth = 2.6; l(); return v; }
-    const b = kind === 'ball' ? w.ball(kind, 0, 0, 12) : kind === 'boot' ? w.boat(0, -5, 38) : kind === 'brett' ? w.box(kind, 0, 0, 38, 9) : w.box(kind, 0, 0, kind === 'stein' ? 28 : 24, kind === 'stein' ? 20 : 24); if (kind === 'boot') { b.y = 0; } b.id = 3; Wood.body(c, b); return v;
+    const b = kind === 'ball' ? w.ball(kind, 0, 0, 12) : kind === 'eis' ? w.ice(0, 0, 25) : kind === 'boot' ? w.boat(0, -5, 38) : kind === 'brett' ? w.box(kind, 0, 0, 38, 9) : w.box(kind, 0, 0, kind === 'stein' ? 28 : 24, kind === 'stein' ? 20 : 24); if (kind === 'boot') { b.y = 0; } b.id = 3; Wood.body(c, b); return v;
   }
   /* Bild für die Spielauswahl: links die Farbe, rechts der Röntgenblick */
   static poster(cv) {

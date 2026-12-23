@@ -15,7 +15,7 @@
    jeder Bildpunkt die Farbe des nächsten Teilchens (paint).
    ===================================================================== */
 const WATER = Object.assign([0, 0, 0], { wat: 1, oil: 0 }), OIL = Object.assign([.2, 1, 0], { wat: 0, oil: 1 });      // Malfarbe rot, gelb, blau; wat: Anteil klares Wasser
-const GRAINS = ['x', 'y', 'vx', 'vy', 'r', 'ye', 'b', 'top', 'age', 'wat', 'oil', 'gum', 'sand'];      // was jedes Teilchen bei sich trägt
+const GRAINS = ['x', 'y', 'vx', 'vy', 'r', 'ye', 'b', 'top', 'age', 'wat', 'oil', 'gum', 'sand', 'heat'];      // was jedes Teilchen bei sich trägt
 class Tank {
   constructor() { this.kinds = false; this.swift = 0; this.oily = 0; this.n = 0; this.s = 4; this.cap = 0; this.solids = []; this.shape = null; this.finger = null; this.movers = null; this.land = null; this.crew = null; this.mirror = 0; this.vmax = 1300; this.drag = 0; this.loose = false; this.blend = .0022; this.vivid = 0; this.part = 0; this.flip = 0; this.thick = 0; this.tint = 0; this.fuse = 0; this.quick = .55; this.relief = 1; this.heal = 0; this.pure = 0; this.lone = .2; this.sink = 0; this.gooey = 0; this.sandy = 0; this.LIFE = 3; this.warm = 0; this.suck = 1; this.fly = null; this.time = 0; this.fresh = true; this.owed = 0; this.calm = 0; this.sharp = 1; }
 
@@ -32,7 +32,7 @@ class Tank {
     this.wall();
     const Q = this.Q = s, q = this.q = sharp; this.QW = Math.ceil(w / Q) + 2; this.QH = Math.ceil(h / Q) + 2; this.sum = new Float32Array(this.QW * this.QH);
     this.IW = Math.ceil(w * q); this.IH = Math.ceil(h * q); this.cv = null; this.box = null; this.fresh = true; this.most = cap;
-    this.n = 0;
+    this.n = 0; if (old && this.rocks.length) for (const q of this.rocks) { q.x = x + (q.x - old.X) / old.w * w; q.y = y + (q.y - old.Y) / old.h * h; } if (old && this.heats) { this.airs = []; this.mist = []; }
     const m = old ? Math.min(cap, Math.round(old.n * old.area / (old.w * old.h) * w * h / this.area)) : 0;      // nach einer Größenänderung ist der Raum gleich voll, auch mit gröberen Teilchen
     for (let j = 0; j < m; j++) {
       const i = Math.floor(j * old.n / m), k = this.n++, e = m > old.n ? s : 0; this.x[k] = clamp(x + (old.x[i] - old.X) / old.w * w + rand(-e, e), x + 1, x + w - 1); this.y[k] = clamp(y + h - Math.max(0, old.Y + old.h - old.y[i]) / old.h * h + rand(-e, e), y + 1, y + h - 1);
@@ -53,7 +53,7 @@ class Tank {
     for (let j = 1; j < H; j++) for (let i = 1; i < W; i++) { const c = j * W + i, x = this.gx0 + i * C, y = this.gy0 + j * C; fu[c] = shut(x, y + C / 2, C / 4, 0); fv[c] = shut(x + C / 2, y, 0, C / 4); }
   }
   /* Feld der Abstände zu Balken und Rampen: ein Nachschlagen je Teilchen, egal wie viele es sind */
-  ground(G = 3) { const W = Math.ceil(this.w / G) + 2, H = Math.ceil(this.h / G) + 2; this.land = { G, W, H, d: new Float32Array(W * H).fill(14), new: true }; this.calm = 0; }
+  ground(G = 3) { const W = Math.ceil(this.w / G) + 2, H = Math.ceil(this.h / G) + 2; this.land = { G, W, H, d: new Float32Array(W * H).fill(14), new: true }; this.calm = 0; if (this.rocks.length) this.relay(); }
   block(ax, ay, bx, by, r) {
     this.land.busy = this.land.new = true;
     const { G, W, H, d } = this.land, m = r + 14, ux = bx - ax, uy = by - ay, l = ux * ux + uy * uy || 1;
@@ -68,7 +68,7 @@ class Tank {
     let i;
     if (this.n < this.most) i = this.n++;
     else { i = Math.random() * this.n | 0; for (let k = 0; k < 14; k++) { const j = Math.random() * this.n | 0; if (this.age[j] < this.age[i]) i = j; } }
-    this.x[i] = px; this.y[i] = py; this.vx[i] = vx; this.vy[i] = vy; this.r[i] = p[0]; this.ye[i] = p[1]; this.b[i] = p[2]; this.top[i] = Math.max(p[0], p[1], p[2]); this.age[i] = this.time; this.wat[i] = p.wat || 0; this.oil[i] = p.oil || 0; this.gum[i] = p.gum || 0; this.sand[i] = p.sand ? rand(.84, 1.12) : 0; if (p.gum) this.gooey = 1; if (p.sand) this.sandy = 1; this.calm = 0;      // die Zahl bei sand ist die Größe des Korns
+    this.x[i] = px; this.y[i] = py; this.vx[i] = vx; this.vy[i] = vy; this.r[i] = p[0]; this.ye[i] = p[1]; this.b[i] = p[2]; this.top[i] = Math.max(p[0], p[1], p[2]); this.age[i] = this.time; this.wat[i] = p.wat || 0; this.oil[i] = p.oil || 0; this.gum[i] = p.gum || 0; this.heat[i] = p.heat === undefined ? 20 : p.heat; if (p.heat > 100) this.thaw(); this.sand[i] = p.sand ? rand(.84, 1.12) : 0; if (p.gum) this.gooey = 1; if (p.sand) this.sandy = 1; this.calm = 0;      // die Zahl bei sand ist die Größe des Korns
     return i;
   }
   add1(x, y, vx, vy, p) { return Tank.prototype.add.call(this, clamp(x, this.X + 2, this.X + this.w - 2), clamp(y, this.Y + 2, this.Y + this.h - 2), vx, vy, p); }
@@ -87,7 +87,7 @@ class Tank {
     for (let i = 0; i < n; i++) {
       let ax = gx, ay = gy;
       if (K) {                                            // im Wasser zählt, was leichter und was schwerer ist: Öl steigt auf, Farbe sinkt, frische am schnellsten
-        const o = oil[i], e = o ? this.OIL : gum[i] ? this.GUM : grit && sand[i] ? 0 : (this.INK + (fall ? fall * Math.max(0, 1 - (this.time - this.age[i]) / this.LIFE) : 0)) * (1 - wat[i]), c = clamp((y[i] - gy0) * inv | 0, 0, H - 1) * W + clamp((x[i] - gx0) * inv | 0, 0, W - 1);
+        const o = oil[i], e = o ? this.OIL : gum[i] ? this.GUM * gum[i] : grit && sand[i] ? 0 : (this.INK + (fall ? fall * Math.max(0, 1 - (this.time - this.age[i]) / this.LIFE) : 0)) * (1 - wat[i]), c = clamp((y[i] - gy0) * inv | 0, 0, H - 1) * W + clamp((x[i] - gx0) * inv | 0, 0, W - 1);
         if (e && den[c] > deep) { ax += gx * e; ay += gy * e; } if (grit && sand[i] && this.sod) { const k = 1 - this.damp(c) / this.DENSE; ax *= k; ay *= k; } if (S) { const q = o ? this.MEET : -this.MEET; ax += S[2 * c] * q; ay += S[2 * c + 1] * q; }      // Öl findet zu Öl
       }
       vx[i] = vx[i] * slow + ax * dt; vy[i] = vy[i] * slow + ay * dt;
@@ -214,7 +214,7 @@ class Tank {
       if (!open[c] || !fv[c] || c >= W && !open[c - W]) v[c] = B && (skin[c] || c >= W && skin[c - W]) ? B.vy + B.va * (gx0 + (c % W + .5) * C - B.x) : 0;
       if (!open[c]) wet[c] = 0;
     }
-    if (this.team) this.team.rake(this, this.dt); this.pu.set(u); this.pv.set(v); if (this.kinds) { this.film(this.dt); if (this.gooey) this.goo(); } if (this.thick) this.syrup(this.thick);
+    if (this.airs.length) this.hollow(); if (this.team) this.team.rake(this, this.dt); this.pu.set(u); this.pv.set(v); if (this.kinds) { this.film(this.dt); if (this.gooey) this.goo(); } if (this.thick) this.syrup(this.thick);
   }
   syrup(q) {                                              // Farbe ist etwas dicker als Wasser: Nachbarn nehmen einander mit, darum gibt es runde Wellen statt Gezappel
     const { u, v, wu, wv, pu, pv, open, W, H } = this;     // pu und pv sind hier noch der Schwung von vorher, so hängt nichts von der Reihenfolge ab

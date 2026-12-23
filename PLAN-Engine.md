@@ -9,6 +9,8 @@ Ziel: Wer die Engine sehen will, kommt mit einem Link direkt in ein Labor, in de
 - **Feste Körper** (`src/bodies.js`): Kisten, Steine, Bälle, Bretter und Boote fallen, kippen, stapeln sich und schwimmen. Dazu Gelenke und Seile.
 - **Farben mischen** wie Malfarben, gezeichnet auf der Grafikkarte (`src/dye.js`).
 - **Nasses Aussehen** (`src/wet.js`, `src/dye.js`): Strahlen, Tropfen und Becken haben Rundung, Schatten und Glanz. Berühren sich zwei Tropfen, fließen sie zusammen.
+- **Honig und Sand** (`src/grain.js`): Honig fließt zäh, Sand bildet Haufen mit echtem Hang, Wasser sickert hindurch.
+- **Wärme** (`src/heat.js`): Eis schmilzt, Wasser kocht und tropft zurück, Lava wird zu Stein, Luftblasen steigen auf.
 - **Wasser, Öl und Farbe**: Öl schwimmt auf dem Wasser und mischt sich nicht, Farbe löst sich nur im Wasser.
 - **Echtes 3D** (`src/sea.js`, `src/crew3.js`, `src/world3.js`, gezeichnet von `src/look3.js`): bis zu 24 000 Teilchen und 60 Körper im Raum, auf einem zweiten Kern gerechnet. Zu sehen auf dem 3D-Spielplatz mit fliegender Kamera, https://axsel1-eins.github.io/platsch/#3d .
 - **Weiche Körper**: der Knopf „Spielen“ (`src/jelly.js`) und die Kleckse (`src/blobs.js`).
@@ -16,7 +18,6 @@ Ziel: Wer die Engine sehen will, kommt mit einem Link direkt in ein Labor, in de
 ## Was ihr fehlt
 
 - **Knopf und Kleckse** in den Spielen nutzen noch ihre eigene, ältere Rechnung und nicht die neuen Körper aus dem Labor.
-- **Weitere Stoffe.** Honig und Sand gehen seit Dezember, Eis, Dampf und Lava noch nicht.
 - **Mehrere Verfahren nebeneinander** (flach, auf Tasten und in 3D), das macht jede Neuerung aufwendiger.
 - **Das flache Becken rechnet auf einem einzigen Kern** und hat deshalb höchstens 6600 Teilchen. In 3D ist das schon gelöst.
 
@@ -59,8 +60,8 @@ Rund 60 % der Zeit kostet es, Teilchen auseinanderzuschieben (`apart`), rund 20 
 - Auch das flache Becken auf einem zweiten Kern rechnen, damit Bedienung und Zeichnen nie warten.
 - Ein Stresstest-Regler zeigt, wie viele Teilchen das eigene Gerät schafft.
 
-### 4. Mehr Stoffe (mittel, je Stoff ein eigener Schritt)
-- Öl (schwimmt auf Wasser), Honig (zäh) und Sand (bildet Haufen) sind erledigt. Offen: Luftblasen.
+### 4. Mehr Stoffe – erledigt
+- Öl (schwimmt auf Wasser), Honig (zäh), Sand (bildet Haufen) und Luftblasen.
 - Wärme: Eis schmilzt, Wasser verdampft, Lava wird fest.
 
 ### 5. Engine zum Mitnehmen (mittel)
