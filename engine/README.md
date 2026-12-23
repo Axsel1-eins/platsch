@@ -80,4 +80,13 @@ console.log(box.y);      // sie schwimmt
 - Gezeichnet wird mit WebGL2. Fehlt es, malt die Engine einfacher, rechnet aber gleich.
 - Gemessen auf einem PC: rund 8500 Teilchen brauchen etwa 4,5 ms je Schritt, 15000 etwa 7 ms. Für 60 Bilder je Sekunde sind höchstens 16 ms Zeit.
 - Die Datei entsteht mit `node build.js` aus `src/`. Änderungen gehören dorthin, nicht in `platsch-engine.js`.
-- Eine Lizenz ist noch nicht gewählt.
+
+## Lizenz
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md), © 2026 Axsel1-eins
+
+- **Erlaubt:** benutzen, ändern und weitergeben für alles, womit kein Geld verdient wird, zum Beispiel zum Lernen, für Hobby-Projekte, in Schulen und Vereinen.
+- **Nicht erlaubt:** damit Geld verdienen. Wer das möchte, fragt vorher über [GitHub](https://github.com/Axsel1-eins/platsch/issues).
+- **Beim Weitergeben:** Der Hinweis am Anfang von `platsch-engine.js` muss stehen bleiben.
+
+Maßgeblich ist der englische Lizenztext. Er gilt für die Engine in diesem Ordner, nicht für das ganze Spiel.

@@ -27,7 +27,7 @@ Spiele aus flüssiger Farbe im Browser. Die Farbe schwappt, fließt und tropft n
 - Levelgenerator, Bau-Sandbox mit Lösbarkeitsprüfung und Korrektur, Teilen per Link. Das ganze Level steckt im Link, es wird nichts hochgeladen.
 - Duelle per Link für bis zu acht Spieler gegen aufgezeichnete Läufe und jeden Tag ein neues Tagesrätsel
 - Schnittstelle für eigene Löser, siehe [SOLVER-API.md](SOLVER-API.md)
-- Die Physik zum Mitnehmen: eine Datei mit Anleitung, siehe [engine](engine/README.md)
+- Die Physik zum Mitnehmen: eine Datei mit Anleitung, frei für alles, womit kein Geld verdient wird, siehe [engine](engine/README.md)
 
 ## Daten
 

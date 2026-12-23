@@ -795,7 +795,7 @@ Auftrag: *„mach alles was sonst noch geht“*, hier Etappe 4 aus dem Plan der 
 - **Beispiel und Anleitung:** `engine/index.html` zeigt Wasser, einen Hahn, ein Boot und Knöpfe zum Hineinwerfen, `engine/README.md` erklärt jeden Befehl. Beides kommt mit auf die Webseite unter `/platsch/engine/`.
 - **Umbenannt:** `ENGINE.md` heißt jetzt `SOLVER-API.md`, weil es dort um das Lösen der Rätsel geht.
 - **Behoben:** Ein Seil vom Körper zu einer freien Stelle im Labor brachte die Rechnung zum Absturz.
-- **Offen:** eine Lizenz, die der Besitzer aussucht.
+- **Lizenz:** PolyForm Noncommercial, für die Engine im Ordner `engine`. Jeder darf sie benutzen, solange er damit kein Geld verdient. Der Text steht in `engine/LICENSE.md`, der Hinweis am Anfang der Engine-Datei.
 
 ## Stand
 
@@ -832,7 +832,7 @@ Auftrag: *„mach alles was sonst noch geht“*, hier Etappe 4 aus dem Plan der 
 | Fast doppelt so schnelle Physik, Stresstest mit Regler | fertig |
 | Weiche Körper: Kleckse und Oktopusse aus Gelee | fertig |
 | Wackelpudding im Labor | fertig |
-| Engine als einzelne Datei mit Anleitung und Beispiel | fertig, ohne Lizenz |
+| Engine als einzelne Datei mit Anleitung und Beispiel | fertig, nur nicht kommerziell nutzbar |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

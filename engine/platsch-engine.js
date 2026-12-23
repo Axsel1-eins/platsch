@@ -1,4 +1,8 @@
-/* Platsch-Engine: Wasser, Öl, Farbe, Honig, Sand, Lava, Eis, Pudding und feste Körper in einer Datei. Anleitung: engine/README.md. Gebaut von build.js, nicht von Hand ändern. */
+/* Platsch-Engine: Wasser, Öl, Farbe, Honig, Sand, Lava, Eis, Pudding und feste Körper in einer Datei. Anleitung: engine/README.md. Gebaut von build.js, nicht von Hand ändern.
+
+   PolyForm Noncommercial License 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0
+   Required Notice: Copyright 2026 Axsel1-eins (https://github.com/Axsel1-eins/platsch)
+   Frei für alles, womit kein Geld verdient wird. Alles andere nur mit Erlaubnis. */
 
 (function (root) {
 
