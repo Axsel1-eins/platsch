@@ -67,8 +67,8 @@ const RIG_SCENES = {
     b.gate(.34, .1, 1, .26, { at: 1.4 }); b.gate(.67, .1, 1, .26, { at: 5 }); b.fill(0, .22, .34, 1, 1); b.fill(.34, .55, .67, 1, 0); b.fill(.67, .86, 1, 1, 2);
     b.tap(.1, 1, 1, () => !b.gates[0].want && b.high(.17) > .24); b.drain = () => !b.gates[1].want && b.high(.84) < .84 ? [.7, 1] : null; } },
   pudding: { name: 'Wackelpudding', say: 'Zieh daran, wirf ihn, stapel ihn! Tipp auf die Herdplatte, dann schmilzt der Bär.', build(b) {
-    const { w, h, U } = b, t = b.tank, wide = w > h, k = U * 1.75, y = wide ? .52 : .5, a = wide ? .5 : .56, l = (k * .75) / w; b.wall([[a - l, y], [a + l, y]]); b.wall([[1, y], [1 - l * (wide ? 1.9 : 1.55), y]]); b.plate(1 - l * (wide ? 1.75 : 1.4), 1, y, 34); b.plates[0].on = false;
-    b.fill(0, .74, 1, 1, 5); const x = a * w, f = y * h - b.R; t.jello('pudding', x, f - k * .4, k, 0); t.jello('pudding', x, f - k * 1.2, k * .85, 2); t.jello('stern', w * (wide ? .16 : .2), h * .66, k, 4); if (wide) t.jello('pudding', w * .3, h * .5, k * 1.1, 1); t.jello('baer', w * (1 - l * (wide ? .85 : .7)), f - k * .62, k, 3); b.put('ball', w * (wide ? .72 : .75), h * .7, U); b.limit = .8; } },
+    const { w, h, U } = b, t = b.tank, wide = w > h, k = U * 1.75, y = wide ? .52 : .5, a = wide ? .5 : .42, l = (k * .75) / w; b.wall([[a - l, y], [a + l, y]]); b.wall([[1, y], [1 - l * 1.9, y]]); b.plate(1 - l * 1.75, 1, y, 34); b.plates[0].on = false;
+    b.fill(0, .74, 1, 1, 5); const x = a * w, f = y * h - b.R; t.jello('pudding', x, f - k * .4, k, 0); t.jello('pudding', x, f - k * 1.2, k * .85, 2); t.jello('stern', w * (wide ? .16 : .2), h * .66, k, 4); if (wide) t.jello('pudding', w * .3, h * .5, k * 1.1, 1); t.jello('baer', w * (1 - l * .95), f - k * .62, k, 3); b.put('ball', w * (wide ? .72 : .75), h * .7, U); b.limit = .8; } },
   stress: { name: 'Stresstest', say: 'Wie viele Teilchen schafft dein Gerät? Zieh am Regler oder tipp auf „Von selbst“.', build(b) {
     b.swing = true; b.limit = .7; b.fill(0, .52, .34, 1, 1); b.fill(.34, .52, .67, 1, 5); b.fill(.67, .52, 1, 1, 2); } },
   leer: { name: 'Leer', say: 'Dein Becken. Gieß hinein, was du magst.', build() { } }

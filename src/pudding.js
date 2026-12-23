@@ -63,18 +63,23 @@ Object.assign(Tank.prototype, {
   },
   /* Haften: Am Boden, an Wänden und aufeinander rutscht er nicht wie auf Eis. Wer ruht, merkt sich seinen Platz und bleibt dort, bis ihn etwas weiter als ein paar Punkte schiebt. */
   stick(dt, at) {
-    const { n, gel, x, y, vx, vy, W, H, C, gx0, gy0 } = this, hold = this.s * 1.05, bite = Math.exp(-this.GLUE * dt), M = this.where && this.where.length === W * H ? this.where.fill(0) : (this.where = new Uint8Array(W * H)), D = Math.sign(this.gy || 1); for (const g of this.jells) { g.nx = g.ny = g.touch = 0; g.on = []; }
+    const { n, gel, x, y, vx, vy, W, H, C, gx0, gy0 } = this, hold = this.s * 1.05, bite = Math.exp(-this.GLUE * dt), M = this.where && this.where.length === W * H ? this.where.fill(0) : (this.where = new Uint8Array(W * H)), D = Math.sign(this.gy || 1), G = Math.hypot(this.gx, this.gy) || 1, ux = this.gy / G, uy = -this.gx / G, foot = (g, i) => { const c = x[i] * ux + y[i] * uy; if (c < g.lo) g.lo = c; if (c > g.hi) g.hi = c; }; for (const g of this.jells) { g.nx = g.ny = g.touch = 0; g.on = []; g.lo = 1e9; g.hi = -1e9; }
     for (let i = 0; i < n; i++) if (gel[i]) M[clamp((y[i] - gy0) / C | 0, 0, H - 1) * W + clamp((x[i] - gx0) / C | 0, 0, W - 1)] = gel[i];
     for (let i = 0; i < n; i++) if (gel[i]) {
-      const g = at[gel[i]], low = M[clamp((y[i] + D * C - gy0) / C | 0, 0, H - 1) * W + clamp((x[i] - gx0) / C | 0, 0, W - 1)]; if (low && low !== gel[i]) { g.on[low] = (g.on[low] || 0) + 1; const o = at[low]; if (o) vx[i] += (o.U - o.w * (y[i] - o.Y) - vx[i]) * .25; }
-      if (this.gapAt(x[i], y[i]) > hold) continue; let a = this.gapAt(x[i] + 2, y[i]) - this.gapAt(x[i] - 2, y[i]), b = this.gapAt(x[i], y[i] + 2) - this.gapAt(x[i], y[i] - 2); const l = Math.hypot(a, b); if (l < .5) continue; a /= l; b /= l; g.touch++; g.nx += a; g.ny += b;
+      const g = at[gel[i]], low = M[clamp((y[i] + D * C - gy0) / C | 0, 0, H - 1) * W + clamp((x[i] - gx0) / C | 0, 0, W - 1)]; if (low && low !== gel[i]) { g.on[low] = (g.on[low] || 0) + 1; foot(g, i); const o = at[low]; if (o) vx[i] += (o.U - o.w * (y[i] - o.Y) - vx[i]) * .25; }
+      if (this.gapAt(x[i], y[i]) > hold) continue; let a = this.gapAt(x[i] + 2, y[i]) - this.gapAt(x[i] - 2, y[i]), b = this.gapAt(x[i], y[i] + 2) - this.gapAt(x[i], y[i] - 2); const l = Math.hypot(a, b); if (l < .5) continue; a /= l; b /= l; g.touch++; g.nx += a; g.ny += b; if (b * ux - a * uy < -.5) foot(g, i);
       const m = vx[i] * a + vy[i] * b; vx[i] = m * a + (vx[i] - m * a) * bite; vy[i] = m * b + (vy[i] - m * b) * bite;
     }
     for (const g of this.jells) {
       let o = null; if (g.touch < 3) g.on.forEach((k, id) => { if (k > 2 && (!o || k > g.on[o.id])) o = at[id]; }); const l = Math.hypot(g.nx, g.ny), tx = o ? 1 : l ? -g.ny / l : 0, ty = o ? 0 : l ? g.nx / l : 0, key = o ? o.id : l > 2 ? -1 : 0, X = g.X - (o ? o.X : 0), Y = g.Y - (o ? o.Y : 0), v = (g.U - (o ? o.U : 0)) * tx + (g.V - (o ? o.V : 0)) * ty; g.go = 0;
       if (!key || Math.abs(v) > 60 || this.tug && this.tug.g === g) { g.base = 0; continue; } if (g.base !== key) { g.base = key; g.hx = X; g.hy = Y; } let d = (g.hx - X) * tx + (g.hy - Y) * ty; if (Math.abs(d) > 4) { const e = d - Math.sign(d) * 4; g.hx -= tx * e; g.hy -= ty * e; d = Math.sign(d) * 4; } g.go = 1; g.px = tx * (d * 5 - v * .3); g.py = ty * (d * 5 - v * .3);
     }
-    for (let i = 0; i < n; i++) if (gel[i]) { const g = at[gel[i]]; if (g.go) { vx[i] += g.px; vy[i] += g.py; } }
+    /* Stehen: Liegt der Schwerpunkt über den Füßen, kippt er nicht, auch wenn die Füße weich sind. Erst wer ihn weit genug schiebt, wirft ihn um. */
+    for (const g of this.jells) {
+      const c = g.X * ux + g.Y * uy; g.dw = 0; if (g.hi - g.lo < this.s * 2 || c < g.lo || c > g.hi || this.tug && this.tug.g === g) { g.ha = undefined; continue; } if (g.ha === undefined) g.ha = g.a; let e = Math.atan2(Math.sin(g.ha - g.a), Math.cos(g.ha - g.a));
+      if (Math.abs(e) > .12) { g.ha = g.a + Math.sign(e) * .12; e = Math.sign(e) * .12; } if (Math.abs(g.ha) < .35 && ux > .98) g.ha *= Math.exp(-1.5 * dt); g.dw = clamp((e * 8 - g.w) * .3, -.3, .3);
+    }
+    for (let i = 0; i < n; i++) if (gel[i]) { const g = at[gel[i]]; if (g.go) { vx[i] += g.px; vy[i] += g.py; } if (g.dw) { vx[i] -= g.dw * (y[i] - g.Y); vy[i] += g.dw * (x[i] - g.X); } }
   },
   jellAt(px, py, more = 0) { let best = -1, near = (this.s * 1.1 + more) ** 2; for (let i = 0; i < this.n; i++) if (this.gel[i]) { const d = (this.x[i] - px) ** 2 + (this.y[i] - py) ** 2; if (d < near) { near = d; best = i; } } return best < 0 ? null : { g: this.jells.find(g => g.id === this.gel[best]), i: best }; },
   take(px, py) { const q = this.jells.length && this.jellAt(px, py, 6); return q && q.g ? this.tug = { g: q.g, qx: this.qx[q.i], qy: this.qy[q.i], x: px, y: py } : null; },

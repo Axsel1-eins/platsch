@@ -26,3 +26,10 @@ test('Szene und Leiste: läuft auf jedem Format, hat eine Obergrenze, übersteht
   for (const [w, h] of [[375, 760], [1280, 800], [844, 390]]) { const g = bench(w, h), { Rig: R, t } = g; R.load('pudding'); const n = t.jells.length; assert.ok(n >= 4); g.run(3); assert.equal(t.jells.length, n); assert.ok(g.all((x, y) => x >= -.001 && x <= 1.001 && y >= -.001 && y <= 1.002) === t.n); sane(t); for (const v of ['farbe', 'tempo', 'druck', 'gitter', 'waerme']) { R.view = v; g.T.render(1); } R.view = 'farbe'; g.stop(); }
   const g = lab(), { R, t } = g; R.tool = 'body'; R.thing = 'pudding'; for (let i = 0; i < 12; i++) { R.down({ clientX: R.x + R.w * (.1 + .07 * i), clientY: R.y + R.h * .15 }); R.up(); } assert.ok(t.jells.length <= 8 && t.jells.length > 3, 'Obergrenze: ' + t.jells.length); g.run(.5); R.empty(); assert.equal(t.jells.length, 0); assert.equal(t.n, 0); g.stop();
 });
+
+test('Der Bär steht auf seinen Füßen; über der Kante, am Kopf gezogen oder hart getroffen fällt er um', () => {
+  const g = bench(1100, 700), { Rig: R, t } = g, set = u => { R.load('leer'); R.wall([[.2, .6], [.5, .6]]); R.lay(); const k = R.U * 1.75; return t.jello('baer', R.w * u, R.h * .6 - R.R - k * .62, k, 1); };
+  let b = set(.35); g.run(5); assert.ok(Math.abs(b.a) < .1, 'steht: ' + b.a); t.take(b.X, b.Y - b.k * .45); assert.ok(t.tug, 'gepackt'); t.tug.x = b.X + b.k * .9; t.tug.y = b.Y - b.k * .1; g.run(.6); t.tug = null; g.run(1.5); assert.ok(Math.abs(b.a) > .9, 'umgezogen: ' + b.a);
+  b = set(.53); g.run(2); assert.ok(b.Y > R.h * .7, 'von der Kante gefallen: ' + b.Y / R.h); const hit = v => { const b = set(.35); g.run(1); const q = R.put('kugel', b.X - b.k * 1.6, b.Y - b.k * .4, R.U); q.vx = v; q.vy = -120; g.run(2); return Math.abs(b.a); };
+  assert.ok(hit(150) < .2, 'ein Stups wirft ihn nicht um'); assert.ok(hit(900) > .9, 'eine Eisenkugel schon'); g.stop();
+});
