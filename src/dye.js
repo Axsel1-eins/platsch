@@ -103,6 +103,9 @@ const Gpu = {
       #endif
     }`,
   // glättet die Dichte: Aus ihr kommt die Rundung, sonst glitzert jedes Teilchen einzeln
+  /* Die Oberfläche entlang der Strömung glätten: Ein Strahl aus einzelnen Reihen bekommt so einen glatten Rand, ruhendes Wasser bleibt, wie es ist */
+  COMB: `uniform sampler2D S, V; uniform vec2 dim; uniform vec4 box, grid; uniform float size; in vec2 uv; out vec4 o;
+    void main() { vec2 p = box.xy + uv * box.zw, v = texture(V, (p - grid.xy) / grid.zw).xy; float l = length(v), k = smoothstep(60., 260., l); vec4 a = texture(S, uv); if (k <= 0.) { o = a; return; } vec2 e = v / l * size * 1.05 * k / box.zw; o = a * .28 + (texture(S, uv + e * .5) + texture(S, uv - e * .5)) * .22 + (texture(S, uv + e) + texture(S, uv - e)) * .14; }`,
   CALM: `uniform sampler2D B; uniform vec2 dim, way; uniform vec4 box; uniform float size, first; in vec2 uv; out vec4 o;
     #ifdef STUFF
     #define VEC vec4
@@ -220,7 +223,7 @@ const Gpu = {
         gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
         const at = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i).name; at[u] = gl.getUniformLocation(p, u); } return { p, at };
       };
-      this.dots = make(this.DOTS, this.DOTF); this.flow = make(this.QUAD, this.FLOW); this.calm = make(this.QUAD, this.CALM); this.look = make(this.QUAD, this.LIGHT + this.LOOK); this.make = make; const K = '#define STUFF\n'; this.dots2 = make(this.DOTS, this.DOTF, K); this.flow2 = make(this.QUAD, this.FLOW, K); this.calm2 = make(this.QUAD, this.CALM, K); this.look2 = make(this.QUAD, this.LIGHT + this.WEB + this.BODY + this.STUFF); this.sandy = make(this.GRITV, this.GRITF);
+      this.dots = make(this.DOTS, this.DOTF); this.flow = make(this.QUAD, this.FLOW); this.calm = make(this.QUAD, this.CALM); this.comb = make(this.QUAD, this.COMB); this.look = make(this.QUAD, this.LIGHT + this.LOOK); this.make = make; const K = '#define STUFF\n'; this.dots2 = make(this.DOTS, this.DOTF, K); this.flow2 = make(this.QUAD, this.FLOW, K); this.calm2 = make(this.QUAD, this.CALM, K); this.look2 = make(this.QUAD, this.LIGHT + this.WEB + this.BODY + this.STUFF); this.sandy = make(this.GRITV, this.GRITF);
       this.none = gl.createVertexArray(); this.ok = gl.getError() === gl.NO_ERROR;
       const t = this.texture(8, 8), f = this.frame([t]); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) this.ok = false; gl.deleteFramebuffer(f); gl.deleteTexture(t);
     } catch (e) { this.ok = false; console.warn('Ohne Grafikkarte: ' + e.message); }
@@ -232,6 +235,8 @@ const Gpu = {
     return t;
   },
   frame(list) { const gl = this.gl, f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); list.forEach((t, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0)); gl.drawBuffers(list.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); return f; },
+  /* Bildpunkte je Einheit: möglichst wie auf dem Schirm (z), aber nur so viele, wie das Gerät flüssig schafft; least darf es immer sein */
+  zoom(z, w, h, least = 2) { const most = [2.6e6, 1.3e6, 7e5][typeof Pace === 'object' ? Pace.level : 0] * (view.dpr > 2 ? .6 : 1); return Math.min(z, Math.max(Math.min(view.dpr, least), Math.sqrt(most / (w * h)))); },
   rim(x, y, w, h) {                                      // leerer Rand um das fertige Bild, sonst schimmern beim Verkleinern Reste vom Bild davor herein
     const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.enable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); for (const q of [[x - 4, y - 4, w + 8, 4], [x - 4, y + h, w + 8, 4], [x - 4, y, 4, h], [x + w, y, 4, h]]) { gl.scissor(...q); gl.clear(gl.COLOR_BUFFER_BIT); } gl.disable(gl.SCISSOR_TEST);
   },
@@ -272,21 +277,24 @@ class Dye {
       gl.disable(gl.BLEND); gl.bindVertexArray(Gpu.none); this.stream();
       for (const i of [0, 1]) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.fs[i]); Gpu.use(K ? Gpu.calm2 : Gpu.calm, { B: i ? this.s[0] : this.b, K: this.mixed, dim, box, way: i ? [0, 1] : [1, 0], size: t.s, first: 1 - i }); gl.drawArrays(gl.TRIANGLES, 0, 3); }
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.v); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, t.W, t.H, gl.RG, gl.FLOAT, this.vel);
+      const grid = [t.gx0 - t.X, t.gy0 - t.Y, t.W * t.C, t.H * t.C]; gl.bindFramebuffer(gl.FRAMEBUFFER, this.fs[0]); Gpu.use(Gpu.comb, { S: this.s[1], V: this.v, dim, box, grid, size: t.s }); gl.drawArrays(gl.TRIANGLES, 0, 3); this.s.reverse(); this.fs.reverse();
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.fd[1]); gl.viewport(0, 0, this.FW, this.FH);
-      Gpu.use(K ? Gpu.flow2 : Gpu.flow, { E: this.e[0], K: this.mixed, soak: .1, heal: t.heal * t.s, pure: t.pure, lone0: t.lone, D: this.d[0], V: this.v, A: this.a, B: this.b, dim, texel: [1 / this.FW, 1 / this.FH], box, grid: [t.gx0 - t.X, t.gy0 - t.Y, t.W * t.C, t.H * t.C], dt, melt: clamp((t.melt || 0) + 1 - Math.exp(-t.fuse * dt), 0, .8), part: t.part, tint: t.tint, quick: 1 - Math.pow(1 - t.quick, dt * 60) }); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      Gpu.use(K ? Gpu.flow2 : Gpu.flow, { E: this.e[0], K: this.mixed, soak: t.smear, heal: t.heal * t.s, pure: t.pure, lone0: t.lone, D: this.d[0], V: this.v, A: this.a, B: this.b, dim, texel: [1 / this.FW, 1 / this.FH], box, grid, dt, melt: clamp((t.melt || 0) + 1 - Math.exp(-t.fuse * dt), 0, .8), part: t.part, tint: t.tint, quick: 1 - Math.pow(1 - t.quick, dt * 60) }); gl.drawArrays(gl.TRIANGLES, 0, 3);
       this.d.reverse(); this.e.reverse(); this.fd.reverse();
     }
   }
   /* c: Zeichenfläche in Bildpunkten. look: shade 0–1 Tiefe, gx und gy Richtung nach unten, base Grundfarbe eines Skins */
   draw(c, alpha, look) {
     this.refresh(); const t = this.t, gl = Gpu.gl, box = this.box, dim = [t.w, t.h];
-    const q = Math.min(view.dpr, look.fine || 2), w = Math.round(t.w * q), h = Math.round(t.h * q), l = Math.hypot(look.gx, look.gy) || 1, ux = look.gx / l, uy = look.gy / l, far = (Math.abs(ux) * t.w + Math.abs(uy) * t.h) / 2, span = Math.max(20, t.n * t.area / (Math.abs(uy) * t.w + Math.abs(ux) * t.h + 1));
+    /* Bildpunkt auf Bildpunkt: Das Becken wird genau so fein gerechnet, wie es auf dem Schirm steht, auch wenn das Spielfeld vergrößert ist. Sonst wird es beim Vergrößern weich. */
+    const M = c.getTransform(), z = Math.hypot(M.a, M.b) || 1, flat = M.a > 0 && Math.abs(M.b) < 1e-6, q = Gpu.zoom(z, t.w, t.h, look.fine), px = Math.round(M.a * t.X + M.e), py = Math.round(M.d * t.Y + M.f), pw = Math.max(1, (t.whole ? c.canvas.width : Math.round(M.a * (t.X + t.w) + M.e)) - px), ph = Math.max(1, (t.whole ? c.canvas.height : Math.round(M.d * (t.Y + t.h) + M.f)) - py);
+    const w = Math.max(1, Math.round(flat ? pw * q / z : t.w * q)), h = Math.max(1, Math.round(flat ? ph * q / z : t.h * q)), l = Math.hypot(look.gx, look.gy) || 1, ux = look.gx / l, uy = look.gy / l, far = (Math.abs(ux) * t.w + Math.abs(uy) * t.h) / 2, span = Math.max(20, t.n * t.area / (Math.abs(uy) * t.w + Math.abs(ux) * t.h + 1));
     if (Gpu.cv.width < w || Gpu.cv.height < h) { Gpu.cv.width = Math.max(Gpu.cv.width, w); Gpu.cv.height = Math.max(Gpu.cv.height, h); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.bindVertexArray(Gpu.none);
     const base = look.base || [0, 0, 0], amp = look.amp || [0, 0, 0, 0], r = t.core;
     Gpu.use(this.kinds ? Gpu.look2 : Gpu.look, { E: this.e[0], K: this.mixed, time: t.time, relief: t.relief, S: this.s[1], soft: look.soft === undefined ? .55 : look.soft, D: this.d[0], A: this.a, B: this.b, dim, down: [ux, uy], box, core: r ? [r.x - t.X, r.y - t.Y, r.w, r.r] : [0, 0, 0, 0], base: [...base.map(v => v / 255), look.base ? look.tint || .62 : 0], amp: [amp[0] / 255, amp[1] / 255, amp[2] / 255, amp[3]], deep: [far - span, far, look.shade || 0], size: t.s, cut: look.cut || 1.9, vivid: look.base ? 0 : t.vivid }); gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (this.kinds && t.sandy && t.n) { gl.bindVertexArray(this.vao); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for (const layer of [0, 1]) { Gpu.use(Gpu.sandy, { S: this.s[1], box, dim, shift: [t.X, t.Y], size: t.s, zoom: q, layer }); gl.drawArrays(gl.POINTS, 0, t.n); } gl.disable(gl.BLEND); gl.bindVertexArray(Gpu.none); }
     Gpu.rim(0, 0, w, h);
-    t.copy = [Gpu.cv, 0, Gpu.cv.height - h, w, h]; c.save(); c.globalAlpha *= alpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(Gpu.cv, 0, Gpu.cv.height - h, w, h, t.X, t.Y, t.w, t.h); c.restore();
+    t.copy = [Gpu.cv, 0, Gpu.cv.height - h, w, h]; t.lies = flat ? [px, py, pw, ph] : null; t.stamp(c, alpha);
   }
 }

@@ -102,7 +102,10 @@ class Octo extends Drop {
     });
   }
 
-  spot() { let R = 0; if (this.home) for (const a of this.arms) for (const p of a.pts) R = Math.max(R, Math.abs(p[0] - this.x), Math.abs(p[1] - this.y)); return this.home ? [[this.x, this.y, Math.max(R, this.r * 1.5) + 14]] : []; }
+  outline(c) {                                            // Kopf und Arme als ein Umriss
+    const r = this.r, n = this.JOINTS; this.gel.trace(c, r / this.gel.r, this.x, this.y);
+    for (const { pts: P } of this.arms) for (let k = 0; k < n - 1; k++) { const p = P[k], q = P[k + 1], w = r * lerp(.4, .13, k / (n - 1)) / 2 + 1, m = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / (w * .6))); for (let i = 0; i < m; i++) { const x = lerp(p[0], q[0], i / m), y = lerp(p[1], q[1], i / m); c.moveTo(x + w, y); c.arc(x, y, w, 0, 6.2832); } }
+  }
   show(c) {
     if (!this.home) return; const r = this.r, css = (q, k) => 'rgb(' + q.map(v => Math.round(lerp(v, k < 0 ? 18 : 255, Math.abs(k)))).join() + ')', n = this.JOINTS, col = css(this.c, 0), dark = css(this.c, -.42), light = css(this.c, .45);
     c.save(); c.lineCap = c.lineJoin = 'round';

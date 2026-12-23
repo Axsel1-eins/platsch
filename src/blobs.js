@@ -104,6 +104,7 @@ class Blob extends Drop {
   }
 
   /* ---- Bild ---- */
+  outline(c) { this.gel.trace(c, this.R / this.gel.r, this.x, this.y); }
   show(c) {
     const r = this.R, G = this.gel, z = r / G.r, css = q => 'rgb(' + q.map(Math.round).join() + ')', j = Prefs.calm ? 0 : Math.min(1, this.swell / this.den.nerve) * r * .06, near = 1 - .7 * this.depth, tint = (q, k) => this.c.map((v, i) => Math.round(lerp(v, q[i], k))).join();
     const [mx, my, wide, high] = G.pose().map((v, i) => i < 2 ? v * z : v); c.save(); c.translate(this.x + rand(-j, j), this.y + rand(-j, j));
@@ -185,7 +186,7 @@ class Flock {
   over(c) { for (const b of this.list) if (b.on ? b.depth < .5 : !b.wet && b.depth <= .3) b.show(c); }
   riders(c) { for (const b of this.list) if (b.on && b.depth >= .5) b.show(c); }
   bathe(c, look) {                                        // Oktopus und Kleckse im Wasser, darüber ein dünner Schleier davon
-    if (this.octo) this.octo.show(c); this.under(c); this.water.veil(c, .24, [...(this.octo ? this.octo.spot() : []), ...this.list.filter(b => b.wet && !b.on && b.depth <= .3).map(b => [b.x, b.y, b.r * 1.6])]);
+    if (this.octo) this.octo.show(c); this.under(c); this.water.veil(c, .24, [...(this.octo && this.octo.home ? [this.octo] : []), ...this.list.filter(b => b.wet && !b.on && b.depth <= .3)]);
   }
   mess(c) {                                               // Druckwelle und Kleckse auf der Scheibe
     const q = this.ring, css = (k, a) => 'rgba(' + k.map(Math.round).join() + ',' + a.toFixed(3) + ')'; if (q) { const k = q.t / .5; c.strokeStyle = 'rgba(255,255,255,' + (.7 * (1 - k)).toFixed(3) + ')'; c.lineWidth = 14 * (1 - k) + 1; c.beginPath(); c.arc(q.x, q.y, q.r + 210 * (1 - (1 - k) ** 3), 0, 7); c.stroke(); }

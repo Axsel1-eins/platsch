@@ -5,7 +5,7 @@ const ICON_ON = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/>
 const ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path d="m17 9.500 5 5M22 9.500l-5 5"/></svg>';
 
 const Game = {
-  level: 1, tubes: [], start: [], hist: [], extra: false, sel: -1, hint: null, plan: null, won: false, queue: [], timer: 0,
+  level: 1, tubes: [], start: [], hist: [], extra: false, sel: -1, hint: null, plan: null, won: false, queue: [], late: [], timer: 0,
   free: '',            // '' = eigener Fortschritt, 'replay' = altes Level nochmals, 'level' oder 'position' = frei geladen, 'own' = selbst gebaut oder geteilt, 'duel' = Duell oder Tagesrätsel,
                        // 'mix', 'blind', 'few' = eigene Levelreihen, 'race' = Zeitrennen
   spots: null,         // Plätze der Gläser in einem Level aus der Sandbox
@@ -66,7 +66,7 @@ const Game = {
   calm() { return !pours.length && !this.queue.length; },
   assisted() { if (!this.engine && !this.won) { this.engine = true; this.save(); } },
   reset() {
-    this.tubes = Logic.copy(this.start); this.hist = []; this.sel = -1; this.hint = null; this.plan = null; this.won = false; this.queue = [];
+    this.tubes = Logic.copy(this.start); this.hist = []; this.sel = -1; this.hint = null; this.plan = null; this.won = false; this.queue = []; this.late = [];
     this.session++; this.stuckAt = ''; this.fog = this.free === 'blind' ? [] : null; Modes.look();
     clearTimeout(this.timer);
     $('vWin').classList.remove('on'); $('vStuck').classList.remove('on');
@@ -93,7 +93,7 @@ const Game = {
     const duel = this.free === 'duel';
     $('tMoves').classList.toggle('low', this.limit > 0 && this.left <= 2 && !this.won);
     if (this.free === 'race') Race.line(); else $('tMoves').textContent = duel && Duel.on ? Duel.line() : this.limit ? (this.left === 1 ? 'Noch 1 Zug' : 'Noch ' + this.left + ' Züge') : 'Züge: ' + this.hist.length;
-    const p = this.par, m = this.hist.length, top = Math.ceil(p * 1.05), two = Math.ceil(p * 1.35), live = $('tStars').hidden = !p || duel || this.free === 'race' || this.limit > 0; if (!live) Stars.row($('tStars'), [m <= two ? 1 : .4, m <= top ? 1 : m <= two ? (two - m + 1) / (two - top + 1) : 0, m <= top ? (top - m + 1) / (top + 1) : 0]);
+    const p = this.par, m = this.hist.length, top = Math.ceil(p * 1.05), two = Math.ceil(p * 1.35), live = $('tStars').hidden = !p || duel || this.free === 'race' || this.limit > 0; if (!live) Stars.row($('tStars'), [m <= two ? 1 : .4, m <= top ? 1 : m <= two ? (two - m + 1) / (two - top + 1) : 0, m <= top ? Math.max(.22, (top - m + 1) / (top + 1)) : 0]);
     $('bUndo').disabled = !this.hist.length || this.won;
     $('bRestart').disabled = this.won || duel;
     $('bHint').disabled = this.won || duel || this.free === 'race';
@@ -111,7 +111,7 @@ const Game = {
     this.hint = null;
     finishTransfers();
     const g = glasses[i];
-    if (g.role) return;                                   // beteiligte Gläser sind gesperrt
+    if (g.role || this.late.length) { if (this.late.length < 4) this.late.push(i); return; }      // das Glas gießt noch: Der Tipp wird gemerkt und gilt, sobald es frei ist
     if (this.sel < 0) {
       const say = Special.why(this.tubes, i);
       if (say) { g.wig = .5; Sound.bad(); toast(say); return; }
@@ -220,7 +220,9 @@ const Game = {
     if (Screens.now === 'game') $('vStuck').classList.add('on');
     if (this.stuckAt !== this.key()) { this.stuckAt = this.key(); Bus.emit('stuck', { position: Position.write(this.tubes), moves: this.hist.length }); }
   },
+  catchUp() { while (this.late.length && !glasses[this.late[0]].role) { const [i, ...rest] = this.late; this.late = []; this.tap(i); this.late.push(...rest); if (this.won) this.late = []; } },
   whenIdle(name, fn) {
+    this.late = [];
     if (!pours.length) { fn(); this.ui(); Bus.poke(); return; }
     if (this.won) return;
     if (name === 'restart') this.queue = [];
@@ -492,7 +494,7 @@ function advance(dt) {
   dt = clamp(dt, 0, .1);                                  // nach Tabwechsel wird nichts nachgeholt
   const began = performance.now();
   clock += dt; acc += dt * Api.speed;
-  while (acc >= DT) { physicsStep(); acc -= DT; }
+  while (acc >= DT) { physicsStep(); acc -= DT; } if (Game.late.length) Game.catchUp();
   let q = 0, fill = 0;
   for (const p of pours) if (p.flow > 0) { q = Math.max(q, p.flow / QMAX); fill = volume(p.B) / CAP; }
   Sound.flow(q, fill);

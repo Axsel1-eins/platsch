@@ -205,7 +205,7 @@ class Bench {
     if (this.panel === 'wall') { add('Malen', !this.rub, () => { this.rub = false; }); add('Löschen', this.rub, () => { this.rub = true; }); }
     if (this.panel === 'body') for (const k in RIG_THINGS) add(RIG_THINGS[k], this.thing === k, () => { this.thing = k; }, '', Bench.icon(k));
     if (this.panel === 'stir') { const p = document.createElement('p'); p.textContent = 'Fahr mit dem Finger durch das Wasser oder pack einen Körper.'; box.append(p); }
-    if (this.panel === 'scene') for (const k in RIG_SCENES) add(RIG_SCENES[k].name, this.scene === k, () => { this.load(k); toast(RIG_SCENES[k].say); });
+    if (this.panel === 'scene') for (const k in RIG_SCENES) add(RIG_SCENES[k].name, this.scene === k, () => { this.load(k); Coach.know('rig'); toast(RIG_SCENES[k].say); });
     if (this.panel === 'stress') {
       const l = document.createElement('label'), s = document.createElement('span'), i = document.createElement('input'), tell = () => { s.textContent = num(this.many) + ' Teilchen'; }; l.className = 'many'; i.type = 'range'; i.min = 0; i.max = 100; i.step = 1; i.value = Math.round(Math.log(this.many / 2000) / Math.log(30) * 100); tell();
       i.oninput = () => { this.auto = null; this.crowd(2000 * 30 ** (i.value / 100)); tell(); }; l.append(s); l.append(i); box.append(l); add(this.auto ? 'Halt' : 'Von selbst', !!this.auto, () => { this.auto = this.auto ? null : { at: performance.now(), best: 0 }; });

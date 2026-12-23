@@ -7,7 +7,7 @@
    viel ist, läuft ab, und im Startmenü steht es wieder so hoch wie vorher.
    ===================================================================== */
 class Basin extends Tank {
-  constructor() { super(); Object.assign(this, { TICK: 1 / 60, START: .13, wait: 0, cw: 0, ch: 0, pace: -1, key: '', depot: [], wallAt: '', drag: .35, vmax: 1700, kinds: true, blend: .0012, vivid: .6, part: .15, SOAK: .006, flip: .9, thick: .15, warm: 1, tint: .5, fuse: .8, pure: .8, lone: .08, quick: .14, relief: .2, heal: 1, sink: .45, push: .16, dent: 40, crumb: 1.2 }); }
+  constructor() { super(); Object.assign(this, { whole: true, TICK: 1 / 60, START: .13, wait: 0, cw: 0, ch: 0, pace: -1, key: '', depot: [], wallAt: '', drag: .35, vmax: 1700, kinds: true, blend: .0012, vivid: .6, part: .15, SOAK: .006, flip: .9, thick: .15, warm: 1, tint: .5, fuse: .25, smear: .012, pure: .8, lone: .08, quick: .14, relief: .2, heal: 1, sink: .45, push: .16, dent: 40, crumb: 1.2 }); }
   get high() { return Screens.seen === 'menu' ? view.ch : view.ch * .17; }      // so hoch darf es stehen
 
   fit() {

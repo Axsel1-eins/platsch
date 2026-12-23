@@ -51,7 +51,7 @@ const Coach = {
       rig: { once: true, on: () => Screens.seen === 'rig' && Rig.open, steps: [
         { say: 'Willkommen im Labor! Halt den Finger ins Becken, dann läuft Farbe hinein.', hand: () => ({ tap: [Rig.x + Rig.w * .68, Rig.y + Rig.h * .3] }), done: () => Rig.poured > .6 },
         { say: 'Und so rechnet die Physik: Tipp auf „Röntgen“ und dann auf „Tempo“.', hand: () => { if (Rig.panel !== 'view') return { tap: mid('rg-view') }; const b = $('rgPick').children[2], z = b && b.getBoundingClientRect && b.getBoundingClientRect(); return z ? { tap: [(z.left + z.right) / 2, (z.top + z.bottom) / 2] } : null; }, done: () => Rig.view !== 'farbe' },
-        { say: 'Oben hältst du die Zeit an oder machst sie langsam. Unter „Szenen“ warten Versuche, mit „3D“ geht es auf den 3D-Spielplatz.' }] },
+        { say: 'Oben hältst du die Zeit an oder machst sie langsam. Unter „Szenen“ warten Versuche, mit „3D“ geht es auf den 3D-Spielplatz.' }] },      // wer selbst eine Szene öffnet, kennt sich schon aus: Rig und Yard rufen dann know()
       yard: { once: true, on: () => Screens.seen === 'yard' && Yard.open, steps: [
         { say: 'Willkommen in 3D! Zieh irgendwo neben dem Becken, dann drehst du deinen Blick.', hand: () => ({ drag: (view.cw < view.ch ? [[.85, .66], [.45, .66]] : [[.96, .5], [.82, .5]]).map(([u, v]) => [view.cw * u, view.ch * v]) }), done: () => Yard.seen > .35 },
         { get say() { return Touch.kind === 'mouse' ? 'Mit W A S D fliegst du herum, mit Q und E hinunter und hinauf. Das Mausrad holt dich näher.' : 'Mit dem Kreis links unten fliegst du herum. Zwei Finger holen dich näher.'; }, hand: () => Touch.kind === 'mouse' || $('ydPad').hidden ? null : { drag: [mid('ydPad'), [mid('ydPad')[0], mid('ydPad')[1] - 40]] }, done: () => Yard.flown > 9 },
@@ -78,15 +78,19 @@ const Coach = {
     if (!id || this.off === id || this.covered()) { this.hide(); return; }
     let s = l.steps[this.i]; while (s && s.done && s.done()) { this.step(); s = l.steps[this.i]; }
     if (!s) { this.end(); return; }
-    if (this.text !== s) { this.text = s; this.t = 0; $('coText').textContent = s.say; $('coNext').hidden = !!s.done; $('coNext').textContent = this.i === l.steps.length - 1 ? 'Los!' : 'Weiter'; $('coDots').textContent = l.steps.length > 1 ? (this.i + 1) + ' von ' + l.steps.length : ''; $('coach').dataset.at = Screens.seen; $('coach').hidden = false; }
+    if (this.text !== s) { this.text = s; this.t = 0; $('coText').textContent = s.say; $('coNext').hidden = !!s.done; $('coNext').textContent = this.i === l.steps.length - 1 ? 'Los!' : 'Weiter'; $('coDots').textContent = l.steps.length > 1 ? (this.i + 1) + ' von ' + l.steps.length : ''; $('coach').dataset.at = Screens.seen; $('coach').dataset.side = Screens.seen === 'river' && River.pipes.length && River.pipes[0].x > RIVER_W / 2 ? 'left' : 'right'; $('coach').hidden = false; if (Screens.seen === 'game') { this.tall = Game.session; this.fit(); } }
     this.point(s.hand ? s.hand() : null);
   },
   stamp(id) { return id === 'river' ? 'r' + River.runs : id === 'klecks' ? 'k' + Klecks.runs : ['sort', 'mix', 'blind', 'few'].includes(id) ? 's' + Game.session : id; },
   step() { this.i++; this.t = 0; Sound.tone(520, 780, .12, .08); },
   next() { this.step(); Sound.pick(); },
   end() { const id = this.id; this.off = id; if (this.lessons[id].once && !this.taught(id)) { Store.data.taught.push(id); Store.flush(); } this.hide(); },
+  know(id) { if (this.id === id && this.off !== id) this.end(); },
   skip() { if (this.id) this.end(); Sound.pick(); },
   hide() { if (this.text) { this.text = null; $('coach').hidden = true; } this.point(null); },
+  /* Am Handy rücken die Gläser unter die Karte, damit sie nichts verdeckt, und bleiben dort bis zum nächsten Level */
+  room() { return this.tall === Game.session && Screens.seen === 'game' && view.cw < 700 && view.ch > 600 ? 146 : 0; },
+  fit() { const k = this.room(); if (k !== this.held) { this.held = k; layout(false); } },
   again() { Store.data.taught = []; Store.flush(); this.off = ''; this.id = ''; Sound.pick(); toast('Die Tutorials kommen wieder, sobald du ein Spiel öffnest.'); },
 
   /* Die Hand: tippt oder zieht. Ring: hier drückt sie. */

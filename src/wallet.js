@@ -127,7 +127,7 @@ const Wallet = {
       const row = make('div', 'shelf');
       for (const [k, name, price] of SLOTS[slot].parts) {
         const id = slot + '.' + k, on = d.look[slot] === k, b = make('button', 'part' + (on ? ' on' : ''));
-        b.appendChild(Pics.make(id, 88, 74)); b.appendChild(make('b', '', name)); b.appendChild(make('small', '', on ? 'Angelegt' : Look.owns(id) ? 'Gehört dir' : price + ' ●'));
+        b.appendChild(Pics.make(id, 88, 74)); b.appendChild(make('b', '', name)); b.appendChild(make('small', on || Look.owns(id) ? '' : 'pay', on ? 'Angelegt' : Look.owns(id) ? 'Gehört dir' : String(price)));
         b.onclick = () => this.want(id); row.appendChild(b);
       }
       box.appendChild(row);
@@ -136,11 +136,11 @@ const Wallet = {
   shop() {
     this.shelf();
     if (!this.rows) {
-      this.rows = {};
+      this.rows = {}; const q = $('bShLook'); if (q.prepend) q.prepend(Pics.make('glass.kelch', 40, 62)); q.append(Pics.make('cap.schleife', 58, 58));
       for (const k of Object.keys(BONUS)) {
         const make = tag => document.createElement(tag), row = make('div'), left = make('div'), b = make('b'), t = make('small'), n = make('span'), buy = make('button');
-        row.className = 'ware'; b.textContent = BONUS[k].name; t.textContent = BONUS[k].text; n.className = 'have'; buy.type = 'button'; buy.className = 'buy';
-        buy.setAttribute('aria-label', BONUS[k].name + ' für ' + coinText(BONUS[k].price) + ' kaufen'); buy.textContent = BONUS[k].price + ' ●';
+        row.className = 'ware'; b.textContent = BONUS[k].name; t.textContent = BONUS[k].text; n.className = 'have'; buy.type = 'button'; buy.className = 'buy pay';
+        buy.setAttribute('aria-label', BONUS[k].name + ' für ' + coinText(BONUS[k].price) + ' kaufen'); buy.textContent = String(BONUS[k].price);
         buy.onclick = () => this.buy(k);
         for (const e of [b, t, n]) left.appendChild(e);
         left.className = 'grow'; row.appendChild(Pics.make('bonus.' + k, 64, 64)); row.appendChild(left); row.appendChild(buy); $('shList').appendChild(row);

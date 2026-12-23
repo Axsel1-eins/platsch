@@ -49,8 +49,9 @@ class Gel {
     for (let i = 0; i < this.n; i++) { const c = Math.cos(this.a), s = Math.sin(this.a), p = this.rest[i], l = Math.hypot(p[0], p[1]) || 1, dx = (p[0] * c - p[1] * s) / l, dy = (p[0] * s + p[1] * c) / l, d = Math.max(hit(dx, dy, -cx, -cy, r), hit(dx, dy, x - cx, y - cy, R), Math.min(r, R) * .45); this.x[i] = dx * d; this.y[i] = dy * d; this.vx[i] *= .4; this.vy[i] *= .4; }
     this.size = Gel.area(this.x, this.y); this.lx = vx; this.ly = vy;
   }
-  path(c, k = 1) {
-    const { n, x, y } = this; c.beginPath(); c.moveTo((x[0] + x[n - 1]) / 2 * k, (y[0] + y[n - 1]) / 2 * k); for (let i = 0; i < n; i++) { const j = i < n - 1 ? i + 1 : 0; c.quadraticCurveTo(x[i] * k, y[i] * k, (x[i] + x[j]) / 2 * k, (y[i] + y[j]) / 2 * k); } c.closePath();
+  path(c, k = 1, u = 0, v = 0) { c.beginPath(); this.trace(c, k, u, v); }
+  trace(c, k = 1, u = 0, v = 0) {                          // hängt den Umriss an den laufenden Pfad an, verschoben um u, v
+    const { n, x, y } = this; c.moveTo((x[0] + x[n - 1]) / 2 * k + u, (y[0] + y[n - 1]) / 2 * k + v); for (let i = 0; i < n; i++) { const j = i < n - 1 ? i + 1 : 0; c.quadraticCurveTo(x[i] * k + u, y[i] * k + v, (x[i] + x[j]) / 2 * k + u, (y[i] + y[j]) / 2 * k + v); } c.closePath();
   }
   /* wie weit die Haut im Mittel verschoben und gedrückt ist, damit das Gesicht mitgeht: [x, y, Breite, Höhe] */
   pose() {

@@ -94,7 +94,7 @@ const River = {
   step() {
     if (Prefs.calm && !this.strokes.length && this.time > 1) { this.octo.talk = Math.max(0, this.octo.talk - DT); return; }
     this.time += DT; const t = this.tank;
-    for (const p of this.pipes) for (p.due += this.FLOW * DT; p.due >= 1; p.due--) for (let i = -1; i < 2; i++) if (!t.full) t.add(p.x + i * 4.1, 33 + (p.due - 1) * 4 + (i ? 0 : 2), 0, 290, p.p);      // Reihe für Reihe, so fällt der Strahl glatt
+    for (const p of this.pipes) for (p.due += this.FLOW * DT; p.due >= 1; p.due--) for (let i = -1; i < 2; i++) if (!t.full) t.add(p.x + i * 4.1, 29 + (p.due - 1) * 4 + (i ? 0 : 2), 0, 290, p.p);      // Reihe für Reihe, so fällt der Strahl glatt
     this.forces(t); const f = Touch.finger; t.finger = f && !this.cur && Touch.kind === 'mouse' ? { x: (f.x - this.ox) / this.k, y: (f.y - this.oy) / this.k, vx: f.vx / this.k, vy: f.vy / this.k, r: 17 } : null;
     t.step(DT, 0, 900, .09); const soaks = this.map.soaks;
     for (let i = t.n - 1; i >= 0; i--) {
@@ -150,8 +150,8 @@ const River = {
   world(w) { return Worlds.realm(w); },
   show() {
     const m = this.map; $('rvName').textContent = this.level + '. ' + m.name; $('rvSay').textContent = m.say; $('rvSay').dataset.long = m.say.length > 42;
-    const n = this.stars, k = this.spare, pct = Math.ceil(k * 100); Stars.row($('rvBar'), [n > 1 ? 1 : Math.max(.02, k), n > 2 ? 1 : n > 1 ? Math.max(.02, k) : 0, n > 2 ? Math.max(.02, k) : 0], n > 1 ? 'Bis du einen verlierst, darfst du noch ' + pct + ' Prozent malen.' : 'Übrige Farbe zum Malen: ' + pct + ' Prozent.');
-    $('rvLeft').textContent = 'Noch ' + pct + ' % für ' + (n > 1 ? n + ' Sterne' : 'den letzten Stern'); $('rvLeft').dataset.low = String(k < .3);
+    const n = this.stars, k = this.spare, pct = Math.ceil(k * 100); Stars.row($('rvBar'), [n > 1 ? 1 : Math.max(.22, k), n > 2 ? 1 : n > 1 ? Math.max(.22, k) : 0, n > 2 ? Math.max(.22, k) : 0], n > 1 ? 'Bis du einen verlierst, darfst du noch ' + pct + ' Prozent malen.' : 'Übrige Farbe zum Malen: ' + pct + ' Prozent.');
+    $('rvLeft').textContent = 'Noch ' + pct + ' %' + (view.cw < 460 ? n > 1 ? '' : ', letzter Stern' : ' für ' + (n > 1 ? n + ' Sterne' : 'den letzten Stern')); $('rvLeft').dataset.low = String(k < .3);
     $('rvUndo').disabled = $('rvWipe').disabled = !this.strokes.length;
     $('rvTip').disabled = this.tips >= m.way.length;
   },
@@ -231,7 +231,7 @@ const River = {
     const t = this.tank; c.save(); c.lineCap = c.lineJoin = 'round';
     for (const q of this.map.walls) this.tube(c, [[q[0], q[1]], [q[2], q[3]]], 6, '#39306f', '#6257a8');
     this.sponges(c); this.gear(c); this.magnets(c);
-    t.show(c, 1, { shade: 0, gx: 0, gy: 1, fine: 2, cut: 1.25 }, null);
+    t.show(c, 1, { shade: 0, gx: 0, gy: 1, fine: 2, cut: 1.25, soft: 1 }, null);
     this.fog(c); this.ramps(c);
     if (this.tips && !this.won) { c.setLineDash([2, 12]); c.lineWidth = 6; c.strokeStyle = 'rgba(255,225,120,' + (.6 + .25 * Math.sin(this.time * 5)).toFixed(2) + ')'; for (const v of this.map.way.slice(0, this.tips)) { c.beginPath(); v.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke(); } c.setLineDash([]); }
     this.taps(c, this.pipes);
@@ -270,7 +270,7 @@ const River = {
   draw(c) {
     if (Screens.seen !== 'river' || !this.tank.cap) return;
     this.sky(c, Worlds.realm(Worlds.of(this.level)).hue);
-    const d = view.dpr * this.k; c.setTransform(d, 0, 0, d, this.ox * view.dpr, this.oy * view.dpr); this.scene(c); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+    const d = view.dpr * this.k; c.setTransform(d, 0, 0, d, Math.round(this.ox * view.dpr), Math.round(this.oy * view.dpr)); this.scene(c); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   }
 };
 
@@ -324,7 +324,7 @@ River.octo = new Guide(River);
 const Finish = {
   game: null,
   show(game, q) {
-    this.game = game; const n = q.stars; $('rvTitle').textContent = q.title; Stars.big($('rvStars'), n); $('rvText').textContent = q.text; $('rvCoins').textContent = q.coins ? '+' + q.coins + ' ●' : '';
+    this.game = game; const n = q.stars; $('rvTitle').textContent = q.title; Stars.big($('rvStars'), n); $('rvText').textContent = q.text; $('rvCoins').textContent = q.coins ? '+' + q.coins : '';
     $('rvNext').hidden = !q.next; $('rvNext').textContent = q.next; $('rvAgain').classList.toggle('main', !q.next); $('vRiver').classList.add('on'); $(q.next ? 'rvNext' : 'rvAgain').focus({ preventScroll: true }); if (n) { Sound.win(); burstConfetti(); }
   },
   press(k) { if (!$('vRiver').classList.contains('on')) return; $('vRiver').classList.remove('on'); this.game[k](); }

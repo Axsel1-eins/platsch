@@ -96,13 +96,14 @@ function placeSpots(n, topPx, aw, ah) {                   // selbst gebaute Leve
 function layout(snap) {
   view.cw = Math.max(1, window.innerWidth); view.ch = Math.max(1, window.innerHeight);
   view.dpr = clamp(window.devicePixelRatio || 1, 1, 3);
-  const pw = Math.round(view.cw * view.dpr), ph = Math.round(view.ch * view.dpr);
+  /* Genau so viele Bildpunkte, wie der Schirm hat. Bei 125 oder 150 % Windows-Skalierung ist das Fenster eine krumme Zahl von CSS-Punkten groß; wer da rundet, bekommt ein minimal gestrecktes und damit weiches Bild */
+  const root = document.documentElement, box = root && root.getBoundingClientRect ? root.getBoundingClientRect() : { width: view.cw, height: view.ch }, exact = (v, w) => Math.abs(v - w) < 1.5 ? v : w, pw = Math.ceil(exact(box.width, view.cw) * view.dpr - .02), ph = Math.ceil(exact(box.height, view.ch) * view.dpr - .02);
   if (canvas.width !== pw || canvas.height !== ph) {
-    canvas.width = pw; canvas.height = ph;
+    canvas.width = pw; canvas.height = ph; canvas.style.width = pw / view.dpr + 'px'; canvas.style.height = ph / view.dpr + 'px';
     confCanvas.width = Math.round(view.cw); confCanvas.height = Math.round(view.ch);
     paintBackground(pw, ph);
   }
-  const topPx = document.querySelector('header').offsetHeight, botPx = document.querySelector('footer').offsetHeight;
+  const topPx = document.querySelector('header').offsetHeight + Coach.room(), botPx = document.querySelector('footer').offsetHeight;
   const n = glasses.length, plan = n + (Game.extra ? 0 : 1), aw = view.cw, ah = Math.max(80, view.ch - topPx - botPx);
   if (Game.spots) placeSpots(n, topPx, aw, ah);
   else placeRows(n, plan, topPx, aw, ah);

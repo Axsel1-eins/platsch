@@ -797,6 +797,19 @@ Auftrag: *„mach alles was sonst noch geht“*, hier Etappe 4 aus dem Plan der 
 - **Behoben:** Ein Seil vom Körper zu einer freien Stelle im Labor brachte die Rechnung zum Absturz.
 - **Lizenz:** PolyForm Noncommercial, für die Engine im Ordner `engine`. Jeder darf sie benutzen, solange er damit kein Geld verdient. Der Text steht in `engine/LICENSE.md`, der Hinweis am Anfang der Engine-Datei.
 
+## 57. Die Webseite mit den Augen eines Spielers
+
+Geh die fertige Webseite wie ein Spieler durch, am Computer (100, 125 und 150 % Windows-Skalierung), am Handy hoch und quer. Spiel jedes Spiel mit echten Klicks und Fingern. Behebe alles, was unscharf, verdeckt oder kaputt aussieht.
+
+- **Bildpunkt auf Bildpunkt:** Die Zeichenfläche hat genau so viele Punkte wie der Schirm, auch bei krummen Skalierungen. Jedes Becken wird so fein gerechnet, wie es angezeigt wird, auch wenn das Spielfeld vergrößert ist. Ein Budget je Leistungsstufe hält es flüssig.
+- **Farben im Becken** behalten scharfe Ränder, sie lösen sich nur langsam auf.
+- **Wasser vor den Bewohnern** liegt genau in ihrem Umriss, nie als Rechteck.
+- **Strahlen** werden entlang der Strömung geglättet, damit einzelne Reihen von Teilchen nicht als Wellen am Rand zu sehen sind.
+- **Tutorial-Karten** sind deckend und verdecken weder Gläser noch Töpfe noch Bewohner. Am Computer stehen sie neben dem Spielfeld. Wer im Labor oder in 3D selbst eine Szene öffnet, braucht das Tutorial nicht mehr.
+- **Ein Tipp geht nie verloren:** Wer ein Glas antippt, das gerade noch gießt, bekommt es, sobald es frei ist.
+- **Spieleliste und Shop** nutzen am Computer die ganze Breite. Bilder reichen bis an den Rand der Karte. Preise tragen eine Münze.
+- **Farbige Knöpfe** behalten unter der Maus ihre Farbe. Ein Stern, den man noch hat, sieht nie verloren aus.
+
 ## Stand
 
 | Etappe | Stand |
@@ -833,6 +846,7 @@ Auftrag: *„mach alles was sonst noch geht“*, hier Etappe 4 aus dem Plan der 
 | Weiche Körper: Kleckse und Oktopusse aus Gelee | fertig |
 | Wackelpudding im Labor | fertig |
 | Engine als einzelne Datei mit Anleitung und Beispiel | fertig, nur nicht kommerziell nutzbar |
+| Webseite aus Spielersicht: scharf auf jedem Schirm, nichts verdeckt, breite Spieleliste | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

@@ -314,10 +314,13 @@ class Tank {
   show(c, alpha, look, tone) {
     if (Gpu.init()) { (this.dye || (this.dye = new Dye(this))).draw(c, alpha, look); return; }
     if (this.fresh || tone) this.paint(tone);
-    this.copy = [this.cv, 0, 0, this.cv.width, this.cv.height]; c.save(); c.globalAlpha *= alpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(this.cv, this.X, this.Y, this.w, this.h); c.restore();
+    this.copy = [this.cv, 0, 0, this.cv.width, this.cv.height]; this.lies = null; this.stamp(c, alpha);
   }
-  veil(c, alpha, spots) {                                  // dasselbe Wasser noch einmal zart über die Bewohner; nur gleich nach draw möglich
-    if (!this.copy || !spots.length) return; c.save(); c.beginPath(); for (const [x, y, r] of spots) c.rect(x - r, y - r, 2 * r, 2 * r); c.clip(); c.globalAlpha *= alpha; c.drawImage(...this.copy, this.X, this.Y, this.w, this.h); c.restore();
+  stamp(c, alpha) {                                       // das fertige Bild hinlegen; lies: genau auf diese Bildpunkte
+    c.save(); c.globalAlpha *= alpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; if (this.lies) { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(...this.copy, ...this.lies); } else c.drawImage(...this.copy, this.X, this.Y, this.w, this.h); c.restore();
+  }
+  veil(c, alpha, who) {                                    // dasselbe Wasser noch einmal zart über die Bewohner, genau in ihrem Umriss; nur gleich nach draw möglich
+    if (!this.copy || !who.length) return; c.save(); c.beginPath(); for (const b of who) b.outline(c); c.clip(); this.stamp(c, alpha); c.restore();
   }
   paint(tone) {
     if (!this.cv) { this.best = new Float32Array(this.IW * this.IH).fill(1e9); this.cv = document.createElement('canvas'); this.cv.width = this.IW; this.cv.height = this.IH; this.g2 = this.cv.getContext('2d'); this.img = this.g2.createImageData(this.IW, this.IH); this.pix = new Uint32Array(this.img.data.buffer); }
@@ -360,5 +363,6 @@ class Tank {
 Object.assign(Tank.prototype, {                           // Kennzahlen der Stoffe
   OIL: -.17, INK: .05,                                    // Öl wiegt weniger als Wasser, Farbe etwas mehr
   SKIN: 6.5e5, MEET: 1300, THICK: .5,                     // Grenzfläche zwischen Öl und Wasser, Anziehung von Öl zu Öl, Zähigkeit von Öl
+  smear: .1,                                              // wie stark dünne Farbe im Wasser je Bild verschwimmt
   SOAK: .0025                                             // so schnell löst sich Farbe in Wasser
 });

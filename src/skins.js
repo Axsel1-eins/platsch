@@ -233,13 +233,13 @@ const Look = {
     const box = $('lkParts'), look = Store.data.look; box.textContent = '';
     for (const [key, name, price] of SLOTS[this.slot].parts) {
       const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('small'), worn = look[this.slot] === key;
-      b.type = 'button'; n.textContent = name; t.textContent = worn ? 'Angelegt' : this.owns(this.slot + '.' + key) ? 'Gehört dir' : price + ' ●';
+      b.type = 'button'; n.textContent = name; t.textContent = worn ? 'Angelegt' : this.owns(this.slot + '.' + key) ? 'Gehört dir' : String(price); if (!worn && !this.owns(this.slot + '.' + key)) t.className = 'pay';
       b.className = 'part' + ((this.trial[this.slot] || look[this.slot]) === key ? ' on' : ''); b.appendChild(Pics.make(this.slot + '.' + key, 88, 74)); b.appendChild(n); b.appendChild(t);
       b.onclick = () => this.wear(this.slot, key); box.appendChild(b);
     }
     const { ids, sum } = this.open(), short = sum - Store.data.wallet.coins;
     $('bLkBuy').hidden = !ids.length; $('bLkBuy').disabled = short > 0;
-    $('bLkBuy').textContent = (ids.length > 1 ? ids.length + ' Teile kaufen' : 'Kaufen') + ' für ' + sum.toLocaleString('de-DE') + ' ●';
+    $('bLkBuy').classList.add('pay'); $('bLkBuy').textContent = (ids.length > 1 ? ids.length + ' Teile kaufen' : 'Kaufen') + ' für ' + sum.toLocaleString('de-DE');
     $('lkNote').textContent = !ids.length ? 'Tippe ein Teil an, um es anzuprobieren.' : short > 0 ? 'Nur anprobiert. Dir fehlen noch ' + coinText(short) + '.' : 'Nur anprobiert.';
     $('oWild').setAttribute('aria-checked', String(Store.data.wild));
     const saved = $('lkSaved'); saved.textContent = '';

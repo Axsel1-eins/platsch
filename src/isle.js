@@ -18,7 +18,9 @@ const Book = {
   ring(i, vol = .2) { const f = this.pitch(i); Sound.tone(f, f, .55, vol, 'triangle'); Sound.tone(f * 2, f * 2, .25, vol * .3); },
   recipe(q) { return q.mix.length < 2 ? 'Grundfarbe' : Klecks.recipe(q); }
 };
-const LAND = [[62, 446], [84, 424], [112, 408], [134, 402], [150, 418], [180, 426], [210, 418], [226, 400], [256, 388], [288, 398], [312, 424], [322, 446], [300, 474], [262, 494], [205, 506], [150, 502], [100, 486], [74, 466]], SHORE = 12;      // Umriss der Insel; die ersten zwölf Punkte sind die Oberseite
+/* Umriss der Insel: runde Kurve durch wenige Punkte, die ersten zwölf davon sind die Oberseite */
+const BAY = [[62, 446], [84, 424], [112, 408], [134, 404], [156, 416], [182, 423], [208, 415], [230, 399], [257, 390], [288, 399], [310, 422], [322, 446], [300, 474], [262, 494], [205, 506], [150, 502], [100, 486], [74, 466]], SHORE = 11 * 5 + 1;
+const LAND = BAY.flatMap((b, i) => { const n = BAY.length, [a, c, d] = [BAY[(i + n - 1) % n], BAY[(i + 1) % n], BAY[(i + 2) % n]]; return Array.from({ length: 5 }, (_, k) => { const t = k / 5; return [0, 1].map(e => .5 * (2 * b[e] + (c[e] - a[e]) * t + (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e]) * t * t + (3 * b[e] - a[e] - 3 * c[e] + d[e]) * t * t * t)); }); });
 const PLANTS = { blume: ['Blume', 60], baum: ['Baum', 130], pilz: ['Pilz', 45], palme: ['Palme', 110] };      // Name und Durst
 
 const Isle = new (class extends Flock {
@@ -56,7 +58,7 @@ const Isle = new (class extends Flock {
   /* ---- Aufbau ---- */
   top(x) { for (let i = 1; i < SHORE; i++) { const a = LAND[i - 1], b = LAND[i]; if (x <= b[0] && x >= a[0]) return lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0])); } return null; }
   start(d = this.data) {
-    const t = this.tank; if (!t.cap) { t.fit(0, 0, RIVER_W, RIVER_H, 4.6, 2500, 2); Object.assign(t, { drag: .9, blend: .0004, vivid: .6, part: .07 }); }
+    const t = this.tank; if (!t.cap) { t.fit(0, 0, RIVER_W, RIVER_H, 4.6, 2500, 2); Object.assign(t, { drag: .9, blend: .0004, vivid: .6, part: .07, smear: .02 }); }
     this.strokes = d.strokes.map(s => s.map(p => p.slice())); this.plants = d.plants.map(q => ({ ...q, p: q.p.slice(), s: 0, v: 0, joy: 0, seen: q.n >= PLANTS[q.k][1] })); this.soil = Array.from({ length: this.CELLS }, (_, i) => d.soil[i] ? { ...d.soil[i], p: d.soil[i].p.slice() } : { k: 0, p: [0, 0, 0], t: 0 });
     Object.assign(this, { list: [], grip: null, splats: [], ring: null, notes: [], cur: null, time: 0, wait: 0, old: 0, rain: 0, open: true }); this.lay();
     for (const o of d.blobs) { const b = new Blob(o.x, o.y, o.r, o.p); b.top = o.t; b.age = 2; this.add(b); }
@@ -188,13 +190,14 @@ const Isle = new (class extends Flock {
     if (q.joy > 0 && !Prefs.calm) for (let i = 0; i < 4; i++) { const k = (this.time * .9 + i / 4) % 1; c.globalAlpha = (1 - k) * Math.min(1, q.joy); blob(Math.sin(i * 2.4 + k * 3) * 16, -46 * e - k * 34, 2.2, soft); } c.restore();
   }
   land(c) {                                               // Insel aus Zuckerstein; die Oberseite trägt die Farbe, die sie getrunken hat
-    const path = () => { c.beginPath(); LAND.forEach((p, i) => { const n = LAND[(i + 1) % LAND.length], m = [(p[0] + n[0]) / 2, (p[1] + n[1]) / 2]; if (i) c.quadraticCurveTo(p[0], p[1], m[0], m[1]); else c.moveTo(m[0], m[1]); }); const a = LAND[0], b = LAND[1]; c.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); c.closePath(); };
+    const path = () => { c.beginPath(); LAND.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); };
     path(); c.lineJoin = 'round'; c.lineWidth = 12; c.strokeStyle = '#7d6bc4'; c.stroke(); const g = c.createLinearGradient(0, 390, 0, 510); g.addColorStop(0, '#efe8ff'); g.addColorStop(.45, '#b9a8ee'); g.addColorStop(1, '#6d59b8'); c.fillStyle = g; c.fill(); c.save(); path(); c.clip();
-    const band = f => { const e = c.createLinearGradient(62, 0, 322, 0); this.soil.forEach((s, i) => e.addColorStop((i + .5) / this.CELLS, f(s))); return e; }, rgba = (s, k) => (s.k ? this.css(s.p, s.t) : 'rgb(239,232,255)').replace('rgb', 'rgba').replace(')', ',' + k.toFixed(3) + ')');
-    c.fillStyle = band(s => rgba(s, s.k ? .3 + s.k * .65 : 0)); c.fillRect(56, 380, 272, 100);        // die getrunkene Farbe, nach unten hin schwächer
+    const soil = this.soil.map((s, i) => { const o = { k: 0, p: [0, 0, 0], t: 0 }; let w = 0; for (let j = -2; j < 3; j++) { const q = this.soil[i + j]; if (!q) continue; const g = 3 - Math.abs(j), h = g * q.k; o.k += h; w += g; if (h) { for (let e = 0; e < 3; e++) o.p[e] += q.p[e] * h; o.t += q.t * h; } } if (o.k) { o.p = o.p.map(v => v / o.k); o.t /= o.k; } o.k /= w; return o; });      // Nachbarn verlaufen ineinander
+    const band = f => { const e = c.createLinearGradient(62, 0, 322, 0); soil.forEach((s, i) => e.addColorStop((i + .5) / this.CELLS, f(s))); return e; }, rgba = (s, k) => (s.k ? this.css(s.p, s.t) : 'rgb(239,232,255)').replace('rgb', 'rgba').replace(')', ',' + k.toFixed(3) + ')');
+    c.fillStyle = band(s => rgba(s, Math.min(1, s.k * 5) * .3 + s.k * .65)); c.fillRect(56, 380, 272, 100);        // die getrunkene Farbe, nach unten hin schwächer
     const v = c.createLinearGradient(0, 398, 0, 480); v.addColorStop(0, 'rgba(226,217,252,0)'); v.addColorStop(.45, 'rgba(178,160,234,.45)'); v.addColorStop(1, 'rgb(142,123,208)'); c.fillStyle = v; c.fillRect(50, 398, 290, 82);
     const u = c.createLinearGradient(0, 480, 0, 510); u.addColorStop(0, 'rgb(142,123,208)'); u.addColorStop(1, 'rgb(109,89,184)'); c.fillStyle = u; c.fillRect(50, 479, 290, 40); c.restore();
-    c.lineCap = 'round'; c.lineWidth = 8; c.strokeStyle = band(s => s.k ? this.css(s.p, s.t, .55 - s.k * .4) : '#f7f2ff'); c.beginPath(); for (let x = 63; x < 322; x += 6) { const y = this.top(x) - 2; if (x === 63) c.moveTo(x, y); else c.lineTo(x, y); } c.stroke();
+    c.lineCap = 'round'; c.lineWidth = 10; c.strokeStyle = band(s => s.k ? this.css(s.p, s.t, Math.max(.55 - s.k * .4, 1 - s.k * 3)) : '#ffffff'); c.beginPath(); for (let i = 0; i < SHORE; i++) { const p = LAND[i]; if (i) c.lineTo(p[0], p[1] - 2); else c.moveTo(p[0], p[1] - 2); } c.stroke();
   }
   scene(c) {
     c.save(); c.lineCap = c.lineJoin = 'round'; this.tank.show(c, .97, { shade: .4, gx: Tilt.gx, gy: Tilt.gy, fine: 2 }, null); this.bathe(c); this.land(c);
@@ -208,12 +211,12 @@ const Isle = new (class extends Flock {
     c.fillStyle = 'rgba(255,255,255,.13)'; for (const [x0, y, s, v] of [[60, 120, 1, 3], [250, 190, .8, 2]]) { const x = (x0 + t * v) % 460 - 50; for (const [a, b, r] of [[-22, 0, 13], [0, -8, 19], [22, 0, 13], [0, 4, 14]]) { c.beginPath(); c.arc(x + a * s, y + b * s, r * s, 0, 7); c.fill(); } }
   }
   draw(c) {
-    if (Screens.seen !== 'isle' || !this.tank.cap) return; River.sky(c, 232); const d = view.dpr * this.k; c.setTransform(d, 0, 0, d, this.ox * view.dpr, this.oy * view.dpr);
-    c.save(); c.beginPath(); c.roundRect(-3, -14, RIVER_W + 6, RIVER_H + 17, 18); c.clip(); this.sky(c); this.scene(c); c.restore(); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.roundRect(-3, -14, RIVER_W + 6, RIVER_H + 17, 18); c.stroke(); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+    if (Screens.seen !== 'isle' || !this.tank.cap) return; River.sky(c, 232); const d = view.dpr * this.k; c.setTransform(d, 0, 0, d, Math.round(this.ox * view.dpr), Math.round(this.oy * view.dpr));
+    c.save(); c.beginPath(); c.roundRect(0, -14, RIVER_W, RIVER_H + 14, 18); c.clip(); this.sky(c); this.scene(c); c.restore(); c.lineWidth = 2; c.strokeStyle = 'rgb(128,120,172)'; c.beginPath(); c.roundRect(-1, -15, RIVER_W + 2, RIVER_H + 16, 19); c.stroke(); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   }
   poster(cv) {                                            // Bild für die Spielauswahl, einmal gezeichnet
     if (cv.width === 440 || !cv.getContext) return; const c = cv.getContext('2d'), keep = Sound.on, B = Book.all, own = (k, x, i) => ({ k, x, n: PLANTS[k][1], p: B[i].p, t: B[i].top }); cv.width = 440; cv.height = 500; Sound.on = false;
     this.start({ book: [0], strokes: [], blobs: [], plants: [own('palme', 100, 11), own('pilz', 140, 13), own('blume', 176, 8), own('baum', 262, 15), own('blume', 300, 0)], soil: Array.from({ length: 40 }, (_, i) => ({ k: 1, p: B[[4, 17, 19, 8, 6, 15][i / 7 | 0]].p, t: B[[4, 17, 19, 8, 6, 15][i / 7 | 0]].top })) });
-    this.kind = ''; this.time = 1; for (let i = 0; i < 30; i++) this.tank.step(1 / 60, 0, 1000); c.setTransform(1.5, 0, 0, 1.5, 220 - 192 * 1.5, 500 - 562 * 1.5); this.sky(c); this.scene(c); c.setTransform(1, 0, 0, 1, 0, 0); this.open = false; this.tank.n = 0; this.list = []; Sound.on = keep;
+    this.kind = ''; this.time = 1; c.setTransform(1.5, 0, 0, 1.5, 220 - 192 * 1.5, 500 - 562 * 1.5); this.tank.smear = .1; for (let i = 0; i < 60; i++) { this.tank.step(1 / 60, 0, 1000); if (i > 20) this.tank.show(c, 0, { shade: .4, gx: 0, gy: 1 }, null); } this.tank.smear = .02; this.sky(c); this.scene(c); c.setTransform(1, 0, 0, 1, 0, 0); this.open = false; this.tank.n = 0; this.list = []; Sound.on = keep;
   }
 })();
