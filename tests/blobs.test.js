@@ -24,7 +24,7 @@ test('Ein Strahl färbt um: Gelb unter Blau wird grün', () => {
 
 test('Zwei verschmelzen: Fläche und Farbe bleiben erhalten, und wer am Finger hängt, bleibt dort', () => {
   const g = menu(), { Blobs, Touch } = g.T, a = put(g, 100, 200, 24, [1, 0, 0]), b = put(g, 128, 200, 16, [0, 0, 1]); Blobs.grip = b; Touch.move(128, 200); Touch.down = true; const sum = a.area + b.area; Blobs.step(1 / 120);
-  assert.deepEqual(Blobs.list, [a]); assert.ok(Math.abs(a.area - sum) < 1); assert.ok(a.p[0] > .5 && a.p[2] > .2, 'violett: ' + a.p); assert.equal(Blobs.grip, a); assert.equal(a.meals.length, 1); g.run(.6); assert.ok(a.r > 27 && !a.meals.length);
+  assert.deepEqual(Blobs.list, [a]); assert.ok(Math.abs(a.area - sum) < 1); assert.ok(a.p[0] > .5 && a.p[2] > .2, 'violett: ' + a.p); assert.equal(Blobs.grip, a); assert.equal(a.meals.length, 2, 'beide Farben zerlaufen noch'); g.run(.6); assert.ok(a.r > 27 && !a.meals.length);
 });
 
 test('Der Riese zittert, platzt und lässt drei winzige übrig; im Wasser färbt er das Becken um', () => {

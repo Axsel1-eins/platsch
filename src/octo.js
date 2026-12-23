@@ -7,7 +7,7 @@
    Erschrickt er, spritzt er Tinte in seiner Farbe. Seine Welt (den) ist dieselbe wie die der Kleckse (blobs.js).
    ===================================================================== */
 class Octo extends Drop {
-  constructor(den) { super(28); Object.assign(this, { LEGS: 6, JOINTS: 8, ARM: 2.9, den, home: false, p: null, rgb: [155, 92, 255], vx: 0, vy: 0, a: 0, gx: 0, gy: 0, act: 'peek', left: 3, prey: null, jet: null, clock: 0, arms: [], movers: [], sample: 0, inked: 0 }); den.octo = this; }
+  constructor(den) { super(28); this.gel = new Gel(Octo.HEAD, 28); Object.assign(this, { LEGS: 6, JOINTS: 8, ARM: 2.9, den, home: false, p: null, rgb: [155, 92, 255], vx: 0, vy: 0, a: 0, gx: 0, gy: 0, act: 'peek', left: 3, prey: null, jet: null, clock: 0, arms: [], movers: [], sample: 0, inked: 0 }); den.octo = this; }
 
   hop(v) { if (this.home && this.act !== 'hide') this.vy -= v * .3; }
   over(x, y) { return this.home && Math.hypot(x - this.x, y - this.y) < this.r * 1.35; }
@@ -46,6 +46,11 @@ class Octo extends Drop {
     if (!this.home) { if (this.den.deep) this.enter(); return; }
     for (this.clock = Math.min(.05, this.clock + dt); this.clock >= 1 / 60; this.clock -= 1 / 60) this.tick(1 / 60);
   }
+  /* sein Kopf ist auch weich: Er schwingt nach, der Knopf und der Finger drücken ihn ein, über Wasser sackt er ein wenig zusammen */
+  flex(dt, wet) {
+    const l = [], b = this.den.seat && this.den.seat.solid, o = Blob.o, p = this.den.touch.finger, r = this.r, { x, y } = this; if (b && Fluid.gap(b, x, y, o) < r * 2) l.push((g, i) => { const d = Fluid.gap(b, x + g.x[i], y + g.y[i], o); if (d >= 0) return false; g.x[i] -= o[0] * d; g.y[i] -= o[1] * d; return true; });
+    if (p && Math.hypot(p.x - x, p.y - y) < p.r + r * 1.6) l.push((g, i) => Blob.ball(g, i, p.x - x, p.y - y, p.r)); const k = 420 * (1 - wet * .75); this.gel.step(dt, r, this.a, this.vx, this.vy, Tilt.gx * k, Tilt.gy * k, l); this.gel.kick(Math.sin(this.time * 2.2) * dt * 3);
+  }
   tick(dt) {
     this.eye = this.den.touch; super.step(dt); this.lift = this.v = this.s = 0; this.inked -= dt; const r = this.r, s = this.den.water.surface(clamp(this.x, 4, this.den.w - 4)), giant = this.den.list.find(b => b.swell), upright = Tilt.gy > .5 && Math.abs(Tilt.gx) < .55;
     if (!this.den.deep && this.act !== 'gone') { this.drop(); this.act = 'gone'; this.left = 9; } else if (this.act === 'gone' && this.den.deep) this.left = 0;
@@ -64,7 +69,7 @@ class Octo extends Drop {
     this.a += (clamp(this.vx * .0022, -.4, .4) - this.a) * Math.min(1, dt * 5);
     if ((this.sample -= dt) <= 0) { this.sample = .4; const q = this.den.taste(this.x, this.y + r * .5, r + 22); if (q) { this.p = blend(this.p, q, .05); } this.tone(); }
     const q = this.prey || giant || this.den.near(this); if (!this.eye.on && q) { const dx = q.x - this.x, dy = q.y - this.y, l = Math.hypot(dx, dy) || 1; this.look[0] += (dx / l - this.look[0]) * dt * 8; this.look[1] += (dy / l - this.look[1]) * dt * 8; } this.awake = 0;
-    this.work(dt, s); this.swimArms(dt, s);
+    this.flex(dt, wet); this.work(dt, s); this.swimArms(dt, s);
   }
   jelly(x, y) { const q = this.den.seat, b = q && q.solid; return !b || Math.abs(x - b.x) > b.w + b.r + this.r * 3 && Math.abs(y - b.y) > 200; }
   tone() { const p = this.p; paintRgb(p[0], p[1], p[2], Math.max(p[0], p[1], p[2]), this.rgb); vividRgb(this.rgb, .92); this.c = this.rgb.map(v => lerp(v, 255, .14)); }
@@ -106,11 +111,15 @@ class Octo extends Drop {
       for (const [style, more] of [[dark, 2.6], [col, 0]]) { c.strokeStyle = style; for (let k = 0; k < n - 1; k++) { const p = k ? mid(k - 1) : P[0], q = k === n - 2 ? P[n - 1] : mid(k); c.lineWidth = w(k) + more; c.beginPath(); c.moveTo(p[0], p[1]); c.quadraticCurveTo(P[k][0], P[k][1], q[0], q[1]); c.stroke(); } }
       c.fillStyle = light; for (let k = 1; k < n - 1; k++) { c.beginPath(); c.arc(P[k][0], P[k][1], w(k) * .2, 0, 7); c.fill(); }
     }
-    c.translate(this.x, this.y); c.rotate(this.a); const b = 1 + .025 * Math.sin(this.time * 2.2), t = 1 / b; c.scale(b, t);
-    c.beginPath(); c.moveTo(-r * .86, r * .5); c.bezierCurveTo(-r * 1.12, r * .1, -r * 1.2, -r * 1.36, 0, -r * 1.4); c.bezierCurveTo(r * 1.2, -r * 1.36, r * 1.12, r * .1, r * .86, r * .5); c.bezierCurveTo(r * .6, r * .92, -r * .6, r * .92, -r * .86, r * .5); c.closePath(); c.fillStyle = col; c.fill();
+    const [mx, my, wide, high] = this.gel.pose(); c.translate(this.x, this.y); this.gel.path(c, r / this.gel.r); c.fillStyle = col; c.fill(); c.translate(mx, my); c.rotate(this.a); c.scale(lerp(1, wide, .7), lerp(1, high, .7));
     const g = c.createRadialGradient(-r * .4, -r * .75, r * .1, 0, -r * .2, r * 1.5); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.35, 'rgba(255,255,255,.05)'); g.addColorStop(.65, 'rgba(20,4,50,0)'); g.addColorStop(1, 'rgba(20,4,50,.4)'); c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.5; c.stroke();
     c.fillStyle = light; c.globalAlpha *= .55; for (const [x, y, q] of [[.42, -.98, .13], [.68, -.68, .09], [.2, -1.18, .07], [-.72, -.5, .07]]) { c.beginPath(); c.arc(x * r, y * r, q * r, 0, 7); c.fill(); } c.globalAlpha /= .55;
     c.translate(0, r * .74); this.face(c); c.restore();
   }
 }
+Octo.HEAD = (() => {                                       // Umriss des Kopfs, oben angefangen, mit gleichen Abständen
+  const at = (a, b, c, d, t) => { const u = 1 - t; return [0, 1].map(k => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]); }, l = [], add = (...p) => { for (let i = 0; i < 40; i++) l.push(at(...p, i / 40)); };
+  add([0, -1.4], [1.2, -1.36], [1.12, .1], [.86, .5]); add([.86, .5], [.6, .92], [-.6, .92], [-.86, .5]); add([-.86, .5], [-1.12, .1], [-1.2, -1.36], [0, -1.4]);
+  const far = [0]; for (let i = 0; i < l.length; i++) { const q = l[(i + 1) % l.length]; far.push(far[i] + Math.hypot(q[0] - l[i][0], q[1] - l[i][1])); } return Array.from({ length: 30 }, (_, k) => { const want = far[l.length] * k / 30; let i = 0; while (far[i + 1] < want) i++; return l[i]; });
+})();
 const Tinto = new Octo(Blobs);

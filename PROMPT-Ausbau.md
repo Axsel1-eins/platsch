@@ -769,6 +769,15 @@ Auftrag: *„mach alles was sonst noch geht“*, hier Etappe 4 aus dem Plan der 
 - **Gemessen** am PC, gut durchgemischt, je Rechenschritt: 4 000 Teilchen 2,2 → 1,3 ms, 9 000 Teilchen 4,9 → 2,9 ms, 16 000 Teilchen 9,3 → 5,3 ms, 36 000 Teilchen 21,6 → 12,0 ms.
 - **Stresstest** im Labor: Ein Regler stellt 2 000 bis 60 000 Teilchen ein. *Von selbst* nimmt immer mehr, bis es ruckelt, und sagt dann, wie viele das Gerät mit 60 Bildern je Sekunde schafft.
 
+## 54. Weiche Körper: Kleckse und Oktopusse
+
+- **Haut aus Punkten** (`src/gel.js`): Ein Ring aus 30 Punkten mit eigener Masse um die Mitte. Wird ein Klecks gebremst oder gezogen, schwingt die Haut nach. Vorher war es ein Bild, das nur breiter und schmaler wurde.
+- **Innendruck:** Die Fläche bleibt gleich. Wer aufkommt, wird platt und breit und federt zurück.
+- **Berührung:** Boden, Knopf, Wände, Finger und im Spiel *Klecks* auch der Klecks am Finger drücken die Haut an genau dieser Stelle ein. Eine Wand hält auf, sie schleudert nicht.
+- **Verschmelzen:** Die neue Haut ist zuerst die Hülle um beide und zieht sich dann rund. Beide Farben zerlaufen dabei ineinander.
+- **Oktopusse:** Ihr Kopf besteht aus demselben Gelee, das Gesicht geht mit.
+- Regeln, Größen und Punkte in den Spielen bleiben gleich, nur die Bewegung ist neu.
+
 ## Stand
 
 | Etappe | Stand |
@@ -802,6 +811,7 @@ Auftrag: *„mach alles was sonst noch geht“*, hier Etappe 4 aus dem Plan der 
 | Honig und Sand im Labor | fertig |
 | Wärme im Labor: Eis, Dampf, Lava, Luftblasen | fertig |
 | Fast doppelt so schnelle Physik, Stresstest mit Regler | fertig |
+| Weiche Körper: Kleckse und Oktopusse aus Gelee | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

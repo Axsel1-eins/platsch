@@ -11,6 +11,7 @@ Ziel: Wer die Engine sehen will, kommt mit einem Link direkt in ein Labor, in de
 - **Nasses Aussehen** (`src/wet.js`, `src/dye.js`): Strahlen, Tropfen und Becken haben Rundung, Schatten und Glanz. Berühren sich zwei Tropfen, fließen sie zusammen.
 - **Honig und Sand** (`src/grain.js`): Honig fließt zäh, Sand bildet Haufen mit echtem Hang, Wasser sickert hindurch.
 - **Wärme** (`src/heat.js`): Eis schmilzt, Wasser kocht und tropft zurück, Lava wird zu Stein, Luftblasen steigen auf.
+- **Weiche Körper** (`src/gel.js`): Kleckse und Oktopusse haben eine Haut aus Punkten mit Innendruck.
 - **Wasser, Öl und Farbe**: Öl schwimmt auf dem Wasser und mischt sich nicht, Farbe löst sich nur im Wasser.
 - **Echtes 3D** (`src/sea.js`, `src/crew3.js`, `src/world3.js`, gezeichnet von `src/look3.js`): bis zu 24 000 Teilchen und 60 Körper im Raum, auf einem zweiten Kern gerechnet. Zu sehen auf dem 3D-Spielplatz mit fliegender Kamera, https://axsel1-eins.github.io/platsch/#3d .
 - **Weiche Körper**: der Knopf „Spielen“ (`src/jelly.js`) und die Kleckse (`src/blobs.js`).

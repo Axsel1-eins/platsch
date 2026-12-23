@@ -30,18 +30,17 @@ const SKINS = ['#9b5cff', '#ff7ab8', '#2ec4b6', '#ff8c42', '#5b8cff', '#e0559b',
 /* ---- Ein Klecks mit Farbe und Zahl ---- */
 class Piece extends Blob {
   constructor(den, x, y, hue, stage) {
-    const m = den.paint(hue); super(x, y, den.size(stage), m.want); this.den = den; this.hue = hue; this.stage = stage; this.top = m.top; this.cell = -1; this.fly = null; this.gulp = null; this.sunk = false; this.tip = .16; this.age = 2; this.tone();
+    const m = den.paint(hue); super(x, y, den.size(stage), m.want); this.den = den; this.hue = hue; this.stage = stage; this.top = m.top; this.cell = -1; this.fly = null; this.gulp = null; this.sunk = false; this.gel = new Gel(Piece.SHAPE, this.r); this.age = 2; this.tone();
   }
   get loose() { return !this.fly && !this.gulp && !this.sunk; }
   tone() { if (this.hue !== 'bunt') { super.tone(); return; } const c = channels(RAINBOW[(this.time * 1.2 | 0) % RAINBOW.length]); this.rgb = c; this.c = c.slice(); }
   live(dt) {
     const D = this.den; this.eye = D.touch; Drop.prototype.step.call(this, dt); this.lift = this.v = this.s = 0;
     this.age += dt; const goal = D.size(this.stage); this.area = goal * goal; this.r += (goal - this.r) * Math.min(1, dt * 11); if (this.hue === 'bunt') this.tone();
-    const k = dt * (30 / (14 + this.r)); this.ov += (-this.oval * 190 - this.ov * 5.5) * k; this.oval = clamp(this.oval + this.ov * dt, -.26, .3); this.tv += (-this.tri * 260 - this.tv * 6) * k; this.tri = clamp(this.tri + this.tv * dt, -.14, .14);
     for (const m of this.meals) m.t += dt * 2.8; if (this.meals.length) this.meals = this.meals.filter(m => m.t < 1);
     if (this.fly) {                                       // im Bogen aus dem Rohr auf sein Feld
-      const q = this.fly, [x, y] = D.rest(this); q.t += dt * 2.5; if (q.t < 0) { this.r = 1; return; } const e = Math.min(1, q.t), f = e * e * (3 - 2 * e); this.x = lerp(q.x, x, f); this.y = lerp(q.y, y, e * e) - Math.sin(e * Math.PI) * 9; this.r = goal * lerp(.45, 1, Math.min(1, e * 1.6)); this.blink = e < .7 ? -.05 : this.blink; this.sit = 0;
-      if (q.t >= 1) { this.fly = null; this.r = goal; this.blink = 2; this.joy = .5; this.vx = 0; this.vy = 120; this.ov = -5; this.tv = rand(-1.5, 1.5); Sound.glug(.85); } return;
+      const q = this.fly, [x, y] = D.rest(this); q.t += dt * 2.5; if (q.t < 0) { this.r = 1; return; } const e = Math.min(1, q.t), f = e * e * (3 - 2 * e); this.x = lerp(q.x, x, f); this.y = lerp(q.y, y, e * e) - Math.sin(e * Math.PI) * 9; this.r = goal * lerp(.45, 1, Math.min(1, e * 1.6)); this.blink = e < .7 ? -.05 : this.blink; this.sit = 0; if (q.y0 !== undefined && dt) { this.vx = clamp((this.x - q.x0) / dt, -700, 700); this.vy = clamp((this.y - q.y0) / dt, -700, 700); } q.x0 = this.x; q.y0 = this.y;
+      if (q.t >= 1) { this.fly = null; this.r = goal; this.blink = 2; this.joy = .5; this.vx = 0; this.vy = 120;  this.tv = rand(-1.5, 1.5); Sound.glug(.85); } return;
     }
     if (this.gulp) {                                      // auf dem Weg in den Mund
       const q = this.gulp, g = q.to; q.t += dt * 3.2; const e = Math.min(1, q.t), f = e * e * (3 - 2 * e); this.x = lerp(q.x, g.x, f); this.y = lerp(q.y, g.mouth, f) - Math.sin(e * Math.PI) * 26; this.r = goal * (1 - .72 * f); if (q.t >= 1) D.eaten(this, g); return;
@@ -49,12 +48,17 @@ class Piece extends Blob {
     if (this.sunk) { this.vy = Math.min(420, this.vy + 900 * dt); this.y += this.vy * dt; this.x = clamp(this.x + this.vx * dt * .3, this.r, D.w - this.r); if (this.y > D.tank.surface(clamp(this.x, 4, D.w - 4)) + this.r * .4) D.dissolve(this); return; }
     if (this === D.grip) {                                // am Finger
       const p = D.touch, x = clamp(p.x, this.r, D.w - this.r), y = clamp(p.y - this.r * .3, this.r + 2, D.h - this.r * .5), f = Math.min(1, dt * 24), dx = (x - this.x) * f, dy = (y - this.y) * f; this.x += dx; this.y += dy; this.vx = lerp(this.vx, dx / dt, .2); this.vy = lerp(this.vy, dy / dt, .2);
-      this.a = lerp(this.a, clamp(this.vx * .0008, -.6, .6), .2); this.ov += Math.hypot(this.vx, this.vy) * dt * .004; this.sit += -this.sit * Math.min(1, dt * 14); return;
+      this.a = lerp(this.a, clamp(this.vx * .0008, -.6, .6), .2); this.sit += -this.sit * Math.min(1, dt * 14); return;
     }
     let [x, y] = D.rest(this); const g = D.grip; x += clamp(Tilt.gx, -1, 1) * 5; if (g) { const dx = this.x - g.x, dy = this.y - g.y, l = Math.hypot(dx, dy) || 1, m = 1 - l / (this.r + g.r + 6); if (m > 0 && !D.both(g, this)) { x += dx / l * m * 13; y += dy / l * m * 5; } }      // auf seinem Feld: Es federt, neigt sich mit und macht dem Finger Platz
     this.vx += ((x - this.x) * 300 - this.vx * 19 + Tilt.px * .5) * dt; this.vy += ((y - this.y) * 300 - this.vy * 19 + Tilt.py * .5) * dt; this.x += this.vx * dt; this.y += this.vy * dt;
-    this.a += (clamp(this.vx * .0011, -.4, .4) - this.a) * Math.min(1, dt * 9); this.lean += (clamp(-this.vx * .001, -.5, .5) - this.lean) * Math.min(1, dt * 6); this.sit += ((Math.abs(this.y - y) < 5 ? 1 : 0) - this.sit) * Math.min(1, dt * 14);
+    this.a += (clamp(this.vx * .0011, -.4, .4) - this.a) * Math.min(1, dt * 9); this.sit += ((Math.abs(this.y - y) < 5 ? 1 : 0) - this.sit) * Math.min(1, dt * 14);
     if ((this.think -= dt) <= 0) { this.think = rand(4, 13); this.vy -= 110; this.ov += 3; this.joy = .8; }      // ein kleiner Hüpfer
+  }
+  walls() {                                               // sein Feld trägt ihn, der Rand hält ihn, und wer am Finger vorbeikommt, drückt die anderen ein
+    const D = this.den, l = [], R = this.R; if (this.fly || this.gulp || this.sunk) return l; const g = D.grip, near = (b, k) => { const x = b.x - this.x, y = b.y - this.y; if (Math.hypot(x, y) < R + b.R + 4) l.push((G, i) => Blob.ball(G, i, x, y, b.R * k)); };
+    if (this === g) { this.edges(l); for (const b of D.list) if (b !== this && b.loose && !D.both(this, b)) near(b, .8); return l; }
+    const home = D.homes[this.cell]; if (home) { const y0 = home[1] - 4 - this.y; l.push((G, i) => G.y[i] > y0 && (G.y[i] = y0, true)); } if (g && g.loose && !D.both(g, this)) near(g, .9); return l;
   }
   skin(c, r) { if (this.hue !== 'bunt') return super.skin(c, r); const g = c.createLinearGradient(-r, -r, r, r); RAINBOW.forEach((q, i) => g.addColorStop((i + .5) / RAINBOW.length, q)); return g; }
   wear(c, r) {                                            // jede Stufe trägt etwas anderes auf dem Kopf
@@ -73,6 +77,8 @@ class Piece extends Blob {
     c.font = '900 ' + (r * 1.5).toFixed(1) + 'px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#24134f'; c.fillText(t, x, y + r * .08);
   }
 }
+
+Piece.SHAPE = Gel.drop(.16);
 
 /* ---- Ein Oktopus mit einem Wunsch ---- */
 class Guest extends Octo {
@@ -235,7 +241,7 @@ const Klecks = new (class extends Flock {
     this.time += DT; const t = Touch, h = this.hand, k = this.k; Object.assign(h, { on: t.on, down: t.down, still: t.still, x: (t.x - this.ox) / k, y: (t.y - this.oy) / k, vx: t.vx / k, vy: t.vy / k }); if (this.grip && !t.down) this.grip = null;
     if ((this.tock += DT) > .2) { this.tock = 0; this.pump(); } this.short = Math.max(0, this.short - DT); this.mood += (this.tint(this.n) - this.mood) * Math.min(1, DT * 1.2);
     for (const q of this.jetsOn) { q.step(DT); if ((q.time0 = (q.time0 || 0) + DT) > .16) q.on = false; } this.jetsOn = this.jetsOn.filter(q => !q.gone); for (const p of this.pipes) { p.idle += DT; p.x += (p.to - p.x) * Math.min(1, DT * 4); p.glow = Math.max(0, p.glow - DT); p.slide = Math.max(0, p.slide - DT * 1.3); p.press = Math.max(0, p.press - DT * 5); }
-    for (const b of this.list.slice()) b.live(DT); this.fade(DT); for (const q of this.lids) q.t += DT * 1.4; if (this.lids.length) this.lids = this.lids.filter(q => q.t < 1);
+    for (const b of this.list.slice()) { b.live(DT); b.flex(DT); } this.fade(DT); for (const q of this.lids) q.t += DT * 1.4; if (this.lids.length) this.lids = this.lids.filter(q => q.t < 1);
     for (const g of this.guests) g.live(DT); if ((this.wake += DT) > .8) this.seat();
     for (const q of this.notes) { q.t += DT; q.y -= (q.life > 2 ? 6 : 26) * DT; } if (this.notes.length) this.notes = this.notes.filter(q => q.t < q.life);
     if (this.aim && ((this.aim.t -= DT) <= 0 || !this.list.includes(this.aim.a) || this.aim.b && !this.list.includes(this.aim.b) || this.grip)) this.aim = null;
@@ -269,7 +275,8 @@ const Klecks = new (class extends Flock {
   loved(b) { return this.guests.some(g => g.home && g.off < 0 && g.wish && g.wish.c === b.hue && g.wish.s === b.stage); }
   fuse(a, b) {                                            // a bleibt auf seinem Feld, schluckt b und bekommt die nächste Zahl
     const hue = this.both(a, b); if (!hue) return false; const m = this.paint(hue), chain = this.time - (this.last || -9) < 1.6; this.last = this.time; this.links = chain ? (this.links || 1) + 1 : 1;
-    a.meals.push({ x: b.x - a.x, y: b.y - a.y, r: b.r, c: b.c.slice(), t: 0 }); a.hue = hue; a.stage++; a.p = m.want.slice(); a.top = m.top; a.tone(); a.vy -= 170; a.ov += 4.5; a.tv += 2; a.joy = 1.4; a.awake = 0; this.remove(b); this.data.merged++; this.aim = null; this.record(a);
+    const kb = b.r * b.r / (a.r * a.r + b.r * b.r), dx = b.x - a.x, dy = b.y - a.y; a.gel.r = a.R; a.gel.join(dx, dy, b.R, dx * kb, dy * kb, a.vx, a.vy); a.x += dx * kb; a.y += dy * kb;      // die Haut umschließt beide und zieht sich dann rund
+    a.meals.push({ x: dx * (1 - kb), y: dy * (1 - kb), r: b.r, c: b.c.slice(), t: 0 }, { x: -dx * kb, y: -dy * kb, r: a.r, c: a.c.slice(), t: 0 }); a.hue = hue; a.stage++; a.p = m.want.slice(); a.top = m.top; a.tone(); a.vy -= 170; a.ov += 4.5; a.tv += 2; a.joy = 1.4; a.awake = 0; this.remove(b); this.data.merged++; this.aim = null; this.record(a);
     if (!Prefs.calm) { this.ring = { x: a.x, y: a.y, r: a.r * .7, c: a.c.slice(), t: .12 }; } const f = 260 * 1.12 ** Math.min(14, a.stage - this.map.low + this.links); Sound.tone(f, f * 1.9, .17, .12); Sound.glug(clamp(.7 - a.r / 90, .1, 1)); if (chain && this.links > 2) this.say('Kette × ' + this.links, a.x, a.y - a.r - 16); return a;
   }
 
@@ -385,7 +392,7 @@ const Klecks = new (class extends Flock {
   }
   poster(cv) {                                            // Bild für die Spielauswahl, einmal gezeichnet
     if (cv.width === 440 || !cv.getContext || this.open) return; const c = cv.getContext('2d'), keep = Sound.on; cv.width = 440; cv.height = 500; Sound.on = false; this.trial = Object.assign(this.fresh(), { n: 12, board: [[23, 'gelb', 3], [24, 'rot', 4], [29, 'blau', 5], [30, 'grün', 7], [32, 'grün', 7], [33, 'gelb', 2], [36, 'rosa', 6], [38, 'blau', 3], [39, 'orange', 5]] }); this.start(); this.mood = 262; this.notes = []; this.guests.forEach(g => { g.leave(); g.wish = null; });
-    const o = this.guests[0]; o.come(180, { c: 'grün', s: 8, n: 1, got: 0, who: 1, vip: false }); o.y = this.SEA; for (let i = 0; i < 220; i++) { for (const b of this.list) { b.think = 9; b.live(DT); } if (i % 2) this.tank.step(1 / 60, 0, 1000); o.live(DT); } o.blink = 1; o.look = [.1, -.6]; for (const b of this.list) { b.blink = 1; b.look = [.1, .2]; b.joy = b.stage > 4 ? 1 : 0; }
+    const o = this.guests[0]; o.come(180, { c: 'grün', s: 8, n: 1, got: 0, who: 1, vip: false }); o.y = this.SEA; for (let i = 0; i < 220; i++) { for (const b of this.list) { b.think = 9; b.live(DT); b.flex(DT); } if (i % 2) this.tank.step(1 / 60, 0, 1000); o.live(DT); } o.blink = 1; o.look = [.1, -.6]; for (const b of this.list) { b.blink = 1; b.look = [.1, .2]; b.joy = b.stage > 4 ? 1 : 0; }
     c.setTransform(1.8, 0, 0, 1.8, 220 - 180 * 1.8, 500 - 528 * 1.8); this.pipes = []; this.scene(c); c.setTransform(1, 0, 0, 1, 0, 0); this.list = []; this.tank.n = 0; this.tank.fresh = true; o.leave(); o.wish = null; this.map = null; this.trial = null; this.open = false; Sound.on = keep;
   }
 })();

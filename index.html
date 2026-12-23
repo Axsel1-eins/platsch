@@ -6678,6 +6678,68 @@ const Gift = {
 };
 
 /* =====================================================================
+   GELEE-KÖRPER  –  weiche Haut mit Innendruck
+   Ein Ring aus Punkten um die Mitte. Jeder Punkt hat eigene Masse: Wird
+   die Mitte schneller oder langsamer, bleibt die Haut zurück und schwingt
+   nach. Die Fläche bleibt gleich: Wer unten platt sitzt, wird breiter. An
+   Wänden, am Finger und aneinander wird die Haut wirklich eingedrückt.
+   Verschmelzen zwei, ist die neue Haut die Hülle um beide, die sich dann
+   rund zieht. Kleckse und Oktopusse bestehen daraus.
+   ===================================================================== */
+class Gel {
+  constructor(rest, r) {                                  // rest: Umriss in Ruhe für Radius 1, der erste Punkt ist oben
+    const n = this.n = rest.length, f = () => new Float32Array(n); this.rest = rest; this.unit = Gel.area(rest.map(p => p[0]), rest.map(p => p[1])); this.x = f(); this.y = f(); this.vx = f(); this.vy = f(); this.ox = f(); this.oy = f(); this.settle(r, 0);
+  }
+  static area(x, y) { let s = 0; for (let i = 0, n = x.length, j = n - 1; i < n; j = i++) s += x[j] * y[i] - x[i] * y[j]; return s / 2; }
+  static drop(tip, n = 30) { return Array.from({ length: n }, (_, i) => { const t = i / n * Math.PI * 2, u = Math.atan2(Math.sin(t), Math.cos(t)), k = 1 + tip * Math.exp(-u * u * 9); return [Math.sin(t) * k, -Math.cos(t) * k]; }); }      // Tropfen mit kleiner Spitze
+  settle(r, a) { const c = Math.cos(a), s = Math.sin(a); this.r = r; this.a = a; this.size = this.unit * r * r; this.lx = this.ly = null; this.rest.forEach((p, i) => { this.x[i] = (p[0] * c - p[1] * s) * r; this.y[i] = (p[0] * s + p[1] * c) * r; this.vx[i] = this.vy[i] = 0; }); }
+  kick(v) { const c = Math.cos(this.a), s = Math.sin(this.a); for (let i = 0; i < this.n; i++) { const p = this.x[i] * c + this.y[i] * s, q = this.y[i] * c - this.x[i] * s; this.vx[i] += (-p * c - q * s) * v; this.vy[i] += (-p * s + q * c) * v; } }      // positiv: hoch und schmal, negativ: platt und breit
+  wave(v) { for (let i = 0; i < this.n; i++) { const k = v * Math.cos(i / this.n * Math.PI * 6); this.vx[i] += this.x[i] * k; this.vy[i] += this.y[i] * k; } }
+  poke(x, y, v, R) { for (let i = 0; i < this.n; i++) { const dx = this.x[i] - x, dy = this.y[i] - y, d = Math.hypot(dx, dy) + .01, k = v * Math.exp(-((d / R) ** 2)); this.vx[i] -= this.x[i] / this.r * k; this.vy[i] -= this.y[i] / this.r * k; } }      // eine Delle
+
+  /* vx, vy: Tempo der Mitte; gx, gy: Gewicht der Haut; walls: Funktionen, die einen Punkt nach außen schieben, wenn er in etwas steckt */
+  step(dt, r, a, vx, vy, gx, gy, walls) {
+    const { n, x, y, ox, oy, rest } = this, U = this.vx, V = this.vy; if (this.lx === null) { this.lx = vx; this.ly = vy; }
+    if (Math.abs(r - this.r) > this.r * .6) this.settle(r, a); else if (r !== this.r) { const k = r / this.r; for (let i = 0; i < n; i++) { x[i] *= k; y[i] *= k; } this.size *= k * k; }
+    this.r = r; this.a = a; const want = this.unit * r * r; this.size += (want - this.size) * Math.min(1, dt * 7);
+    const lim = 110 / dt, ax = clamp((vx - this.lx) / dt, -lim, lim), ay = clamp((vy - this.ly) / dt, -lim, lim); this.lx = vx; this.ly = vy;
+    const m = Math.max(1, Math.ceil(dt * 235)), h = dt / m, soft = 30 / (14 + r), K = 210 * soft, S = 2600 * soft, rub = Math.exp(-(6.5 * soft + 1) * h), c = Math.cos(a) * r, s = Math.sin(a) * r, far = r * 1.9, fast = r * 60; this.held = 0;
+    for (let k = 0; k < m; k++) {
+      for (let i = 0; i < n; i++) {
+        const j = i ? i - 1 : n - 1, l = i < n - 1 ? i + 1 : 0, tx = rest[i][0] * c - rest[i][1] * s, ty = rest[i][0] * s + rest[i][1] * c, bx = ((rest[j][0] + rest[l][0]) / 2 - rest[i][0]), by = ((rest[j][1] + rest[l][1]) / 2 - rest[i][1]);
+        ox[i] = x[i]; oy[i] = y[i];
+        U[i] += (K * (tx - x[i]) + S * ((x[j] + x[l]) / 2 - x[i] - bx * c + by * s) + gx - ax) * h; V[i] += (K * (ty - y[i]) + S * ((y[j] + y[l]) / 2 - y[i] - bx * s - by * c) + gy - ay) * h;
+      }
+      for (let i = 0; i < n; i++) { U[i] = clamp(U[i] * rub, -fast, fast); V[i] = clamp(V[i] * rub, -fast, fast); x[i] += U[i] * h; y[i] += V[i] * h; }
+      for (let turn = 0; turn < 2; turn++) {
+        let all = 0; for (let i = 0, j = n - 1; i < n; j = i++) all += Math.hypot(x[i] - x[j], y[i] - y[j]); const grow = clamp((this.size - Gel.area(x, y)) / (all || 1), -r * .1, r * .1) * .7;      // Innendruck: hält die Fläche
+        if (grow) { let px = x[n - 1], py = y[n - 1]; const x0 = x[0], y0 = y[0]; for (let i = 0; i < n; i++) { const qx = i < n - 1 ? x[i + 1] : x0, qy = i < n - 1 ? y[i + 1] : y0, nx = qy - py, ny = px - qx, d = Math.hypot(nx, ny) || 1; px = x[i]; py = y[i]; x[i] += nx / d * grow; y[i] += ny / d * grow; } }
+        if (walls) for (const w of walls) for (let i = 0; i < n; i++) {
+          const x0 = x[i], y0 = y[i]; if (!w(this, i)) continue; this.held++; const cx = x[i] - x0, cy = y[i] - y0, d = Math.hypot(cx, cy); if (d < 1e-6) continue;
+          const go = ((x0 - ox[i]) * cx + (y0 - oy[i]) * cy) / d, k = go < 0 ? Math.max(0, go + d) : d; ox[i] += cx / d * k; oy[i] += cy / d * k;      // eine Wand hält auf, sie schleudert nicht zurück
+        }
+      }
+      for (let i = 0; i < n; i++) { const d = Math.hypot(x[i], y[i]); if (d > far) { x[i] *= far / d; y[i] *= far / d; } U[i] = (x[i] - ox[i]) / h; V[i] = (y[i] - oy[i]) / h; }
+    }
+  }
+  /* zwei werden einer: die Haut springt nicht, sie umschließt genau beide. (x, y) ist die Mitte des anderen, (cx, cy) die neue Mitte, beide von hier aus */
+  join(x, y, R, cx, cy, vx, vy) {
+    const r = this.r, hit = (dx, dy, ax, ay, q) => { const b = dx * ax + dy * ay, e = b * b - ax * ax - ay * ay + q * q; return e < 0 ? 0 : b + Math.sqrt(e); };
+    for (let i = 0; i < this.n; i++) { const c = Math.cos(this.a), s = Math.sin(this.a), p = this.rest[i], l = Math.hypot(p[0], p[1]) || 1, dx = (p[0] * c - p[1] * s) / l, dy = (p[0] * s + p[1] * c) / l, d = Math.max(hit(dx, dy, -cx, -cy, r), hit(dx, dy, x - cx, y - cy, R), Math.min(r, R) * .45); this.x[i] = dx * d; this.y[i] = dy * d; this.vx[i] *= .4; this.vy[i] *= .4; }
+    this.size = Gel.area(this.x, this.y); this.lx = vx; this.ly = vy;
+  }
+  path(c, k = 1) {
+    const { n, x, y } = this; c.beginPath(); c.moveTo((x[0] + x[n - 1]) / 2 * k, (y[0] + y[n - 1]) / 2 * k); for (let i = 0; i < n; i++) { const j = i < n - 1 ? i + 1 : 0; c.quadraticCurveTo(x[i] * k, y[i] * k, (x[i] + x[j]) / 2 * k, (y[i] + y[j]) / 2 * k); } c.closePath();
+  }
+  /* wie weit die Haut im Mittel verschoben und gedrückt ist, damit das Gesicht mitgeht: [x, y, Breite, Höhe] */
+  pose() {
+    const { n, x, y, r } = this, c = Math.cos(this.a), s = Math.sin(this.a); let mx = 0, my = 0, rx = 0, ry = 0, w = 0, h = 0, W = 0, H = 0; for (let i = 0; i < n; i++) { mx += x[i] / n; my += y[i] / n; rx += this.rest[i][0] / n; ry += this.rest[i][1] / n; }
+    for (let i = 0; i < n; i++) { const dx = x[i] - mx, dy = y[i] - my; w += Math.abs(dx * c + dy * s); h += Math.abs(dy * c - dx * s); W += Math.abs(this.rest[i][0] - rx); H += Math.abs(this.rest[i][1] - ry); }
+    return [mx - (rx * c - ry * s) * r, my - (rx * s + ry * c) * r, w / W / r, h / H / r];
+  }
+}
+
+/* =====================================================================
    KLECKSE  –  lebendige Farbtropfen im Startmenü und in den Spielen
    Sie rutschen als Beule einen Strahl herunter, lösen sich unten ab und
    hüpfen los. Ein Strahl färbt sie um. Berühren sich zwei, verschmelzen
@@ -6691,10 +6753,12 @@ class Blob extends Drop {
   constructor(x, y, r, p, far) {
     super(r); this.x = x; this.y = y; this.vx = this.vy = 0; this.a = 0; this.p = p.slice(); this.top = Math.max(...p); this.area = r * r; this.depth = far ? 1 : 0; this.coming = false;
     this.den = Blobs; this.on = null; this.age = 0; this.think = far ? rand(5, 9) : rand(1.2, 3); this.wet = false; this.dip = 0; this.ground = false; this.crumb = false; this.held = null;
-    this.oval = 0; this.ov = 0; this.sit = 0; this.tri = 0; this.tv = 0; this.lean = 0; this.meals = []; this.tip = .27; this.swell = 0; this.owed = 0; this.wait = 0; this.water = null; this.rgb = [0, 0, 0];
+    this.gel = new Gel(Blob.SHAPE, r); this.sit = 0; this.meals = []; this.swell = 0; this.owed = 0; this.wait = 0; this.water = null; this.rgb = [0, 0, 0];
     this.solid = { x, y, r, vx: 0, vy: 0, ink: (c, area) => this.drink(c, area), push: f => { this.vy += f * .5; this.ov -= f * .002; } };
     this.tone();
   }
+  get ov() { return 0; } set ov(v) { this.gel.kick(v); }      // Stoß: hoch und schmal oder platt und breit
+  get tv() { return 0; } set tv(v) { this.gel.wave(v); }
   get loose() { return !this.on && this.depth < .25; }     // greifbar: gelöst und vorne
   get R() { return this.r * (1 - .42 * this.depth); }
   tone() { const p = this.p; paintRgb(p[0], p[1], p[2], this.top, this.rgb); if (!this.den || !this.den.exact) vividRgb(this.rgb, .85); this.c = this.rgb.map((v, i) => lerp(v, [38, 22, 84][i], .55 * this.depth)); }
@@ -6719,7 +6783,6 @@ class Blob extends Drop {
     const D = this.den, W = D.water; this.eye = D.touch; super.step(dt); this.lift = 0; this.v = 0; this.s = 0; if (this.on) { this.ride(dt); return; }
     this.age += dt; const p = D.touch, out = [0, 0], big = D.most;
     this.r += (Math.sqrt(this.area) * (1 + .16 * Math.min(1, this.swell / D.nerve)) - this.r) * Math.min(1, dt * 9); const R = this.R;
-    this.ov += (-this.oval * 190 - this.ov * 5.5) * dt * (30 / (14 + this.r)); this.oval = clamp(this.oval + this.ov * dt, -.3, .34); this.tv += (-this.tri * 260 - this.tv * 6) * dt * (30 / (14 + this.r)); this.tri = clamp(this.tri + this.tv * dt, -.16, .16);
     for (const m of this.meals) m.t += dt * 3.2; if (this.meals.length) this.meals = this.meals.filter(m => m.t < 1);
     if (this.coming) { this.depth = Math.max(0, this.depth - dt * 1.5); this.tone(); if (!this.depth) { this.coming = false; D.sync(); } }
 
@@ -6728,7 +6791,7 @@ class Blob extends Drop {
 
     if (this === D.grip) {
       this.fear = Math.max(this.fear, .1); const k = Math.min(1, dt * 22 * 20 / (10 + this.r * .55)), dx = p.x - this.x, dy = p.y - this.y;
-      this.vx = lerp(this.vx, clamp(dx * 22, -1500, 1500), .4); this.vy = lerp(this.vy, clamp(dy * 22, -1500, 1500), .4); const far = Math.max(1, Math.hypot(dx, dy) * k / D.stride); this.x += dx * k / far; this.y += dy * k / far; this.a = lerp(this.a, clamp(this.vx * .0009, -.7, .7), .2); this.ov += Math.hypot(this.vx, this.vy) * dt * .006;
+      this.vx = lerp(this.vx, clamp(dx * 22, -1500, 1500), .4); this.vy = lerp(this.vy, clamp(dy * 22, -1500, 1500), .4); const far = Math.max(1, Math.hypot(dx, dy) * k / D.stride); this.x += dx * k / far; this.y += dy * k / far; this.a = lerp(this.a, clamp(this.vx * .0009, -.7, .7), .2);
       if (!p.down) D.grip = null;
     } else if (this.held) { this.vx = lerp(this.vx, (this.held[0] - this.x) * 14, .3); this.vy = lerp(this.vy, (this.held[1] - this.y) * 14, .3); this.x += this.vx * dt; this.y += this.vy * dt; }
     else {
@@ -6739,7 +6802,7 @@ class Blob extends Drop {
     this.ground = false; const flat = R * .93;
     const hit = (nx, ny, d, mvx, mvy) => {                // an der Wand, auf dem Knopf oder einer Rampe aufkommen
       this.x += nx * d; this.y += ny * d; if (ny * Tilt.gy + nx * Tilt.gx < -.4) this.ground = true; const m = (this.vx - mvx) * nx + (this.vy - mvy) * ny; if (m >= 0) return 0;
-      const tx = this.vx - mvx - nx * m, ty = this.vy - mvy - ny * m, rub = Math.exp(-6 * dt), e = m < -90 ? -.36 * m : 0; this.vx = mvx + tx * rub + nx * e; this.vy = mvy + ty * rub + ny * e; if (m < -60) { this.ov += clamp(m * .012, -7, 0) * (Math.abs(ny) > .5 ? 1 : -1); this.tv += rand(-1, 1) * m * .004; } return -m;
+      const tx = this.vx - mvx - nx * m, ty = this.vy - mvy - ny * m, rub = Math.exp(-6 * dt), e = m < -90 ? -.36 * m : 0; this.vx = mvx + tx * rub + nx * e; this.vy = mvy + ty * rub + ny * e; return -m;
     };
     if (this.depth < .1) for (const b of D.walls) {
       const d = Fluid.gap(b, this.x, this.y, out) - flat; if (d >= 0) continue; const bang = hit(out[0], out[1], -d, b.vx || 0, b.vy || 0); if (b.load && out[1] < -.3 && this !== D.grip) b.load(this.area, this.x); if (b.slip && this.ground && this.area < 1600) this.vx += (this.x < b.x ? -1 : 1) * 330 * dt;      // rutscht zur Kante, damit sich die Farbe nicht hinter ihm staut
@@ -6748,11 +6811,23 @@ class Blob extends Drop {
     if (this.x < flat) hit(1, 0, flat - this.x, 0, 0); else if (this.x > D.w - flat) hit(-1, 0, this.x - D.w + flat, 0, 0);
     if (this.y > D.h - flat) hit(0, -1, this.y - D.h + flat, 0, 0); else if (this.y < R + 2 && (Tilt.gy < 0 || this.wet || this.vy < -900)) hit(0, 1, R + 2 - this.y, 0, 0);
     if (this === D.grip) this.ground = false; this.sit += ((this.ground ? 1 : 0) - this.sit) * Math.min(1, dt * 14);
-    let turn = Math.atan2(-Tilt.gx, Tilt.gy) + clamp(this.vx * .0006, -.5, .5) - this.a; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); this.a += turn * Math.min(1, dt * 7); this.lean += (clamp(-this.vx * .0012, -.6, .6) - this.lean) * Math.min(1, dt * 6);
+    let turn = Math.atan2(-Tilt.gx, Tilt.gy) + clamp(this.vx * .0006, -.5, .5) - this.a; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); this.a += turn * Math.min(1, dt * 7);
     Object.assign(this.solid, { x: this.x, y: this.y, r: R * .92, vx: this.vx, vy: this.vy });
     if (this.area >= big * big || this.swell) { if (!this.swell) Sound.tone(90, 210, 1.6, .1, 'triangle'); this.swell += dt; this.fear = Math.max(this.fear, .2); this.ov += rand(-1, 1) * this.swell * 60 * dt; if (this.swell > D.nerve) D.boom(this); }
     else if (this.crumb && this.age > 12) { if (D.list.length > D.MOST) D.melt(this); else this.crumb = false; }
   }
+
+  /* die Haut: Schwerkraft, soweit ihn das Wasser nicht trägt, Wände, Finger und die Ränder drücken sie ein */
+  walls() {
+    const D = this.den, R = this.R, l = [], o = Blob.o, bx = this.x, by = this.y; if (this.depth > .1 || this.on) return l;
+    for (const b of D.walls) if (Fluid.gap(b, bx, by, o) < R * 1.5) l.push((g, i) => { const d = Fluid.gap(b, bx + g.x[i], by + g.y[i], o); if (d >= 0) return false; g.x[i] -= o[0] * d; g.y[i] -= o[1] * d; return true; });
+    const p = D.touch.finger; if (p && this !== D.grip && Math.hypot(p.x - bx, p.y - by) < p.r + R * 1.4) l.push((g, i) => Blob.ball(g, i, p.x - bx, p.y - by, p.r)); this.edges(l); return l;
+  }
+  edges(l) {
+    const D = this.den, R = this.R * 1.5, x0 = -this.x, x1 = D.w - this.x, y1 = D.h - this.y; if (x0 > -R) l.push((g, i) => g.x[i] < x0 && (g.x[i] = x0, true)); if (x1 < R) l.push((g, i) => g.x[i] > x1 && (g.x[i] = x1, true)); if (y1 < R) l.push((g, i) => g.y[i] > y1 && (g.y[i] = y1, true));
+  }
+  static ball(g, i, x, y, r) { const dx = g.x[i] - x, dy = g.y[i] - y, d = Math.hypot(dx, dy); if (d >= r) return false; g.x[i] = x + dx / (d || 1) * r; g.y[i] = y + dy / (d || 1) * r; return true; }
+  flex(dt) { const k = this.HANG * (this.on ? 0 : 1 - Math.min(1, this.dip)); this.gel.step(dt, this.R, this.a, this.vx, this.vy, this.den.pull * Tilt.gx * k, this.den.pull * Tilt.gy * k, this.walls()); }
 
   mind(dt) {                                              // hüpft herum, am liebsten zu einem anderen
     if ((this.think -= dt * this.den.mood) > 0 || this.swell) return; this.think = rand(2.4, 5.5) * (1 + this.r / 70);
@@ -6770,33 +6845,28 @@ class Blob extends Drop {
   }
 
   /* ---- Bild ---- */
-  shape(c, r) {                                           // weicher Rand mit einer kleinen Tropfenspitze; gedrückt wird er breit und flach, unten sitzt er platt auf
-    const N = 34, high = 1 + this.oval - .06 * this.sit * Math.min(1, r / 40), wide = 1 / high, floor = r * .6, at = i => {
-      const t = i / N * Math.PI * 2, u = Math.atan2(Math.sin(t - this.lean), Math.cos(t - this.lean)), k = r * (1 + this.tri * Math.cos(3 * t) + .012 * Math.sin(this.time * 3 + 2 * t) + this.tip * clamp(1 + this.oval * 2, .35, 1.4) * Math.exp(-u * u * 9)); let y = -Math.cos(t) * k * high; if (y > floor) y -= (y - floor) * .3 * this.sit;
-      return [Math.sin(t) * k * wide, y];
-    };
-    c.beginPath(); let p = at(0), q = at(N - 1); c.moveTo((p[0] + q[0]) / 2, (p[1] + q[1]) / 2); for (let i = 0; i < N; i++) { const n = at(i + 1); c.quadraticCurveTo(p[0], p[1], (p[0] + n[0]) / 2, (p[1] + n[1]) / 2); p = n; } c.closePath();
-  }
   show(c) {
-    const r = this.R, css = q => 'rgb(' + q.map(Math.round).join() + ')', j = Prefs.calm ? 0 : Math.min(1, this.swell / this.den.nerve) * r * .06;
-    c.save(); c.translate(this.x + rand(-j, j), this.y + rand(-j, j));
-    for (const m of this.meals) {                         // was er gerade schluckt, hängt noch an ihm
-      const k = m.t * m.t, x = m.x * (1 - k), y = m.y * (1 - k), q = m.r * (1 - k * .6), l = Math.hypot(x, y) || 1, nx = -y / l, ny = x / l, a = Math.min(r, q) * (.55 + .4 * m.t), g = c.createLinearGradient(0, 0, x, y); g.addColorStop(.3, css(this.c)); g.addColorStop(1, css(m.c)); c.fillStyle = g;
-      c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); c.beginPath(); c.moveTo(nx * r * .9, ny * r * .9); c.quadraticCurveTo(x * .55 + nx * a, y * .55 + ny * a, x + nx * q, y + ny * q); c.lineTo(x - nx * q, y - ny * q); c.quadraticCurveTo(x * .55 - nx * a, y * .55 - ny * a, -nx * r * .9, -ny * r * .9); c.closePath(); c.fill();
+    const r = this.R, G = this.gel, z = r / G.r, css = q => 'rgb(' + q.map(Math.round).join() + ')', j = Prefs.calm ? 0 : Math.min(1, this.swell / this.den.nerve) * r * .06, near = 1 - .7 * this.depth, tint = (q, k) => this.c.map((v, i) => Math.round(lerp(v, q[i], k))).join();
+    const [mx, my, wide, high] = G.pose().map((v, i) => i < 2 ? v * z : v); c.save(); c.translate(this.x + rand(-j, j), this.y + rand(-j, j));
+    if (this.sit > .15 && this.depth < .1) { c.fillStyle = 'rgba(12,4,36,' + (.3 * this.sit).toFixed(3) + ')'; c.beginPath(); c.ellipse(mx, r * .95, r * .84 * wide, r * .13, 0, 0, 7); c.fill(); }      // Schatten, wo er aufsitzt
+    G.path(c, z); c.save(); c.translate(mx, my); c.fillStyle = this.skin(c, r); c.fill();
+    for (const m of this.meals) {                         // was er gerade geschluckt hat, zerläuft noch in ihm
+      const q = m.r * (1.15 + .8 * m.t), x = m.x * (1 - m.t * .8) - mx, y = m.y * (1 - m.t * .8) - my, g = c.createRadialGradient(x, y, q * .25, x, y, q), t = m.c.map(Math.round).join(); g.addColorStop(0, 'rgba(' + t + ',' + (1 - m.t).toFixed(3) + ')'); g.addColorStop(.62, 'rgba(' + t + ',' + (.8 * (1 - m.t)).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + t + ',0)'); c.fillStyle = g; c.fill();
     }
-    if (this.sit > .15 && this.depth < .1) { c.fillStyle = 'rgba(12,4,36,' + (.3 * this.sit).toFixed(3) + ')'; c.beginPath(); c.ellipse(0, r * .95, r * .84, r * .13, 0, 0, 7); c.fill(); }      // Schatten, wo er aufsitzt
-    c.rotate(this.a); c.translate(0, r * this.sit * (.93 - .6 - .7 * Math.max(0, 1 + this.oval - .06 * Math.min(1, r / 40) - .6))); this.shape(c, r); c.fillStyle = this.skin(c, r); c.fill();
-    const near = 1 - .7 * this.depth, tint = (q, k) => this.c.map((v, i) => Math.round(lerp(v, q[i], k))).join(), g = c.createRadialGradient(r * .16, r * .52, r * .05, r * .1, r * .3, r * 1.05); g.addColorStop(0, 'rgba(' + tint([255, 255, 255], .55) + ',' + (.6 * near).toFixed(3) + ')'); g.addColorStop(.6, 'rgba(' + tint([255, 255, 255], .3) + ',' + (.12 * near).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + tint([255, 255, 255], .2) + ',0)'); c.fillStyle = g; c.fill();      // Licht, das unten durch das Gelee scheint
+    const g = c.createRadialGradient(r * .16, r * .52, r * .05, r * .1, r * .3, r * 1.05); g.addColorStop(0, 'rgba(' + tint([255, 255, 255], .55) + ',' + (.6 * near).toFixed(3) + ')'); g.addColorStop(.6, 'rgba(' + tint([255, 255, 255], .3) + ',' + (.12 * near).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + tint([255, 255, 255], .2) + ',0)'); c.fillStyle = g; c.fill(); c.restore();      // Licht, das unten durch das Gelee scheint
     c.strokeStyle = 'rgba(' + tint([24, 6, 70], .62) + ',' + (.75 * near).toFixed(3) + ')'; c.lineWidth = clamp(r * .055, 1, 2.2); c.stroke();
     if (this.swell > .5) { c.fillStyle = 'rgba(255,255,255,' + (.3 * Math.max(0, Math.sin(this.swell * this.swell * 14))).toFixed(3) + ')'; c.fill(); }
-    c.fillStyle = 'rgba(255,255,255,' + (.8 * near).toFixed(3) + ')'; c.beginPath(); c.ellipse(-r * .4, -r * .56, r * .2, r * .105, -.62, 0, 7); c.fill(); c.beginPath(); c.arc(-r * .66, -r * .3, r * .055, 0, 7); c.fill();      // Glanzlichter
-    c.save(); const real = this.r; this.r = r * .92; c.translate(0, r * .74); this.face(c); this.r = real; c.restore(); this.wear(c, r); c.restore();
+    const at = (i, k) => [G.x[(i + G.n) % G.n] * z * k, G.y[(i + G.n) % G.n] * z * k], e = G.n / 30, p = at(Math.round(-3.4 * e), .7), q = at(Math.round(-1.6 * e), .7), s = at(Math.round(-5.4 * e), .74); c.fillStyle = c.strokeStyle = 'rgba(255,255,255,' + (.8 * near).toFixed(3) + ')';
+    c.beginPath(); c.ellipse((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, r * .2, r * .105, Math.atan2(q[1] - p[1], q[0] - p[0]), 0, 7); c.fill(); c.beginPath(); c.arc(s[0], s[1], r * .055, 0, 7); c.fill();      // Glanzlichter liegen auf der Haut
+    c.save(); c.translate(mx, my); c.rotate(this.a); c.scale(lerp(1, wide, .6), lerp(1, high, .6)); const real = this.r; this.r = r * .92; c.translate(0, r * .74); this.face(c); this.r = real; c.restore();
+    c.translate(G.x[0] * z, G.y[0] * z); c.rotate(this.a); c.translate(0, -G.rest[0][1] * r); this.wear(c, r); c.restore();
   }
   skin(c, r) {                                            // Farbe mit Rundung: oben links hell, zum Rand hin satt und dunkler
     const tint = (q, k) => 'rgb(' + this.c.map((v, i) => Math.round(lerp(v, q[i], k))).join() + ')', g = c.createRadialGradient(-r * .34, -r * .46, r * .06, 0, -r * .04, r * 1.32); g.addColorStop(0, tint([255, 255, 255], .5 * (1 - .6 * this.depth))); g.addColorStop(.3, tint([255, 255, 255], .12)); g.addColorStop(.62, tint([0, 0, 0], 0)); g.addColorStop(1, tint([34, 8, 92], .5)); return g;
   }
   wear() {}                                               // Schmuck für besondere Kleckse
 }
+Blob.SHAPE = Gel.drop(.27); Blob.prototype.HANG = .55; Blob.o = [0, 0];      // HANG: so stark sackt die Haut unter ihrem Gewicht
 
 /* Eine Welt voller Kleckse. Die Maße gelten in ihren eigenen Einheiten. */
 class Flock {
@@ -6818,7 +6888,7 @@ class Flock {
   get movers() { return [...(this.octo ? this.octo.movers : []), ...this.list.filter(b => b.wet && b.loose && Math.hypot(b.vx, b.vy) > 45).map(b => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, r: b.R + 9, k: .3 }))]; }      // nehmen Wasser mit
 
   step(dt) {
-    for (const b of this.list.slice()) b.live(dt);
+    for (const b of this.list.slice()) { b.live(dt); b.flex(dt); }
     for (const a of this.list) if (a.loose && a.age > (a.crumb ? 1.6 : .45)) for (const b of this.list) if (b !== a && b.loose && b.age > (b.crumb ? 1.6 : .45) && a.area >= b.area && Math.hypot(a.x - b.x, a.y - b.y) < (a.r + b.r) * .95) { this.fuse(a, b); return; }
   }
   fade(dt) {
@@ -6826,7 +6896,8 @@ class Flock {
     if (this.ring && (this.ring.t += dt) > .5) this.ring = null;
   }
   fuse(a, b) {                                            // der größere schluckt den kleineren
-    const k = b.area / (a.area + b.area); a.meals.push({ x: b.x - a.x, y: b.y - a.y, r: b.r, c: b.c.slice(), t: 0 }); a.mixIn(b.p, k, b.top); a.area += b.area; a.vx = lerp(a.vx, b.vx, k); a.vy = lerp(a.vy, b.vy, k); a.ov += Math.abs(b.y - a.y) > Math.abs(b.x - a.x) ? 4 : -4; a.tv += 2; a.joy = 1.1; a.crumb = a.crumb && b.crumb; a.awake = 0;
+    const k = b.area / (a.area + b.area), dx = b.x - a.x, dy = b.y - a.y, was = a.r, old = a.c.slice(); a.gel.r = a.R; a.mixIn(b.p, k, b.top); a.area += b.area; a.vx = lerp(a.vx, b.vx, k); a.vy = lerp(a.vy, b.vy, k); a.r = Math.sqrt(a.area); a.gel.join(dx, dy, b.R, dx * k, dy * k, a.vx, a.vy); a.gel.r = a.R; a.x += dx * k; a.y += dy * k;
+    a.meals.push({ x: dx * (1 - k), y: dy * (1 - k), r: b.r, c: b.c.slice(), t: 0 }, { x: -dx * k, y: -dy * k, r: was, c: old, t: 0 }); a.joy = 1.1; a.crumb = a.crumb && b.crumb; a.awake = 0;
     if (this.grip === b) this.grip = a; this.remove(b); Sound.glug(clamp(.55 - a.r / 100, 0, 1)); Sound.tone(300, 620, .16, .1);
   }
   melt(b) {                                               // geht im Becken auf oder zerfällt zu Tropfen
@@ -6887,7 +6958,7 @@ const Blobs = new (class extends Flock {
   sync() { Ramps.sync(); }
   reset() { for (const b of this.list) if (b.on) { b.on = null; b.age = 0; b.r = Math.sqrt(b.area); } for (const b of this.list) { b.x = clamp(b.x, b.r, view.cw - b.r); b.y = Math.min(b.y, view.ch - b.r); } this.grip = null; this.sync(); }
   still() {                                               // „Weniger Bewegung“: einer sitzt ruhig auf dem Knopf
-    const b = new Blob(Jelly.cx + Jelly.w * .27, 0, 17, paintOf(2)); b.y = Jelly.top(b.x) - 15; b.ground = true; this.list = []; this.splats = []; this.ring = null; this.grip = null; this.add(b);
+    const b = new Blob(Jelly.cx + Jelly.w * .27, 0, 17, paintOf(2)); b.y = Jelly.top(b.x) - 15; b.ground = true; b.den = this; for (let i = 0; i < 90; i++) b.flex(DT); this.list = []; this.splats = []; this.ring = null; this.grip = null; this.add(b);
   }
   birth() {
     const far = Math.random() < .35, list = (far ? Acts.back : [...Acts.rain, ...Acts.front]).filter(q => q.on && q.landed && (q.left === undefined || q.left > 1) && !this.list.some(b => b.on === q)); if (!list.length) return false;
@@ -6909,7 +6980,7 @@ const Blobs = new (class extends Flock {
    Erschrickt er, spritzt er Tinte in seiner Farbe. Seine Welt (den) ist dieselbe wie die der Kleckse (blobs.js).
    ===================================================================== */
 class Octo extends Drop {
-  constructor(den) { super(28); Object.assign(this, { LEGS: 6, JOINTS: 8, ARM: 2.9, den, home: false, p: null, rgb: [155, 92, 255], vx: 0, vy: 0, a: 0, gx: 0, gy: 0, act: 'peek', left: 3, prey: null, jet: null, clock: 0, arms: [], movers: [], sample: 0, inked: 0 }); den.octo = this; }
+  constructor(den) { super(28); this.gel = new Gel(Octo.HEAD, 28); Object.assign(this, { LEGS: 6, JOINTS: 8, ARM: 2.9, den, home: false, p: null, rgb: [155, 92, 255], vx: 0, vy: 0, a: 0, gx: 0, gy: 0, act: 'peek', left: 3, prey: null, jet: null, clock: 0, arms: [], movers: [], sample: 0, inked: 0 }); den.octo = this; }
 
   hop(v) { if (this.home && this.act !== 'hide') this.vy -= v * .3; }
   over(x, y) { return this.home && Math.hypot(x - this.x, y - this.y) < this.r * 1.35; }
@@ -6948,6 +7019,11 @@ class Octo extends Drop {
     if (!this.home) { if (this.den.deep) this.enter(); return; }
     for (this.clock = Math.min(.05, this.clock + dt); this.clock >= 1 / 60; this.clock -= 1 / 60) this.tick(1 / 60);
   }
+  /* sein Kopf ist auch weich: Er schwingt nach, der Knopf und der Finger drücken ihn ein, über Wasser sackt er ein wenig zusammen */
+  flex(dt, wet) {
+    const l = [], b = this.den.seat && this.den.seat.solid, o = Blob.o, p = this.den.touch.finger, r = this.r, { x, y } = this; if (b && Fluid.gap(b, x, y, o) < r * 2) l.push((g, i) => { const d = Fluid.gap(b, x + g.x[i], y + g.y[i], o); if (d >= 0) return false; g.x[i] -= o[0] * d; g.y[i] -= o[1] * d; return true; });
+    if (p && Math.hypot(p.x - x, p.y - y) < p.r + r * 1.6) l.push((g, i) => Blob.ball(g, i, p.x - x, p.y - y, p.r)); const k = 420 * (1 - wet * .75); this.gel.step(dt, r, this.a, this.vx, this.vy, Tilt.gx * k, Tilt.gy * k, l); this.gel.kick(Math.sin(this.time * 2.2) * dt * 3);
+  }
   tick(dt) {
     this.eye = this.den.touch; super.step(dt); this.lift = this.v = this.s = 0; this.inked -= dt; const r = this.r, s = this.den.water.surface(clamp(this.x, 4, this.den.w - 4)), giant = this.den.list.find(b => b.swell), upright = Tilt.gy > .5 && Math.abs(Tilt.gx) < .55;
     if (!this.den.deep && this.act !== 'gone') { this.drop(); this.act = 'gone'; this.left = 9; } else if (this.act === 'gone' && this.den.deep) this.left = 0;
@@ -6966,7 +7042,7 @@ class Octo extends Drop {
     this.a += (clamp(this.vx * .0022, -.4, .4) - this.a) * Math.min(1, dt * 5);
     if ((this.sample -= dt) <= 0) { this.sample = .4; const q = this.den.taste(this.x, this.y + r * .5, r + 22); if (q) { this.p = blend(this.p, q, .05); } this.tone(); }
     const q = this.prey || giant || this.den.near(this); if (!this.eye.on && q) { const dx = q.x - this.x, dy = q.y - this.y, l = Math.hypot(dx, dy) || 1; this.look[0] += (dx / l - this.look[0]) * dt * 8; this.look[1] += (dy / l - this.look[1]) * dt * 8; } this.awake = 0;
-    this.work(dt, s); this.swimArms(dt, s);
+    this.flex(dt, wet); this.work(dt, s); this.swimArms(dt, s);
   }
   jelly(x, y) { const q = this.den.seat, b = q && q.solid; return !b || Math.abs(x - b.x) > b.w + b.r + this.r * 3 && Math.abs(y - b.y) > 200; }
   tone() { const p = this.p; paintRgb(p[0], p[1], p[2], Math.max(p[0], p[1], p[2]), this.rgb); vividRgb(this.rgb, .92); this.c = this.rgb.map(v => lerp(v, 255, .14)); }
@@ -7008,13 +7084,17 @@ class Octo extends Drop {
       for (const [style, more] of [[dark, 2.6], [col, 0]]) { c.strokeStyle = style; for (let k = 0; k < n - 1; k++) { const p = k ? mid(k - 1) : P[0], q = k === n - 2 ? P[n - 1] : mid(k); c.lineWidth = w(k) + more; c.beginPath(); c.moveTo(p[0], p[1]); c.quadraticCurveTo(P[k][0], P[k][1], q[0], q[1]); c.stroke(); } }
       c.fillStyle = light; for (let k = 1; k < n - 1; k++) { c.beginPath(); c.arc(P[k][0], P[k][1], w(k) * .2, 0, 7); c.fill(); }
     }
-    c.translate(this.x, this.y); c.rotate(this.a); const b = 1 + .025 * Math.sin(this.time * 2.2), t = 1 / b; c.scale(b, t);
-    c.beginPath(); c.moveTo(-r * .86, r * .5); c.bezierCurveTo(-r * 1.12, r * .1, -r * 1.2, -r * 1.36, 0, -r * 1.4); c.bezierCurveTo(r * 1.2, -r * 1.36, r * 1.12, r * .1, r * .86, r * .5); c.bezierCurveTo(r * .6, r * .92, -r * .6, r * .92, -r * .86, r * .5); c.closePath(); c.fillStyle = col; c.fill();
+    const [mx, my, wide, high] = this.gel.pose(); c.translate(this.x, this.y); this.gel.path(c, r / this.gel.r); c.fillStyle = col; c.fill(); c.translate(mx, my); c.rotate(this.a); c.scale(lerp(1, wide, .7), lerp(1, high, .7));
     const g = c.createRadialGradient(-r * .4, -r * .75, r * .1, 0, -r * .2, r * 1.5); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.35, 'rgba(255,255,255,.05)'); g.addColorStop(.65, 'rgba(20,4,50,0)'); g.addColorStop(1, 'rgba(20,4,50,.4)'); c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.5; c.stroke();
     c.fillStyle = light; c.globalAlpha *= .55; for (const [x, y, q] of [[.42, -.98, .13], [.68, -.68, .09], [.2, -1.18, .07], [-.72, -.5, .07]]) { c.beginPath(); c.arc(x * r, y * r, q * r, 0, 7); c.fill(); } c.globalAlpha /= .55;
     c.translate(0, r * .74); this.face(c); c.restore();
   }
 }
+Octo.HEAD = (() => {                                       // Umriss des Kopfs, oben angefangen, mit gleichen Abständen
+  const at = (a, b, c, d, t) => { const u = 1 - t; return [0, 1].map(k => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]); }, l = [], add = (...p) => { for (let i = 0; i < 40; i++) l.push(at(...p, i / 40)); };
+  add([0, -1.4], [1.2, -1.36], [1.12, .1], [.86, .5]); add([.86, .5], [.6, .92], [-.6, .92], [-.86, .5]); add([-.86, .5], [-1.12, .1], [-1.2, -1.36], [0, -1.4]);
+  const far = [0]; for (let i = 0; i < l.length; i++) { const q = l[(i + 1) % l.length]; far.push(far[i] + Math.hypot(q[0] - l[i][0], q[1] - l[i][1])); } return Array.from({ length: 30 }, (_, k) => { const want = far[l.length] * k / 30; let i = 0; while (far[i + 1] < want) i++; return l[i]; });
+})();
 const Tinto = new Octo(Blobs);
 
 /* =====================================================================
@@ -8215,18 +8295,17 @@ const SKINS = ['#9b5cff', '#ff7ab8', '#2ec4b6', '#ff8c42', '#5b8cff', '#e0559b',
 /* ---- Ein Klecks mit Farbe und Zahl ---- */
 class Piece extends Blob {
   constructor(den, x, y, hue, stage) {
-    const m = den.paint(hue); super(x, y, den.size(stage), m.want); this.den = den; this.hue = hue; this.stage = stage; this.top = m.top; this.cell = -1; this.fly = null; this.gulp = null; this.sunk = false; this.tip = .16; this.age = 2; this.tone();
+    const m = den.paint(hue); super(x, y, den.size(stage), m.want); this.den = den; this.hue = hue; this.stage = stage; this.top = m.top; this.cell = -1; this.fly = null; this.gulp = null; this.sunk = false; this.gel = new Gel(Piece.SHAPE, this.r); this.age = 2; this.tone();
   }
   get loose() { return !this.fly && !this.gulp && !this.sunk; }
   tone() { if (this.hue !== 'bunt') { super.tone(); return; } const c = channels(RAINBOW[(this.time * 1.2 | 0) % RAINBOW.length]); this.rgb = c; this.c = c.slice(); }
   live(dt) {
     const D = this.den; this.eye = D.touch; Drop.prototype.step.call(this, dt); this.lift = this.v = this.s = 0;
     this.age += dt; const goal = D.size(this.stage); this.area = goal * goal; this.r += (goal - this.r) * Math.min(1, dt * 11); if (this.hue === 'bunt') this.tone();
-    const k = dt * (30 / (14 + this.r)); this.ov += (-this.oval * 190 - this.ov * 5.5) * k; this.oval = clamp(this.oval + this.ov * dt, -.26, .3); this.tv += (-this.tri * 260 - this.tv * 6) * k; this.tri = clamp(this.tri + this.tv * dt, -.14, .14);
     for (const m of this.meals) m.t += dt * 2.8; if (this.meals.length) this.meals = this.meals.filter(m => m.t < 1);
     if (this.fly) {                                       // im Bogen aus dem Rohr auf sein Feld
-      const q = this.fly, [x, y] = D.rest(this); q.t += dt * 2.5; if (q.t < 0) { this.r = 1; return; } const e = Math.min(1, q.t), f = e * e * (3 - 2 * e); this.x = lerp(q.x, x, f); this.y = lerp(q.y, y, e * e) - Math.sin(e * Math.PI) * 9; this.r = goal * lerp(.45, 1, Math.min(1, e * 1.6)); this.blink = e < .7 ? -.05 : this.blink; this.sit = 0;
-      if (q.t >= 1) { this.fly = null; this.r = goal; this.blink = 2; this.joy = .5; this.vx = 0; this.vy = 120; this.ov = -5; this.tv = rand(-1.5, 1.5); Sound.glug(.85); } return;
+      const q = this.fly, [x, y] = D.rest(this); q.t += dt * 2.5; if (q.t < 0) { this.r = 1; return; } const e = Math.min(1, q.t), f = e * e * (3 - 2 * e); this.x = lerp(q.x, x, f); this.y = lerp(q.y, y, e * e) - Math.sin(e * Math.PI) * 9; this.r = goal * lerp(.45, 1, Math.min(1, e * 1.6)); this.blink = e < .7 ? -.05 : this.blink; this.sit = 0; if (q.y0 !== undefined && dt) { this.vx = clamp((this.x - q.x0) / dt, -700, 700); this.vy = clamp((this.y - q.y0) / dt, -700, 700); } q.x0 = this.x; q.y0 = this.y;
+      if (q.t >= 1) { this.fly = null; this.r = goal; this.blink = 2; this.joy = .5; this.vx = 0; this.vy = 120;  this.tv = rand(-1.5, 1.5); Sound.glug(.85); } return;
     }
     if (this.gulp) {                                      // auf dem Weg in den Mund
       const q = this.gulp, g = q.to; q.t += dt * 3.2; const e = Math.min(1, q.t), f = e * e * (3 - 2 * e); this.x = lerp(q.x, g.x, f); this.y = lerp(q.y, g.mouth, f) - Math.sin(e * Math.PI) * 26; this.r = goal * (1 - .72 * f); if (q.t >= 1) D.eaten(this, g); return;
@@ -8234,12 +8313,17 @@ class Piece extends Blob {
     if (this.sunk) { this.vy = Math.min(420, this.vy + 900 * dt); this.y += this.vy * dt; this.x = clamp(this.x + this.vx * dt * .3, this.r, D.w - this.r); if (this.y > D.tank.surface(clamp(this.x, 4, D.w - 4)) + this.r * .4) D.dissolve(this); return; }
     if (this === D.grip) {                                // am Finger
       const p = D.touch, x = clamp(p.x, this.r, D.w - this.r), y = clamp(p.y - this.r * .3, this.r + 2, D.h - this.r * .5), f = Math.min(1, dt * 24), dx = (x - this.x) * f, dy = (y - this.y) * f; this.x += dx; this.y += dy; this.vx = lerp(this.vx, dx / dt, .2); this.vy = lerp(this.vy, dy / dt, .2);
-      this.a = lerp(this.a, clamp(this.vx * .0008, -.6, .6), .2); this.ov += Math.hypot(this.vx, this.vy) * dt * .004; this.sit += -this.sit * Math.min(1, dt * 14); return;
+      this.a = lerp(this.a, clamp(this.vx * .0008, -.6, .6), .2); this.sit += -this.sit * Math.min(1, dt * 14); return;
     }
     let [x, y] = D.rest(this); const g = D.grip; x += clamp(Tilt.gx, -1, 1) * 5; if (g) { const dx = this.x - g.x, dy = this.y - g.y, l = Math.hypot(dx, dy) || 1, m = 1 - l / (this.r + g.r + 6); if (m > 0 && !D.both(g, this)) { x += dx / l * m * 13; y += dy / l * m * 5; } }      // auf seinem Feld: Es federt, neigt sich mit und macht dem Finger Platz
     this.vx += ((x - this.x) * 300 - this.vx * 19 + Tilt.px * .5) * dt; this.vy += ((y - this.y) * 300 - this.vy * 19 + Tilt.py * .5) * dt; this.x += this.vx * dt; this.y += this.vy * dt;
-    this.a += (clamp(this.vx * .0011, -.4, .4) - this.a) * Math.min(1, dt * 9); this.lean += (clamp(-this.vx * .001, -.5, .5) - this.lean) * Math.min(1, dt * 6); this.sit += ((Math.abs(this.y - y) < 5 ? 1 : 0) - this.sit) * Math.min(1, dt * 14);
+    this.a += (clamp(this.vx * .0011, -.4, .4) - this.a) * Math.min(1, dt * 9); this.sit += ((Math.abs(this.y - y) < 5 ? 1 : 0) - this.sit) * Math.min(1, dt * 14);
     if ((this.think -= dt) <= 0) { this.think = rand(4, 13); this.vy -= 110; this.ov += 3; this.joy = .8; }      // ein kleiner Hüpfer
+  }
+  walls() {                                               // sein Feld trägt ihn, der Rand hält ihn, und wer am Finger vorbeikommt, drückt die anderen ein
+    const D = this.den, l = [], R = this.R; if (this.fly || this.gulp || this.sunk) return l; const g = D.grip, near = (b, k) => { const x = b.x - this.x, y = b.y - this.y; if (Math.hypot(x, y) < R + b.R + 4) l.push((G, i) => Blob.ball(G, i, x, y, b.R * k)); };
+    if (this === g) { this.edges(l); for (const b of D.list) if (b !== this && b.loose && !D.both(this, b)) near(b, .8); return l; }
+    const home = D.homes[this.cell]; if (home) { const y0 = home[1] - 4 - this.y; l.push((G, i) => G.y[i] > y0 && (G.y[i] = y0, true)); } if (g && g.loose && !D.both(g, this)) near(g, .9); return l;
   }
   skin(c, r) { if (this.hue !== 'bunt') return super.skin(c, r); const g = c.createLinearGradient(-r, -r, r, r); RAINBOW.forEach((q, i) => g.addColorStop((i + .5) / RAINBOW.length, q)); return g; }
   wear(c, r) {                                            // jede Stufe trägt etwas anderes auf dem Kopf
@@ -8258,6 +8342,8 @@ class Piece extends Blob {
     c.font = '900 ' + (r * 1.5).toFixed(1) + 'px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#24134f'; c.fillText(t, x, y + r * .08);
   }
 }
+
+Piece.SHAPE = Gel.drop(.16);
 
 /* ---- Ein Oktopus mit einem Wunsch ---- */
 class Guest extends Octo {
@@ -8420,7 +8506,7 @@ const Klecks = new (class extends Flock {
     this.time += DT; const t = Touch, h = this.hand, k = this.k; Object.assign(h, { on: t.on, down: t.down, still: t.still, x: (t.x - this.ox) / k, y: (t.y - this.oy) / k, vx: t.vx / k, vy: t.vy / k }); if (this.grip && !t.down) this.grip = null;
     if ((this.tock += DT) > .2) { this.tock = 0; this.pump(); } this.short = Math.max(0, this.short - DT); this.mood += (this.tint(this.n) - this.mood) * Math.min(1, DT * 1.2);
     for (const q of this.jetsOn) { q.step(DT); if ((q.time0 = (q.time0 || 0) + DT) > .16) q.on = false; } this.jetsOn = this.jetsOn.filter(q => !q.gone); for (const p of this.pipes) { p.idle += DT; p.x += (p.to - p.x) * Math.min(1, DT * 4); p.glow = Math.max(0, p.glow - DT); p.slide = Math.max(0, p.slide - DT * 1.3); p.press = Math.max(0, p.press - DT * 5); }
-    for (const b of this.list.slice()) b.live(DT); this.fade(DT); for (const q of this.lids) q.t += DT * 1.4; if (this.lids.length) this.lids = this.lids.filter(q => q.t < 1);
+    for (const b of this.list.slice()) { b.live(DT); b.flex(DT); } this.fade(DT); for (const q of this.lids) q.t += DT * 1.4; if (this.lids.length) this.lids = this.lids.filter(q => q.t < 1);
     for (const g of this.guests) g.live(DT); if ((this.wake += DT) > .8) this.seat();
     for (const q of this.notes) { q.t += DT; q.y -= (q.life > 2 ? 6 : 26) * DT; } if (this.notes.length) this.notes = this.notes.filter(q => q.t < q.life);
     if (this.aim && ((this.aim.t -= DT) <= 0 || !this.list.includes(this.aim.a) || this.aim.b && !this.list.includes(this.aim.b) || this.grip)) this.aim = null;
@@ -8454,7 +8540,8 @@ const Klecks = new (class extends Flock {
   loved(b) { return this.guests.some(g => g.home && g.off < 0 && g.wish && g.wish.c === b.hue && g.wish.s === b.stage); }
   fuse(a, b) {                                            // a bleibt auf seinem Feld, schluckt b und bekommt die nächste Zahl
     const hue = this.both(a, b); if (!hue) return false; const m = this.paint(hue), chain = this.time - (this.last || -9) < 1.6; this.last = this.time; this.links = chain ? (this.links || 1) + 1 : 1;
-    a.meals.push({ x: b.x - a.x, y: b.y - a.y, r: b.r, c: b.c.slice(), t: 0 }); a.hue = hue; a.stage++; a.p = m.want.slice(); a.top = m.top; a.tone(); a.vy -= 170; a.ov += 4.5; a.tv += 2; a.joy = 1.4; a.awake = 0; this.remove(b); this.data.merged++; this.aim = null; this.record(a);
+    const kb = b.r * b.r / (a.r * a.r + b.r * b.r), dx = b.x - a.x, dy = b.y - a.y; a.gel.r = a.R; a.gel.join(dx, dy, b.R, dx * kb, dy * kb, a.vx, a.vy); a.x += dx * kb; a.y += dy * kb;      // die Haut umschließt beide und zieht sich dann rund
+    a.meals.push({ x: dx * (1 - kb), y: dy * (1 - kb), r: b.r, c: b.c.slice(), t: 0 }, { x: -dx * kb, y: -dy * kb, r: a.r, c: a.c.slice(), t: 0 }); a.hue = hue; a.stage++; a.p = m.want.slice(); a.top = m.top; a.tone(); a.vy -= 170; a.ov += 4.5; a.tv += 2; a.joy = 1.4; a.awake = 0; this.remove(b); this.data.merged++; this.aim = null; this.record(a);
     if (!Prefs.calm) { this.ring = { x: a.x, y: a.y, r: a.r * .7, c: a.c.slice(), t: .12 }; } const f = 260 * 1.12 ** Math.min(14, a.stage - this.map.low + this.links); Sound.tone(f, f * 1.9, .17, .12); Sound.glug(clamp(.7 - a.r / 90, .1, 1)); if (chain && this.links > 2) this.say('Kette × ' + this.links, a.x, a.y - a.r - 16); return a;
   }
 
@@ -8570,7 +8657,7 @@ const Klecks = new (class extends Flock {
   }
   poster(cv) {                                            // Bild für die Spielauswahl, einmal gezeichnet
     if (cv.width === 440 || !cv.getContext || this.open) return; const c = cv.getContext('2d'), keep = Sound.on; cv.width = 440; cv.height = 500; Sound.on = false; this.trial = Object.assign(this.fresh(), { n: 12, board: [[23, 'gelb', 3], [24, 'rot', 4], [29, 'blau', 5], [30, 'grün', 7], [32, 'grün', 7], [33, 'gelb', 2], [36, 'rosa', 6], [38, 'blau', 3], [39, 'orange', 5]] }); this.start(); this.mood = 262; this.notes = []; this.guests.forEach(g => { g.leave(); g.wish = null; });
-    const o = this.guests[0]; o.come(180, { c: 'grün', s: 8, n: 1, got: 0, who: 1, vip: false }); o.y = this.SEA; for (let i = 0; i < 220; i++) { for (const b of this.list) { b.think = 9; b.live(DT); } if (i % 2) this.tank.step(1 / 60, 0, 1000); o.live(DT); } o.blink = 1; o.look = [.1, -.6]; for (const b of this.list) { b.blink = 1; b.look = [.1, .2]; b.joy = b.stage > 4 ? 1 : 0; }
+    const o = this.guests[0]; o.come(180, { c: 'grün', s: 8, n: 1, got: 0, who: 1, vip: false }); o.y = this.SEA; for (let i = 0; i < 220; i++) { for (const b of this.list) { b.think = 9; b.live(DT); b.flex(DT); } if (i % 2) this.tank.step(1 / 60, 0, 1000); o.live(DT); } o.blink = 1; o.look = [.1, -.6]; for (const b of this.list) { b.blink = 1; b.look = [.1, .2]; b.joy = b.stage > 4 ? 1 : 0; }
     c.setTransform(1.8, 0, 0, 1.8, 220 - 180 * 1.8, 500 - 528 * 1.8); this.pipes = []; this.scene(c); c.setTransform(1, 0, 0, 1, 0, 0); this.list = []; this.tank.n = 0; this.tank.fresh = true; o.leave(); o.wish = null; this.map = null; this.trial = null; this.open = false; Sound.on = keep;
   }
 })();
