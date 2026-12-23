@@ -692,24 +692,27 @@ Prompt: „Alles soll realistischer werden: wie die Farbe fällt, wie sie sich b
 - **Farbe in Wasser:** Sie sinkt als Wolke, zieht Schlieren und verteilt sich erst mit der Zeit. Umrühren hilft.
 - **Körper** sind steifer und liegen ruhiger, weil in sechs kleinen Schritten je Bild gerechnet wird.
 
-## 48. Farbfluss ab Level 3 schwer
+## 48. Farbfluss zum Nachdenken
 
-Prompt: „Farbfluss ist immer noch viel zu einfach. Nach zwei Leveln zum Lernen soll es sofort richtig losgehen: drei Kleckse, gemischte Wünsche, versperrte Abkürzungen und wenig Farbe.“
+Prompt: „Farbfluss ist immer noch viel zu einfach. Eine kurze Rampe direkt über dem Klecks darf nicht mehr reichen. Man soll überlegen, zielen und nachbessern müssen, und das von Level 3 an.“
 
-- Nur noch Level 1 und 2 sind zum Lernen da. Die Level 3 bis 500 sind alle neu gerechnet und stehen in `src/flows.js`.
-- Gemessen wie in Abschnitt 41, eine Stufe mehr heißt halb so oft Glück:
+- **Warum es leicht blieb:** Gemessen wurde bisher ein Spieler, der blind herummalt. Ein Mensch zielt aber. Fast überall stand der passende Klecks schräg unter seinem Rohr, und die gerade Rampe reichte.
+- **Neues Maß:** Ein Testspieler, der zielt wie ein Mensch (`Bau.aimed`). Er malt zuerst die gerade Rampe, schaut, wo die Farbe landet, bessert nach, fängt den Strahl mit einer zweiten Rampe auf oder fängt neu an. Gezählt wird, wie viele Rampen er malt, bis alle satt sind:
 
 | Level | vorher | jetzt |
 |---|---|---|
-| 3 bis 5 | sehr leicht | 20 |
-| 6 bis 10 | 13 | 22 |
-| 22 bis 40 | 21 | 24 |
-| 42 bis 90 | 24 | 25 |
-| ab 92 | 27 | 27 |
+| 3 bis 10 | 9 | 20 |
+| 12 bis 20 | 8 | 23 |
+| 22 bis 40 | 12 | 27 |
+| 42 bis 90 | 20 | 36 |
+| 92 bis 500 | 15 | 43 |
 
-- Ab Level 3 warten fast immer drei Kleckse. Für drei Sterne darf man von Anfang an weniger malen als früher.
-- Jedes Level wurde mehrmals mit echter Flüssigkeit nachgespielt: ohne Rampen wird niemand satt, mit der Lösung gibt es drei Sterne. Auch die gespiegelten Fassungen ab Level 501 sind geprüft.
-- Fortschritt und Sterne bleiben erhalten.
+- **Würfe:** Das Rohr ist weit weg vom Klecks. Eine kurze Rampe weit oben wirft den Strahl im Bogen hinüber, oft durch Wind, über Trampoline, an Magneten vorbei oder durch ein Sternentor.
+- **Mischungen von zwei Seiten:** Zwei Strahlen müssen denselben Klecks treffen.
+- **Knappe Farbe:** Für lange Rampen quer durchs Bild reicht sie in höheren Leveln nicht (`Worlds.limits`).
+- **Abkürzungen** werden genau dort versperrt, wo der zielende Spieler sie findet.
+- **Fair bleibt es:** Jede Lösung wurde mit echter Flüssigkeit nachgespielt, zweimal mit anderem Zufall. Lösungen, die nur auf den Punkt genau gelingen, sind aussortiert. Ohne Rampen wird niemand satt. Ab Level 501 kommen die schwersten 250 gespiegelt und in anderen Farben wieder.
+- Nur Level 1 und 2 sind zum Lernen da. Fortschritt und Sterne bleiben erhalten.
 
 ## 49. 3D-Spielplatz
 
@@ -752,7 +755,7 @@ Prompt: „Mit 3D ist wirklich 3D gemeint: Wasser, Farbe, Kisten, alles bewegt s
 | Labor mit Kisten, Bällen, Booten, Seilen, Wasserrad, Wippe und Hängebrücke | fertig |
 | Nasses Aussehen für Strahlen und Becken | fertig |
 | Fallen, Bewegen und Mischen wie in echt, mit Wasser und Öl | fertig |
-| Farbfluss ab Level 3 schwer | erster Schritt fertig, wird noch umgebaut |
+| Farbfluss zum Nachdenken: Würfe, Mischungen von zwei Seiten, knappe Farbe | fertig |
 | 3D-Spielplatz mit fliegender Kamera | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |

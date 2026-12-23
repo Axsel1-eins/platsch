@@ -82,7 +82,7 @@ test('Farbfluss: Mit einem zweiten Finger beim Malen gelöscht: kein unsichtbare
 
 test('Farbfluss: Man sieht, wie viel man bis zum nächsten verlorenen Stern malen darf', () => {
   for (const n of [1, 5, 8, 48, 333]) {
-    const g = play(n), { R } = g, m = R.map, far = m.two - m.three; assert.ok(m.three > 60 && far > 40 && m.ink > m.two + 40, n + ': ' + [m.three, m.two, m.ink]);
+    const g = play(n), { R } = g, m = R.map, far = m.two - m.three; assert.ok(m.three > 60 && far > 10 && m.ink >= m.two + 18, n + ': ' + [m.three, m.two, m.ink]);
     for (const [used, stars, spare] of [[0, 3, 1], [m.three, 3, 0], [m.three + 1, 2, null], [m.two, 2, 0], [m.two + 1, 1, null], [m.ink, 1, 0]]) { R.used = used; R.show(); assert.equal(R.stars, stars); if (spare !== null) assert.equal(R.spare, spare); assert.equal(g.el('rvBar').dataset.stars, String(stars)); }
     R.used = 0; R.strokes = []; const e = p => ({ clientX: p[0] * R.k + R.ox, clientY: p[1] * R.k + R.oy }); let lost = 0, y = 60; R.down(e([10, y])); for (let i = 0, x = 10, d = 1; i < 900 && R.used < m.ink - 2; i++) { const s = R.stars; x += d * 12; if (x > 340 || x < 12) { d = -d; y += 9; } R.move(e([x, y])); if (R.stars < s) lost++; g.T.render(1); } assert.equal(lost, 2, 'zwei Sterne nacheinander'); assert.equal(R.fell.length, 2); R.up(e([10, y])); g.run(1.2); assert.equal(R.fell.length, 0); g.T.render(1); R.undo(); assert.equal(R.stars, 3); assert.equal(R.spare, 1);
   }

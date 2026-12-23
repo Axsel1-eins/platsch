@@ -10,12 +10,12 @@ test('Welten: Alle Level bis 500 liegen fertig bereit, vollständig, im Feld und
   for (let n = 1; n <= 500; n++) {
     const m = W.get(n); if (n > 2) { assert.equal(W.pack(W.unpack(FLOWS[n - 3])), FLOWS[n - 3], n + ' übersteht das Packen'); assert.equal(m.drinks.reduce((a, d) => a + d[2].length, 0), m.pipes.length, n + ': jedes Rohr gehört zu jemandem'); }
     assert.ok(m.pipes.length && m.drinks.length && m.way.length, 'Level ' + n); for (const [x, y] of [...m.pipes.map(p => [p[0], 60]), ...m.drinks, ...m.pulls, ...m.fogs, ...m.way.flat()]) assert.ok(x > -10 && x < 370 && y > 0 && y < 560, n + ' liegt im Feld: ' + [x, y]);
-    assert.ok(m.three > len(m.way) + 20 && m.two > m.three + 20 && m.ink > m.two + 40, n + ': für die Lösung reicht die Farbe: ' + [len(m.way) | 0, m.three, m.two, m.ink]); assert.ok(m.pipes.every((p, i) => m.pipes.every((q, j) => j <= i || Math.abs(p[0] - q[0]) > 38)), n + ': Rohre haben Abstand');
+    assert.ok(m.three > len(m.way) + 14 && m.two > m.three + 10 && m.ink >= m.two + 18, n + ': für die Lösung reicht die Farbe: ' + [len(m.way) | 0, m.three, m.two, m.ink]); assert.ok(m.pipes.every((p, i) => m.pipes.every((q, j) => j <= i || Math.abs(p[0] - q[0]) > 38)), n + ': Rohre haben Abstand');
     const k = JSON.stringify([m.pipes, m.drinks]); assert.ok(!seen.has(k), n + ' gibt es schon'); seen.add(k); kinds.add([m.pipes.length, m.drinks.length, ...W.GEAR.map(q => m[q].length)].join());
   }
   assert.ok(kinds.size > 170, 'verschiedene Bauarten: ' + kinds.size);
   for (let w = 1; w < 8; w++) { const m = W.get(w * 10 + 1), gift = W.realm(w).gifts[0]; if (gift !== 'white') assert.ok(m[gift + 's'].length, 'Welt ' + (w + 1) + ' zeigt gleich ihre Neuheit'); else assert.ok(m.pipes.some(p => p[1] === 'weiß')); }
-  const tight = [10, 40, 100, 400].map(n => { const m = W.get(n), l = len(m.way); return [(m.three - 25) / l, (m.ink - 50) / l]; }); for (let i = 1; i < 4; i++) assert.ok(tight[i][0] < tight[i - 1][0] - .001 && tight[i][1] < tight[i - 1][1] + .25, 'die Farbe zum Malen wird knapper: ' + tight);
+  const tight = [3, 10, 40, 100, 400].map(n => { const l = W.limits(180, W.push(n)); return [l.three, l.two, l.ink]; }); for (let i = 1; i < 5; i++) assert.ok(tight[i].every((v, k) => v <= tight[i - 1][k]) && tight[4][2] < tight[0][2] - 60, 'die Farbe zum Malen wird knapper: ' + tight);
 });
 
 for (const [name, list] of [['Nebel, Magnet und Schwamm', [54, 61, 71, 100, 128, 178]], ['weit oben', [211, 254, 305, 372]], ['jenseits von 500, gespiegelt und umgefärbt', [501, 502, 640, 5000]]]) test('Welten: Die Lösung bringt mit echter Flüssigkeit drei Sterne, ohne Rampen wird niemand satt: ' + name, () => {

@@ -6,13 +6,16 @@
      node tools/farbfluss.js pruefen <Datei>
      node tools/farbfluss.js fern <von> <bis> <Schritt> <Datei>     prüft gespiegelte und umgefärbte Fassungen, danach noch einmal packen
      node tools/farbfluss.js nachspielen <von> <bis> <Schritt>      nennt die Level, bei denen etwas nicht stimmt
-   1. Stücke: Rohre, Rampen und ein Klecks, für sich allein gelöst. Davon
-      entstehen Tausende.
+     node tools/farbfluss.js probe <von> <bis> <Schritt> <Ordner mit Stücken>      zeigt, wie schwer die Level werden können
+   1. Stücke: Würfe. Ein Rohr, weit weg davon ein Klecks, und eine kurze Rampe
+      hoch oben wirft den Strahl hinüber. Paare aus zwei Würfen treffen sich
+      in einem Klecks und geben eine Mischung. Davon entstehen Tausende.
    2. Level: mehrere Stücke, die sich nirgends in die Quere kommen, dazu
-      Hindernisse. Ein Spieler, der nur probiert, sucht Abkürzungen, und die
-      werden versperrt. So oft, wie er danach noch Glück hat, so schwer ist
-      das Level. Zum Schluss wird mit echter Flüssigkeit nachgespielt: ohne
-      Rampen darf niemand satt werden, mit der Lösung müssen es alle sein.
+      Hindernisse. Ein Spieler, der zielt wie ein Mensch, sucht Abkürzungen,
+      und die werden versperrt. So viele Rampen, wie er danach noch malen muss,
+      bis alle satt sind, so schwer ist das Level. Zum Schluss wird mit echter
+      Flüssigkeit nachgespielt: ohne Rampen darf niemand satt werden, mit der
+      Lösung müssen es alle sein.
    3. Packen: alle Level kurz geschrieben nach src/flows.js.
    ===================================================================== */
 'use strict';
@@ -66,33 +69,46 @@ const Bau = {
   },
   /* Wer trinkt aus welchen Rohren? */
   teams(m) { let i = 0; return m.drinks.map(d => ({ x: d[0], top: d[1], xs: m.pipes.slice(i, i += d[2].length).map(p => p[0]).sort((a, b) => a - b) })); },
-  /* Ein Spieler, der nur probiert: ein, zwei Rampen ungefähr in die richtige Richtung. all: eine lange Rampe für alle Rohre zusammen. Gibt zurück, wie oft es klappt, und den ersten Treffer */
-  guess(m, g, xs, R, tries, stop) {
-    const span = (a, b) => a + R() * (b - a), all = xs.length > 1, base = this.trace(xs[0], m, []); let hits = 0, first = null;
-    for (let t = 0; t < tries && !(stop && first); t++) {
-      const ways = []; let path = base, n = R() < .4 ? 2 : 1, ok = true;
-      for (let k = 0; k < n && ok; k++) {
-        let v; if (all && !k) { const lo = xs[0], hi = xs[xs.length - 1], d = (g.x > (lo + hi) / 2) === (R() < .8) ? 1 : -1, y = span(80, 330), s = span(.25, .8), a = d > 0 ? lo - 30 : hi + 30, b = (d > 0 ? hi : lo) + d * span(15, 130); v = [[a, y], [b, y + Math.abs(b - a) * s]]; }
-        else { const c = path.filter(p => !p[2] && p[1] > 70 && p[1] < 410); if (!c.length) { ok = false; break; } const p = c[R() * c.length | 0], d = (g.x > p[0]) === (R() < .82) ? 1 : -1, s = span(.25, 1.1), l = span(25, 130), u = span(22, 40); v = [[p[0] - d * u, p[1] - u * s + 6], [p[0] + d * l, p[1] + l * s + 6]]; }
-        ok = !(v.some(p => p[0] < 2 || p[0] > 358 || p[1] < 40 || p[1] > g.top + 10) || m.fogs.some(q => this.near(q[0], q[1], ...v[0], ...v[1]) < q[2]) || m.drinks.some(q => v.some(p => Math.abs(p[0] - q[0]) < 24 && p[1] > q[1] - 4)));
-        if (ok) { ways.push(v); path = this.trace(xs[0], m, ways); }
-      }
-      if (!ok) continue; const paths = all ? xs.map(x => this.trace(x, m, ways)) : [path]; if (!paths.every(p => { const e = this.land(p, g.top); return e && Math.abs(e.x - g.x) < 17 && Math.abs(e.vx) < 380; })) continue;
-      hits++; first = first || { ways, paths };
+  /* Ein Spieler, der zielt wie ein Mensch: zuerst die gerade Rampe zum Klecks. Geht es daneben, bessert er nach, fängt den Strahl mit einer zweiten Rampe auf
+     oder lenkt ihn weiter oben um. room: so lang dürfen seine Rampen zusammen sein. n: wie viele Rampen er dafür malt */
+  aimed(m, g, xs, R, most, room) {
+    const span = (a, b) => a + R() * (b - a), pick = a => a[R() * a.length | 0], lo = Math.min(...xs), hi = Math.max(...xs), size = w => w.reduce((a, v) => a + Math.hypot(v[1][0] - v[0][0], v[1][1] - v[0][1]), 0), bars = [...m.walls, ...m.jumps, ...m.soaks, ...m.fans.map(q => [q[0], q[1] - 26, q[0], q[1] + 26]), ...m.pulls.map(q => [q[0], q[1], q[0], q[1]])];
+    const open = v => !v.some(p => p[0] < 3 || p[0] > 357 || p[1] < 42 || p[1] > g.top + 4) && !m.fogs.some(q => this.near(q[0], q[1], ...v[0], ...v[1]) < q[2] + 2) && !m.drinks.some(q => v.some(p => Math.abs(p[0] - q[0]) < 24 && p[1] > q[1] - 4)) && !bars.some(q => this.cross(v[0], v[1], q) < 9);
+    const straight = ways => {                            // gerade auf den Mund zu, von irgendwo unter dem Strahl
+      if (!ways.length && xs.length > 1) { const d = g.x > (lo + hi) / 2 ? 1 : -1, a = d > 0 ? lo - 24 : hi + 24, b = g.x - d * span(22, 32), y = g.top - span(10, 34), l = (b - a) * d; return l < 40 ? null : [[a, y - l * span(.28, .8)], [b, y]]; }
+      const y = g.top - span(10, 34), c = this.trace(xs[0], m, ways).filter(p => { const l = Math.abs(g.x - p[0]) - 27, k = (y - p[1]) / l; return !p[2] && l > 8 && k > .28 && k < 1.3 && p[1] > 66; }); if (!c.length) return null;
+      const p = pick(c), d = g.x > p[0] ? 1 : -1, b = g.x - d * 27, k = (y - p[1]) / Math.abs(b - p[0]); return [[p[0] - d * 22, p[1] - 22 * k + 6], [b, y + 4]];
+    };
+    const throwIt = ways => {                             // kurze Rampe weiter oben: den Strahl in hohem Bogen werfen
+      if (!ways.length && xs.length > 1) { const d = (g.x > (lo + hi) / 2) === (R() < .85) ? 1 : -1, a = d > 0 ? lo - 24 : hi + 24, b = (d > 0 ? hi : lo) + d * span(10, 50), y = span(80, 330), k = span(.3, .9); return [[a, y], [b, y + Math.abs(b - a) * k]]; }
+      const c = this.trace(xs[0], m, ways).filter(p => !p[2] && p[1] > 70 && p[1] < 360); if (!c.length) return null; const p = pick(c), d = (g.x > p[0]) === (R() < .85) ? 1 : -1, k = span(.3, 1.1), l = span(14, 60); return [[p[0] - d * 22, p[1] - 22 * k + 6], [p[0] + d * l, p[1] + l * k + 6]];
+    };
+    const nudge = v => { const y = span(-26, 26), a = span(-.2, .2), l = Math.hypot(v[1][0] - v[0][0], v[1][1] - v[0][1]), e = Math.max(34, l + span(-16, 16)), w = Math.atan2(v[1][1] - v[0][1], v[1][0] - v[0][0]) + a; return [[v[0][0], v[0][1] + y], [v[0][0] + Math.cos(w) * e, v[0][1] + y + Math.sin(w) * e]]; };
+    const look = ways => { const paths = xs.map(x => this.trace(x, m, ways)); let off = 0; for (const p of paths) { const e = this.land(p, g.top); off = Math.max(off, e ? Math.abs(e.x - g.x) + (Math.abs(e.vx) > 380 ? 40 : 0) : 420 - p[p.length - 1][1] * .4); } return { ways, paths, off }; };
+    let n = 0, best = null, stale = 0;
+    for (let z = 0; n < most && z < most * 12; z++) {
+      let list; if (!best || stale > 5) { best = null; stale = 0; list = [[R() < .6 ? straight([]) : throwIt([])]]; }
+      else { const c = R(), w = best.ways, i = c < .3 && w.length > 1 ? R() * w.length | 0 : w.length - 1; list = c > .62 && w.length < 3 ? [[...w, R() < .75 ? straight(w) : throwIt(w)]] : [0, 1].map(() => w.map((v, j) => j === i ? nudge(v) : v)); }      // beim Nachbessern stellt er sich zwei Möglichkeiten vor und malt die bessere
+      list = list.filter(w => w.every(v => v && open(v)) && size(w) <= room); if (!list.length) { if (!best && z % 4 === 3) stale = 9; continue; }
+      const q = list.map(look).sort((a, b) => a.off - b.off)[0]; n++; if (q.off < 17) return { n, ...q, size: size(q.ways) }; if (!best || q.off < best.off) { best = q; stale = 0; } else stale++;
     }
-    return { hits, first };
+    return { n: most, ways: null, size: 0 };
   },
-  /* Wie schwer ist ein Level wirklich? In Bit: Jedes Bit mehr halbiert die Chance, dass bloßes Probieren gelingt */
-  hard(m, tries = 300, seed = 5) {
-    const R = rng(seed), bit = h => h ? Math.log2(tries / h) : Math.log2(tries) + 1.5; let sum = 0;
-    for (const g of this.teams(m)) { const each = g.xs.reduce((a, x) => a + bit(this.guess(m, g, [x], R, tries).hits), 0); sum += g.xs.length > 1 ? Math.min(each, bit(this.guess(m, g, g.xs, R, tries).hits)) : each; } return sum;
+  /* So viele Rampen malt er für das ganze Level, im Schnitt über mehrere Spieler */
+  tries(m, ink, runs = 4, most = 40, seed = 5) {
+    const T = this.teams(m), len = m.way.reduce((a, v) => a + Math.hypot(v[1][0] - v[0][0], v[1][1] - v[0][1]), 0), room = ink - len * (T.length - 1) / T.length, R = rng(seed); let sum = 0;
+    for (let k = 0; k < runs; k++) for (const g of T) {
+      const all = this.aimed(m, g, g.xs, R, most, room); if (g.xs.length < 2) { sum += all.n; continue; }
+      let left = room, one = 0; for (const x of g.xs) { const q = this.aimed(m, g, [x], R, most, left - 40 * (g.xs.length - 1)); one += q.n; left -= q.size - 40; } sum += Math.min(all.n, one);
+    }
+    return sum / runs;
   },
   /* Sucht Abkürzungen wie dieser Spieler und versperrt sie mit Balken, Nebel oder Schwämmen. Die Lösung bleibt frei */
   guard(m, n, R) {
-    const span = (a, b) => a + R() * (b - a), T = this.teams(m), w = this.of(n), most = (n - 1) % this.SIZE === 0 && w < 8 ? 2 : Math.min(10, Math.round(this.push(n) * 8 + n / 250)), ways = m.way.map(v => [...v[0], ...v[1]]), solid = [...m.jumps, ...m.pulls.map(p => [p[0], p[1], p[0], p[1]]), ...m.fans.map(f => [f[0], f[1] - 26, f[0], f[1] + 26])], far = p => { let d = 1e9; for (const f of m.flow) for (let i = 0; i < f.length; i += 2) d = Math.min(d, Math.hypot(f[i][0] - p[0], f[i][1] - p[1])); return d; };
+    const span = (a, b) => a + R() * (b - a), T = this.teams(m), w = this.of(n), most = Math.min(9, Math.round(3 + this.push(n) * 5 + n / 250)), len = m.way.reduce((a, v) => a + Math.hypot(v[1][0] - v[0][0], v[1][1] - v[0][1]), 0), room = W.limits(len, W.push(n)).ink - len * (T.length - 1) / T.length, ways = m.way.map(v => [...v[0], ...v[1]]), solid = [...m.jumps, ...m.pulls.map(p => [p[0], p[1], p[0], p[1]]), ...m.fans.map(f => [f[0], f[1] - 26, f[0], f[1] + 26])], far = p => { let d = 1e9; for (const f of m.flow) for (let i = 0; i < f.length; i += 2) d = Math.min(d, Math.hypot(f[i][0] - p[0], f[i][1] - p[1])); return d; };
     let put = 0, dry = 0;
     for (let t = 0; put < most && dry < T.length * 2 && t < 30; t++) {
-      const g = T[t % T.length], q = this.guess(m, g, g.xs.length > 1 && R() < .5 ? g.xs : [g.xs[R() * g.xs.length | 0]], R, 60, true).first; if (!q) { dry++; continue; }
+      const g = T[t % T.length], q = this.aimed(m, g, g.xs.length > 1 && R() < .5 ? g.xs : [g.xs[R() * g.xs.length | 0]], R, 14, room); if (!q.ways) { dry++; continue; }
       const spots = q.paths.flat().filter(p => !p[2] && p[1] > 96 && p[1] < g.top - 36 && far(p) > 34); let done = false;
       for (let k = 0; k < 24 && !done; k++) {
         if (w > 4 && m.fogs.length < 3 && R() < .3) {     // Nebel genau dorthin, wo die Abkürzung gemalt würde
@@ -106,88 +122,42 @@ const Bau = {
       if (done) put++;
     }
   },
-  /* Legt die Lösung für einen Klecks, Stück für Stück an den gerechneten Weg: erst vereinen, dann die Besonderheit in den Strahl, dann Rampen bis zum Klecks */
-  group(g, m, groups, R) {
-    const pick = a => a[R() * a.length | 0], span = (a, b) => a + R() * (b - a), k = g.xs.length, lo = Math.min(...g.xs), hi = Math.max(...g.xs), mid = (lo + hi) / 2, mine = g.gifts, high = mine.length ? [105, 150] : [140, 250], add = { fans: [], jumps: [], gates: [], pulls: [] }, M = { ...m }, done = groups.filter(o => o.done), later = groups.filter(o => !o.done && o !== g).flatMap(o => o.xs), LOW = 236;      // later: Rohre, die noch keinen Weg haben. Bis LOW bleibt ihre Spalte frei
-    const blend = () => { for (const z of Object.keys(add)) M[z] = [...m[z], ...add[z]]; }; g.ways = []; g.fun = 0; g.start = null;
-    const clash = (paths, ways) => done.some(o => {          // die Strahlen und Rampen zweier Gruppen kommen sich nie zu nahe
-      for (const p of paths) for (let i = 0; i < p.length; i += 2) { const x = p[i][0], y = p[i][1]; if (Math.abs(x - o.x) < 42 && y > o.top - 26) return true; for (const v of o.ways) if (this.near(x, y, ...v[0], ...v[1]) < 22) return true; for (const q of o.paths) for (let j = 0; j < q.length; j += 3) if (Math.abs(q[j][0] - x) < 26 && Math.abs(q[j][1] - y) < 26) return true; }
-      for (const v of ways) { if (v.some(p => Math.abs(p[0] - o.x) < 44 && p[1] > o.top - 24)) return true; for (const p of o.paths) for (let i = 0; i < p.length; i += 2) if (this.near(p[i][0], p[i][1], ...v[0], ...v[1]) < 22) return true; }
-      return false;
-    });
-    const open = v => !v.some(p => p[0] < 8 || p[0] > 352 || p[1] < 60 || p[1] > 444) && !done.some(o => o.ways.some(z => this.cross(v[0], v[1], [...z[0], ...z[1]]) < 16) || o.paths.some(p => p.some((q, i) => i % 3 === 0 && this.near(q[0], q[1], ...v[0], ...v[1]) < 24)) || v.some(p => Math.abs(p[0] - o.x) < 44 && p[1] > o.top - 24)) && !later.some(x => this.cross(v[0], v[1], [x, 40, x, LOW]) < 20);      // Platz für diese Rampe?
-    const old = done.flatMap(o => o.ways), run = ways => g.start ? [this.trace(g.start[0], M, ways, g.start[1])] : g.xs.map(x => this.trace(x, M, ways));
-    if (k === 2 && hi - lo < 130 && R() < .5) {           // Trichter: beide laufen aufeinander zu und fallen gemeinsam weiter
-      const y = span(...high), s = span(.5, .85), end = y + (mid - 14 - lo) * s; g.ways.push([[lo - 30, y - 30 * s], [mid - 14, end]], [[hi + 30, y - 30 * s], [mid + 14, end]]); g.fun = end; g.start = [mid, end + 10]; if (!g.ways.every(open)) return false;
-    }
-    const side = x => { const to = g.goal === null ? R() * RIVER_W : g.goal + span(-70, 70); return x < 60 ? 1 : x > 300 ? -1 : to > x ? 1 : -1; };      // ungefähr dorthin, wo der Klecks stehen soll
-    const miss = ways => {                                // wie weit daneben? 0 heißt: alle landen beieinander, am richtigen Platz, und niemandem im Weg
-      const t = run([...old, ...ways]), e = t.map(p => this.land(p, 440)); if (e.some(q => !q)) return 1e4;
-      const xs = e.map(q => q.x), at = xs.reduce((a, b) => a + b, 0) / xs.length; let bad = Math.max(0, Math.max(...xs) - Math.min(...xs) - 12) * 4 + Math.max(0, 54 - at) * 2 + Math.max(0, at - 306) * 2; for (const q of e) bad += Math.max(0, Math.abs(q.vx) - 300) * .3;
-      if (g.goal !== null) bad += Math.max(0, Math.abs(at - g.goal) - (g.wide || 16)); if (g.far) bad += Math.max(0, 78 - Math.abs(at - mid)); for (const o of done) bad += Math.max(0, 68 - Math.abs(o.x - at)) * 1.5;
-      if (bad < 45 && (t.some((p, i) => p.some((z, j) => j < e[i].i && z[1] < LOW && !z[2] && later.some(x => Math.abs(z[0] - x) < 28))) || clash(t.map((p, i) => p.slice(0, e[i].i)), ways))) bad += 45;
-      return bad;
-    };
-    const climb = (dice, turn, make, first) => {          // erst würfeln, dann die beste Rampe so lange verschieben, bis sie trifft
-      let best = null, m = 1e5; for (let z = 0; z < 34 && m > 0; z++) { const c = z < first || !best ? dice() : turn(best), v = make(c); if (!open(v)) continue; const q = miss([...g.ways, v]); if (q <= m) { m = q; best = c; } }
-      return best && { v: make(best), hit: m <= 0 };
-    };
-    const good = ways => miss(ways) <= 0;
-    if (k > 1 && !g.fun) {                                // eine Rampe unter allen Rohren
-      const lip = g.slim ? 24 : 32, make = c => { const a = c.d > 0 ? lo - lip : hi + lip, b = (c.d > 0 ? hi : lo) + c.d * c.e; return [[a, c.y], [b, c.y + Math.abs(b - a) * c.s]].map(p => p.map(Math.round)); }, dice = () => ({ d: side(mid), s: span(.34, .62), y: span(...high), e: g.slim ? span(24, 50) : span(36, 80) });
-      if (mine.length || g.steps || g.slim) { let v = null; for (let z = 0; z < 12 && !v; z++) { const c = make(dice()); if (open(c)) v = c; } if (!v) return false; g.ways.push(v); }
-      else { const c = climb(dice, c => ({ d: c.d, s: clamp(c.s + span(-.1, .1), .3, .75), y: clamp(c.y + span(-26, 26), high[0], high[1] + 30), e: clamp(c.e + span(-20, 20), 26, 100) }), make, 10); if (!c) return false; g.ways.push(c.v); }
-    }
-    let since = 0;
-    for (const q of mine) {
-      const path = run(g.ways)[0], from = g.ways.length ? Math.max(...g.ways.flat().map(p => p[1])) + 26 : 130, spots = path.filter((p, i) => i > since && !p[2] && p[1] > from && p[1] < 340 && (p[4] || 0) > 150 && p[0] > (k > 1 ? 56 : 44) && p[0] < (k > 1 ? 304 : 316)); if (!spots.length) return false;
-      const p = pick(spots), x = p[0], y = p[1]; since = path.indexOf(p) + 6;
-      if (q === 'fan') { const d = x < 130 ? 1 : x > 230 ? -1 : pick([1, -1]), at = x - d * span(34, 58); if (at < 14 || at > 346) return false; add.fans.push([Math.round(at), Math.round(y + 12), d, Math.round(span(110, 170))]); since += 12; }
-      if (q === 'jump') { const d = x < 130 ? 1 : x > 230 ? -1 : pick([1, -1]), t = span(.3, .62), c = k > 1 ? 38 : 28; add.jumps.push([x - c * Math.cos(t), y + 9 - d * c * Math.sin(t), x + c * Math.cos(t), y + 9 + d * c * Math.sin(t)].map(Math.round)); }
-      if (q === 'gate') { let t = 0, ox, oy; do { ox = Math.round(span(40, 320)); oy = Math.round(span(84, 250)); } while (++t < 40 && (Math.hypot(ox - x, oy - y) < 90 || m.pipes.some(z => Math.abs(z[0] - ox) < 32))); if (t >= 40) return false; add.gates.push([Math.round(x), Math.round(y), ox, oy]); }
-      if (q === 'pull') { const d = x < 120 ? 1 : x > 240 ? -1 : pick([1, -1]), at = Math.round(x + d * span(46, 76)); if (at < 24 || at > 336) return false; add.pulls.push([at, Math.round(y + span(8, 44)), Math.round(span(86, 108))]); since += 16; }
-      blend();
-    }
-    const from = k > 1 ? 1 : 0, slim = g.slim, u = slim ? (k > 1 ? 32 : 22) : k > 1 ? 46 : 30; let rest = from ? g.steps : 1 + g.steps; if (!g.steps && R() < .3) rest++; if (from && !rest && !good(g.ways)) rest = 1;
-    for (let t = from; rest > 0; t++, rest--) {           // die ersten Rampen lenken nur um, die letzte trifft genau
-      const end = rest === 1, path = run(g.ways)[0], low = t && !mine.length || t > from ? g.ways[g.ways.length - 1][1][1] + 40 : 120, spots = path.filter((p, i) => i > since && !p[2] && p[1] > low && p[1] > (slim && end ? 230 : 0) && p[1] < (end ? slim ? 408 : 380 : 236) && (p[4] || 0) > 120 && p[0] > 34 && p[0] < 326), top = spots.length - 1; if (top < 0) return false;
-      const make = c => { const p = spots[c.i]; return [[p[0] - c.d * u, p[1] - u * c.s + 8], [p[0] + c.d * c.l, p[1] + c.l * c.s + 8]].map(p => p.map(Math.round)); }, dice = () => { const i = R() * spots.length | 0, p = spots[i]; return { i, d: Math.abs(p[3]) > 90 && R() < .6 ? -Math.sign(p[3]) : side(p[0]), s: span(.34, .95), l: slim ? span(18, end ? 66 : 50) : span(34, end ? 120 : 84) }; };
-      if (!end) { let v = null; for (let z = 0; z < 14 && !v; z++) { const c = make(dice()); if (open(c) && miss([...g.ways, c]) < 9e3) v = c; } if (!v) return false; g.ways.push(v); since = 0; continue; }
-      const c = climb(dice, c => ({ i: clamp(c.i + Math.round(span(-9, 9)), 0, top), d: R() < .08 ? -c.d : c.d, s: clamp(c.s + span(-.16, .16), .32, 1.1), l: clamp(c.l + span(-26, 26), slim ? 16 : 26, slim ? 76 : 130) }), make, 12);
-      if (!c || !c.hit) return false; since = 0; g.ways.push(c.v);
-    }
-    for (const v of g.ways) for (const p of v) { p[0] = Math.round(p[0]); p[1] = Math.round(p[1]); if (p[0] < 8 || p[0] > 352 || p[1] < 60 || p[1] > 444) return false; }
-    // Wo landen sie? Dort steht der Klecks
-    const low = Math.max(...g.ways.flat().map(p => p[1])), top = Math.round(Math.max(low + 34, span(396, 474))), ways = [...old, ...g.ways]; if (top > 478) return false;
-    const own = run(ways), e = own.map(p => this.land(p, top)); if (e.some(q => !q || Math.abs(q.vx) > 330)) return false; const xs = e.map(q => q.x); if (Math.max(...xs) - Math.min(...xs) > 14) return false; g.x = Math.round(xs.reduce((a, b) => a + b) / xs.length); g.top = top;
-    g.paths = g.start ? [...g.xs.map(x => { const p = this.trace(x, M, ways), i = p.findIndex(q => q[1] > g.fun - 6); return i < 0 || Math.abs(p[i][0] - g.start[0]) > 34 ? null : p.slice(0, i); }), ...own] : own;
-    if (g.paths.some(p => !p) || g.x < 50 || g.x > 310 || g.far && Math.abs(g.x - mid) < 70) return false;
-    const free = g.xs.map(x => this.land(this.trace(x, M, []), top)); if (free.every(q => q && Math.abs(q.x - g.x) < 30)) return false;      // ohne Rampen darf nichts von allein gelingen
-    for (const o of done) {
-      if (Math.abs(o.x - g.x) < 62) return false;
-      if (mine.length) for (const p of o.start ? [this.trace(o.start[0], M, ways, o.start[1])] : o.xs.map(x => this.trace(x, M, ways))) { const q = this.land(p, o.top); if (!q || Math.abs(q.x - o.x) > 9) return false; }
-      if (g.paths.some(p => p.some((q, i) => i % 2 === 0 && Math.abs(q[0] - o.x) < 42 && q[1] > o.top - 26)) || o.paths.some(p => p.some((q, i) => i % 2 === 0 && Math.abs(q[0] - g.x) < 42 && q[1] > top - 26)) || o.ways.some(v => v.some(p => Math.abs(p[0] - g.x) < 44 && p[1] > top - 24))) return false;
-    }
-    if (clash(g.paths, g.ways)) return false;
-    for (const z of Object.keys(add)) m[z].push(...add[z]); g.done = true; return true;
-  },
   cross(a, b, q) {                                        // kleinster Abstand zweier Strecken
     let d = 1e9; for (let i = 0; i <= 8; i++) { const t = i / 8; d = Math.min(d, this.near(lerp(a[0], b[0], t), lerp(a[1], b[1], t), q[0], q[1], q[2], q[3]), this.near(lerp(q[0], q[2], t), lerp(q[1], q[3], t), ...a, ...b)); } return d;
   },
 
   /* ---- Stücke ---- */
-  piece(R) {
-    const span = (a, b) => a + R() * (b - a), pick = a => a[R() * a.length | 0], thin = R() < .2, k = R() < .45 ? 1 : thin || R() < .7 ? 2 : 3, slim = thin || R() < .9, inner = slim ? span(41, 50) : span(44, 60), far = !thin && R() < (slim ? .12 : .5), goal = span(54, 306), mid = goal + pick([1, -1]) * (far ? span(80, 150) : span(thin ? 28 : slim ? 20 : 32, thin ? 56 : slim ? 74 : 100)), half = inner * (k - 1) / 2; if (mid - half < 30 || mid + half > 330) return null;
-    const kinds = ['fan', 'jump', 'gate', 'pull'], gifts = R() < .4 ? [] : R() < .85 ? [pick(kinds)] : [pick(kinds), pick(kinds)], g = { mix: Array(k).fill('gelb'), xs: Array.from({ length: k }, (_, j) => Math.round(mid - half + inner * j)), gifts, steps: R() < .4 ? 1 : 0, far, slim, done: false, goal, wide: 40 }, m = { pipes: g.xs.map(x => [x, 'gelb']), drinks: [], way: [] };
-    for (const q of this.GEAR) m[q] = []; if (!this.group(g, m, [g], R)) return null;
-    // Besonderheiten dürfen nichts verdecken, und jede muss dem Strahl begegnen
-    const all = g.paths, solid = this.solid(m), touch = (x, y, r) => all.some(p => p.some(q => Math.hypot(q[0] - x, q[1] - y) < r));
-    if (m.fans.some(f => all.some(p => p.some(q => this.near(q[0], q[1], f[0], f[1] - 26, f[0], f[1] + 26) < 22)) || !all.some(p => p.some(q => this.wind(f, q[0], q[1]))))) return null;
-    if (m.jumps.some(j => !all.some(p => p.some(q => this.near(q[0], q[1], ...j) < 12))) || m.pulls.some(p => touch(p[0], p[1], 24) || !touch(p[0], p[1], p[2] * .8)) || m.gates.some(q => !touch(q[0], q[1], 17))) return null;
-    if (!this.clear(m, solid, g.ways, [[g.x, g.top]])) return null;
-    const X = [...all.flat(), ...g.ways.flat()].map(p => p[0]), wide = Math.round(Math.max(...X) - Math.min(...X)); if (slim && wide > (thin ? 76 : 100) + 45 * k) return null;      // schmale Stücke, damit drei und vier nebeneinander passen
-    const c = { wide, xs: g.xs, x: g.x, top: g.top, ways: g.ways, gear: Object.fromEntries(this.GEAR.map(q => [q, m[q]])), paths: g.paths.map(p => p.filter((q, i) => i % 2 === 0 || q[2]).map(q => q.slice(0, 3).map(Math.round))), start: g.start, gifts: gifts.slice().sort().join('+') };
-    return c;
+  /* Ein Wurf: Das Rohr ist weit weg vom Klecks. Eine kurze Rampe hoch oben wirft den Strahl im Bogen hinüber, manchmal über eine Besonderheit oder eine zweite Rampe */
+  toss(R, one) {
+    const span = (a, b) => a + R() * (b - a), pick = a => a[R() * a.length | 0], k = one ? 1 : R() < .88 ? 2 : 3, inner = span(41, 49), half = inner * (k - 1) / 2, mid = span(28 + half, 332 - half), xs = Array.from({ length: k }, (_, j) => Math.round(mid - half + inner * j)), lo = xs[0], hi = xs[k - 1], gift = R() < .5 ? pick(['fan', 'jump', 'gate', 'pull']) : '', two = R() < (gift ? .25 : .45);
+    const m = { pipes: xs.map(x => [x, 'gelb']), drinks: [], way: [] }; for (const q of this.GEAR) m[q] = []; const ways = m.way, run = () => xs.map(x => this.trace(x, m, ways)), d = mid < 110 ? 1 : mid > 250 ? -1 : pick([1, -1]);
+    if (k === 1) { const y = span(86, 345), s = span(.3, 1.7), l = span(8, 42); ways.push([[mid - d * 22, y - 22 * s], [mid + d * l, y + l * s]]); } else { const a = d > 0 ? lo - 24 : hi + 24, b = (d > 0 ? hi : lo) + d * span(12, 42), y = span(84, 230), s = span(.34, .75); ways.push([[a, y], [b, y + Math.abs(b - a) * s]]); }
+    const tidy = () => { for (const v of ways) for (const p of v) { p[0] = Math.round(p[0]); p[1] = Math.round(p[1]); } return ways.every(v => v.every(p => p[0] > 8 && p[0] < 352 && p[1] > 58 && p[1] < 374)); }; if (!tidy()) return null;
+    const spot = (from, to) => { const low = Math.max(...ways.flat().map(p => p[1])) + from, l = run()[0].filter(p => !p[2] && p[1] > low && p[1] < to && p[0] > 40 && p[0] < 320 && p[4] > 100); return l.length ? pick(l) : null; };
+    if (gift) {
+      const p = spot(24, 330); if (!p) return null; const [x, y] = p, e = x < 130 ? 1 : x > 230 ? -1 : pick([1, -1]);
+      if (gift === 'fan') { const at = x - e * span(34, 58); if (at < 14 || at > 346) return null; m.fans.push([Math.round(at), Math.round(y + 12), e, Math.round(span(110, 170))]); }
+      if (gift === 'jump') { const t = span(.3, .62), c = k > 1 ? 36 : 28; m.jumps.push([x - c * Math.cos(t), y + 9 - e * c * Math.sin(t), x + c * Math.cos(t), y + 9 + e * c * Math.sin(t)].map(Math.round)); }
+      if (gift === 'gate') { const ox = Math.round(span(40, 320)), oy = Math.round(span(84, 270)); if (Math.hypot(ox - x, oy - y) < 90 || xs.some(z => Math.abs(z - ox) < 32)) return null; m.gates.push([Math.round(x), Math.round(y), ox, oy]); }
+      if (gift === 'pull') { const at = Math.round(x + e * span(46, 76)); if (at < 24 || at > 336) return null; m.pulls.push([at, Math.round(y + span(8, 44)), Math.round(span(86, 108))]); }
+    }
+    if (two) { const p = spot(46, 345); if (!p) return null; const e = R() < .7 ? -Math.sign(p[3] || 1) : Math.sign(p[3] || 1), s = span(.34, 1), l = span(16, 44), u = k > 1 ? 28 : 22; ways.push([[p[0] - e * u, p[1] - u * s + 8], [p[0] + e * l, p[1] + l * s + 8]]); if (!tidy()) return null; }
+    const low = Math.max(...ways.flat().map(p => p[1])), top = Math.round(span(Math.max(396, low + 100), 474)); if (low + 100 > 474) return null; const paths = run(), e = paths.map(p => this.land(p, top)); if (e.some(q => !q || Math.abs(q.vx) > 330)) return null; const at = e.map(q => q.x), x = Math.round(at.reduce((a, b) => a + b, 0) / k);
+    if (Math.max(...at) - Math.min(...at) > 14 || x < 50 || x > 310 || xs.some(z => Math.abs(z - x) < (two || gift ? 30 : 46))) return null; if (xs.every(z => { const q = this.land(this.trace(z, m, []), top); return q && Math.abs(q.x - x) < 34; })) return null;
+    const all = paths, solid = this.solid(m), touch = (a, b, r) => all.some(p => p.some(q => Math.hypot(q[0] - a, q[1] - b) < r));
+    if (m.fans.some(f => all.some(p => p.some(q => this.near(q[0], q[1], f[0], f[1] - 26, f[0], f[1] + 26) < 22)) || !all.some(p => p.some(q => this.wind(f, q[0], q[1]))))) return null; if (m.jumps.some(j => !all.some(p => p.some(q => this.near(q[0], q[1], ...j) < 12))) || m.pulls.some(p => touch(p[0], p[1], 24) || !touch(p[0], p[1], p[2] * .8)) || m.gates.some(q => !touch(q[0], q[1], 17))) return null;
+    if (!this.clear(m, solid, ways, [[x, top]])) return null; const X = [...all.flat(), ...ways.flat()].map(p => p[0]);
+    return { wide: Math.round(Math.max(...X) - Math.min(...X)), xs, x, top, ways, gear: Object.fromEntries(this.GEAR.map(q => [q, m[q]])), paths: paths.map(p => p.filter((q, i) => i % 2 === 0 || q[2]).map(q => q.slice(0, 3).map(Math.round))), start: null, gifts: gift };
+  },
+  /* Zwei Würfe, die im selben Klecks landen: So muss man sich eine Mischung von zwei Seiten holen */
+  pair(a, b, R) {
+    if (a.gifts && b.gifts || Math.abs(a.xs[0] - b.xs[0]) < 41) return null; const ways = [...a.ways, ...b.ways], low = Math.max(...ways.flat().map(p => p[1])); if (low + 100 > 474 || a.ways.some(v => b.ways.some(z => this.cross(v[0], v[1], [...z[0], ...z[1]]) < 18))) return null;
+    const top = Math.round(Math.max(396, low + 100) + R() * (474 - Math.max(396, low + 100))), m = { pipes: [], drinks: [], way: ways }; for (const q of this.GEAR) m[q] = [...a.gear[q], ...b.gear[q]]; const [p, q] = [a, b].map(c => this.trace(c.xs[0], m, ways)), e = [p, q].map(t => this.land(t, top)); if (e.some(z => !z || Math.abs(z.vx) > 330) || Math.abs(e[0].x - e[1].x) > 12) return null;
+    const x = Math.round((e[0].x + e[1].x) / 2); if (x < 50 || x > 310 || [a, b].some(c => Math.abs(c.xs[0] - x) < 30)) return null;
+    for (let i = 0; i < p.length; i += 2) if (p[i][1] < top - 60) for (let j = 0; j < q.length; j += 2) if (q[j][1] < top - 60 && Math.hypot(p[i][0] - q[j][0], p[i][1] - q[j][1]) < 28) return null;
+    if (a.ways.some(v => q.some(z => this.near(z[0], z[1], ...v[0], ...v[1]) < 24)) || b.ways.some(v => p.some(z => this.near(z[0], z[1], ...v[0], ...v[1]) < 24))) return null; if (!this.clear(m, this.solid(m), ways, [[x, top]])) return null;
+    const X = [...p, ...q, ...ways.flat()].map(z => z[0]), two = [[a, p], [b, q]].sort((c, d) => c[0].xs[0] - d[0].xs[0]);
+    return { wide: Math.round(Math.max(...X) - Math.min(...X)), xs: two.map(c => c[0].xs[0]), x, top, ways, gear: Object.fromEntries(this.GEAR.map(z => [z, m[z]])), paths: two.map(c => c[1].filter((z, i) => i % 2 === 0 || z[2]).map(z => z.slice(0, 3).map(Math.round))), start: null, gifts: a.gifts || b.gifts };
   },
   solid(m) { return [...m.jumps, ...m.pulls.map(p => [p[0], p[1], p[0], p[1]]), ...m.fans.map(f => [f[0], f[1] - 26, f[0], f[1] + 26])]; },
   clear(m, solid, ways, drinks) {                         // stehen sich Besonderheiten, Rampen und Kleckse im Weg?
@@ -201,7 +171,7 @@ const Bau = {
   recipe(n, R) {
     const w = this.of(n), i = (n - 1) % this.SIZE, d = this.push(n), all = W.realm(w).gifts, first = i === 0 && w < 8, solid = ['fan', 'jump', 'gate', 'pull'], known = ['fan', 'jump', 'gate', 'white', 'fog', 'pull', 'soak'].slice(0, w), own = all.filter(q => solid.includes(q)), old = known.filter(q => solid.includes(q)), pick = a => a[R() * a.length | 0];
     let many = n < 4 ? 2 : R() < clamp(.6 + n / 25, .6, .97) ? 3 : 2; if (first) many = 2;
-    const sizes = Array(many).fill(1), most = Math.min(6, Math.max(many + 1, 2 + Math.round(4 * d))); for (let t = 0, more = Math.round(lerp(R() * .6, 1, d * R() ** .5) * (most - many)); t < more; t++) { const j = R() * many | 0; if (sizes[j] < (n > 25 && many < 3 ? 3 : 2)) sizes[j]++; }
+    const sizes = Array(many).fill(1), most = Math.min(6, Math.max(many + 1, 2 + Math.round(4 * d))); for (let t = 0, more = Math.min(many < 3 ? 2 : R() < .1 ? 2 : 1, Math.round(lerp(R() * .6, 1, d * R() ** .5) * (most - many))); t < more; t++) { const j = R() * many | 0; if (sizes[j] < 2) sizes[j]++; }      // zwei Mischungen und noch ein Klecks daneben passen fast nie
     const gifts = []; if (own.length) for (const g of own) if (first || R() < .85) gifts.push(g); if (old.length && !first) for (let t = 0; t < 2; t++) if (R() < .2 + .4 * d) gifts.push(pick(old));
     return { sizes, gifts: gifts.slice(0, many + 1), white: all.includes('white') || known.includes('white') && R() < .25, fogs: all.includes('fog') ? 1 + (R() < .5) : known.includes('fog') && R() < .3 ? 1 : 0, soaks: all.includes('soak') ? 1 + (R() < .5) : known.includes('soak') && R() < .3 ? 1 : 0, walls: first ? 0 : Math.round(R() * 2) };
   },
@@ -213,14 +183,10 @@ const Bau = {
   far(a, b) { return a.xs.every(x => b.xs.every(y => Math.abs(x - y) > 39)) && this.apart(a, b); },
   /* Ein Level aus Stücken, die zusammenpassen */
   make(n, R, lib) {
-    const q = this.recipe(n, R), N = q.sizes.length, pick = a => a[R() * a.length | 0], span = (a, b) => a + R() * (b - a), jobs = q.sizes.map(k => ({ k, gifts: [] })); for (const g of q.gifts) { const j = pick(jobs); if (j.gifts.length < (N < 3 ? 2 : 1)) j.gifts.push(g); }
-    let groups = null; for (let t = 0; t < [0, 30, 60, 90][N] && !groups; t++) {      // von links nach rechts: Jeder Klecks bekommt ungefähr seinen Streifen, der schwierigste sucht zuerst
-      for (let i = N - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [jobs[i], jobs[j]] = [jobs[j], jobs[i]]; } const got = [], room = 252 / N, turn = jobs.map((j, i) => ({ ...j, at: N < 3 ? 0 : 54 + room * (i + .5) + span(-18, 18) })).sort((a, b) => b.gifts.length - a.gifts.length || b.k - a.k);
-      for (const j of turn) {
-        const all = lib[j.k + ':' + j.gifts.slice().sort().join('+')] || { l: [], at: [] }, b = clamp(Math.floor((j.at - 40) / 20), 0, 15), l = j.at ? all.at[b] || [] : all.l, from = R() * l.length | 0; let c = null; for (let z = 0, tested = 0; z < l.length && tested < 40; z++) { const o = l[(from + z) % l.length]; if (N > 2 && o.wide > (N > 3 ? 90 + 45 * j.k : 235) || got.some(b => Math.abs(b.x - o.x) < 66 || this.hits(b, o))) continue; tested++; if (got.every(b => this.far(b, o))) { c = o; break; } } if (!c) break; got.push(c);
-      }
-      if (got.length === N) groups = got;
-    }
+    const q = this.recipe(n, R), N = q.sizes.length, pick = a => a[R() * a.length | 0], span = (a, b) => a + R() * (b - a), jobs = q.sizes.map(k => ({ k, gifts: [] })); for (const g of q.gifts) { const j = pick(jobs); if (!j.gifts.length) j.gifts.push(g); }
+    const lists = jobs.map(j => (lib[j.k + ':' + j.gifts.slice().sort().join('+')] || { l: [] }).l).sort((a, b) => a.length - b.length); if (!lists[0].length) return null;      // das Seltenste sucht zuerst
+    const fit = (got, l) => { const from = R() ** 1.6 * l.length | 0; for (let z = 0, tested = 0; z < l.length && z < 9000 && tested < 24; z++) { const o = l[(from + z) % l.length]; if (got.some(b => Math.abs(b.x - o.x) < 66 || b.xs.some(x => o.xs.some(y => Math.abs(x - y) < 40)) || this.hits(b, o))) continue; tested++; if (got.every(b => this.far(b, o))) return o; } return null; };
+    let groups = null; for (let t = 0; t < 5 && !groups; t++) { const a = lists[0][R() ** 1.6 * lists[0].length | 0]; for (let u = 0; u < 5 && !groups; u++) { const b = fit([a], lists[1]); if (!b) break; if (N < 3) groups = [a, b]; else for (let v = 0; v < 2 && !groups; v++) { const c = fit([a, b], lists[2]); if (c) groups = [a, b, c]; else break; } } }
     if (!groups) return null; const colors = this.mixes(groups.map(g => g.xs.length), q.white, R); if (!colors) return null; const order = groups.map((g, i) => i).sort((a, b) => groups[a].x - groups[b].x);
     const m = { pipes: [], drinks: [], way: [] }; for (const k of this.GEAR) m[k] = []; for (const i of order) { const g = groups[i]; g.xs.forEach((x, j) => m.pipes.push([x, colors[i][j]])); m.drinks.push([g.x, g.top, colors[i]]); m.way.push(...g.ways); for (const k of this.GEAR) m[k].push(...g.gear[k]); }
     const solid = this.solid(m), all = groups.flatMap(g => g.paths), ways = m.way.map(v => [...v[0], ...v[1]]); if (!this.clear(m, solid, m.way, m.drinks)) return null;
@@ -248,11 +214,15 @@ const Bau = {
     m.flow = all; this.guard(m, n, R); delete m.flow;
     // Weder ohne Rampen noch durch Zufall an einem Balken darf etwas von allein gelingen, und mit allem im Feld muss die Lösung noch stimmen
     for (const g of groups) { if (g.xs.every(x => [-4, 0, 4].some(d => { const e = this.land(this.trace(x + d, m, []), g.top + 8); return e && Math.abs(e.x - g.x) < 34; }))) return null; for (const p of g.start ? [this.trace(g.start[0], m, m.way, g.start[1])] : g.xs.map(x => this.trace(x, m, m.way))) { const e = this.land(p, g.top); if (!e || Math.abs(e.x - g.x) > 11) return null; } }
-    return m;
+    return this.firm(m, R) ? m : null;
+  },
+  /* Gelingt die Lösung auch mit zittriger Hand? Jede Rampe wird ein wenig verschoben */
+  firm(m, R) {
+    const T = this.teams(m); let ok = 0; for (let k = 0; k < 14; k++) { const way = m.way.map(v => v.map(p => [p[0] + (R() - .5) * 5, p[1] + (R() - .5) * 5])); if (T.every(g => g.xs.every(x => { const e = this.land(this.trace(x, m, way), g.top); return e && Math.abs(e.x - g.x) < 19; }))) ok++; } return ok >= 7;
   },
   hits(a, b) { for (let j = 0; j < 44; j++) if (a.own[j] & b.halo[j] || b.own[j] & a.halo[j]) return true; return false; },
-  /* So schwer soll ein Level sein. In jeder Welt geht es leicht los, das zehnte ist die Prüfung */
-  aim(n) { const i = (n - 1) % this.SIZE; return 19 + 9 * (1 - Math.exp(-(n - 3) / 32)) + .9 * Math.log2(1 + n / 60) + i * .2 + (i === 9 ? .8 : 0) - (i === 0 && this.of(n) < 8 ? 3 : 0); },
+  /* So viele Rampen soll der zielende Spieler brauchen. In jeder Welt geht es leichter los, das zehnte Level ist die Prüfung */
+  aim(n) { const i = (n - 1) % this.SIZE; return 15 + 20 * (1 - Math.exp(-(n - 3) / 60)) + 3 * Math.log2(1 + n / 100) + i * .5 + (i === 9 ? 3 : 0) - (i === 0 && this.of(n) < 8 ? 3 : 0); },
 
   /* Haben Oktopus und Wunschblasen Platz? */
   tidy() { const R = River, x = R.octo.home0, p = R.drinks.map(q => [q.x + q.wish.x, q.top + q.wish.y]); return R.drinks.every(q => Math.abs(q.x - x) > 25 + R.octo.r) && p.every(([x, y], i) => x > 19 && x < 341 && p.slice(i + 1).every(q => Math.hypot(q[0] - x, q[1] - y) > 39)); },
@@ -271,15 +241,19 @@ const Bau = {
 module.exports = { Bau, game };
 const [what, ...arg] = require.main === module ? process.argv.slice(2) : [];
 if (what === 'stuecke') {
-  const R = rng(+arg[0] * 7919 + 3), end = Date.now() + arg[1] * 1e3, out = []; while (Date.now() < end) { const c = Bau.piece(R); if (c) out.push(JSON.stringify(c)); } fs.writeFileSync(arg[2], out.join('\n') + '\n'); console.log(arg[0], out.length + ' Stücke');
+  const R = rng(+arg[0] * 7919 + 3), t0 = Date.now(), part = k => Date.now() - t0 < arg[1] * 1e3 * k, one = [], more = [], by = {}, got = {}, keep = (c, list, a, b, most) => { const k = list === one ? 'e' : 'm', q = k + (c.wide < a ? 0 : c.wide < b ? 1 : 2); if ((got[q] = got[q] || 0) < most) { got[q]++; list.push(c); } };      // schmale, mittlere und breite, damit drei nebeneinander passen
+  while (part(.4)) { const c = Bau.toss(R, true); if (c) keep(c, one, 100, 150, 4000); } while (part(.55)) { const c = Bau.toss(R); if (c) keep(c, more, 150, 200, 2500); }
+  one.forEach(c => { (by[c.x / 6 | 0] = by[c.x / 6 | 0] || []).push(c); }); while (part(1)) { const a = one[R() * one.length | 0], l = by[(a.x / 6 | 0) + (R() * 3 | 0) - 1]; if (!l) continue; const c = Bau.pair(a, l[R() * l.length | 0], R); if (c) keep(c, more, 150, 200, 2500); }
+  const out = [...one, ...more].map(c => JSON.stringify(c)); console.log(JSON.stringify(got)); fs.writeFileSync(arg[2], out.join('\n') + '\n'); console.log(arg[0], out.length + ' Stücke');
 }
 if (what === 'level' || what === 'probe') {
-  const [from, to, step, dir, file] = arg, lib = {}; let all = 0; for (const f of fs.readdirSync(dir)) if (f.startsWith('stuecke')) for (const l of fs.readFileSync(path.join(dir, f), 'utf8').split('\n')) if (l) { const c = JSON.parse(l); Bau.shade(c); const q = lib[c.xs.length + ':' + c.gifts] = lib[c.xs.length + ':' + c.gifts] || { l: [], at: Array.from({ length: 16 }, () => []) }; q.l.push(c); for (let b = 0; b < 16; b++) if (Math.abs(b * 20 + 50 - c.x) < 42) q.at[b].push(c); all++; }
+  const [from, to, step, dir, file] = arg, lib = {}; let all = 0; for (const f of fs.readdirSync(dir)) if (f.startsWith('stuecke')) for (const l of fs.readFileSync(path.join(dir, f), 'utf8').split('\n')) if (l) { const c = JSON.parse(l); Bau.shade(c); c.size = 0; for (const v of c.halo) for (let b = v; b; b &= b - 1) c.size++; const q = lib[c.xs.length + ':' + c.gifts] = lib[c.xs.length + ':' + c.gifts] || { l: [] }; q.l.push(c); all++; } for (const k in lib) lib[k].l.sort((a, b) => a.size - b.size);
   Touch.on = false; Coach.tick = () => {}; Screens.go('river'); Screens.reveal(); River.data.max = 1e6; const time = +process.env.ZEIT || 6;
   for (const n of process.env.NUR ? process.env.NUR.split(',').map(Number) : Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => +from + i * step)) {      // NUR=199,222 rechnet nur diese
-    const R = rng(n * 7919 + (+process.env.SAAT || 17)), t0 = Date.now(), aim = Bau.aim(n); let tries = 0, list = []; while (Date.now() - t0 < time * 1e3) { tries++; const m = Bau.make(n, R, lib); if (!m) continue; const D = Bau.hard(m, 250, 5); if (D > aim - 6 || what === 'probe') list.push({ D: what === 'probe' ? Bau.hard(m, 1000, 5) : D, m }); }
-    if (what === 'probe') { const s = list.map(q => q.D).sort((a, b) => a - b), at = k => s.length ? s[Math.min(s.length - 1, s.length * k | 0)].toFixed(1) : '-', by = {}; for (const q of list) { const k = q.m.drinks.length; (by[k] = by[k] || []).push(q.D); } console.log(n, 'Versuche', tries, 'gut', list.length, 'Ziel', aim.toFixed(1), 'schwer', at(0), at(.5), at(.9), at(1), Object.entries(by).map(([k, v]) => k + ': ' + v.length + ' ø' + (v.reduce((a, b) => a + b) / v.length).toFixed(1)).join(', ')); continue; }
-    list.sort((a, b) => Math.abs(a.D - aim) - Math.abs(b.D - aim)); list = list.filter(q => { W.cache.set(n, W.finish(Object.assign(JSON.parse(JSON.stringify(q.m)), { name: '', say: '' }), W.push(n))); River.start(n); clearTimeout(River.timer); return Bau.tidy(); }); list.length = Math.min(list.length, 12); for (const q of list) q.D = Bau.hard(q.m, 1000, 5); const off = q => q.D < aim ? (aim - q.D) * 1.6 : q.D - aim; list.sort((a, b) => off(a) - off(b)); let done = null, k = 0; for (; k < list.length && !done; k++) if (Bau.proof(list[k].m, n)) done = list[k];
+    const R = rng(n * 7919 + (+process.env.SAAT || 17)), t0 = Date.now(), aim = Bau.aim(n), long = m => m.way.reduce((a, v) => a + Math.hypot(v[1][0] - v[0][0], v[1][1] - v[0][1]), 0), rate = (m, k) => Bau.tries(m, W.limits(long(m), W.push(n)).ink, k), off = q => q.D < aim ? (aim - q.D) * 1.6 : q.D - aim; let list = [], k = 0, near = 0, done = null;
+    while (Date.now() - t0 < time * 1e3 && near < (+process.env.GUT || 8)) { k++; const m = Bau.make(n, R, lib); if (!m) continue; const q = { m, D: rate(m, 2) }; list.push(q); if (Math.abs(q.D - aim) < aim * .16) near++; }
+    if (what === 'probe') { const l = list.map(q => q.D).sort((a, b) => a - b), at = p => l.length ? l[p * (l.length - 1) | 0].toFixed(0) : '-'; console.log(n, 'Ziel', aim.toFixed(0), 'gebaut', l.length, 'von', k, 'passend', near, 'Versuche', [0, .25, .5, .75, .9, 1].map(at).join(' '), 'Kleckse', (list.reduce((a, q) => a + q.m.drinks.length, 0) / l.length).toFixed(1), 'Rohre', (list.reduce((a, q) => a + q.m.pipes.length, 0) / l.length).toFixed(1), ((Date.now() - t0) / 1e3).toFixed(0) + ' s'); if (!file) continue; }
+    list.sort((a, b) => off(a) - off(b)); list = list.filter(q => { W.cache.set(n, W.finish(Object.assign(JSON.parse(JSON.stringify(q.m)), { name: '', say: '' }), W.push(n))); River.start(n); clearTimeout(River.timer); return Bau.tidy(); }).slice(0, 16); for (const q of list) q.D = rate(q.m, 6); list.sort((a, b) => off(a) - off(b)); k = 0; for (; k < list.length && !done; k++) if (Bau.proof(list[k].m, n)) done = list[k];
     fs.appendFileSync(file, JSON.stringify({ n, ok: !!done, D: done && +done.D.toFixed(1), aim: +aim.toFixed(1), k, von: list.length, m: done && done.m }) + '\n');
   }
 }

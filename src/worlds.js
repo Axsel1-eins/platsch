@@ -67,8 +67,10 @@ const Worlds = {
   finish(m, hard = 0) {                                   // je höher das Level, desto genauer muss man für drei Sterne malen
     const len = m.way.reduce((a, w) => a + w.reduce((b, p, i) => i ? b + Math.hypot(p[0] - w[i - 1][0], p[1] - w[i - 1][1]) : 0, 0), 0);
     for (const k of this.GEAR) m[k] = m[k] || [];
-    m.three = Math.round(len * lerp(1.2, 1.05, hard) + 22); m.two = Math.round(len * lerp(1.5, 1.14, hard) + 38); m.ink = m.ink || Math.round(Math.max(m.two + 45, lerp(300, 150, hard), len * lerp(1.9, 1.25, hard) + lerp(140, 52, hard))); return m;
+    const l = this.limits(len, hard); m.three = l.three; m.two = l.two; m.ink = m.ink || l.ink; return m;
   },
+  /* Wie viel man malen darf, gemessen an der Lösung: für drei Sterne, für zwei und überhaupt. Für lange Rampen reicht es in höheren Leveln nicht */
+  limits(len, hard) { const two = Math.round(len * lerp(1.42, 1.13, hard) + lerp(46, 28, hard)); return { three: Math.round(len * lerp(1.2, 1.05, hard) + lerp(26, 16, hard)), two, ink: Math.round(Math.max(two + lerp(60, 18, hard), len * lerp(1.7, 1.2, hard) + lerp(100, 34, hard))) }; },
   GEAR: ['walls', 'fans', 'jumps', 'gates', 'pulls', 'fogs', 'soaks'],
 
   push(n) { return 1 - .45 * Math.exp(-Math.max(0, n - 3) / 30); },                                               // wie knapp die Farbe zum Malen ist: wird immer weniger, nie sprunghaft
@@ -78,6 +80,7 @@ const Worlds = {
   },
   words(m, n) {
     const w = this.of(n), first = (n - 1) % this.SIZE === 0, r = this.realm(w); if (first && r.say) return r.say; if (n % this.SIZE === 0) return 'Das letzte Level dieser Welt!';
+    if (n === 3) return 'Eine kurze Rampe weit oben wirft die Farbe im Bogen.'; if (n === 4) return 'Für lange Rampen reicht die Farbe nicht. Wirf den Strahl!';
     const l = m.drinks.filter(d => new Set(d[2]).size > 1).map(d => { const q = d[2].slice().sort(), c = {}; q.forEach(k => { c[k] = (c[k] || 0) + 1; }); return (BLENDS[q.join('+')] || 'Mischung') + ' = ' + Object.keys(c).sort((a, b) => c[b] - c[a]).map(k => (c[k] > 1 ? c[k] + ' × ' : '') + k[0].toUpperCase() + k.slice(1)).join(' + '); });
     return l.length ? l.join(', ') : m.drinks.length > 1 ? 'Jeder Klecks mag nur seine eigene Farbe.' : 'Bring die Farbe zum Klecks.';
   },
