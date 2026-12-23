@@ -24,11 +24,17 @@ const pick = (file, ...names) => names.map(name => {      // eine einzelne Erkl�
 const gap = read('fluid.js').match(/^  gap\(o[\s\S]*?^  \}/m)[0];
 const engine = ['/* Platsch-Engine: Wasser, Öl, Farbe, Honig, Sand, Lava, Eis, Pudding und feste Körper in einer Datei. Anleitung: engine/README.md. Gebaut von build.js, nicht von Hand ändern.\n\n   PolyForm Noncommercial License 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0\n   ' + read('../engine/LICENSE.md').split('\n')[0] + '\n   Frei für alles, womit kein Geld verdient wird. Alles andere nur mit Erlaubnis. */', '(function (root) {', "'use strict';",
   "const view = { get dpr() { return Math.min(3, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1); } }, ink = c => c;", pick('physics.js', 'clamp', 'lerp', 'rand'), pick('colors.js', 'channels', 'toPaint', 'fromPaint', 'blend', 'paintOf'), pick('render.js', 'mix'), pick('fluid.js', 'paintRgb', 'vividRgb'), 'const Fluid = {\n' + gap + '\n};',
-  ...['tank.js', 'grain.js', 'bodies.js', 'heat.js', 'pudding.js', 'dye.js', 'engine.js'].map(read), "const Platsch = { World, materials: Object.keys(STUFFS), bodies: Object.keys({ ...SOLIDS, ...SOFTS }) };", "if (typeof module === 'object' && module.exports) module.exports = Platsch; else root.Platsch = Platsch;", "})(typeof globalThis === 'object' ? globalThis : this);"].join('\n\n') + '\n';
+  ...['tank.js', 'grain.js', 'bodies.js', 'heat.js', 'pudding.js', 'dye.js', 'action.js', 'engine.js'].map(read), "const Platsch = { World, Shape, paint: Wood.kinds, materials: Object.keys(STUFFS), bodies: Object.keys({ ...SOLIDS, ...SOFTS }) };", "if (typeof module === 'object' && module.exports) module.exports = Platsch; else root.Platsch = Platsch;", "})(typeof globalThis === 'object' ? globalThis : this);"].join('\n\n') + '\n';
 fs.mkdirSync(path.join(__dirname, 'engine'), { recursive: true }); fs.writeFileSync(path.join(__dirname, 'engine', 'platsch-engine.js'), engine);
 console.log('platsch-engine.js: ' + (Buffer.byteLength(engine) / 1024).toFixed(0) + ' KB');
+
+// Die Seiten neben dem Spiel: src/seiten/ ergibt rennen/index.html und so weiter. Alle holen sich die Engine von nebenan
+const short = text => require('crypto').createHash('sha256').update(text).digest('hex').slice(0, 10), pages = require('./src/seiten/seiten.js').map(q => {
+  const code = ['buehne.js', ...q.js].map(f => read('seiten/' + f)).join('\n\n'), css = ['buehne.css', ...q.css].map(f => read('seiten/' + f)).join('\n'), fill = { CSS: css, JS: "(function () {\n'use strict';\n" + code + '\n})();', ENGINE: short(engine), ...q.text }; if (/<\/script/i.test(code)) throw new Error('Kein schließendes script-Tag im Code von ' + q.name);
+  const out = read('seiten/seite.html').replace(/\{\{([A-Z]+)\}\}/g, (_, k) => fill[k] === undefined ? '' : fill[k]) + '\n'; fs.mkdirSync(path.join(__dirname, q.name), { recursive: true }); fs.writeFileSync(path.join(__dirname, q.name, 'index.html'), out); console.log(q.name + '/index.html: ' + (Buffer.byteLength(out) / 1024).toFixed(0) + ' KB'); return out;
+});
 
 // Für die Veröffentlichung: Symbole und Offline-Betrieb. Die Kennung ändert sich mit jedem neuen Inhalt.
 const out = (name, data) => fs.writeFileSync(path.join(__dirname, name), data), icon = require('./icons.js');
 out('icon-192.png', icon(192)); out('icon-512.png', icon(512));
-out('sw.js', read('sw.js').replace('{{HASH}}', require('crypto').createHash('sha256').update(html).digest('hex').slice(0, 12)) + '\n');
+out('sw.js', read('sw.js').replace('{{HASH}}', require('crypto').createHash('sha256').update(html + engine + pages.join('')).digest('hex').slice(0, 12)) + '\n');

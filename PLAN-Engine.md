@@ -14,6 +14,7 @@ Ziel: Wer die Engine sehen will, kommt mit einem Link direkt in ein Labor, in de
 - **Weiche Körper**: Kleckse und Oktopusse haben eine Haut aus Punkten mit Innendruck (`src/gel.js`), Wackelpudding im Labor besteht aus Teilchen, die ihre Form behalten (`src/pudding.js`).
 - **Wasser, Öl und Farbe**: Öl schwimmt auf dem Wasser und mischt sich nicht, Farbe löst sich nur im Wasser.
 - **Echtes 3D** (`src/sea.js`, `src/crew3.js`, `src/world3.js`, gezeichnet von `src/look3.js`): bis zu 24 000 Teilchen und 60 Körper im Raum, auf einem zweiten Kern gerechnet. Zu sehen auf dem 3D-Spielplatz mit fliegender Kamera, https://axsel1-eins.github.io/platsch/#3d .
+- **Autos und Wucht** (`src/action.js`, nur in der Engine): Federung, Geschosse, Explosionen, Zerbrechen, Laser, schwarze Löcher.
 - **Weiche Körper**: der Knopf „Spielen“ (`src/jelly.js`) und die Kleckse (`src/blobs.js`).
 
 ## Was ihr fehlt
@@ -71,12 +72,16 @@ Rund die Hälfte der Zeit kostet es, Teilchen auseinanderzuschieben (`mingle`), 
 - Die Engine steht unter der Lizenz PolyForm Noncommercial (`engine/LICENSE.md`): frei für alles, womit kein Geld verdient wird.
 - Offen: Strahlen und Becken nutzen dasselbe Verfahren.
 
+### Dazugekommen: Autos und Wucht – erledigt
+- Autos, Geschosse, Explosionen, Zerbrechen, Laser, schwarze Löcher, Federn, Motoren und Hängebrücken (`src/action.js`).
+- Zwei eigene Seiten zeigen sie: [Flitz](https://axsel1-eins.github.io/platsch/rennen/), ein Autorennen, und [Rumms](https://axsel1-eins.github.io/platsch/waffen/), Burgen einreißen. Ihr Code liegt in `src/seiten/`.
+
 ### 6. Rechnen auf der Grafikkarte (sehr groß, Kür)
 - Ziel sind deutlich über 100 000 Teilchen. Braucht WebGPU, das nicht jeder Browser hat. Die jetzige Fassung bleibt als Ersatz.
 
 ## Bewusst nicht
 - Startmenü und Spiele in 3D: Der flache Blick ist dort schneller zu verstehen. Echtes 3D gibt es auf dem Spielplatz.
-- Weitere Spiele oder Level, bis die Vorführung steht.
+- Spiele ohne Farbe und Wasser in Platsch selbst: Sie bekommen eigene Seiten.
 
 ## Umzug auf /platsch (erledigt am 22. Dezember 2026)
 - Links auf den Code führen über eine kleine Hinweisseite im Projekt `water-sort-puzzle` weiter, Besucher der alten Webseite landen automatisch auf der neuen.

@@ -1,0 +1,34 @@
+:root { --ink: #f6f2ff; --soft: #c6bcf0; --panel: rgba(34, 20, 82, .82); --line: rgba(200, 186, 255, .28); --gold: #ffd23e; --go: #ffd23e; --dark: #1a0f42; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #150c38; }
+body { position: fixed; inset: 0; color: var(--ink); font: 600 16px/1.35 ui-rounded, "SF Pro Rounded", "Segoe UI Variable Display", "Segoe UI", Roboto, system-ui, sans-serif; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
+canvas#bild { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+[hidden] { display: none !important; }
+button { font: inherit; color: var(--ink); border: 1px solid var(--line); background: var(--panel); border-radius: 14px; min-height: 44px; padding: 0 16px; cursor: pointer; touch-action: manipulation; transition: background .2s, transform .12s, border-color .2s, filter .2s; }
+:where(button):hover { background: rgba(70, 47, 145, .95); }
+button:active { transform: scale(.96); }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }
+button.gold { background: linear-gradient(#ffe06a, #ffc21f); border-color: #fff2bd; color: #3a2200; font-weight: 800; }
+@media (hover: hover) { button.gold:hover { filter: brightness(1.07); } button:not(:disabled):hover { transform: translateY(-1px); } }
+button.runde { width: 46px; min-height: 46px; padding: 0; display: grid; place-items: center; }
+button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.ecke { position: absolute; z-index: 6; top: max(10px, env(safe-area-inset-top)); display: flex; gap: 8px; } .ecke.r { right: max(12px, env(safe-area-inset-right)); } .ecke.l { left: max(12px, env(safe-area-inset-left)); }
+.schirm { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: max(16px, env(safe-area-inset-top)) 18px max(16px, env(safe-area-inset-bottom)); overflow: auto; }
+.schirm.dicht { background: rgba(24, 14, 64, .93); }
+h1 { margin: 0; font-size: clamp(54px, 15vmin, 128px); line-height: .95; font-weight: 900; letter-spacing: -.02em; text-align: center; color: #fff; text-shadow: 0 5px 0 rgba(40, 16, 96, .55), 0 14px 34px rgba(20, 6, 60, .45); }
+.spruch { margin: 0 0 6px; font-size: clamp(16px, 2.6vmin, 21px); text-align: center; text-wrap: balance; max-width: 30em; text-shadow: 0 1px 8px rgba(20, 6, 60, .8); }
+.reihe { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+#mStart { min-height: 64px; min-width: min(300px, 78vw); font-size: 24px; border-radius: 20px; box-shadow: 0 6px 0 #b77a00, 0 16px 34px rgba(20, 6, 60, .4); } #mStart:active { transform: translateY(4px); box-shadow: 0 2px 0 #b77a00; }
+.mehr { margin-top: 12px; font-size: 14px; color: var(--ink); display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; text-shadow: 0 1px 6px rgba(20, 6, 60, .9); } .mehr a { color: inherit; text-underline-offset: 3px; padding: 6px 2px; }
+.kopf { position: sticky; top: 0; width: min(760px, 100%); display: flex; align-items: center; gap: 12px; } .kopf h2 { margin: 0; font-size: 24px; flex: 1; }
+.karten { width: min(760px, 100%); display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+.karten button { min-height: 78px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 21px; font-weight: 800; } .karten button.jetzt { border: 2px solid var(--gold); background: #4d35a8; } .karten button .zu { width: 20px; height: 20px; opacity: .8; }
+.sterne { display: inline-flex; gap: 2px; } .sterne svg { width: 17px; height: 17px; stroke: #6a5aa8; stroke-width: 1.4; fill: #2c1d63; } .sterne svg.an { fill: var(--gold); stroke: #b77a00; } #lSumme, #gSumme { align-items: center; font-size: 18px; } #lSumme svg, #gSumme svg { width: 22px; height: 22px; }
+.tafel { width: min(430px, 100%); background: rgba(36, 21, 88, .97); border: 1px solid var(--line); border-radius: 24px; padding: 22px 20px 20px; text-align: center; box-shadow: 0 24px 60px rgba(10, 2, 36, .55); display: grid; gap: 12px; } .tafel h2 { margin: 0; font-size: 30px; line-height: 1.1; } .tafel p { margin: 0; color: var(--soft); text-wrap: balance; } .tafel button { min-height: 50px; } .tafel .gold { font-size: 19px; min-height: 56px; }
+.tafel .sterne { justify-content: center; gap: 6px; } .tafel .sterne svg { width: 62px; height: 62px; } .tafel .sterne svg.an { animation: rein .5s cubic-bezier(.2, 2, .4, 1) backwards; } .tafel .sterne svg:nth-child(2) { animation-delay: .18s; } .tafel .sterne svg:nth-child(3) { animation-delay: .36s; } @keyframes rein { from { transform: scale(0) rotate(-40deg); } }
+#lehrer { position: absolute; z-index: 8; left: 50%; transform: translateX(-50%); top: calc(max(10px, env(safe-area-inset-top)) + 64px); width: min(420px, calc(100% - 24px)); background: #fff; color: #2a1a5e; border-radius: 18px; padding: 13px 16px; box-shadow: 0 12px 34px rgba(16, 4, 50, .45); font-size: 17px; line-height: 1.35; pointer-events: none; text-align: center; text-wrap: balance; }
+#ruf { position: absolute; z-index: 7; left: 0; right: 0; top: max(24%, 150px); text-align: center; font-size: clamp(40px, 11vmin, 92px); font-weight: 900; color: #fff; text-shadow: 0 4px 0 rgba(40, 16, 96, .6), 0 10px 30px rgba(20, 6, 60, .5); pointer-events: none; opacity: 0; } #ruf.los { animation: ruf .95s ease-out; } @keyframes ruf { 0% { opacity: 0; transform: scale(.4); } 18% { opacity: 1; transform: scale(1.1); } 30% { transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-24px); } }
+@media (max-width: 600px) and (min-height: 481px) { #lehrer { top: calc(max(10px, env(safe-area-inset-top)) + 132px); } #ruf { top: max(28%, 226px); } }
+@media (max-height: 480px) { .schirm { gap: 9px; } #mStart { min-height: 52px; font-size: 20px; } .mehr { margin-top: 2px; } .tafel { padding: 14px 18px; gap: 8px; } .tafel h2 { font-size: 24px; } .tafel .sterne svg { width: 44px; height: 44px; } #lehrer { top: calc(max(8px, env(safe-area-inset-top)) + 50px); font-size: 15px; padding: 9px 14px; width: min(400px, 46vw); } #ruf { top: 122px; } }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; transition-duration: .01s !important; } }

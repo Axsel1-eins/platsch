@@ -27,6 +27,7 @@ Spiele aus flüssiger Farbe im Browser. Die Farbe schwappt, fließt und tropft n
 - Levelgenerator, Bau-Sandbox mit Lösbarkeitsprüfung und Korrektur, Teilen per Link. Das ganze Level steckt im Link, es wird nichts hochgeladen.
 - Duelle per Link für bis zu acht Spieler gegen aufgezeichnete Läufe und jeden Tag ein neues Tagesrätsel
 - Schnittstelle für eigene Löser, siehe [SOLVER-API.md](SOLVER-API.md)
+- Eigene Seiten mit derselben Physik: **[Flitz](https://axsel1-eins.github.io/platsch/rennen/)**, ein Autorennen mit Loopings, und **[Rumms](https://axsel1-eins.github.io/platsch/waffen/)**, Burgen einreißen mit Kanone, Laser und schwarzem Loch
 - Die Physik zum Mitnehmen: eine Datei mit Anleitung, frei für alles, womit kein Geld verdient wird, siehe [engine](engine/README.md)
 
 ## Daten
@@ -38,9 +39,9 @@ Der Spielstand liegt nur im Browser auf deinem Gerät. In den Einstellungen läs
 Es gibt keine Zusatzpakete, nur Node.js ab Version 22.
 
 ```
-node build.js                      # baut index.html aus src/
+node build.js                      # baut index.html, engine/, rennen/ und waffen/ aus src/
 node --test "tests/*.test.js"      # alle Tests
 node tools/farbfluss.js            # rechnet neue Level für den Farbfluss, siehe Kopf der Datei
 ```
 
-`index.html` wird gebaut. Änderungen gehören in `src/`.
+`index.html`, `engine/platsch-engine.js`, `rennen/index.html` und `waffen/index.html` werden gebaut. Änderungen gehören in `src/`, für die eigenen Seiten in `src/seiten/`.

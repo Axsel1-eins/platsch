@@ -550,3 +550,4 @@ if (Gpu.init()) Pace.test();
 Screens.init();
 Share.arrive();
 requestAnimationFrame(t => { last = t; frame(t); });
+if (typeof location === 'object' && location.protocol === 'file:') for (const a of document.querySelectorAll('#moLinks a')) a.href += 'index.html';      // ohne Webserver gibt es keine Startseite je Ordner

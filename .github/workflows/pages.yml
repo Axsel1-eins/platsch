@@ -38,7 +38,7 @@ jobs:
         with:
           node-version: 22
       - run: node build.js
-      - run: mkdir site && cp index.html sw.js manifest.webmanifest icon-192.png icon-512.png SOLVER-API.md site/ && cp -r engine site/
+      - run: mkdir site && cp index.html sw.js manifest.webmanifest icon-192.png icon-512.png SOLVER-API.md site/ && cp -r engine rennen waffen site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

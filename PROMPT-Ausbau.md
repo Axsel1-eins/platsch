@@ -810,6 +810,39 @@ Geh die fertige Webseite wie ein Spieler durch, am Computer (100, 125 und 150 % 
 - **Spieleliste und Shop** nutzen am Computer die ganze Breite. Bilder reichen bis an den Rand der Karte. Preise tragen eine Münze.
 - **Farbige Knöpfe** behalten unter der Maus ihre Farbe. Ein Stern, den man noch hat, sieht nie verloren aus.
 
+## 58. Die Engine kann mehr: Autos, Wucht und Explosionen
+
+Erweitere `engine/platsch-engine.js`, damit man damit mehr bauen kann als Wasser. Alles Neue steht in `src/action.js` und kommt nur in die Engine, Platsch selbst bleibt so klein wie vorher.
+
+- **Welten ohne Flüssigkeit** (`liquid: false`) rechnen nur feste Körper und dürfen beliebig lang sein. Der Boden ist eine Linie aus vielen Punkten, Räder bleiben an ihren Ecken nicht hängen.
+- **Autos** mit gefederten Rädern, Motor und Reifen, die wirklich greifen. In der Luft kann man sie neigen.
+- **Geschosse** (Kugel, Rakete, Bombe) fliegen auch bei 4000 Punkten je Sekunde nicht durch dünne Wände.
+- **Zerbrechen:** Glas, Holz, Stein, Eis und Fässer haben eine Härte. Die Bruchstücke tragen das Bild des Ganzen und wiegen zusammen genauso viel.
+- **Explosionen** schieben, zerbrechen und zünden weiter. Hinter einer Mauer ist man geschützt.
+- **Laser** teilt alles auf dem Strich, auch Seile. **Schwarzes Loch** zieht alles an.
+- **Gelenke mit Motor, Federn, Hängebrücken, Wasserwerfer.**
+- Meldungen (`on`) für Töne und Punkte, eine Kamera (`look`) für große Welten.
+
+## 59. Flitz, das Rennen
+
+Platsch gehört der Farbe und dem Wasser. Darum bekommt das Rennen eine eigene Seite: `/platsch/rennen/`.
+
+- Vier Wagen am Start, endlose Strecken aus Nummern: Hügel, Sprünge, Loopings, Wippen, Hängebrücken, Schluchten, Kisten und Fässer. Neue Teile kommen nach und nach dazu.
+- Sechs Landschaften, auf dem Mond mit wenig Schwerkraft, im Winter mit rutschigem Boden.
+- Zwei Tasten oder zwei Pedale: Gas und Bremse. In der Luft macht die Bremse einen Salto, Saltos füllen den Turbo.
+- Fünf Wagen in der Garage, freigeschaltet mit Sternen. Sie fahren sich wirklich verschieden, weil Federn, Gewicht und Räder anders sind.
+- Eine leere Wippe kippt von selbst zurück, damit niemand vor ihrem hohen Ende festhängt. Jede Strecke muss für alle Wagen schaffbar sein, das prüft ein Test.
+
+## 60. Rumms, die Waffen
+
+Eine zweite eigene Seite: `/platsch/waffen/`. Verspielt, nicht blutig: Ziel sind grimmige Dosen.
+
+- Kanone, Rakete, Streuschuss, Laser, Bombe und schwarzes Loch. Jede kommt in einem eigenen Level dazu, mit einem Satz Erklärung.
+- Man legt den Finger auf das Ziel, die Kanone rechnet die Bahn selbst aus und zeigt sie als Punkte.
+- Endlose Burgen aus Nummern: Türme, Regale, Pyramiden, Bunker, schwebende Bretter und Kugeln am Seil. Jede steht von allein, das prüft ein Test für die ersten 60 Level in beiden Formaten.
+- Sterne für übrige Munition. Wer mehrmals scheitert, bekommt Raketen dazu.
+- **Spielplatz:** alle Waffen ohne Ende, dazu Wasserwerfer und eine Hand zum Packen und Werfen.
+
 ## Stand
 
 | Etappe | Stand |
@@ -847,6 +880,9 @@ Geh die fertige Webseite wie ein Spieler durch, am Computer (100, 125 und 150 % 
 | Wackelpudding im Labor | fertig |
 | Engine als einzelne Datei mit Anleitung und Beispiel | fertig, nur nicht kommerziell nutzbar |
 | Webseite aus Spielersicht: scharf auf jedem Schirm, nichts verdeckt, breite Spieleliste | fertig |
+| Engine mit Autos, Geschossen, Explosionen, Zerbrechen, Laser und schwarzem Loch | fertig |
+| Eigene Seite *Flitz*: Rennen mit endlosen Strecken und Garage | fertig |
+| Eigene Seite *Rumms*: Burgen einreißen mit sechs Waffen und Spielplatz | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

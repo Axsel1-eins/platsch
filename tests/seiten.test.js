@@ -1,0 +1,31 @@
+// Die Seiten rennen/ und waffen/: Strecken und Burgen aus Nummern, alles schaffbar, Dateien passen zusammen
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const Platsch = require('../engine/platsch-engine.js'), zufall = read('src/seiten/buehne.js').match(/const Zufall[^\n]*/)[0], lade = (file, names) => new Function('Platsch', 'Math', zufall + '\n' + read('src/seiten/' + file) + '\nreturn { Zufall, ' + names + ' };')(Platsch, Object.create(Math, Object.fromEntries(Object.getOwnPropertyNames(Math).map(k => [k, { value: Math[k], writable: true }]))));
+const { Burg, Gefecht, WAFFEN, ORDNUNG } = lade('burg.js', 'Burg, Gefecht, WAFFEN, ORDNUNG'), { Strecke, Rennen } = lade('strecke.js', 'Strecke, Rennen');
+
+test('Burgen: gleiche Nummer, gleiche Burg; sie stehen von allein, haben Dosen und genug Munition', () => {
+  assert.deepEqual(Burg.bau(17), Burg.bau(17)); assert.notDeepEqual(Burg.bau(17).dinge, Burg.bau(18).dinge); for (let n = 1; n <= 60; n++) for (const hoch of [false, true]) {
+    const G = new Gefecht(n, { hoch }), wo = G.dosen.map(d => [d.x, d.y]); assert.ok(G.dosen.length > 0 && G.rest >= 3, 'Level ' + n); for (let i = 0; i < 100; i++) G.step(1 / 60); assert.equal(G.offen, G.dosen.length, 'Level ' + n + ' fällt von selbst'); G.dosen.forEach((d, i) => assert.ok(Math.hypot(d.x - wo[i][0], d.y - wo[i][1]) < 8, 'Level ' + n + ' rutscht')); for (const q of G.L.dinge) assert.ok(q.x > 60 && q.x < G.L.W && q.y > 0, 'im Bild: Level ' + n);
+  }
+});
+test('Neue Waffen kommen der Reihe nach und liegen dann auch bereit', () => {
+  for (const k of ORDNUNG) if (WAFFEN[k].ab < Infinity) { const L = Burg.bau(WAFFEN[k].ab); assert.equal(L.neu, k); assert.ok(L.vorrat[k] >= 2); for (let n = 1; n < WAFFEN[k].ab; n++) assert.ok(!Burg.bau(n).vorrat[k], k + ' schon in Level ' + n); }
+});
+test('Die ersten Level gehen mit einfachen Schüssen auf die Dosen, danach gibt es Sterne oder „keine Munition“', () => {
+  for (const hoch of [false, true]) for (const n of [1, 2, 4, 5]) { let best = -1, aus = ''; for (let v = 0; v < 6 && best < 1; v++) { const G = new Gefecht(n, { hoch, extra: v > 2 ? 2 : 0, melde: (k, q) => { if (k === 'sieg') best = q; if (k === 'sieg' || k === 'leer') aus = k; } }); for (let r = 0; !G.fertig && r < 12; r++) { const d = G.dosen.filter(q => !q.hit), k = ORDNUNG.filter(k => G.vorrat[k] > 0)[(r + v) % Object.keys(G.vorrat).filter(k => G.vorrat[k] > 0).length || 0]; if (d.length && k) G.schuss(k, d[(v + r) % d.length].x, d[(v + r) % d.length].y); for (let i = 0; i < 200 && !G.fertig; i++) G.step(1 / 60); } assert.ok(aus, 'es gibt immer ein Ende'); } assert.ok(best >= 1 && best <= 3, 'Level ' + n + (hoch ? ' hochkant' : '')); }
+  const G = new Gefecht(3); let aus = ''; G.melde = k => { if (k === 'leer') aus = k; }; for (const k in G.vorrat) while (G.vorrat[k] > 0) G.schuss(k, 300, -4000); for (let i = 0; i < 900 && !aus; i++) G.step(1 / 60); assert.equal(aus, 'leer'); assert.equal(G.schuss('kanone', 500, 300), false);
+});
+test('Schüsse gehen dorthin, wo man zielt', () => {
+  const G = new Gefecht(1), oben = Math.min(...G.dosen.map(q => q.y)), d = G.dosen.filter(q => q.y < oben + 2).sort((a, b) => a.x - b.x)[0]; for (const k of ['kanone', 'rakete', 'streu']) { const p = G.bahn(k, G.ziel(k, d.x, d.y), 200), nah = Math.min(...p.map(([x, y]) => Math.hypot(x - d.x, y - d.y))); assert.ok(nah < 34, k + ' verfehlt um ' + nah); } const f = new Gefecht(9, { frei: true }); assert.ok(f.schuss('wasser', 900, 500)); for (let i = 0; i < 60; i++) f.step(1 / 60); assert.ok(f.welt.count > 60, 'Wasser fliegt'); assert.equal(f.vorrat.wasser, Infinity);
+});
+test('Rennstrecken: gleiche Nummer, gleiche Strecke, und jeder Wagen kommt ins Ziel', () => {
+  assert.deepEqual(Strecke.bau(12).lines, Strecke.bau(12).lines); for (const [n, wagen] of [[1, 0], [3, 1], [6, 2], [10, 3]]) { const R = new Rennen(n, { wagen }); R.selbst = true; let i = 0; for (; i < 60 * 80 && !R.alle.every(q => q.fertig); i++) R.step(1 / 60); assert.ok(R.alle.every(q => q.fertig), 'Level ' + n + ': ' + R.alle.map(q => q.car.x | 0)); }
+  for (let n = 1; n <= 200; n += 7) { const S = Strecke.bau(n); assert.ok(S.ende > S.start + 3000 && S.ende < 6e4, 'Länge ' + S.ende); for (const l of S.lines) for (const [x, y] of l) assert.ok(Number.isFinite(x) && Number.isFinite(y)); }
+});
+test('Wer nicht fährt, bleibt stehen, und die anderen gewinnen', () => {
+  const R = new Rennen(1, {}); for (let i = 0; i < 60 * 12; i++) R.step(1 / 60); assert.equal(R.platz, 4); assert.ok(R.ich.car.x < R.S.start + 60);
+});
+test('Gebaute Seiten: keine Platzhalter, Engine mit Kennung, Verweise führen irgendwohin, auch ohne Netz da', () => {
+  const sw = read('sw.js'), haupt = read('index.html'), flow = read('.github/workflows/' + fs.readdirSync(path.join(root, '.github/workflows'))[0]); for (const s of ['rennen', 'waffen']) { const t = read(s + '/index.html'); assert.ok(!/\{\{|\}\}[A-Z]/.test(t.replace(/\$\{[^}]*\}/g, '').replace(/<script>[\s\S]*<\/script>/, '')), s); assert.match(t, /platsch-engine\.js\?v=[0-9a-f]{10}"/); for (const [, h] of t.matchAll(/<a href="([^"]+)"/g)) assert.ok(fs.existsSync(path.join(root, s, h, 'index.html')), h); assert.ok(sw.includes(`'${s}/'`)); assert.ok(haupt.includes(`href="${s}/"`)); assert.ok(flow.includes(s)); assert.ok(t.length < 9e4, 'bleibt klein'); assert.ok(!/http:|fonts\.|cdn/.test(t.replace(/http:\/\/www\.w3\.org/g, '')), 'lädt nichts von anderswo'); }
+  for (const [, h] of read('engine/index.html').matchAll(/<a href="(\.\.[^"]+)"/g)) assert.ok(fs.existsSync(path.join(root, 'engine', h, 'index.html')), h); assert.ok(sw.includes("'engine/platsch-engine.js'"));
+});

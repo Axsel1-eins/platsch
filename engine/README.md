@@ -1,8 +1,8 @@
 # Platsch-Engine
 
-Die Physik aus [Platsch](https://axsel1-eins.github.io/platsch/) in einer einzigen Datei: Wasser, Öl, Farben, die sich wie beim Malen mischen, Honig, Sand, Lava, Eis, Dampf, Luftblasen, Wackelpudding und feste Körper. Ohne weitere Bibliotheken.
+Die Physik aus [Platsch](https://axsel1-eins.github.io/platsch/) in einer einzigen Datei: Wasser, Öl, Farben, die sich wie beim Malen mischen, Honig, Sand, Lava, Eis, Dampf, Luftblasen, Wackelpudding und feste Körper. Dazu Autos mit Federung, Geschosse, Explosionen, Laser und schwarze Löcher. Ohne weitere Bibliotheken.
 
-[Beispiel ansehen](https://axsel1-eins.github.io/platsch/engine/)
+[Beispiel ansehen](https://axsel1-eins.github.io/platsch/engine/) · Was man damit bauen kann: [Flitz, ein Autorennen](https://axsel1-eins.github.io/platsch/rennen/) und [Rumms, Burgen einreißen](https://axsel1-eins.github.io/platsch/waffen/)
 
 ## In fünf Zeilen
 
@@ -29,13 +29,16 @@ Die Physik aus [Platsch](https://axsel1-eins.github.io/platsch/) in einer einzig
 | `detail` | 1 ist normal, 2 rechnet mit doppelt so vielen Teilchen, 0.5 mit halb so vielen |
 | `gravity` | Richtung und Stärke, normal `[0, 1000]` |
 | `full` | so voll darf das Becken werden, normal `0.75` |
+| `liquid` | `false` rechnet nur feste Körper. Das ist viel schneller, und die Welt darf beliebig lang sein |
+| `breakable` | `true` lässt Kisten, Bretter, Steine und Eis zerbrechen, wenn der Stoß stark genug ist |
+| `sky` | `true` nimmt die Decke weg, Körper dürfen oben hinausfliegen |
 
 ## Flüssigkeiten
 
 | Befehl | Wirkung |
 |---|---|
 | `fill(x0, y0, x1, y1, stoff, {heat})` | füllt ein Rechteck, auf Wunsch mit einer Temperatur |
-| `tap(x, y, stoff, {width, speed, on, heat})` | ein Hahn. Mit `.on` schalten, mit `.what` den Stoff wechseln |
+| `tap(x, y, stoff, {width, speed, on, heat, angle})` | ein Hahn. Mit `.on` schalten, mit `.what` den Stoff wechseln. Mit `angle` wird er ein Wasserwerfer |
 | `bubble(x, y, radius)` | eine Luftblase im Wasser |
 | `stove(x0, x1, y, grad)` | eine Herdplatte, `grad` je Sekunde. Mit `.on` schalten |
 
@@ -45,12 +48,42 @@ Stoffe: `water`, `oil`, `honey`, `sand`, `lava` oder jede Farbe als `#rrggbb`.
 
 | Befehl | Wirkung |
 |---|---|
-| `add(art, x, y, größe, {angle})` | ein Körper. Lage in `.x`, `.y`, `.a` |
+| `add(art, x, y, größe, {angle, height, fixed, tough, paint})` | ein Körper. Lage in `.x`, `.y`, `.a`. `fixed` hält ihn fest, `tough` sagt, wie viel er aushält, `paint(context, körper)` zeichnet ihn selbst |
 | `rope(a, b)` | ein Seil zwischen zwei Körpern oder einem Körper und einem Punkt `[x, y]` |
 | `wall([x, y], [x, y], …)` | eine Wand aus beliebig vielen Punkten |
+| `ground(punkte, {grip, bounce})` | Boden aus vielen Punkten von links nach rechts. Er hält nur von oben, gezeichnet wird er von dir. Ohne Flüssigkeit wird die Welt so lang wie er |
+| `pin(a, b, x, y, {motor, force, min, max})` | ein Gelenk, auf Wunsch mit Motor (Bogenmaß je Sekunde) oder Anschlag. `a` darf `null` sein, dann hängt es an der Wand |
+| `spring(a, b, {length, stiff, damp})` | eine Feder |
+| `bridge([x, y], [x, y], {parts, slack})` | eine Hängebrücke aus Brettern |
 | `remove(ding)` | nimmt Körper, Wand, Hahn oder Herdplatte wieder weg |
 
-Arten: `box`, `stone`, `ball`, `iron`, `plank`, `boat`, `ice`, dazu die weichen `pudding`, `star` und `bear`. Weiche Körper haben ihre Lage in `.X`, `.Y` und `.a`.
+Arten: `box`, `stone`, `ball`, `iron`, `plank`, `boat`, `ice`, `glass`, `barrel` (explodiert, wenn es bricht), `can`, `post` (Pfosten), `bomb` (geht nach drei Sekunden hoch), dazu die weichen `pudding`, `star` und `bear`. Weiche Körper haben ihre Lage in `.X`, `.Y` und `.a`.
+
+## Autos
+
+```js
+const world = new Platsch.World(canvas, { liquid: false, sky: true });
+world.ground([[0, 400], [800, 400], [1200, 330], [2000, 400], [9000, 400]]);
+const car = world.car(100, 340);
+car.gas = 1;                         // -1 bremst und fährt rückwärts
+```
+
+| Befehl | Wirkung |
+|---|---|
+| `car(x, y, {size, power, top, grip, hz, damp, shape, wheels, paint})` | ein Auto mit gefederten Rädern. `hz` ist die Härte der Federn |
+
+Steuern mit `.gas` und `.lean` (neigen, von -1 bis 1), ablesen mit `.x`, `.y`, `.speed`, `.ground` (Räder am Boden), `.air` (Sekunden in der Luft) und `.roof` (liegt auf dem Dach).
+
+## Wucht
+
+| Befehl | Wirkung |
+|---|---|
+| `shoot(art, x, y, winkel, tempo, {size, boom, fuse})` | ein Geschoss: `'ball'`, `'rocket'` oder `'bomb'` |
+| `blast(x, y, {r, power})` | eine Explosion. Was hinter einer Mauer steht, bekommt weniger ab |
+| `cut(x0, y0, x1, y1)` | ein Laser. Er teilt alles auf dem Strich, auch Seile, und meldet, wie viel er getroffen hat |
+| `hole(x, y, {r, power, time})` | ein schwarzes Loch. Mit negativem `power` stößt es ab |
+| `ray(x0, y0, x1, y1)` | das Erste auf der Linie: `{x, y, body}` oder nichts |
+| `on(name, tun)` | meldet `hit`, `break`, `cut` und `blast`, zum Beispiel für Töne und Punkte |
 
 ## Ablauf
 
@@ -59,6 +92,7 @@ Arten: `box`, `stone`, `ball`, `iron`, `plank`, `boat`, `ice`, dazu die weichen 
 | `start()`, `stop()` | von selbst laufen oder anhalten |
 | `step(sekunden)` | ein einzelner Schritt, normal 1/60 |
 | `draw(context)` | zeichnen, ohne Angabe auf das eigene Canvas |
+| `look(x, y, zoom)` | Kamera für Welten, die größer sind als das Bild |
 | `level(x)` | `y` der Oberfläche an dieser Stelle |
 | `temperature(x, y)` | Grad an dieser Stelle, ohne Flüssigkeit `null` |
 | `count` | Zahl der Teilchen |

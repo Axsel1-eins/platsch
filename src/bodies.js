@@ -32,7 +32,7 @@ class Body {
     cx /= A; cy /= A; I -= A * (cx * cx + cy * cy); this.area = A; this.off = [cx, cy]; this.m = A * this.dens; this.I = I * this.dens; this.im = 1 / this.m; this.ii = 1 / this.I;
     for (const s of this.parts) if (s.r) { s.lx -= cx; s.ly -= cy; } else for (const v of s.L) { v[0] -= cx; v[1] -= cy; }
     const c = Math.cos(this.a), n = Math.sin(this.a); this.x += cx * c - cy * n; this.y += cx * n + cy * c;
-    this.far = Math.max(...this.parts.map(s => s.r ? Math.hypot(s.lx, s.ly) + s.r : Math.max(...s.L.map(v => Math.hypot(...v))))); this.place();
+    this.round = parts.length === 1 && !!parts[0].r; this.far = Math.max(...this.parts.map(s => s.r ? Math.hypot(s.lx, s.ly) + s.r : Math.max(...s.L.map(v => Math.hypot(...v))))); this.place();
   }
   place() {                                               // Ecken und Kanten dorthin, wo der Körper gerade ist
     const c = Math.cos(this.a), s = Math.sin(this.a); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -108,17 +108,17 @@ class Bodies {
   /* ---- Berührungen finden ---- */
   hit(a, b, key, nx, ny, x, y, s) {                       // Punkt x, y; Richtung von a nach b; s: Abstand, unter null stecken sie ineinander
     const rax = x - a.x, ray = y - a.y, rbx = x - b.x, rby = y - b.y, ca = rax * ny - ray * nx, cb = rbx * ny - rby * nx, ta = rax * nx + ray * ny, tb = rbx * nx + rby * ny, kn = a.im + b.im + a.ii * ca * ca + b.ii * cb * cb, kt = a.im + b.im + a.ii * ta * ta + b.ii * tb * tb, was = this.old.get(key);
-    const q = { a, b, key, nx, ny, x, y, rax, ray, rbx, rby, s: s - ((rbx - rax) * nx + (rby - ray) * ny), mn: 1 / kn, mt: 1 / kt, pn: was ? was.pn : 0, pt: was ? was.pt : 0, top: 0, mu: Math.sqrt(a.mu * b.mu), hop: Math.max(a.hop, b.hop), was: 0, age: was ? was.age + 1 : 0 };
+    const q = { a, b, key, nx, ny, x, y, rax, ray, rbx, rby, s: s - ((rbx - rax) * nx + (rby - ray) * ny), mn: 1 / kn, mt: 1 / kt, pn: was ? was.pn : 0, pt: was ? was.pt : 0, top: 0, mu: Math.sqrt(a.mu * b.mu), hop: Math.max(a.hop, b.hop), was: 0, age: was ? was.age + 1 : 0, fresh: !was || !(was.top > 0) };      // fresh: berühren sich in diesem Schritt zum ersten Mal wirklich
     q.was = (b.vx - b.w * rby - a.vx + a.w * ray) * nx + (b.vy + b.w * rbx - a.vy - a.w * rax) * ny; this.cons.push(q);
   }
   find(dt) {
     const L = this.list, near = 3; this.old = new Map(this.cons.map(q => [q.key, q])); this.cons = []; for (const b of L) { b.place(); b.reach = near + Math.hypot(b.vx, b.vy) * dt + Math.abs(b.w) * b.far * dt; }
     const S = L.slice().sort((p, q) => p.x0 - q.x0);
     for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) {
-      let a = S[i], b = S[j]; const m = Math.min(a.reach + b.reach, 26); if (b.x0 > a.x1 + 60) break; if (b.x0 > a.x1 + m || a.y0 > b.y1 + m || b.y0 > a.y1 + m || a.thin && b.thin) continue; const pair = this.key(a, b); if (this.apart.has(pair)) continue; if (a.id > b.id) [a, b] = [b, a];
+      let a = S[i], b = S[j]; const m = Math.min(a.reach + b.reach, 26); if (b.x0 > a.x1 + 60) break; if (b.x0 > a.x1 + m || a.y0 > b.y1 + m || b.y0 > a.y1 + m || a.thin && b.thin || a.group & b.group || !a.im && !b.im) continue; const pair = this.key(a, b); if (this.apart.has(pair)) continue; if (a.id > b.id) [a, b] = [b, a];
       for (let p = 0; p < a.parts.length; p++) for (let q = 0; q < b.parts.length; q++) this.meet(a, b, a.parts[p], b.parts[q], pair + ':' + (p * 32 + q) + ':', m);
     }
-    for (const b of L) this.bound(b); const t = this.tank; if (t && t.sandy) for (const b of L) if (!b.thin && !b.fixed) this.bed(t, b);
+    for (const b of L) if (b.im) this.bound(b); const t = this.tank; if (t && t.sandy) for (const b of L) if (!b.thin && !b.fixed) this.bed(t, b);
   }
   bed(t, b) {                                             // ruhender Sand trägt: Jedes Korn an der Haut ist ein Stück Boden
     const { W, H, C, gx0, gy0, first, ids, sand, x, y, vx, vy, X, Y, s } = t, o = [0, 0], m = Math.min(12, b.reach) + s, i0 = clamp((b.x0 - m + X - gx0) / C | 0, 0, W - 1), i1 = clamp((b.x1 + m + X - gx0) / C | 0, 0, W - 1), j0 = clamp((b.y0 - m + Y - gy0) / C | 0, 0, H - 1), j1 = clamp((b.y1 + m + Y - gy0) / C | 0, 0, H - 1);
@@ -145,10 +145,10 @@ class Bodies {
     const { w, h } = this, m = Math.min(24, b.reach), R = this.rock, K = b.id + '|';
     if (b.x0 < m || b.x1 > w - m || b.y0 < m || b.y1 > h - m) b.parts.forEach((q, k) => {
       const wall = (e, x, y, nx, ny, s) => { if (s < m) this.hit(R, b, K + k + ',' + e, nx, ny, x, y, s); };
-      if (q.r) { wall('l', q.x - q.r, q.y, 1, 0, q.x - q.r); wall('r', q.x + q.r, q.y, -1, 0, w - q.x - q.r); wall('t', q.x, q.y - q.r, 0, 1, q.y - q.r); wall('b', q.x, q.y + q.r, 0, -1, h - q.y - q.r); return; }
-      for (let i = 0; i < q.n; i++) { const x = q.X[i], y = q.Y[i]; wall('l' + i, x, y, 1, 0, x); wall('r' + i, x, y, -1, 0, w - x); wall('t' + i, x, y, 0, 1, y); wall('b' + i, x, y, 0, -1, h - y); }
+      if (q.r) { wall('l', q.x - q.r, q.y, 1, 0, q.x - q.r); wall('r', q.x + q.r, q.y, -1, 0, w - q.x - q.r); if (!this.open) wall('t', q.x, q.y - q.r, 0, 1, q.y - q.r); wall('b', q.x, q.y + q.r, 0, -1, h - q.y - q.r); return; }
+      for (let i = 0; i < q.n; i++) { const x = q.X[i], y = q.Y[i]; wall('l' + i, x, y, 1, 0, x); wall('r' + i, x, y, -1, 0, w - x); if (!this.open) wall('t' + i, x, y, 0, 1, y); wall('b' + i, x, y, 0, -1, h - y); }
     });
-    const L = this.land; if (!L || !L.busy) return; const g = Math.min(12, m), c = Math.cos(b.a), s = Math.sin(b.a), o = this.o || (this.o = [0, 0]);
+    if (this.track) this.ride(b); const L = this.land; if (!L || !L.busy) return; const g = Math.min(12, m), c = Math.cos(b.a), s = Math.sin(b.a), o = this.o || (this.o = [0, 0]);
     b.spots.forEach(([u, v], i) => { const x = b.x + u * c - v * s, y = b.y + u * s + v * c, d = this.dist(x, y, o); if (d < g) this.hit(R, b, K + 'w' + i, o[0], o[1], x, y, d); });
     b.parts.forEach((q, k) => {                           // Kreise: rundherum tasten, dann genau den Punkt nehmen, der hinzeigt
       if (!q.r) return; const n = Math.max(6, Math.ceil(q.r * .75)), seen = []; for (let i = 0; i < n; i++) { const t = i / n * 2 * Math.PI, d = this.dist(q.x + Math.cos(t) * q.r, q.y + Math.sin(t) * q.r, o); if (d >= g) continue; const nx = o[0], ny = o[1], x = q.x - nx * q.r, y = q.y - ny * q.r, e = this.dist(x, y, o); if (e >= g || seen.some(z => z[0] * o[0] + z[1] * o[1] > .94)) continue; seen.push([o[0], o[1]]); this.hit(R, b, K + 'c' + k + ',' + seen.length, o[0], o[1], x, y, e); }
@@ -162,12 +162,12 @@ class Bodies {
   /* ---- Bewegen ---- */
   static soft(hz, z, h) { const w = 2 * Math.PI * hz, a1 = 2 * z + h * w, a2 = h * w * a1, a3 = 1 / (1 + a2); return { rate: w / a1, mass: a2 * a3, keep: a3 }; }      // Feder und Dämpfer, die auch bei großen Schritten ruhig bleiben
   step(dt, gx = this.gx, gy = this.gy) {
-    const L = this.list, h = dt / this.SUB; this.time += dt; this.gx = gx; this.gy = gy; if (!L.length || dt <= 0) return; this.find(dt);
+    const L = this.list, h = dt / this.SUB; this.time += dt; this.gx = gx; this.gy = gy; if (!L.length || dt <= 0) return; if (this.rush) this.rush(dt); this.find(dt);
     const soft = Bodies.soft(Math.min(60, .25 / h), 10, h), firm = Bodies.soft(Math.min(120, .25 / h), 10, h), tie = Bodies.soft(Math.min(60, .25 / h), 2, h), hand = Bodies.soft(5, .9, h); let fast = 0;
     for (const b of L) { b.dx = b.dy = b.da = 0; b.dc = 1; b.ds = 0; b.sx = b.vx; b.sy = b.vy; b.sw = b.w; }
     for (const j of this.joints) this.ready(j);
     for (let k = 0; k < this.SUB; k++) {
-      for (const b of L) { b.vx += (gx + b.ax) * h; b.vy += (gy + b.ay) * h; b.w += b.aw * h; const v = Math.hypot(b.vx, b.vy); if (v > this.VMAX) { b.vx *= this.VMAX / v; b.vy *= this.VMAX / v; } b.w = clamp(b.w * (1 - .12 * h), -30, 30); }
+      for (const b of L) { if (!b.im) continue; const top = b.top || this.VMAX, spin = b.spin || 30; b.vx += (gx + b.ax) * h; b.vy += (gy + b.ay) * h; b.w += b.aw * h; const v = Math.hypot(b.vx, b.vy); if (v > top) { b.vx *= top / v; b.vy *= top / v; } b.w = clamp(b.w * (1 - .12 * h), -spin, spin); }
       for (const j of this.joints) this.warm(j); for (const q of this.cons) { const { a, b } = q, x = q.nx * q.pn - q.ny * q.pt, y = q.ny * q.pn + q.nx * q.pt; a.vx -= x * a.im; a.vy -= y * a.im; a.w -= (q.rax * y - q.ray * x) * a.ii; b.vx += x * b.im; b.vy += y * b.im; b.w += (q.rbx * y - q.rby * x) * b.ii; }
       for (const j of this.joints) this.tie(j, j.kind === 'hand' ? hand : tie, h, true); for (const q of this.cons) this.press(q, q.a.im ? soft : firm, h, true);
       for (const b of L) { b.x += b.vx * h; b.y += b.vy * h; b.a += b.w * h; b.dx += b.vx * h; b.dy += b.vy * h; b.da += b.w * h; b.dc = Math.cos(b.da); b.ds = Math.sin(b.da); }
@@ -178,11 +178,11 @@ class Bodies {
     }
     this.loud = 0; for (const q of this.cons) if (q.age === 0 && q.top > 0 && -q.was > this.loud && !q.b.thin && !q.a.thin) this.loud = -q.was;
     for (const b of L) { b.cx = (b.vx - b.sx) / dt - gx - b.ax; b.cy = (b.vy - b.sy) / dt - gy - b.ay; b.cw = (b.w - b.sw) / dt - b.aw; b.lift = [b.ax, b.ay]; b.ax = b.ay = b.aw = 0; b.place();      // c: was Boden, Nachbarn und Gelenke getragen haben, damit das Wasser im nächsten Schritt davon weiß
-      fast = Math.max(fast, Math.hypot(b.vx, b.vy) + Math.abs(b.w) * b.far); if (!Number.isFinite(b.x + b.y + b.a)) this.drop(b); } this.still = fast < 5 ? this.still + 1 : 0;
+      fast = Math.max(fast, Math.hypot(b.vx, b.vy) + Math.abs(b.w) * b.far); if (!Number.isFinite(b.x + b.y + b.a)) this.drop(b); } this.still = fast < 5 ? this.still + 1 : 0; if (this.after) this.after(dt);
   }
   press(q, soft, h, bias) {
     const { a, b, nx, ny, rax, ray, rbx, rby } = q; let vx = b.vx - b.w * rby - a.vx + a.w * ray, vy = b.vy + b.w * rbx - a.vy - a.w * rax;
-    const ax = rax * a.dc - ray * a.ds, ay = rax * a.ds + ray * a.dc, bx = rbx * b.dc - rby * b.ds, by = rbx * b.ds + rby * b.dc, s = q.s + (b.dx - a.dx + bx - ax) * nx + (b.dy - a.dy + by - ay) * ny; let go = 0, mass = 1, keep = 0;
+    const ax = a.round ? rax : rax * a.dc - ray * a.ds, ay = a.round ? ray : rax * a.ds + ray * a.dc, bx = b.round ? rbx : rbx * b.dc - rby * b.ds, by = b.round ? rby : rbx * b.ds + rby * b.dc, s = q.s + (b.dx - a.dx + bx - ax) * nx + (b.dy - a.dy + by - ay) * ny; let go = 0, mass = 1, keep = 0;
     if (s > 0) go = s / h; else if (bias) { go = Math.max(soft.rate * Math.min(0, s + .25), -170); mass = soft.mass; keep = soft.keep; }      // ein Viertel Bildpunkt darf es einsinken, dann bleibt die Berührung bestehen
     let p = Math.max(0, q.pn - q.mn * mass * (vx * nx + vy * ny + go) - keep * q.pn) - q.pn; q.pn += p; if (q.pn > q.top) q.top = q.pn;
     let x = nx * p, y = ny * p; a.vx -= x * a.im; a.vy -= y * a.im; a.w -= (rax * y - ray * x) * a.ii; b.vx += x * b.im; b.vy += y * b.im; b.w += (rbx * y - rby * x) * b.ii;
@@ -193,17 +193,20 @@ class Bodies {
     const a = j.a || this.rock, b = j.b; let c = Math.cos(b.a), s = Math.sin(b.a); j.rbx = j.q[0] * c - j.q[1] * s; j.rby = j.q[0] * s + j.q[1] * c;
     if (j.a) { c = Math.cos(a.a); s = Math.sin(a.a); j.rax = j.p[0] * c - j.p[1] * s; j.ray = j.p[0] * s + j.p[1] * c; j.sx = b.x + j.rbx - a.x - j.rax; j.sy = b.y + j.rby - a.y - j.ray; } else { j.rax = j.ray = 0; j.sx = b.x + j.rbx - j.p[0]; j.sy = b.y + j.rby - j.p[1]; } return a;
   }
-  ready(j) { if (j.kind === 'hand') { j.ix *= .8; j.iy *= .8; } }
-  warm(j) {
+  ready(j) { if (j.ready) j.ready(); if (j.kind === 'hand') { j.ix *= .8; j.iy *= .8; } }
+  warm(j) {                                               // Räder und Federn (action.js) bringen ihre eigenen Regeln mit
+    if (j.warm) return j.warm(this);
     const a = this.ends(j), b = j.b; let x = j.ix, y = j.iy || 0; if (j.kind === 'rope') { const l = Math.hypot(j.sx, j.sy) || 1; j.nx = j.sx / l; j.ny = j.sy / l; x = j.nx * j.ix; y = j.ny * j.ix; }
-    a.vx -= x * a.im; a.vy -= y * a.im; a.w -= (j.rax * y - j.ray * x) * a.ii; b.vx += x * b.im; b.vy += y * b.im; b.w += (j.rbx * y - j.rby * x) * b.ii; if (j.iw) { a.w -= j.iw * a.ii; b.w += j.iw * b.ii; }
+    a.vx -= x * a.im; a.vy -= y * a.im; a.w -= (j.rax * y - j.ray * x) * a.ii; b.vx += x * b.im; b.vy += y * b.im; b.w += (j.rbx * y - j.rby * x) * b.ii; if (j.iw) { a.w -= j.iw * a.ii; b.w += j.iw * b.ii; } if (j.motor && j.motor.i) { a.w -= j.motor.i * a.ii; b.w += j.motor.i * b.ii; }
   }
   tie(j, soft, h, bias) {
+    if (j.tie) return j.tie(this, soft, h, bias);
     const a = this.ends(j), b = j.b, { rax, ray, rbx, rby } = j;
     if (j.kind === 'rope') {                              // ein Seil zieht nur, es schiebt nie
       const l = Math.hypot(j.sx, j.sy) || 1, nx = j.nx = j.sx / l, ny = j.ny = j.sy / l, ca = rax * ny - ray * nx, cb = rbx * ny - rby * nx, k = 1 / (a.im + b.im + a.ii * ca * ca + b.ii * cb * cb), s = l - j.len, v = (b.vx - b.w * rby - a.vx + a.w * ray) * nx + (b.vy + b.w * rbx - a.vy - a.w * rax) * ny; let go = 0, mass = 1, keep = 0; if (s < 0) go = s / h; else if (bias) { go = soft.rate * s; mass = soft.mass; keep = soft.keep; }
       const p = Math.min(0, j.ix - k * mass * (v + go) - keep * j.ix) - j.ix; j.ix += p; a.vx -= nx * p * a.im; a.vy -= ny * p * a.im; a.w -= ca * p * a.ii; b.vx += nx * p * b.im; b.vy += ny * p * b.im; b.w += cb * p * b.ii; return;
     }
+    if (j.motor) { const q = j.motor, most = q.force * h, was = q.i || 0; q.i = clamp(was - (b.w - a.w - q.speed) / (a.ii + b.ii), -most, most); a.w -= (q.i - was) * a.ii; b.w += (q.i - was) * b.ii; }      // Motor: speed in Bogenmaß je Sekunde, force: so stark darf er drehen
     if (j.rub) { const p = -(b.w - a.w) * Math.min(1, j.rub * h) / (a.ii + b.ii) * .5; a.w -= p * a.ii; b.w += p * b.ii; }
     if (j.hi !== undefined) { const t = b.a - a.a - j.a0, e = t > j.hi ? t - j.hi : t < j.lo ? t - j.lo : 0; if (e) { let p = -(b.w - a.w + soft.rate * .3 * e) / (a.ii + b.ii); if (e > 0 ? p < 0 : p > 0) { a.w -= p * a.ii; b.w += p * b.ii; } } }
     const vx = b.vx - b.w * rby - a.vx + a.w * ray, vy = b.vy + b.w * rbx - a.vy - a.w * rax, on = bias || j.kind === 'hand', go = on ? soft.rate : 0, mass = on ? soft.mass : 1, keep = on ? soft.keep : 0, cx = vx + go * j.sx, cy = vy + go * j.sy;
@@ -320,7 +323,7 @@ const Wood = {                                            // zeichnet Körper; x
   },
   plank(c, x, y, w, h, a, b, line) { const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, w, h, Math.min(3, h * .3)); c.fill(); c.lineWidth = 1.6; c.strokeStyle = line; c.stroke(); },
   body(c, b) {
-    c.save(); c.translate(b.x, b.y); c.rotate(b.a); c.lineJoin = 'round'; const n = b.id % 3, W = b.bw, H = b.bh;
+    if (this.special && this.special(c, b)) return; c.save(); c.translate(b.x, b.y); c.rotate(b.a); c.lineJoin = 'round'; const n = b.id % 3, W = b.bw, H = b.bh;
     if (b.kind === 'kiste') {
       const [hi, lo, dark] = [['#f0b56b', '#cf8a42', '#6d3f17'], ['#e6a55c', '#c07b37', '#643812'], ['#f5c27e', '#d8974f', '#744719']][n], t = Math.max(4, W * .15); c.fillStyle = dark; c.beginPath(); c.roundRect(-W / 2, -H / 2, W, H, 4); c.fill();
       c.save(); c.beginPath(); c.rect(-W / 2 + t * .7, -H / 2 + t * .7, W - t * 1.4, H - t * 1.4); c.clip(); const k = (W - t * 1.4) / 3; for (let i = 0; i < 3; i++) { c.fillStyle = i % 2 ? lo : mix(lo, hi, .45); c.fillRect(-W / 2 + t * .7 + i * k + .7, -H / 2, k - 1.4, H); } c.lineWidth = t; c.strokeStyle = dark; c.beginPath(); c.moveTo(-W / 2 + t / 2, H / 2 - t / 2); c.lineTo(W / 2 - t / 2, -H / 2 + t / 2); c.stroke(); c.lineWidth = t - 2.6; c.strokeStyle = hi; c.stroke(); c.restore();
