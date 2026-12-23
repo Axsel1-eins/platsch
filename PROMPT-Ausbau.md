@@ -761,6 +761,14 @@ Auftrag: *„mach alles was sonst noch geht“*, hier Etappe 4 aus dem Plan der 
 - **Szenen:** *Lava*, *Kochtopf* (antippen schaltet die Platte aus), *Eiswürfel*, *Luftblasen*. Neu beim Gießen: *Lava* und *Luft*.
 - Alles steht in `src/heat.js`. Ohne Wärme und Blasen rechnet nichts davon mit.
 
+## 53. Schneller rechnen und Stresstest
+
+- **Druck:** Zellen ohne Wand daneben brauchen keine Fallunterscheidung. Das sind die meisten, der Druck rechnet dadurch rund dreimal so schnell, auch mit Kisten und Booten.
+- **Wände:** Wo keine gemalt sind, fragt auch kein Teilchen danach.
+- **Speicher:** Alle 24 Schritte werden die Teilchen so geordnet, wie sie liegen (`tidy`). Beim Auseinanderschieben stehen ihre Orte dicht hintereinander.
+- **Gemessen** am PC, gut durchgemischt, je Rechenschritt: 4 000 Teilchen 2,2 → 1,3 ms, 9 000 Teilchen 4,9 → 2,9 ms, 16 000 Teilchen 9,3 → 5,3 ms, 36 000 Teilchen 21,6 → 12,0 ms.
+- **Stresstest** im Labor: Ein Regler stellt 2 000 bis 60 000 Teilchen ein. *Von selbst* nimmt immer mehr, bis es ruckelt, und sagt dann, wie viele das Gerät mit 60 Bildern je Sekunde schafft.
+
 ## Stand
 
 | Etappe | Stand |
@@ -793,6 +801,7 @@ Auftrag: *„mach alles was sonst noch geht“*, hier Etappe 4 aus dem Plan der 
 | Becken: steigt nur durch Zulauf, deckende Farben, echte Schwaden und Wirbel | fertig |
 | Honig und Sand im Labor | fertig |
 | Wärme im Labor: Eis, Dampf, Lava, Luftblasen | fertig |
+| Fast doppelt so schnelle Physik, Stresstest mit Regler | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

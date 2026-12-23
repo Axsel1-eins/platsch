@@ -499,7 +499,7 @@ function advance(dt) {
   Tilt.step(dt); Touch.step(dt); Flows.step(dt); Duel.step(); Race.step(dt); Gift.step(dt);
   render(acc / DT);
   stepConfetti(dt);
-  Pace.note(performance.now() - began, dt);
+  if (!(Rig.open && Rig.many)) Pace.note(performance.now() - began, dt);      // ein Stresstest soll nicht das ganze Spiel sparsamer machen
 }
 function frame(now) {
   requestAnimationFrame(frame);

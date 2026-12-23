@@ -66,15 +66,17 @@ const RIG_SCENES = {
   tor: { name: 'Schleuse', say: 'Tipp auf ein Tor, dann geht es auf oder zu.', build(b) {
     b.gate(.34, .1, 1, .26, { at: 1.4 }); b.gate(.67, .1, 1, .26, { at: 5 }); b.fill(0, .22, .34, 1, 1); b.fill(.34, .55, .67, 1, 0); b.fill(.67, .86, 1, 1, 2);
     b.tap(.1, 1, 1, () => !b.gates[0].want && b.high(.17) > .24); b.drain = () => !b.gates[1].want && b.high(.84) < .84 ? [.7, 1] : null; } },
+  stress: { name: 'Stresstest', say: 'Wie viele Teilchen schafft dein Gerät? Zieh am Regler oder tipp auf „Von selbst“.', build(b) {
+    b.swing = true; b.limit = .7; b.fill(0, .52, .34, 1, 1); b.fill(.34, .52, .67, 1, 5); b.fill(.67, .52, 1, 1, 2); } },
   leer: { name: 'Leer', say: 'Dein Becken. Gieß hinein, was du magst.', build() { } }
 };
 
 class Bench {
   constructor() {
     this.crew = new Bodies(); this.thing = 'kiste'; this.grab = null; this.line = null; this.TICK = 1 / 60; this.R = 5; this.OWN = 40; this.tank = new Tank(); Object.assign(this.tank, { crew: this.crew, vmax: 1600, swift: 9, kinds: true, drag: .1, blend: .0004, vivid: .6, part: .03, twice: true });
-    this.x = this.y = this.w = this.h = 0; this.pace = -1; this.open = false; this.scene = ''; this.view = 'farbe'; this.tool = 'pour'; this.panel = 'pour'; this.ink = 1; this.rub = false; this.still = false; this.slow = false; this.wait = 0; this.ms = 0; this.fps = 60; this.steps = 0; this.poured = 0; this.hand = { on: false, x: 0, y: 0 }; this.crew.tank = this.tank; this.reset();
+    this.x = this.y = this.w = this.h = 0; this.pace = -1; this.open = false; this.scene = ''; this.view = 'farbe'; this.tool = 'pour'; this.panel = 'pour'; this.ink = 1; this.rub = false; this.still = false; this.slow = false; this.many = 0; this.wait = 0; this.ms = 0; this.fps = 60; this.steps = 0; this.poured = 0; this.hand = { on: false, x: 0, y: 0 }; this.crew.tank = this.tank; this.reset();
   }
-  reset() { Object.assign(this, { walls: [], masses: [], gates: [], taps: [], wheels: [], plates: [], vents: [], drain: null, turns: false, spin: 0, dry: 0, limit: .62, cur: null, time: 0, grab: null, line: null }); this.crew.clear(); this.tank.cool(); this.tank.n = 0; this.tank.most = this.tank.cap; this.tank.fresh = true; this.tank.calm = 0; if (this.tank.dye) this.tank.dye.clear(); }
+  reset() { Object.assign(this, { walls: [], masses: [], gates: [], taps: [], wheels: [], plates: [], vents: [], drain: null, turns: false, swing: false, auto: null, spin: 0, dry: 0, limit: .62, cur: null, time: 0, grab: null, line: null }); this.crew.clear(); this.tank.cool(); this.tank.n = 0; this.tank.most = this.tank.cap; this.tank.fresh = true; this.tank.calm = 0; if (this.tank.dye) this.tank.dye.clear(); }
 
   /* ---- Bausteine der Szenen, alles in Anteilen von Breite und Höhe ---- */
   wall(p) { this.walls.push({ p, own: false }); }
@@ -95,10 +97,17 @@ class Bench {
   high(u) { return this.tank.surface(u * this.w) / this.h; }      // Wasserstand an dieser Stelle, 0 oben
 
   /* ---- Aufbau ---- */
+  /* Stresstest: feste Zahl an Teilchen statt der passenden für dieses Gerät */
+  crowd(n) {
+    this.many = n ? Math.round(clamp(n, 2000, 60000) / 100) * 100 : 0; this.level = -1; if (this.w) this.size(this.x, this.y, this.w, this.h); this.tank.most = this.most; this.ms *= .8;
+  }
+  rush(now) {                                             // von selbst: immer mehr, bis es ruckelt
+    const a = this.auto; if (!a || now - a.at < 1700) return; a.at = now; if (this.fps > 52 && this.ms < 13 && this.many < 60000) { a.best = this.many; const s = this.scene; this.crowd(this.many * 1.25); this.reset(); RIG_SCENES[s].build(this); this.lay(); this.tank.most = this.most; this.auto = a; } else { if (a.best) this.crowd(a.best); this.auto = null; toast('Dein Gerät schafft ' + num(a.best || this.many) + ' Teilchen mit 60 Bildern je Sekunde.'); } this.show();
+  }
   size(x, y, w, h, few = 1) {
     this.x = x; this.y = y; this.pace = Pace.grain; if (w === this.w && h === this.h && this.tank.cap && this.level === Pace.grain) return; this.w = w; this.h = h; this.level = Pace.grain;
     const crew = this.crew, back = crew.list.some(b => b.fixed) || crew.joints.some(j => j.kind === 'pin'); crew.fit(w, h); crew.MOST = [48, 32, 20][Pace.level];
-    const cap = Math.floor(clamp(5400 * Math.sqrt(w * h / 3e5), 3600, 7600) * Pace.grain * few), s = Math.sqrt(w * h * .62 / cap / .95); this.R = clamp(s * .9, 5, 8); this.tank.fit(0, 0, w, h, s, cap, Math.min(1.6, Math.sqrt((Pace.level ? 5e5 : 1.1e6) / (w * h)))); if (back && this.scene) this.load(this.scene); else this.lay();      // Räder und Brücken passen nur neu gebaut
+    const cap = this.many ? Math.ceil(this.many * 1.3) : Math.floor(clamp(5400 * Math.sqrt(w * h / 3e5), 3600, 7600) * Pace.grain * few), s = Math.sqrt(w * h * .62 / cap / .95); this.R = clamp(s * .9, 5, 8); this.tank.fit(0, 0, w, h, s, cap, Math.min(1.6, Math.sqrt((Pace.level ? 5e5 : 1.1e6) / (w * h)))); if (back && this.scene) this.load(this.scene); else this.lay();      // Räder und Brücken passen nur neu gebaut
   }
   layout() {
     const short = view.ch < 480, W = view.cw, H = view.ch, side = short ? Math.min(300, W * .36) + 12 : 0, top = short ? 58 : 66, low = short ? 10 : 158, h = Math.round(H - top - low), w = Math.round(Math.min(W - 20 - side, h * 2.1));
@@ -106,7 +115,9 @@ class Bench {
   }
   start() { this.open = true; this.last = 0; this.layout(); if (!this.scene) this.load('damm'); this.show(); }
   leave() { if (!this.open) return; this.open = false; this.let(); this.hand.on = false; this.cur = null; }
-  load(id) { this.scene = id; this.reset(); RIG_SCENES[id].build(this); this.lay(); this.tank.most = this.most; if (this.still) this.still = false; }
+  load(id) {
+    if (id === 'stress' ? !this.many : this.many) { this.scene = ''; this.crowd(id === 'stress' ? Math.max(6000, this.tank.cap) : 0); } if (this.panel === 'stress' && id !== 'stress') this.panel = 'scene'; else if (id === 'stress') this.panel = 'stress';
+    this.scene = id; this.reset(); RIG_SCENES[id].build(this); this.lay(); this.tank.most = this.most; if (this.still) this.still = false; }
   get most() { return Math.min(this.tank.cap, Math.floor(this.limit * this.w * this.h / this.tank.area)); }
   px(p) { return [p[0] * this.w, p[1] * this.h]; }
   end(g) { return lerp(g.to, Math.max(g.from, g.to - g.lift), g.k) * this.h; }      // Unterkante eines Tors
@@ -167,7 +178,7 @@ class Bench {
     if (this.plates.length) t.stoves = this.plates.map(q => ({ x0: q.u0 * this.w, x1: q.u1 * this.w, y: q.v * this.h - this.R, power: q.power, on: q.on }));
     for (const q of this.vents) if (q.on && t.airs.length < 60 && (q.due -= dt) < 0) { q.due = q.every * rand(.6, 1.5); const r = rand(4, 10); t.bubble(q.u * this.w + rand(-9, 9), q.v * this.h - r, Math.PI * r * r); }
     t.probe = this.view === 'druck'; const began = performance.now(), m = Math.hypot(Tilt.px, Tilt.py) / 1000;
-    const c = this.crew, gx = Tilt.ax, gy = Tilt.ay; c.gx = gx; c.gy = gy; if (!t.step(dt, gx, gy, Math.min(.01, Tilt.shake * .008 + m * .001))) c.step(dt, gx, gy); t.gx = gx; t.gy = gy; t.warmth(dt); if (t.pop) { if (this.time > (this.plop || 0)) { this.plop = this.time + .09; Sound.glug(clamp(t.pop / 26, .15, .8)); } t.pop = 0; } if (c.loud > 90 && this.time > (this.hush || 0)) { this.hush = this.time + .07; Sound.knock(c.loud / 700); } this.ms += (performance.now() - began - this.ms) * .06;
+    const c = this.crew, gx = Tilt.ax + (this.swing ? Math.sin(this.time * 1.5) * 620 : 0), gy = Tilt.ay; c.gx = gx; c.gy = gy; if (!t.step(dt, gx, gy, Math.min(.01, Tilt.shake * .008 + m * .001))) c.step(dt, gx, gy); t.gx = gx; t.gy = gy; t.warmth(dt); if (t.pop) { if (this.time > (this.plop || 0)) { this.plop = this.time + .09; Sound.glug(clamp(t.pop / 26, .15, .8)); } t.pop = 0; } if (c.loud > 90 && this.time > (this.hush || 0)) { this.hush = this.time + .07; Sound.knock(c.loud / 700); } this.ms += (performance.now() - began - this.ms) * .06;
     if (this.turns && t.n) { let up = 0; for (let i = 0; i < t.n; i++) if (t.y[i] < this.h * .47) up++; this.dry = up < t.n * .012 ? this.dry + dt : 0; if (this.dry > 1.2) { this.dry = 0; this.spin = .001; } }
   }
   jet(q, x, y, p, dt, wide) {                             // Reihe für Reihe, so fällt der Strahl glatt
@@ -184,18 +195,22 @@ class Bench {
   /* ---- Leisten ---- */
   use(k) { if (k === 'clear') { this.empty(); return; } this.panel = k; if (['pour', 'wall', 'body', 'stir'].includes(k)) this.tool = k; Sound.pick(); this.show(); }
   show() {
-    for (const k of ['pour', 'wall', 'body', 'stir', 'scene', 'view']) $('rg-' + k).setAttribute('aria-pressed', String(this.panel === k)); $('rgPause').setAttribute('aria-pressed', String(this.still)); $('rgPause').setAttribute('aria-label', this.still ? 'Weiter' : 'Anhalten'); $('rgSlow').setAttribute('aria-pressed', String(this.slow));
+    for (const k of ['pour', 'wall', 'body', 'stir', 'scene', 'view']) $('rg-' + k).setAttribute('aria-pressed', String(this.panel === k || k === 'scene' && this.panel === 'stress')); $('rgPause').setAttribute('aria-pressed', String(this.still)); $('rgPause').setAttribute('aria-label', this.still ? 'Weiter' : 'Anhalten'); $('rgSlow').setAttribute('aria-pressed', String(this.slow));
     const box = $('rgPick'), add = (label, on, act, css, pic) => { const b = document.createElement('button'), s = document.createElement('small'); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); if (css) { const i = document.createElement('i'); i.className = 'drip'; i.style.background = css; b.append(i); } if (pic) b.append(pic); s.textContent = label; b.append(s); b.onclick = () => { Sound.pick(); act(); this.show(); }; box.append(b); }; box.textContent = '';
     if (this.panel === 'pour') RIG_ORDER.forEach(i => add(RIG_INKS[i][0], this.ink === i, () => { this.ink = i; }, RIG_INKS[i][1] || 'conic-gradient(#ffd21f, #ff2d45, #1f6bff, #ffd21f)'));
     if (this.panel === 'wall') { add('Malen', !this.rub, () => { this.rub = false; }); add('Löschen', this.rub, () => { this.rub = true; }); }
     if (this.panel === 'body') for (const k in RIG_THINGS) add(RIG_THINGS[k], this.thing === k, () => { this.thing = k; }, '', Bench.icon(k));
     if (this.panel === 'stir') { const p = document.createElement('p'); p.textContent = 'Fahr mit dem Finger durch das Wasser oder pack einen Körper.'; box.append(p); }
     if (this.panel === 'scene') for (const k in RIG_SCENES) add(RIG_SCENES[k].name, this.scene === k, () => { this.load(k); toast(RIG_SCENES[k].say); });
+    if (this.panel === 'stress') {
+      const l = document.createElement('label'), s = document.createElement('span'), i = document.createElement('input'), tell = () => { s.textContent = num(this.many) + ' Teilchen'; }; l.className = 'many'; i.type = 'range'; i.min = 0; i.max = 100; i.step = 1; i.value = Math.round(Math.log(this.many / 2000) / Math.log(30) * 100); tell();
+      i.oninput = () => { this.auto = null; this.crowd(2000 * 30 ** (i.value / 100)); tell(); }; l.append(s); l.append(i); box.append(l); add(this.auto ? 'Halt' : 'Von selbst', !!this.auto, () => { this.auto = this.auto ? null : { at: performance.now(), best: 0 }; });
+    }
     if (this.panel === 'view') for (const k in RIG_VIEWS) add(RIG_VIEWS[k], this.view === k, () => { this.view = k; });
     this.count(true);
   }
   count(now) {                                            // die Zahlen oben, viermal je Sekunde
-    const at = performance.now(); if (this.last) this.fps += (1000 / Math.max(1, at - this.last) - this.fps) * .05; if (!now) this.last = at; if (!now && at - (this.told || 0) < 250) return; this.told = at;
+    const at = performance.now(); if (this.last) this.fps += (1000 / Math.max(1, at - this.last) - this.fps) * .05; if (!now) { this.last = at; this.rush(at); } if (!now && at - (this.told || 0) < 250) return; this.told = at;
     this.facts = [num(this.tank.n) + ' Teilchen', ...this.crew.count ? [num(this.crew.count) + ' Körper'] : [], ...this.still ? ['Schritt ' + num(this.steps)] : [this.ms.toFixed(1).replace('.', ',') + ' ms je Schritt', Math.round(this.fps) + ' Bilder je Sekunde']]; $('rgStat').textContent = this.still ? 'Angehalten' : this.slow ? 'Zeitlupe' : RIG_SCENES[this.scene || 'leer'].name;
   }
 

@@ -37,7 +37,7 @@ Object.assign(Tank.prototype, {
     for (let c = 0; c < N; c++) T[c] = B[c] > .05 ? A[c] / B[c] : ROOM;
     const near = 1 - Math.exp(-dt * this.SPREAD), L = this.land, dead = []; let fixed = 0;
     for (let i = 0; i < n; i++) {
-      const a = clamp((x[i] - gx0) * k - .5, 0, W - 1.001), b = clamp((y[i] - gy0) * k - .5, 0, H - 1.001), ia = a | 0, ib = b | 0, p = a - ia, q = b - ib, c = ib * W + ia; let S = 0, w = 0; for (const [z, m] of [[c, (1 - p) * (1 - q)], [c + 1, p * (1 - q)], [c + W, (1 - p) * q], [c + W + 1, p * q]]) if (B[z] > .05) { S += T[z] * m; w += m; } if (w) S /= w; else S = heat[i];
+      const a = clamp((x[i] - gx0) * k - .5, 0, W - 1.001), b = clamp((y[i] - gy0) * k - .5, 0, H - 1.001), ia = a | 0, ib = b | 0, p = a - ia, q = b - ib, c = ib * W + ia; const w0 = (1 - p) * (1 - q) * (B[c] > .05), w1 = p * (1 - q) * (B[c + 1] > .05), w2 = (1 - p) * q * (B[c + W] > .05), w3 = p * q * (B[c + W + 1] > .05), w = w0 + w1 + w2 + w3, S = w ? (T[c] * w0 + T[c + 1] * w1 + T[c + W] * w2 + T[c + W + 1] * w3) / w : heat[i];
       const stiff = gum[i] || oil[i] || sand[i], me = stiff ? heat[i] : Math.min(100, heat[i]); let h = heat[i] + (S - me) * near; const m = this.cellAt(x[i], y[i]), air = den[m - W > 0 ? m - W : m] < rest * .4 || den[m] < rest * .5, lava = gum[i] > 1.5;
       if (lava) { const d = this.gapAt(x[i], y[i]); h -= (h - ROOM) * dt * ((air ? .05 : .006) + (d < s * 1.4 ? .05 : 0)); if (h < this.HARD && d < s * 1.35 && fixed < 40 && this.rocks.length < this.ROCKS) { dead.push(i); fixed++; heat[i] = h; continue; } }
       else { if (air) h -= (h - ROOM) * dt * .012; if (!stiff && h > 100) h -= (h - 100) * dt * .07; }

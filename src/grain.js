@@ -78,8 +78,9 @@ Object.assign(Tank.prototype, {
     const { n, x, y, vx, vy, sand, u, v, wu, wv, den, W, H, C, gx0, gy0 } = this, k = 1 / C, N = W * H, M = this.HEAVY, F = this.FILL, S = this.sod && this.sod.length === N ? this.sod.fill(0) : (this.sod = new Float32Array(N));
     for (let i = 0; i < n; i++) if (sand[i]) {
       const a = clamp((x[i] - gx0) * k, 1, W - 1.001), b = clamp((y[i] - gy0) * k, 1, H - 1.001), ia = a | 0, ib = b | 0, a5 = a - .5, b5 = b - .5, ja = a5 | 0, jb = b5 | 0, fa = a - ia, fb = b - ib, ha = a5 - ja, hb = b5 - jb;
-      const put = (c, p, q, g, h, e) => { for (const [z, m] of [[c, (1 - p) * (1 - q)], [c + 1, p * (1 - q)], [c + W, (1 - p) * q], [c + W + 1, p * q]]) if (z < N) { g[z] += e * m * M; h[z] += m * M; } };
-      put(jb * W + ia, fa, hb, u, wu, vx[i]); put(ib * W + ja, ha, fb, v, wv, vy[i]); const c = jb * W + ja; for (const [z, m] of [[c, (1 - ha) * (1 - hb)], [c + 1, ha * (1 - hb)], [c + W, (1 - ha) * hb], [c + W + 1, ha * hb]]) if (z < N) { S[z] += m; den[z] += m * F; }
+      let c = jb * W + ia, w0 = (1 - fa) * (1 - hb) * M, w1 = fa * (1 - hb) * M, w2 = (1 - fa) * hb * M, w3 = fa * hb * M, e = vx[i]; u[c] += e * w0; wu[c] += w0; u[c + 1] += e * w1; wu[c + 1] += w1; u[c + W] += e * w2; wu[c + W] += w2; u[c + W + 1] += e * w3; wu[c + W + 1] += w3;
+      c = ib * W + ja; w0 = (1 - ha) * (1 - fb) * M; w1 = ha * (1 - fb) * M; w2 = (1 - ha) * fb * M; w3 = ha * fb * M; e = vy[i]; v[c] += e * w0; wv[c] += w0; v[c + 1] += e * w1; wv[c + 1] += w1; if (c + W + 1 < N) { v[c + W] += e * w2; wv[c + W] += w2; v[c + W + 1] += e * w3; wv[c + W + 1] += w3; }
+      c = jb * W + ja; w0 = (1 - ha) * (1 - hb); w1 = ha * (1 - hb); w2 = (1 - ha) * hb; w3 = ha * hb; S[c] += w0; S[c + 1] += w1; S[c + W] += w2; S[c + W + 1] += w3; den[c] += w0 * F; den[c + 1] += w1 * F; den[c + W] += w2 * F; den[c + W + 1] += w3 * F;
     }
   },
   damp(c) { return clamp((this.den[c] - this.sod[c] * this.FILL) / (this.rest * .35), 0, 1); }      // 0 trocken, 1 im Wasser

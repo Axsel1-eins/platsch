@@ -15,7 +15,7 @@
    jeder Bildpunkt die Farbe des nächsten Teilchens (paint).
    ===================================================================== */
 const WATER = Object.assign([0, 0, 0], { wat: 1, oil: 0 }), OIL = Object.assign([.2, 1, 0], { wat: 0, oil: 1 });      // Malfarbe rot, gelb, blau; wat: Anteil klares Wasser
-const GRAINS = ['x', 'y', 'vx', 'vy', 'r', 'ye', 'b', 'top', 'age', 'wat', 'oil', 'gum', 'sand', 'heat'];      // was jedes Teilchen bei sich trägt
+const GRAINS = ['x', 'y', 'vx', 'vy', 'r', 'ye', 'b', 'top', 'age', 'wat', 'oil', 'gum', 'sand', 'heat', 'seed'];      // was jedes Teilchen bei sich trägt
 class Tank {
   constructor() { this.kinds = false; this.swift = 0; this.oily = 0; this.n = 0; this.s = 4; this.cap = 0; this.solids = []; this.shape = null; this.finger = null; this.movers = null; this.land = null; this.crew = null; this.mirror = 0; this.vmax = 1300; this.drag = 0; this.loose = false; this.blend = .0022; this.vivid = 0; this.part = 0; this.flip = 0; this.thick = 0; this.tint = 0; this.fuse = 0; this.quick = .55; this.relief = 1; this.heal = 0; this.pure = 0; this.lone = .2; this.sink = 0; this.gooey = 0; this.sandy = 0; this.LIFE = 3; this.warm = 0; this.suck = 1; this.fly = null; this.time = 0; this.fresh = true; this.owed = 0; this.calm = 0; this.sharp = 1; }
 
@@ -68,7 +68,7 @@ class Tank {
     let i;
     if (this.n < this.most) i = this.n++;
     else { i = Math.random() * this.n | 0; for (let k = 0; k < 14; k++) { const j = Math.random() * this.n | 0; if (this.age[j] < this.age[i]) i = j; } }
-    this.x[i] = px; this.y[i] = py; this.vx[i] = vx; this.vy[i] = vy; this.r[i] = p[0]; this.ye[i] = p[1]; this.b[i] = p[2]; this.top[i] = Math.max(p[0], p[1], p[2]); this.age[i] = this.time; this.wat[i] = p.wat || 0; this.oil[i] = p.oil || 0; this.gum[i] = p.gum || 0; this.heat[i] = p.heat === undefined ? 20 : p.heat; if (p.heat > 100) this.thaw(); this.sand[i] = p.sand ? rand(.84, 1.12) : 0; if (p.gum) this.gooey = 1; if (p.sand) this.sandy = 1; this.calm = 0;      // die Zahl bei sand ist die Größe des Korns
+    this.x[i] = px; this.y[i] = py; this.vx[i] = vx; this.vy[i] = vy; this.r[i] = p[0]; this.ye[i] = p[1]; this.b[i] = p[2]; this.top[i] = Math.max(p[0], p[1], p[2]); this.age[i] = this.time; this.wat[i] = p.wat || 0; this.oil[i] = p.oil || 0; this.gum[i] = p.gum || 0; this.heat[i] = p.heat === undefined ? 20 : p.heat; this.seed[i] = Math.random(); if (p.heat > 100) this.thaw(); this.sand[i] = p.sand ? rand(.84, 1.12) : 0; if (p.gum) this.gooey = 1; if (p.sand) this.sandy = 1; this.calm = 0;      // die Zahl bei sand ist die Größe des Korns
     return i;
   }
   add1(x, y, vx, vy, p) { return Tank.prototype.add.call(this, clamp(x, this.X + 2, this.X + this.w - 2), clamp(y, this.Y + 2, this.Y + this.h - 2), vx, vy, p); }
@@ -82,6 +82,7 @@ class Tank {
     if (!n) { this.den.fill(0); this.tops.fill(this.Y + this.h); return; } const crew = this.crew && this.crew.count ? this.crew : null;      // Körper im Wasser (bodies.js)
     const movers = this.movers && this.movers.length ? this.movers : null; if (movers) this.calm = 0;
     if (this.calm > 40 && !f && this.gx === gx && this.gy === gy && !mix && (!crew || crew.still > 60)) return true;          // ruht völlig: nichts zu rechnen
+    if (n > 700 && (this.tidied = (this.tidied | 0) + 1) % 24 === 0) this.tidy();
     if (this.land && this.land.new) this.doors(); if (crew) crew.mark(this); this.team = crew; this.dt = dt;
     const slow = Math.exp(-this.drag * dt), K = this.kinds, { wat, oil, gum, sand, den, W, H, C, gx0, gy0 } = this, grit = K && this.sandy, pull = Math.hypot(gx, gy) * dt, deep = this.rest * .7, S = K && this.oily ? this.pull : null, inv = 1 / C, fall = this.sink;
     for (let i = 0; i < n; i++) {
@@ -108,21 +109,22 @@ class Tank {
     const { n, x, y, vx, vy, s } = this, p = s * .5, l = this.X + p, r = this.X + this.w - p, t = this.Y + p, b = this.Y + this.h - p;
     if (this.team) this.team.push(this, false);
     const m = this.land;                                  // Feld der Abstände zu gemalten Rampen (river.js)
-    if (m) for (let i = 0; i < n; i++) {
-      const a = clamp((x[i] - this.X) / m.G, 0, m.W - 1.001), e = clamp((y[i] - this.Y) / m.G, 0, m.H - 1.001), ia = a | 0, ie = e | 0, fa = a - ia, fe = e - ie, c = ie * m.W + ia, d0 = m.d[c], d1 = m.d[c + 1], d2 = m.d[c + m.W], d3 = m.d[c + m.W + 1];
+    if (m && m.busy) for (let i = 0, { d: D, W: w, H: h, G } = m, { X, Y } = this, g = 1 / G, far = p + G * 1.5; i < n; i++) {
+      const a = clamp((x[i] - X) * g, 0, w - 1.001), e = clamp((y[i] - Y) * g, 0, h - 1.001), ia = a | 0, ie = e | 0, c = ie * w + ia, d0 = D[c]; if (d0 > far) continue;      // weit weg von jeder Wand
+      const fa = a - ia, fe = e - ie, d1 = D[c + 1], d2 = D[c + w], d3 = D[c + w + 1];
       const d = (d0 + (d1 - d0) * fa) * (1 - fe) + (d2 + (d3 - d2) * fa) * fe - p; if (d >= 0) continue;
       let nx = (d1 - d0) * (1 - fe) + (d3 - d2) * fe, ny = (d2 - d0) * (1 - fa) + (d3 - d1) * fa; const len = Math.hypot(nx, ny) || 1; nx /= len; ny /= len;
       x[i] -= nx * d; y[i] -= ny * d; const q = vx[i] * nx + vy[i] * ny; if (q < 0) { vx[i] -= nx * q; vy[i] -= ny * q; }
     }
-    for (let i = 0; i < n; i++) {
+    const S = this.solids.length ? this.solids : null, F = this.shape; for (let i = 0; i < n; i++) {
       if (x[i] < l) { x[i] = l; if (vx[i] < 0) vx[i] *= -.1; } else if (x[i] > r) { x[i] = r; if (vx[i] > 0) vx[i] *= -.1; }
       if (y[i] < t) { y[i] = t; if (vy[i] < 0) vy[i] *= -.1; } else if (y[i] > b) { y[i] = b; if (vy[i] > 0) vy[i] *= -.1; }
-      for (const q of this.solids) {
+      if (S) for (const q of S) {
         const d = Fluid.gap(q, x[i], y[i], o) - p; if (d >= 0) continue;
         const rx = x[i] - q.x, ry = y[i] - q.y, m = (vx[i] - (q.vx || 0) + (q.va || 0) * ry) * o[0] + (vy[i] - (q.vy || 0) - (q.va || 0) * rx) * o[1]; x[i] -= o[0] * d; y[i] -= o[1] * d; if (m < 0) { vx[i] -= o[0] * m * 1.15; vy[i] -= o[1] * m * 1.15; }
         x[i] = clamp(x[i], l, r); y[i] = clamp(y[i], t, b);      // zwischen Körper und Wand geht der Rand vor
       }
-      if (this.shape) { const d = this.shape(x[i], y[i], o) + p; if (d > 0) { x[i] -= o[0] * d; y[i] -= o[1] * d; const m = vx[i] * o[0] + vy[i] * o[1]; if (m > 0) { vx[i] -= o[0] * m; vy[i] -= o[1] * m; } } }
+      if (F) { const d = this.shape(x[i], y[i], o) + p; if (d > 0) { x[i] -= o[0] * d; y[i] -= o[1] * d; const m = vx[i] * o[0] + vy[i] * o[1]; if (m > 0) { vx[i] -= o[0] * m; vy[i] -= o[1] * m; } } }
     }
   }
   sort() {                                                // Teilchen nach Zellen ordnen
@@ -130,6 +132,10 @@ class Tank {
     for (let i = 0; i < n; i++) { const c = clamp((y[i] - gy0) / C | 0, 0, H - 1) * W + clamp((x[i] - gx0) / C | 0, 0, W - 1); cell[i] = c; first[c]++; }
     let sum = 0; for (let c = 0; c < W * H; c++) { sum += first[c]; first[c] = sum; } first[W * H] = sum;
     for (let i = n - 1; i >= 0; i--) ids[--first[cell[i]]] = i;
+  }
+  tidy() {                                                // Speicher so ordnen, wie die Teilchen liegen: Nachbarn stehen dann nebeneinander, und das Rechnen geht deutlich schneller
+    const { n, ids } = this, t = this.spare && this.spare.length === this.cap ? this.spare : (this.spare = new Float32Array(this.cap)); this.sort();
+    for (const k of GRAINS) { const a = this[k]; for (let i = 0; i < n; i++) t[i] = a[ids[i]]; a.set(n === this.cap ? t : t.subarray(0, n)); }
   }
   apart(mix) {                                            // nie zwei Teilchen am selben Fleck; wo sie sich drängen, geben sie Farbe ab
     const { n, x, y, r, ye, b, top, W, first, ids, cell, s } = this, s2 = s * s, m = Math.min(.5, this.blend + mix);
@@ -149,20 +155,22 @@ class Tank {
   }
   part2(mix) { if (this.kinds) this.mingle(mix); else this.apart(mix); }
   mingle(mix) {                                           // wie apart, für verschiedene Stoffe: Wasser löst Farbe auf, Öl gibt an beide nichts ab
-    const { n, x, y, r, ye, b, top, wat, oil, gum, sand, W, H, first, ids, cell, s } = this, Z = this.sandy, s2 = s * s, m0 = Math.min(.5, this.blend + mix), soak = this.SOAK, last = first.length - 1; this.sort();
+    const { n, x, y, r, ye, b, top, wat, oil, gum, sand, W, H, first, ids, cell, s } = this, Z = this.sandy, s2 = s * s, m0 = Math.min(.5, this.blend + mix), soak = this.SOAK, last = first.length - 1, own = this.px && this.px.length === this.cap ? this : Object.assign(this, { px: new Float32Array(this.cap), py: new Float32Array(this.cap) }), { px, py } = own; this.sort(); for (let a = 0; a < n; a++) { const i = ids[a]; px[a] = x[i]; py[a] = y[i]; }      // px, py: Orte in der Reihenfolge der Zellen, so liest der Rechner sie in einem Zug
     for (let turn = 0; turn < 2; turn++) for (let a = 0; a < n; a++) {
-      const i = ids[a], c = cell[i], low = c + W;
+      const i = ids[a], c = cell[i], low = c + W; let xa = px[a], ya = py[a];
       for (let half = 0; half < 2; half++) {              // jedes Paar nur einmal: rechts daneben und die Reihe darunter
         let k = half ? low >= last ? n : first[low - 1] : a + 1; const e = half ? first[Math.min(last, low + 2)] : first[Math.min(last, c + 2)];
         for (; k < e; k++) {
-          const j = ids[k], dx = x[j] - x[i], dy = y[j] - y[i], d2 = dx * dx + dy * dy; if (d2 >= s2 || Z && (sand[i] || sand[j])) continue;
-          if (d2 < 1e-6) { x[j] += .02 * s; y[i] += .013 * s; continue; }
-          const d = Math.sqrt(d2), q = .5 * (s - d) / d; x[i] -= dx * q; y[i] -= dy * q; x[j] += dx * q; y[j] += dy * q; if (oil[i] !== oil[j] || gum[i] !== gum[j]) continue;
+          const dx = px[k] - xa, dy = py[k] - ya, d2 = dx * dx + dy * dy; if (d2 >= s2) continue; const j = ids[k]; if (Z && (sand[i] || sand[j])) continue;
+          if (d2 < 1e-6) { px[k] += .02 * s; ya += .013 * s; continue; }
+          const d = Math.sqrt(d2), q = .5 * (s - d) / d; xa -= dx * q; ya -= dy * q; px[k] += dx * q; py[k] += dy * q; if (oil[i] !== oil[j] || gum[i] !== gum[j]) continue;
           const w = wat[j] - wat[i], top2 = Math.max(wat[i], wat[j]), m = m0 + soak * Math.abs(w) * 2 * top2 * top2; if (oil[i] || m < 1e-6) continue; const a0 = (r[j] - r[i]) * m, a1 = (ye[j] - ye[i]) * m, a2 = (b[j] - b[i]) * m, a3 = (top[j] - top[i]) * m, a4 = w * m;
           r[i] += a0; r[j] -= a0; ye[i] += a1; ye[j] -= a1; b[i] += a2; b[j] -= a2; top[i] += a3; top[j] -= a3; wat[i] += a4; wat[j] -= a4;
         }
       }
+      px[a] = xa; py[a] = ya;
     }
+    for (let a = 0; a < n; a++) { const i = ids[a]; x[i] = px[a]; y[i] = py[a]; }
   }
   /* Öl und Wasser: Anteil Öl je Zelle, geglättet. Seine Krümmung gibt die Kraft der Grenzfläche, sein Gefälle zieht Gleiches zu Gleichem. */
   film(dt) {
@@ -237,16 +245,19 @@ class Tank {
       }
       return;
     }
-    let P = null, F = null; if (this.warm) {
-      F = this.mid && this.mid.length === W * H ? this.mid : (this.mid = new Uint8Array(W * H)); for (let z = 0; z < m; z++) { const c = this.list[z], low = rest * .6, ok = q => !open[q] || den[q] > low; F[c] = ok(c - 1) && ok(c + 1) && ok(c - W) && ok(c + W) ? 1 : 0; }      // mitten im Wasser: Ist es dort zu locker, zieht es sich zusammen, sonst würde es mit der Zeit mehr                          // der Druck vom letzten Schritt ist fast schon der richtige: Von dort weiterzurechnen macht ruhiges Wasser wirklich ruhig
-      const A = this.old && this.old.length === W * H ? this.old : (this.old = new Float32Array(W * H)); P = this.now && this.now.length === W * H ? this.now.fill(0) : (this.now = new Float32Array(W * H)); this.old = P; this.now = A;
+    const D = this.need && this.need.length >= W * H ? this.need : (this.need = new Float64Array(W * H)), Q = this.sum2 && this.sum2.length === W * H ? this.sum2 : (this.sum2 = new Float32Array(W * H)), list = this.list; let P = null, F = null; if (this.warm) {
+      F = this.mid && this.mid.length === W * H ? this.mid : (this.mid = new Uint8Array(W * H)); for (let z = 0; z < m; z++) { const c = list[z], low = rest * .6, ok = q => !open[q] || den[q] > low; F[c] = ok(c - 1) && ok(c + 1) && ok(c - W) && ok(c + W) ? 1 : 0; }      // mitten im Wasser: Ist es dort zu locker, zieht es sich zusammen, sonst würde es mit der Zeit mehr
+      const A = this.old && this.old.length === W * H ? this.old : (this.old = new Float32Array(W * H)); P = this.now && this.now.length === W * H ? this.now.fill(0) : (this.now = new Float32Array(W * H)); this.old = P; this.now = A;      // der Druck vom letzten Schritt ist fast schon der richtige: Von dort weiterzurechnen macht ruhiges Wasser wirklich ruhig
       for (let z = 0; z < m; z++) { const c = this.list[z], p = A[c] * this.warm; if (!p) continue; P[c] = p; u[c] -= open[c - 1] * fu[c] * p; u[c + 1] += open[c + 1] * fu[c + 1] * p; v[c] -= open[c - W] * fv[c] * p; v[c + W] += open[c + W] * fv[c + W] * p; }
     }
-    for (let turn = 0; turn < 26; turn++) for (let z = 0; z < m; z++) {
-      const c = this.list[z], l = open[c - 1] * fu[c], r = open[c + 1] * fu[c + 1], t = open[c - W] * fv[c], b = open[c + W] * fv[c + W], k = l + r + t + b; if (!k) continue;
-      let d = u[c + 1] - u[c] + v[c + W] - v[c]; const more = den[c] - rest; if (more > 0) d -= push * more; else if (P && F[c]) d -= push * this.suck * more;
-      const p = -d / k * 1.85; u[c] -= l * p; u[c + 1] += r * p; v[c] -= t * p; v[c + W] += b * p; if (S) S[c] += p; if (P) P[c] += p;
+    let full = 0, edge = 0; const E = this.rand && this.rand.length >= W * H ? this.rand : (this.rand = new Int32Array(W * H)), cut = [0, 0, 0, 0]; for (let odd = 0, z = 0; odd < 2; odd++) {      // Zellen ohne Wand daneben sind die meisten: Sie brauchen keine Fallunterscheidung
+      for (; z < m; z++) { const c = list[z]; if ((c % W + (c / W | 0) & 1) !== odd) break; Q[c] = 0; const more = den[c] - rest; D[c] = more > 0 ? push * more : P && F[c] ? push * this.suck * more : 0; if (open[c - 1] * fu[c] + open[c + 1] * fu[c + 1] + open[c - W] * fv[c] + open[c + W] * fv[c + W] === 4) list[full++] = c; else E[edge++] = c; } cut[odd * 2] = full; cut[odd * 2 + 1] = edge;
     }
+    for (let turn = 0; turn < 26; turn++) for (let odd = 0; odd < 2; odd++) {
+      for (let z = odd ? cut[0] : 0, e = cut[odd * 2]; z < e; z++) { const c = list[z], p = (D[c] - u[c + 1] + u[c] - v[c + W] + v[c]) * .4625; u[c] -= p; u[c + 1] += p; v[c] -= p; v[c + W] += p; Q[c] += p; }
+      for (let z = odd ? cut[1] : 0, e = cut[odd * 2 + 1]; z < e; z++) { const c = E[z], l = open[c - 1] * fu[c], r = open[c + 1] * fu[c + 1], t = open[c - W] * fv[c], b = open[c + W] * fv[c + W], k = l + r + t + b; if (!k) continue; const p = (D[c] - u[c + 1] + u[c] - v[c + W] + v[c]) / k * 1.85; u[c] -= l * p; u[c + 1] += r * p; v[c] -= t * p; v[c + W] += b * p; Q[c] += p; }
+    }
+    if (P || S) for (let z = 0; z < full + edge; z++) { const c = z < full ? list[z] : E[z - full]; if (S) S[c] = Q[c]; if (P) P[c] += Q[c]; }
     if (S) { const o = this.head && this.head.length === W * H ? this.head : (this.head = new Float32Array(W * H)), q = C / dt; for (let c = 0; c < W * H; c++) o[c] += (Math.max(0, S[c]) * q - o[c]) * .25; }
   }
   toParts() {                                             // neuer Schwung zurück an die Teilchen: fast nur die Änderung, so bleiben Wirbel und Spritzer lebendig

@@ -19,18 +19,18 @@ Ziel: Wer die Engine sehen will, kommt mit einem Link direkt in ein Labor, in de
 
 - **Knopf und Kleckse** in den Spielen nutzen noch ihre eigene, ältere Rechnung und nicht die neuen Körper aus dem Labor.
 - **Mehrere Verfahren nebeneinander** (flach, auf Tasten und in 3D), das macht jede Neuerung aufwendiger.
-- **Das flache Becken rechnet auf einem einzigen Kern** und hat deshalb höchstens 6600 Teilchen. In 3D ist das schon gelöst.
+- **Das flache Becken rechnet auf einem einzigen Kern.** Bei sehr vielen Teilchen warten Bedienung und Bild auf die Physik. In 3D ist das schon gelöst.
 
 Gemessen am PC, je Rechenschritt (für 60 Bilder je Sekunde sind 16,7 ms Platz, samt Zeichnen):
 
-| Teilchen | heute | mit besser geordnetem Speicher (Versuch) |
+| Teilchen | vorher | heute |
 |---|---|---|
-| 4 160 | 2,2 ms | 1,8 ms |
-| 9 312 | 5,5 ms | 3,9 ms |
-| 16 640 | 9,6 ms | 7,1 ms |
-| 37 440 | 22,5 ms | 13,4 ms |
+| 4 000 | 2,2 ms | 1,3 ms |
+| 9 000 | 4,9 ms | 2,9 ms |
+| 16 000 | 9,3 ms | 5,3 ms |
+| 36 000 | 21,6 ms | 12,0 ms |
 
-Rund 60 % der Zeit kostet es, Teilchen auseinanderzuschieben (`apart`), rund 20 % der Druck (`solve`).
+Rund die Hälfte der Zeit kostet es, Teilchen auseinanderzuschieben (`mingle`), rund 12 % der Druck (`solve`).
 
 ## Etappen
 
@@ -55,10 +55,10 @@ Rund 60 % der Zeit kostet es, Teilchen auseinanderzuschieben (`apart`), rund 20 
 - Gerechnet wird auf einem zweiten Kern, Bedienung und Bild warten also nie auf die Physik.
 - Am PC gemessen, je Rechenschritt in Ruhe: Hafen mit 24 000 Teilchen 10 ms, Dammbruch mit 19 000 Teilchen 9 ms, Öl und Wasser mit 23 000 Teilchen 7 ms.
 
-### 3. Schneller (mittel)
-- Speicher besser ordnen (Zahlen oben).
-- Auch das flache Becken auf einem zweiten Kern rechnen, damit Bedienung und Zeichnen nie warten.
-- Ein Stresstest-Regler zeigt, wie viele Teilchen das eigene Gerät schafft.
+### 3. Schneller (mittel) – bis auf den zweiten Kern erledigt
+- Speicher geordnet, Druck und Wände schneller (Zahlen oben).
+- Der Stresstest im Labor zeigt, wie viele Teilchen das eigene Gerät schafft.
+- Offen: auch das flache Becken auf einem zweiten Kern rechnen, damit Bedienung und Zeichnen nie warten.
 
 ### 4. Mehr Stoffe – erledigt
 - Öl (schwimmt auf Wasser), Honig (zäh), Sand (bildet Haufen) und Luftblasen.
