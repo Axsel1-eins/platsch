@@ -192,7 +192,7 @@ class Tank {
   clear(dt) {                                             // gegen Braun: was alle drei Malfarben gemeinsam haben, setzt sich langsam ab, der Farbton bleibt; je Schritt ein Achtel
     const { n, r, ye, b, top, wat } = this, k = Math.min(1, this.part * dt * 8), g = this.tint * dt * 8; this.turn = ((this.turn | 0) + 1) % 8;
     if (g) for (let i = this.turn; i < n; i += 8) { const w = wat[i]; if (w < .01 || w > .985) continue; const q = 1 + w * g; wat[i] = 1 - (1 - w) * q; if (this.heal) { const t = Math.max(r[i], ye[i], b[i]) || 1, e = q - 1, m = v => v * (1 + e * (v / t) ** 2); r[i] = m(r[i]); ye[i] = m(ye[i]); b[i] = m(b[i]); } else { r[i] *= q; ye[i] *= q; b[i] *= q; } top[i] *= q; }      // ein wenig Farbe färbt viel Wasser: Wo sie hinkommt, wird es bald ganz bunt
-    for (let i = this.turn; i < n; i += 8) { const lo = Math.min(r[i], ye[i], b[i]); if (lo < .01) continue; const hi = Math.max(r[i], ye[i], b[i]), q = lo * k, up = hi / (hi - q || 1); r[i] = (r[i] - q) * up; ye[i] = (ye[i] - q) * up; b[i] = (b[i] - q) * up; }
+    for (let i = this.turn; i < n; i += 8) { const lo = Math.min(r[i], ye[i], b[i]), hi = Math.max(r[i], ye[i], b[i]); if (lo < .01 && !(this.heal && hi > .02 && hi < top[i] - .02)) continue; const q = lo * k, up = (this.heal ? Math.min(1, hi + Math.max(0, top[i] - hi) * k) : hi) / (hi - q || 1); r[i] = (r[i] - q) * up; ye[i] = (ye[i] - q) * up; b[i] = (b[i] - q) * up; }
   }
   toGrid() {                                              // Schwung der Teilchen auf die Kanten der Zellen verteilen
     const { n, x, y, vx, vy, u, v, wu, wv, den, wet, open, skin, fu, fv, W, H, C, gx0, gy0 } = this, k = 1 / C, N = W * H, B = this.solids[0] && this.solids[0].va !== undefined ? this.solids[0] : null;

@@ -5160,7 +5160,7 @@ class Tank {
   clear(dt) {                                             // gegen Braun: was alle drei Malfarben gemeinsam haben, setzt sich langsam ab, der Farbton bleibt; je Schritt ein Achtel
     const { n, r, ye, b, top, wat } = this, k = Math.min(1, this.part * dt * 8), g = this.tint * dt * 8; this.turn = ((this.turn | 0) + 1) % 8;
     if (g) for (let i = this.turn; i < n; i += 8) { const w = wat[i]; if (w < .01 || w > .985) continue; const q = 1 + w * g; wat[i] = 1 - (1 - w) * q; if (this.heal) { const t = Math.max(r[i], ye[i], b[i]) || 1, e = q - 1, m = v => v * (1 + e * (v / t) ** 2); r[i] = m(r[i]); ye[i] = m(ye[i]); b[i] = m(b[i]); } else { r[i] *= q; ye[i] *= q; b[i] *= q; } top[i] *= q; }      // ein wenig Farbe färbt viel Wasser: Wo sie hinkommt, wird es bald ganz bunt
-    for (let i = this.turn; i < n; i += 8) { const lo = Math.min(r[i], ye[i], b[i]); if (lo < .01) continue; const hi = Math.max(r[i], ye[i], b[i]), q = lo * k, up = hi / (hi - q || 1); r[i] = (r[i] - q) * up; ye[i] = (ye[i] - q) * up; b[i] = (b[i] - q) * up; }
+    for (let i = this.turn; i < n; i += 8) { const lo = Math.min(r[i], ye[i], b[i]), hi = Math.max(r[i], ye[i], b[i]); if (lo < .01 && !(this.heal && hi > .02 && hi < top[i] - .02)) continue; const q = lo * k, up = (this.heal ? Math.min(1, hi + Math.max(0, top[i] - hi) * k) : hi) / (hi - q || 1); r[i] = (r[i] - q) * up; ye[i] = (ye[i] - q) * up; b[i] = (b[i] - q) * up; }
   }
   toGrid() {                                              // Schwung der Teilchen auf die Kanten der Zellen verteilen
     const { n, x, y, vx, vy, u, v, wu, wv, den, wet, open, skin, fu, fv, W, H, C, gx0, gy0 } = this, k = 1 / C, N = W * H, B = this.solids[0] && this.solids[0].va !== undefined ? this.solids[0] : null;
@@ -5730,7 +5730,7 @@ const Gpu = {
       vec4 e2 = fine(E, q); if (d.w > .5 && e2.w > .5) {     // Farbe löst sich im Wasser: je dünner sie schon ist, desto schneller verschwimmt sie
         vec2 k = texel * 1.5, i = vec2(k.x, 0), j = vec2(0, k.y); vec4 a1 = texture(D, q + i), a2 = texture(D, q - i), a3 = texture(D, q + j), a4 = texture(D, q - j); if (min(min(a1.w, a2.w), min(a3.w, a4.w)) > .99) { vec4 b1 = .25 * (texture(E, q + i) + texture(E, q - i) + texture(E, q + j) + texture(E, q - j)); float h = clamp(soak * (1.1 - b1.x) + melt, 0., .9); d = mix(d, .25 * (a1 + a2 + a3 + a4), h); e2 = mix(e2, b1, h); }
         float g = 1. + tint * dt * (1. - e2.x) * smoothstep(.01, .03, e2.x); if (heal > 0.) { float t = max(d.x, max(d.y, d.z)); if (t > 1e-4) { vec3 w = d.xyz / t; d.xyz *= 1. + (g - 1.) * w * w; } } else d.xyz *= g; d.w = 1. + (d.w - 1.) * g; e2.x *= g;      // ein wenig Farbe färbt viel Wasser, und dabei setzt sich die kräftigste durch
-        if (heal > 0.) { float lo = min(d.x, min(d.y, d.z)), hi = max(d.x, max(d.y, d.z)); if (lo > .01) { float t = lo * min(1., pure * dt); d.xyz = (d.xyz - t) * hi / max(hi - t, 1e-4); } }      // gegen Braun, wie Tank.clear
+        if (heal > 0.) { float lo = min(d.x, min(d.y, d.z)), hi = max(d.x, max(d.y, d.z)); if (hi > .01) { float k = min(1., pure * dt), t = lo * k; d.xyz = min(vec3(1.), (d.xyz - t) * (hi + max(0., d.w - 1. - hi) * k) / max(hi - t, 1e-4)); } }      // gegen Braun und gegen Blässe, wie Tank.clear
       }
       #else
       if (melt > 0. && d.w > .5) { vec2 k = texel * 1.6; vec4 e = .25 * (texture(D, q + vec2(k.x, 0)) + texture(D, q - vec2(k.x, 0)) + texture(D, q + vec2(0, k.y)) + texture(D, q - vec2(0, k.y))); if (min(min(texture(D, q + k * 1.5).w, texture(D, q - k * 1.5).w), min(texture(D, q + vec2(k.x, -k.y) * 1.5).w, texture(D, q + vec2(-k.x, k.y) * 1.5).w)) > .99) d = mix(d, e, melt); }
@@ -5982,7 +5982,7 @@ const Wet = {
    viel ist, läuft ab, und im Startmenü steht es wieder so hoch wie vorher.
    ===================================================================== */
 class Basin extends Tank {
-  constructor() { super(); Object.assign(this, { TICK: 1 / 60, START: .13, wait: 0, cw: 0, ch: 0, pace: -1, key: '', depot: [], wallAt: '', drag: .35, vmax: 1700, kinds: true, blend: .0012, vivid: .6, part: .05, SOAK: .006, flip: .9, thick: .15, warm: 1, tint: .5, fuse: .8, pure: .8, lone: .08, quick: .14, relief: .2, heal: 1, sink: .45, push: .16, dent: 40, crumb: 1.2 }); }
+  constructor() { super(); Object.assign(this, { TICK: 1 / 60, START: .13, wait: 0, cw: 0, ch: 0, pace: -1, key: '', depot: [], wallAt: '', drag: .35, vmax: 1700, kinds: true, blend: .0012, vivid: .6, part: .15, SOAK: .006, flip: .9, thick: .15, warm: 1, tint: .5, fuse: .8, pure: .8, lone: .08, quick: .14, relief: .2, heal: 1, sink: .45, push: .16, dent: 40, crumb: 1.2 }); }
   get high() { return Screens.seen === 'menu' ? view.ch : view.ch * .17; }      // so hoch darf es stehen
 
   fit() {
