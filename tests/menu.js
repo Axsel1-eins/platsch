@@ -11,7 +11,7 @@ module.exports = (width, height) => test('Startmenü bei ' + width + '×' + heig
   for (const id of ['tCoinBox', 'bSettings', 'bGift']) g.el(id).getBoundingClientRect = () => ({ left: 0, right: 40, top: 5, bottom: 50, width: 40, height: 45 });
   g.el('bPlay').getBoundingClientRect = () => ({ left: width / 2 - 150, right: width / 2 + 150, top: height * .42, bottom: height * .42 + 80, width: 300, height: 80 });
   Menu.layout(); assert.equal(Screens.now, 'menu'); assert.equal(Menu.glasses, undefined, 'keine Gläser im Menü');
-  assert.equal(Pool.n, 0, 'am Anfang klar');
+  assert.ok(Pool.n > 100 && Pool.wat.subarray(0, Pool.n).every(v => v === 1), 'am Anfang klar');
   let wet = 0, rain = 0, back = 0, sum = 0, last = 0, rise = 0;
   for (let i = 0; i < 15 * 150; i++) {
     g.T.advance(1 / 15);

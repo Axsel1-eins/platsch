@@ -135,7 +135,6 @@ const Mixer = {
   lose(units) {                                           // Gemisch verlässt das Glas, das Verhältnis bleibt gleich
     const q = this.glass.parts, all = this.units, k = units >= all - 1e-6 ? 0 : 1 - units / all;
     q.forEach((v, i) => { q[i] = v * k; });
-    Pool.add(units * UNIT * this.s * this.s * .5);
   },
   step() {
     const g = this.g, s = this.s;
@@ -151,7 +150,7 @@ const Mixer = {
     }
     stepLiquid(g); use(g);
     this.leak(g, s); this.feed(g, s); this.paint();
-    if (this.empty && this.units < 1e-5) { this.empty = false; this.tilt(0); }
+    if (this.empty && this.units < 1e-5) { this.glass.parts.fill(0); this.empty = false; this.tilt(0); }
     const say = this.words(); if (say !== this.dirty && Math.random() < .12) { this.dirty = say; $('mxInfo').textContent = say; }
   },
   leak(g, s) {                                            // über die geneigte Kante hinaus

@@ -30,7 +30,7 @@ const Jelly = {
       this.tank.core = core; this.tank.vivid = .6; this.tank.shape = (x, y, o) => Fluid.gap(core, x, y, o); this.tank.fit(-w / 2, -h / 2, w, h, s, Math.floor(w * h * .66 / (s * s * .95)), 2);
     }
   },
-  dip: 1,
+  dip: 1, CALM: .85, GAP: 14, give: 0, YIELD: .4,
   get sunk() { const r = this.r; return .6 * (Math.PI * r * r + 4 * this.hw * r + 4 * this.hh * (this.hw + r)); },      // so viel Wasser verdrängt er
   /* Er schwimmt immer auf dem Becken. In neun Spalten wird gerechnet, wie tief er im Wasser steckt: Daraus folgen Auftrieb und Kippen.
      Ist der ganze Bildschirm voll, treibt er oben hinaus und ist weg, bis jemand die Seite neu lädt. */
@@ -42,7 +42,8 @@ const Jelly = {
     const side = k => { let sum = 0, n = 0; for (let i = 0; i < 6; i++) { const x = this.cx + k * (ex + 5 + i * 8); if (x > 3 && x < view.cw - 3) { sum += Pool.line(x, down); n++; } } return n > 1 ? sum / n : null; };
     let L = side(-1), R = side(1); const mass = (Pool.n * Pool.area + this.sunk * this.dip) / view.cw, mean = down ? view.ch - mass : mass; if (L === null) L = R; if (R === null) R = L; if (L === null) L = R = mean; if (Math.abs(Tilt.gy) > .8) { const u = down ? 46 : 30, d = 76 - u; L = clamp(L, mean - u, mean + d); R = clamp(R, mean - u, mean + d); }      // hohe Spritzer tragen nicht
     const near = Math.min(1, dt * 7); this.line = this.line > 9e3 ? (L + R) / 2 : this.line + ((L + R) / 2 - this.line) * near; this.lean += ((R - L) / (2 * ex + 50) - this.lean) * near;
-    const lean = clamp(this.lean, -.6, .6), level = (Tilt.gy > .8 ? Math.min(mean, this.line) : this.line) - this.over; let sub = 0, turn = 0;
+    this.give += (clamp(this.line - mean, 0, 40) - this.give) * Math.min(1, dt * this.YIELD);      // steht das Wasser neben ihm tiefer als gerechnet, sinkt er langsam nach, bis er wirklich darin liegt
+    const lean = clamp(this.lean, -.6, .6), level = (Tilt.gy > .8 ? Math.min(mean + this.give, this.line) : this.line) - this.over; let sub = 0, turn = 0;
     for (let i = -4; i <= 4; i++) {
       const t = i / 4 * (w / 2 - h * .2), px = t * cos, py = t * sin, y = this.cy + py, k = clamp((down ? y + h / 2 - level - lean * px : level + lean * px - y + h / 2) / h, 0, 1.15) / .4; sub += k / 9;
       turn -= k * (px * gy - py * gx) / 9;                                                                   // Auftrieb wirkt gegen die Schwerkraft
@@ -53,7 +54,8 @@ const Jelly = {
     this.dip += (clamp(sub * .667, 0, 1) - this.dip) * near;      // so tief liegt er wirklich drin, gemessen an sunk
     const wet = this.wet = Math.min(1, sub), q = this.flow, K = w * w / 10;
     this.fx += (G * gx * (1 - sub) + G * lean * wet * gy * .8 * (1 - tip)) * dt; this.fy += G * gy * (1 - sub) * dt; this.va += G * turn / K * dt;
-    this.fx += (q[0] - this.fx) * (wet * 2.8 + .15) * dt; this.fy += (clamp(q[1], -120, 120) - this.fy) * (wet * 7 + .15) * dt; this.va += (q[2] - this.va) * (wet * 5 + .6) * dt; if (!wet) this.va -= this.a * 9 * dt;      // die Strömung nimmt ihn mit
+    this.fx += (q[0] - this.fx) * (wet * 2.8 + .15) * dt; const snug = down ? clamp((w / view.cw - .3) / .45, 0, 1) * wet * (1 - tip) : 0; this.fy += (clamp(q[1], -120, 120) * (1 - snug * this.CALM) - this.fy) * (wet * 7 + .15 + snug * this.GAP) * dt;      // ist rundum wenig Platz, muss das Wasser durch enge Spalten an ihm vorbei: Das bremst ihn, statt dass sich beide aufschaukeln
+    this.va += (q[2] - this.va) * (wet * 5 + .6) * dt; if (!wet) this.va -= this.a * 9 * dt;      // die Strömung nimmt ihn mit
     this.fy -= this.fy * Math.abs(this.fy) * wet * .0032 * dt; this.fx = clamp(this.fx, -fast, fast); this.fy = clamp(this.fy, -fast, fast); this.va = clamp(this.va, -2.6, 2.6);
     this.cx += this.fx * dt; this.cy += this.fy * dt; this.a += this.va * dt;
     if (Math.abs(this.a) > .34) { this.a = clamp(this.a, -.34, .34); this.va *= -.3; }

@@ -42,9 +42,10 @@ class Jet extends Stream {
 
 const Acts = {
   front: [], rain: [], side: [], back: [], rest: [],                // einzelne Strahlen, freie auf die Taste, ferne dahinter, abgerissene Stücke
-  next: 1, nextBack: .3, nextSide: .6, RISE: .0037, RUN: 1500,      // so viel vom Bildschirm füllt sich je Sekunde, davon läuft RUN schon über den Knopf
+  next: 1, nextBack: .3, nextSide: .6, RISE: .0052,       // so viel vom Bildschirm füllt sich je Sekunde, wenn gleich viele Strahlen laufen wie im Mittel
   get size() { return Math.max(1, view.cw * view.ch / 3e5); },             // Fläche gegenüber einem Handy: so viel mehr muss herunterkommen, damit das Becken gleich schnell steigt
   get thick() { return clamp(Math.sqrt(this.size), 1, 2); },
+  get flow() { return Screens.seen !== 'menu' ? 31 : this.RISE * view.cw * view.ch / (.56 * this.most * 15 * Math.min(1.65, this.thick) + (.85 * this.mostSide * 16 + .74 * Math.min(1, 1.4 - 434 / view.cw) * this.mostBack * 7) * this.thick); },      // Farbe je Sekunde und Bildpunkt Breite: gleich für alle Strahlen, darum steigt es nur, wenn etwas hineinläuft
   get mostSide() { return view.cw < 640 ? 0 : clamp(Math.round((view.cw - 300) / 190), 2, 9) - (Pace.level > 1 ? 1 : 0); },      // kräftige Strahlen neben dem Knopf, wo Platz ist
   get most() { return clamp(Math.round(view.cw / 150), 2, 4) - (Pace.level > 1 ? 1 : 0); },       // so viele freie Strahlen zugleich
   get mostBack() { return clamp(Math.round(view.cw / 110), 3, 14); },   // so viele ferne Strahlen zugleich
@@ -59,13 +60,12 @@ const Acts = {
     Fluid.step(DT);
   },
   drizzle() {                                             // Strahlen auf die Taste und dünne, dunklere ganz hinten
-    let sum = 0; for (const [list, flow] of [[this.rain, 34], [this.side, 12], [this.back, 12]]) for (const q of list) if (q.on) { q.left -= DT; sum += q.w * flow; if (q.left <= 0) q.on = false; }
-    if (sum) Pool.add(Math.min(sum * this.size, Math.max(200, view.cw * view.ch * this.RISE - this.RUN)) * DT);
+    for (const list of [this.rain, this.side, this.back]) for (const q of list) if (q.on && (q.left -= DT) <= 0) q.on = false;
     const b = Menu.rect;
     if (!b) return;
-    if ((this.next -= DT) <= 0) { this.next = rand(.6, 1.6); this.pour(this.rain, this.most, b.left + 30, b.right - 30, rand(8, 13) * Math.min(1.7, this.thick), 60, rand(3, 6)); }
+    if ((this.next -= DT) <= 0) { this.next = rand(.6, 1.6); this.pour(this.rain, this.most, b.left + 30, b.right - 30, rand(12, 18) * Math.min(1.65, this.thick), 60, rand(3, 6)); }
     if ((this.nextSide -= DT) <= 0) { this.nextSide = rand(.3, .9); this.pour(this.side, this.mostSide, 20, view.cw - 20, rand(12, 20) * this.thick, 70, rand(4, 9)); }
-    if ((this.nextBack -= DT) <= 0) { this.nextBack = rand(.25, .8); this.pour(this.back, this.mostBack, 6, view.cw - 6, rand(4, 8) * this.thick, 30, rand(3.5, 8)); }
+    if ((this.nextBack -= DT) <= 0) { this.nextBack = rand(.25, .8); this.pour(this.back, this.mostBack, 6, view.cw - 6, rand(5, 9) * this.thick, 30, rand(3.5, 8)); }
   },
   pour(list, most, from, to, w, gap, left) {              // neuer Strahl an einer freien Stelle, sonst später noch einmal
     if (list.length >= most || Fluid.n > Fluid.cap * .82) return;
@@ -186,7 +186,7 @@ const Menu = {
   },
   tap(x, y) {
     const c = Paint.strong();
-    if (y < Pool.surface(x) - 6) { Fluid.burst(x, Math.max(20, y - 46), c); Pool.add(30 * Fluid.SIZE * Fluid.SIZE * .5); Sound.pick(); return; }      // in der Luft entsteht eine Kugel Farbe
+    if (y < Pool.surface(x) - 6) { Fluid.burst(x, Math.max(20, y - 46), c); Sound.pick(); return; }      // in der Luft entsteht eine Kugel Farbe
     Pool.splash(x, 330, 16); Pool.spray(x, Pool.surface(x) - 3, paintOf(c), 22, 380); Sound.glug(.4);
   },
   play() {                                                // der Knopf platzt auf, genau seine Farbe überspült den Bildschirm

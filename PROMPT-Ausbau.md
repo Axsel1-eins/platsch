@@ -728,6 +728,18 @@ Prompt: „Mit 3D ist wirklich 3D gemeint: Wasser, Farbe, Kisten, alles bewegt s
 - Ist ein Gerät zu langsam, sinkt zuerst die Auflösung. Die nächste Szene rechnet dann mit weniger Teilchen. Ohne passende Grafikkarte führt der Spielplatz höflich zurück.
 - Das Startmenü und die Spiele bleiben flach.
 
+## 50. Ein Becken, das man glaubt
+
+Prompt: „Der Pool ist nicht realistisch: Er steigt einfach irgendwie an, vermischt sich nicht richtig, bleibt durchsichtig und sieht buggy aus. Der Glanz und das halbe 3D sind gut und bleiben. Der Pegel soll nur durch das steigen, was hineinläuft, die Farben sollen decken und sich sichtbar vermischen, und Strahlen, Wellen und Spritzer sollen sich echter bewegen.“
+
+- **Pegel:** Vorher quoll am Anfang ein Sechstel des Bildschirms von unten herein, ganz ohne Strahl. Jetzt steht am Anfang ruhiges, klares Wasser da, und mehr wird es nur durch das, was hineinläuft. Ein dreimal so dicker Strahl füllt dreimal so schnell. Wie schnell es insgesamt steigt, ist auf Handy, Tablet und Rechner etwa gleich (`Acts.RISE`).
+- **Deckkraft:** Ein wenig Farbe färbt viel Wasser, und dabei setzt sich die kräftigste Farbe durch, damit kein Beige entsteht (`tint`, `pure`). Nach etwa zwanzig Sekunden ist fast nichts mehr durchsichtig.
+- **Mischen:** Frische Farbe ist schwerer als das Becken (`sink`). Sie sinkt in Schwaden bis zum Boden und rollt sich dort zu Wirbeln ein, wie Tinte im Wasser. Wo sich zwei Farben berühren, entsteht die Mischfarbe. Was braun würde, setzt sich weiter langsam ab.
+- **Keine gepunkteten Spuren mehr:** Wo der Knopf gerade noch Wasser verdrängt hat, läuft die Farbe von nebenan zu (`heal`). Vorher galt dort die Farbe einzelner Teilchen.
+- **Ruhiges Wasser ist ruhig:** Der Druck rechnet mit dem Ergebnis des letzten Schritts weiter (`warm`), und Lücken mitten im Wasser schließen sich (`suck`). Das Zappeln der Teilchen hat sich dadurch etwa halbiert, und das Wasser wird nicht mehr von selbst mehr oder weniger.
+- **Strahlen:** Dicke Strahlen haben einen satten Kern und reißen später. Jeder Klumpen, der einschlägt, drückt eine Mulde, wirft eine kleine Krone und Tropfen in seiner Farbe hoch.
+- **Knopf:** Er wippt nach dem Hineinfallen kurz und liegt dann ruhig, etwa zu 60 Prozent im Wasser. Am Handy hat er sich vorher mit dem Wasser aufgeschaukelt, weil es kaum an ihm vorbeikam (`Jelly.CALM`, `Jelly.GAP`).
+
 ## Stand
 
 | Etappe | Stand |
@@ -757,6 +769,7 @@ Prompt: „Mit 3D ist wirklich 3D gemeint: Wasser, Farbe, Kisten, alles bewegt s
 | Fallen, Bewegen und Mischen wie in echt, mit Wasser und Öl | fertig |
 | Farbfluss zum Nachdenken: Würfe, Mischungen von zwei Seiten, knappe Farbe | fertig |
 | 3D-Spielplatz mit fliegender Kamera | fertig |
+| Becken: steigt nur durch Zulauf, deckende Farben, echte Schwaden und Wirbel | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

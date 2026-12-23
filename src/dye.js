@@ -55,7 +55,7 @@ const Gpu = {
       #endif
       a = col * m; b = vec4(w, fresh * m, e * e, m); }`,
   // Strömung zieht die Farbe mit; geschärfte Abtastung (Catmull-Rom), begrenzt auf die Nachbarn, damit nichts überschwingt
-  FLOW: `uniform sampler2D D, V, A, B; uniform vec2 dim, texel; uniform vec4 box, grid; uniform float dt, melt, part, soak; in vec2 uv; layout(location=0) out vec4 o;
+  FLOW: `uniform sampler2D D, V, A, B; uniform vec2 dim, texel; uniform vec4 box, grid; uniform float dt, melt, part, soak, tint, quick, heal, pure, lone0; in vec2 uv; layout(location=0) out vec4 o;
     #ifdef STUFF
     uniform sampler2D E, K; layout(location=1) out vec4 o2;      // E: wie viel Farbe gelöst ist, Schaum
     #endif
@@ -73,6 +73,8 @@ const Gpu = {
       #ifdef STUFF
       vec4 e2 = fine(E, q); if (d.w > .5 && e2.w > .5) {     // Farbe löst sich im Wasser: je dünner sie schon ist, desto schneller verschwimmt sie
         vec2 k = texel * 1.5, i = vec2(k.x, 0), j = vec2(0, k.y); vec4 a1 = texture(D, q + i), a2 = texture(D, q - i), a3 = texture(D, q + j), a4 = texture(D, q - j); if (min(min(a1.w, a2.w), min(a3.w, a4.w)) > .99) { vec4 b1 = .25 * (texture(E, q + i) + texture(E, q - i) + texture(E, q + j) + texture(E, q - j)); float h = clamp(soak * (1.1 - b1.x) + melt, 0., .9); d = mix(d, .25 * (a1 + a2 + a3 + a4), h); e2 = mix(e2, b1, h); }
+        float g = 1. + tint * dt * (1. - e2.x) * smoothstep(.01, .03, e2.x); if (heal > 0.) { float t = max(d.x, max(d.y, d.z)); if (t > 1e-4) { vec3 w = d.xyz / t; d.xyz *= 1. + (g - 1.) * w * w; } } else d.xyz *= g; d.w = 1. + (d.w - 1.) * g; e2.x *= g;      // ein wenig Farbe färbt viel Wasser, und dabei setzt sich die kräftigste durch
+        if (heal > 0.) { float lo = min(d.x, min(d.y, d.z)), hi = max(d.x, max(d.y, d.z)); if (lo > .01) { float t = lo * min(1., pure * dt); d.xyz = (d.xyz - t) * hi / max(hi - t, 1e-4); } }      // gegen Braun, wie Tank.clear
       }
       #else
       if (melt > 0. && d.w > .5) { vec2 k = texel * 1.6; vec4 e = .25 * (texture(D, q + vec2(k.x, 0)) + texture(D, q - vec2(k.x, 0)) + texture(D, q + vec2(0, k.y)) + texture(D, q - vec2(0, k.y))); if (min(min(texture(D, q + k * 1.5).w, texture(D, q - k * 1.5).w), min(texture(D, q + vec2(k.x, -k.y) * 1.5).w, texture(D, q + vec2(-k.x, k.y) * 1.5).w)) > .99) d = mix(d, e, melt); }
@@ -89,10 +91,14 @@ const Gpu = {
       }
       vec2 c = (p - box.xy) / box.zw; vec4 b = texture(B, c), a = texture(A, c) / max(b.w, 1e-5); a.w += 1.; float have = step(1e-4, b.w);
       float good = step(.99, d.w), young = b.w > 1e-4 ? b.y / b.w : 0.;                    // d.w unter 1: hier war noch nie Farbe
-      o = have > .5 ? mix(a, d, good * (1. - .55 * smoothstep(.12, .8, young))) : d * good;
+      float lone = heal > 0. ? smoothstep(lone0, lone0 + .4, young) : smoothstep(.12, .8, young);      // ein einzelnes frisches Teilchen malt keinen Punkt, erst viele zusammen färben
+      o = have > .5 ? mix(a, d, good * (1. - quick * lone)) : d * good;
       #ifdef STUFF
-      vec4 k = texture(K, c); float all = texture(B, c).x, sat = have > .5 ? 1. - clamp(k.y / b.w, 0., 1.) : e2.x, v = length(vel(p)), wild = smoothstep(420., 1300., v) * smoothstep(4.6, 2.4, all);      // wo schnelles Wasser an Luft kommt, wird es weiß
-      good *= step(.99, e2.w); o2 = vec4(have > .5 ? mix(sat, e2.x, good * (1. - .55 * smoothstep(.12, .8, young))) : e2.x * good, min(1., e2.y * exp(-dt * 1.5) * good + wild * dt * 5.), 0., step(.5, o.w)); if (good < .5 && have > .5) o = a;
+      vec4 k = texture(K, c); float all = texture(B, c).x, sat = have > .5 ? 1. - clamp(k.y / b.w, 0., 1.) : e2.x, v = length(vel(p)), wild = smoothstep(420., 1300., v) * smoothstep(4.6, 2.4, all) * (1. - .9 * smoothstep(.1, .6, e2.x));      // wo schnelles Wasser an Luft kommt, wird es weiß; Farbe schäumt kaum
+      good *= step(.99, e2.w); o2 = vec4(have > .5 ? mix(sat, e2.x, good * (1. - quick * lone)) : e2.x * good, min(1., e2.y * exp(-dt * 1.5) * good + wild * dt * 5.), 0., step(.5, o.w)); if (good < .5 && have > .5) {                // hier war gerade noch kein Wasser (etwa unter dem Knopf): Es läuft von nebenan zu, darum gilt die Farbe daneben, nicht die eines einzelnen Teilchens
+        o = a; if (heal > 0.) { vec4 m = vec4(0); float x = 0., z = 0.; ivec2 top = textureSize(D, 0) - 1; for (int i = 0; i < 16; i++) { float w = float(i) * 2.3999; vec2 g = q + vec2(cos(w), sin(w)) * heal * (.35 + .11 * float(i)) / dim; ivec2 t = clamp(ivec2(g / texel), ivec2(0), top); vec4 n = texelFetch(D, t, 0); if (n.w > .99) { float s = 1. / (1. + float(i) * .4); m += n * s; x += texelFetch(E, t, 0).x * s; z += s; } }
+          if (z > 0.) { float h = 1. - smoothstep(.4, .9, young); o = mix(a, m / z, h); o2.x = mix(o2.x, x / z, h); } }
+      }
       if (k.x > .72 * all) { o = vec4(0); o2 = vec4(0); }                                     // unter Öl ist keine Farbe
       #endif
     }`,
@@ -138,7 +144,7 @@ const Gpu = {
   WEB: `float web(vec2 p, float t) {                       // Lichtnetz, das die Wellen ins Wasser werfen
       vec2 q = p * .017; float s = 0.; for (int i = 0; i < 3; i++) { q = mat2(.8, .6, -.6, .8) * q * 1.22 + vec2(t * .19, -t * .15); q += .6 * vec2(sin(q.y * 1.3 + t * .5), sin(q.x * 1.2 - t * .4)); s += abs(sin(q.x) + sin(q.y)); } return pow(clamp(1. - s * .3, 0., 1.), 2.6); }
   `,
-  BODY: `uniform sampler2D S, D, E, A, B, K; uniform vec2 dim; uniform vec4 box; uniform float size, vivid, time; in vec2 uv; out vec4 o;
+  BODY: `uniform sampler2D S, D, E, A, B, K; uniform vec2 dim; uniform vec4 box; uniform float size, vivid, time, relief; in vec2 uv; out vec4 o;
     vec2 B1(vec2 p) { return texture(B, (p - box.xy) / box.zw).xz; }
     vec2 F(vec2 p) { vec2 b = B1(p); float w = b.x, r = 2.2 * size;
       if (p.x < r) w += B1(vec2(-p.x, p.y)).x; if (p.x > dim.x - r) w += B1(vec2(2. * dim.x - p.x, p.y)).x; if (p.y < r) w += B1(vec2(p.x, -p.y)).x; if (p.y > dim.y - r) w += B1(vec2(p.x, 2. * dim.y - p.y)).x; return vec2(w, b.y); }
@@ -150,7 +156,7 @@ const Gpu = {
       vec2 at = (p - box.xy) / box.zw; glint = 0.;
       vec4 d = texture(D, p / dim), b = texture(B, at), a = texture(A, at) / max(b.w, 1e-5), x = texture(E, p / dim); float have = step(1e-4, b.w); bool ok = d.w > .97 && x.w > .97; float ink = ok ? x.x : have * (1. - clamp(texture(K, at).y / max(b.w, 1e-5), 0., 1.)); d = ok ? vec4(d.xyz, d.w - 1.) : a;
       vec3 hue = lively(light(min(d / max(ink, .02), 1.)), vivid), sea = mix(vec3(.36, .68, .96), vec3(.07, .2, .5), z); float net = web(p, time) * (1. - .75 * z), clear = mix(.3, .58, z);
-      full = 1. - exp(-4.6 * ink); vec2 h = vec2(3.5, 0); vec2 gi = vec2(dense(p + h) - dense(p - h), dense(p + h.yx) - dense(p - h.yx)); float lit = clamp(dot(gi, vec2(.5, .86)) * 1.1, -.3, .3);      // Schleier haben eine helle und eine dunkle Seite
+      full = 1. - exp(-4.6 * ink); vec2 h = vec2(3.5, 0); vec2 gi = vec2(dense(p + h) - dense(p - h), dense(p + h.yx) - dense(p - h.yx)); float lit = clamp(dot(gi, vec2(.5, .86)) * 1.1, -.3, .3) * relief;      // Schleier haben eine helle und eine dunkle Seite
       vec3 c = mix(sea * (.92 + .5 * net), hue * (1. + lit), full); float cover = mix(clear + .22 * net, 1., full);
       if (base.w > 0.) { c = mix(c, base.xyz + amp.xyz * sin(p.x / dim.x * 9. + amp.w), base.w); cover = mix(cover, 1., base.w); }
       // Öl
@@ -244,7 +250,7 @@ class Dye {
       for (const i of [0, 1]) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.fs[i]); Gpu.use(K ? Gpu.calm2 : Gpu.calm, { B: i ? this.s[0] : this.b, K: this.mixed, dim, box, way: i ? [0, 1] : [1, 0], size: t.s, first: 1 - i }); gl.drawArrays(gl.TRIANGLES, 0, 3); }
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.v); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, t.W, t.H, gl.RG, gl.FLOAT, this.vel);
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.fd[1]); gl.viewport(0, 0, this.FW, this.FH);
-      Gpu.use(K ? Gpu.flow2 : Gpu.flow, { E: this.e[0], K: this.mixed, soak: .1, D: this.d[0], V: this.v, A: this.a, B: this.b, dim, texel: [1 / this.FW, 1 / this.FH], box, grid: [t.gx0 - t.X, t.gy0 - t.Y, t.W * t.C, t.H * t.C], dt, melt: clamp(t.melt || 0, 0, .8), part: t.part }); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      Gpu.use(K ? Gpu.flow2 : Gpu.flow, { E: this.e[0], K: this.mixed, soak: .1, heal: t.heal * t.s, pure: t.pure, lone0: t.lone, D: this.d[0], V: this.v, A: this.a, B: this.b, dim, texel: [1 / this.FW, 1 / this.FH], box, grid: [t.gx0 - t.X, t.gy0 - t.Y, t.W * t.C, t.H * t.C], dt, melt: clamp((t.melt || 0) + 1 - Math.exp(-t.fuse * dt), 0, .8), part: t.part, tint: t.tint, quick: 1 - Math.pow(1 - t.quick, dt * 60) }); gl.drawArrays(gl.TRIANGLES, 0, 3);
       this.d.reverse(); this.e.reverse(); this.fd.reverse();
     }
   }
@@ -255,7 +261,7 @@ class Dye {
     if (Gpu.cv.width < w || Gpu.cv.height < h) { Gpu.cv.width = Math.max(Gpu.cv.width, w); Gpu.cv.height = Math.max(Gpu.cv.height, h); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.bindVertexArray(Gpu.none);
     const base = look.base || [0, 0, 0], amp = look.amp || [0, 0, 0, 0], r = t.core;
-    Gpu.use(this.kinds ? Gpu.look2 : Gpu.look, { E: this.e[0], K: this.mixed, time: t.time, S: this.s[1], soft: look.soft === undefined ? .55 : look.soft, D: this.d[0], A: this.a, B: this.b, dim, down: [ux, uy], box, core: r ? [r.x - t.X, r.y - t.Y, r.w, r.r] : [0, 0, 0, 0], base: [...base.map(v => v / 255), look.base ? look.tint || .62 : 0], amp: [amp[0] / 255, amp[1] / 255, amp[2] / 255, amp[3]], deep: [far - span, far, look.shade || 0], size: t.s, cut: look.cut || 1.9, vivid: look.base ? 0 : t.vivid }); gl.drawArrays(gl.TRIANGLES, 0, 3); Gpu.rim(0, 0, w, h);
+    Gpu.use(this.kinds ? Gpu.look2 : Gpu.look, { E: this.e[0], K: this.mixed, time: t.time, relief: t.relief, S: this.s[1], soft: look.soft === undefined ? .55 : look.soft, D: this.d[0], A: this.a, B: this.b, dim, down: [ux, uy], box, core: r ? [r.x - t.X, r.y - t.Y, r.w, r.r] : [0, 0, 0, 0], base: [...base.map(v => v / 255), look.base ? look.tint || .62 : 0], amp: [amp[0] / 255, amp[1] / 255, amp[2] / 255, amp[3]], deep: [far - span, far, look.shade || 0], size: t.s, cut: look.cut || 1.9, vivid: look.base ? 0 : t.vivid }); gl.drawArrays(gl.TRIANGLES, 0, 3); Gpu.rim(0, 0, w, h);
     t.copy = [Gpu.cv, 0, Gpu.cv.height - h, w, h]; c.save(); c.globalAlpha *= alpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(Gpu.cv, 0, Gpu.cv.height - h, w, h, t.X, t.Y, t.w, t.h); c.restore();
   }
 }

@@ -44,6 +44,7 @@ const FALL_G = GRAVITY;
 class Stream {
   constructor(x, y0, y1, w, c, v0 = 300) { this.x = x; this.y0 = y0; this.y1 = y1; this.w = w; this.c = c; this.v0 = v0; this.head = this.tail = y0; this.vh = this.vt = v0; this.on = true; this.f = rand(0, 6); this.age = 0; this.beat = Math.max(.07, 1.6 * w / v0); }      // beat: so viele Sekunden liegen zwischen zwei Klumpen
   get paint() { return this.far ? 'rgb(' + channels(ink(this.c)).map((v, i) => Math.round(lerp([38, 22, 84][i], v, .45))).join() + ')' : ink(this.c); }   // ferne Strahlen sind dunkler
+  get firm() { return clamp(Math.sqrt(this.w / 9), .8, 2); }                   // dicke Strahlen haben einen dickeren Kern und reißen später
   get landed() { return this.head >= this.y1; }
   get gone() { return !this.on && this.tail >= this.y1; }
   // Wird die Quelle bewegt, ist das Wasser weiter unten noch dort, wo sie vorhin war: der Strahl schwingt hinterher.
@@ -69,13 +70,15 @@ class Stream {
   born(i) { return i + .5 + .62 * (this.luck(i, 1) - .5); }                   // wann Klumpen i aus dem Rohr kam, in Vielfachen von beat
   grown(age) { const g = clamp((age - .08) / .46, 0, 1); return g * g * (3 - 2 * g); }      // 0: noch glatter Strahl, 1: ganz zu Klumpen geworden
   edge(y) {                                               // der Strahl selbst, ohne Klumpen: Mitte und halbe Breite an der Stelle y
-    const v = this.speed(y), age = (v - this.v0) / FALL_G, s = (this.age - age) / this.beat, g = this.grown(age), thread = clamp((.3 + .62 * this.luck(Math.floor(s), 4) - age) / .16, 0, 1);
+    const v = this.speed(y), age = (v - this.v0) / FALL_G, s = (this.age - age) / this.beat, g = this.grown(age), thread = clamp(((.3 + .62 * this.luck(Math.floor(s), 4)) * this.firm - age) / .16, 0, 1);
     const i = Math.floor(s), near = Math.min(Math.abs(s - this.born(i - 1)), Math.abs(s - this.born(i)), Math.abs(s - this.born(i + 1))), neck = Math.exp(-((near / .24) ** 2));      // zum Klumpen hin wird der Faden zum Hals
-    let h = this.w / 2 * this.slim(y) * (1 + .1 * Math.sin(s * 6.28 + this.f)) * lerp(1, Math.min(1, .24 * thread + .5 * neck), g);
+    let h = this.w / 2 * this.slim(y) * (1 + .1 * Math.sin(s * 6.28 + this.f)) * lerp(1, Math.min(1, (.13 + .15 * this.firm) * thread + .5 * neck), g);
     if (!this.on) h *= clamp((y - this.tail) / (this.w * .5), 0, 1);           // rundes Ende, wo er abgerissen ist
     if (!this.landed) { const d = this.head - y, k = this.w * .8; if (d < k * 3) h *= d < k ? 1.22 * Math.sqrt(Math.max(0, 1 - (1 - d / k) ** 2)) : 1 + .22 * (1 - (d - k) / (2 * k)); }      // rundes, etwas dickeres vorderes Ende
     return [this.at(y) + this.w * .1 * g * Math.sin(s * 1.3 + this.f), Math.max(0, h)];
   }
+  get fallen() { const old = (this.speed(this.y1) - this.v0) / FALL_G, s = (this.age - old) / this.beat; let i = Math.floor(s); while (this.born(i) > s) i--; return i; }      // Nummer des Klumpens, der zuletzt unten ankam
+  lump(i) { return this.w * Math.sqrt(1.6 * (.4 + 1.2 * this.luck(i, 2)) / 4) * this.grown((this.speed(this.y1) - this.v0) / FALL_G); }      // wie dick er ist
   get lumps() {                                           // alle Klumpen, die gerade fallen: Mitte, halbe Breite und Länge, Neigung
     const T = this.beat, now = this.age / T, old = (this.speed(this.y1) - this.v0) / FALL_G, young = this.on ? 0 : (this.vt - this.v0) / FALL_G, l = [];
     for (let i = Math.max(0, Math.floor(now - old / T) - 1); i < now; i++) {
@@ -153,7 +156,6 @@ const Flows = {
     this.time += dt;
     if (Screens.seen === 'river') return;                 // Farbfluss hat seine eigene Flüssigkeit
     Pool.step(dt);
-    const all = 5200;                                     // Farbe je Strahl als Fläche in Pixeln
     if (Screens.seen !== 'menu') for (const t of this.tanks) {
       if (Screens.seen === 'mixer' && t.state === 'flow') { t.state = 'wait'; t.wait = 1; if (t.stream) t.stream.on = false; }      // im Labor läuft nur das Rohr
       if (t.stream) {
@@ -163,7 +165,7 @@ const Flows = {
         if (t.stream.gone) t.stream = null;
       }
       if (t.state === 'flow') {
-        t.level -= dt / t.drain; Pool.add(all * dt / t.drain);
+        t.level -= dt / t.drain;
         if (t.level <= 0) { t.level = 0; t.stream.on = false; t.state = 'wait'; t.wait = rand(1.6, 5); }
       } else if (Screens.seen !== 'mixer' && (t.wait -= dt) <= 0 && !t.stream) {
         const old = t.c; while (t.c === old) t.c = Paint.strong();

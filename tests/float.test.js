@@ -5,9 +5,9 @@ const { menu } = require('./fluid');
 const { start } = require('./harness');
 const quiet = (w, h, level = .3) => { const g = menu(w, h); g.T.Tinto.leave(); g.T.Tinto.left = 1e9; g.T.Pool.fill(h * level); g.run(7); return g; };
 
-test('Am Anfang quillt Farbe herein, der Knopf plumpst hinein und schwimmt', () => {
+test('Am Anfang steht ruhiges, klares Wasser da, der Knopf plumpst hinein und schwimmt', () => {
   for (const [w, h] of [[375, 760], [812, 375], [1280, 800]]) {
-    const g = menu(w, h, true), { Jelly: J, Pool } = g.T, home = J.cy; assert.equal(Pool.n, 0, 'zuerst ist alles klar'); g.run(6);
+    const g = menu(w, h, true), { Jelly: J, Pool } = g.T, home = J.cy; assert.ok(Pool.n > 100 && Pool.wat.subarray(0, Pool.n).every(v => v === 1) && Pool.vy.subarray(0, Pool.n).every(v => v === 0), 'zuerst ist alles klar und ruhig'); g.run(6);
     assert.ok(Pool.level > h * .12 && Pool.level < h * .3, 'Pegel ' + Pool.level); assert.ok(J.cy > home + 20, 'er liegt jetzt unten auf der Farbe: ' + [home, J.cy]);
     const line = Pool.surface(J.cx < w / 2 ? J.cx + J.w / 2 + 14 : J.cx - J.w / 2 - 14); assert.ok(J.cy - J.h / 2 < line && J.cy + J.h / 2 > line - 12 && J.cy + J.h / 2 < h, 'an der Wasserlinie: ' + [J.cy, line]);
     assert.match(g.el('bPlay').style.transform, /translate\(.+\) rotate\(/, 'die echte Taste schwimmt mit');

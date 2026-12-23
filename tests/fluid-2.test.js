@@ -1,13 +1,13 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert');
-const { menu } = require('./fluid');
+const { menu, middle } = require('./fluid');
 const { start } = require('./harness');
 
 test('Der Knopf schwimmt wie Holz: kommt nach dem Untertauchen hoch, ein Teil schaut heraus, zuletzt treibt er hinaus', () => {
   for (const [w, h] of [[375, 760], [1280, 800]]) {
     const g = menu(w, h), { Jelly, Pool, Menu } = g.T, home = Jelly.cy; g.run(1); assert.ok(Math.abs(Jelly.cy - home) < 1, 'ohne Wasser bleibt er am Platz');
-    Pool.fill(h * .7); g.run(8); const at = Jelly.cy; assert.ok(at < home - 40, 'schwimmt auf: ' + [home, at]);
-    const line = Pool.surface(Jelly.cx - Jelly.w / 2 - 14); assert.ok(at - Jelly.h / 2 < line && at + Jelly.h / 2 > line - 6, 'halb im Wasser: ' + [at, line]);
+    Pool.fill(h * .7); g.run(8); const at = Jelly.cy, wet = []; assert.ok(at < home - 40, 'schwimmt auf: ' + [home, at]);
+    g.run(1, () => { for (const s of [-1, 1]) wet.push(Pool.surface(Math.min(w - 6, Math.max(6, Jelly.cx + s * (Jelly.w / 2 + 14))))); }); const line = middle(wet); assert.ok(at - Jelly.h / 2 < line && at + Jelly.h / 2 > line - 6, 'halb im Wasser: ' + [at, line]);
     Jelly.cy += 70; Jelly.fy = 0; let low = Jelly.cy; g.run(.5); assert.ok(Jelly.cy < low - 20, 'untergetaucht schnellt er hoch: ' + (low - Jelly.cy)); g.run(5); assert.ok(Math.abs(Jelly.cy - at) < 40, 'und beruhigt sich bis auf sanfte Wellen: ' + [at, Jelly.cy]);
     Pool.fill(h * .97); for (let i = 0; i < 30 && !Jelly.gone; i++) g.run(1, () => { for (let k = 0; k < 6 && Pool.n < Pool.most; k++) Pool.add1(Math.random() * w, h * .5, 0, 0, [1, 0, 0]); });      // es läuft immer etwas nach
     assert.ok(Jelly.gone, 'treibt hinaus: ' + Jelly.cy); assert.equal(g.el('bPlay').style.visibility, 'hidden');
@@ -34,7 +34,7 @@ test('Neigen in jede Richtung und Schütteln: das ganze Becken läuft dorthin, d
 
 test('Das Wasser wird nicht mehr oder weniger, und die Farben mischen sich nur langsam', () => {
   const g = menu(), { Pool, Jelly } = g.T; Jelly.gone = true; Jelly.leave(); Pool.fill(260, ['#ff0000', '#0000ff']); g.run(4); const n = Pool.n;      // so lange braucht Klecks, bis er hineingeplumpst ist und gespritzt hat
-  let pure = 0; g.run(6); assert.equal(Pool.n, n); for (let k = 0; k < n; k++) if (Math.max(Pool.r[k], Pool.b[k]) > .85) pure++; assert.ok(pure > n * .8, 'nach zehn Sekunden noch rein: ' + pure + ' von ' + n);
+  let pure = 0; g.run(6); assert.equal(Pool.n, n); for (let k = 0; k < n; k++) if (Math.max(Pool.r[k], Pool.b[k]) > .85) pure++; assert.ok(pure > n * .65, 'nach zehn Sekunden meist noch rein: ' + pure + ' von ' + n);
   const area = Pool.n * Pool.area / 375; let top = 0; for (let x = 20; x < 360; x += 20) top += (760 - Pool.surface(x)) / 17; assert.ok(Math.abs(top - area) < 26, 'Pegel passt zur Menge: ' + [top, area]);
 });
 

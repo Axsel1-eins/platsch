@@ -3366,7 +3366,6 @@ const Mixer = {
   lose(units) {                                           // Gemisch verlässt das Glas, das Verhältnis bleibt gleich
     const q = this.glass.parts, all = this.units, k = units >= all - 1e-6 ? 0 : 1 - units / all;
     q.forEach((v, i) => { q[i] = v * k; });
-    Pool.add(units * UNIT * this.s * this.s * .5);
   },
   step() {
     const g = this.g, s = this.s;
@@ -3382,7 +3381,7 @@ const Mixer = {
     }
     stepLiquid(g); use(g);
     this.leak(g, s); this.feed(g, s); this.paint();
-    if (this.empty && this.units < 1e-5) { this.empty = false; this.tilt(0); }
+    if (this.empty && this.units < 1e-5) { this.glass.parts.fill(0); this.empty = false; this.tilt(0); }
     const say = this.words(); if (say !== this.dirty && Math.random() < .12) { this.dirty = say; $('mxInfo').textContent = say; }
   },
   leak(g, s) {                                            // über die geneigte Kante hinaus
@@ -4544,6 +4543,7 @@ const FALL_G = GRAVITY;
 class Stream {
   constructor(x, y0, y1, w, c, v0 = 300) { this.x = x; this.y0 = y0; this.y1 = y1; this.w = w; this.c = c; this.v0 = v0; this.head = this.tail = y0; this.vh = this.vt = v0; this.on = true; this.f = rand(0, 6); this.age = 0; this.beat = Math.max(.07, 1.6 * w / v0); }      // beat: so viele Sekunden liegen zwischen zwei Klumpen
   get paint() { return this.far ? 'rgb(' + channels(ink(this.c)).map((v, i) => Math.round(lerp([38, 22, 84][i], v, .45))).join() + ')' : ink(this.c); }   // ferne Strahlen sind dunkler
+  get firm() { return clamp(Math.sqrt(this.w / 9), .8, 2); }                   // dicke Strahlen haben einen dickeren Kern und reißen später
   get landed() { return this.head >= this.y1; }
   get gone() { return !this.on && this.tail >= this.y1; }
   // Wird die Quelle bewegt, ist das Wasser weiter unten noch dort, wo sie vorhin war: der Strahl schwingt hinterher.
@@ -4569,13 +4569,15 @@ class Stream {
   born(i) { return i + .5 + .62 * (this.luck(i, 1) - .5); }                   // wann Klumpen i aus dem Rohr kam, in Vielfachen von beat
   grown(age) { const g = clamp((age - .08) / .46, 0, 1); return g * g * (3 - 2 * g); }      // 0: noch glatter Strahl, 1: ganz zu Klumpen geworden
   edge(y) {                                               // der Strahl selbst, ohne Klumpen: Mitte und halbe Breite an der Stelle y
-    const v = this.speed(y), age = (v - this.v0) / FALL_G, s = (this.age - age) / this.beat, g = this.grown(age), thread = clamp((.3 + .62 * this.luck(Math.floor(s), 4) - age) / .16, 0, 1);
+    const v = this.speed(y), age = (v - this.v0) / FALL_G, s = (this.age - age) / this.beat, g = this.grown(age), thread = clamp(((.3 + .62 * this.luck(Math.floor(s), 4)) * this.firm - age) / .16, 0, 1);
     const i = Math.floor(s), near = Math.min(Math.abs(s - this.born(i - 1)), Math.abs(s - this.born(i)), Math.abs(s - this.born(i + 1))), neck = Math.exp(-((near / .24) ** 2));      // zum Klumpen hin wird der Faden zum Hals
-    let h = this.w / 2 * this.slim(y) * (1 + .1 * Math.sin(s * 6.28 + this.f)) * lerp(1, Math.min(1, .24 * thread + .5 * neck), g);
+    let h = this.w / 2 * this.slim(y) * (1 + .1 * Math.sin(s * 6.28 + this.f)) * lerp(1, Math.min(1, (.13 + .15 * this.firm) * thread + .5 * neck), g);
     if (!this.on) h *= clamp((y - this.tail) / (this.w * .5), 0, 1);           // rundes Ende, wo er abgerissen ist
     if (!this.landed) { const d = this.head - y, k = this.w * .8; if (d < k * 3) h *= d < k ? 1.22 * Math.sqrt(Math.max(0, 1 - (1 - d / k) ** 2)) : 1 + .22 * (1 - (d - k) / (2 * k)); }      // rundes, etwas dickeres vorderes Ende
     return [this.at(y) + this.w * .1 * g * Math.sin(s * 1.3 + this.f), Math.max(0, h)];
   }
+  get fallen() { const old = (this.speed(this.y1) - this.v0) / FALL_G, s = (this.age - old) / this.beat; let i = Math.floor(s); while (this.born(i) > s) i--; return i; }      // Nummer des Klumpens, der zuletzt unten ankam
+  lump(i) { return this.w * Math.sqrt(1.6 * (.4 + 1.2 * this.luck(i, 2)) / 4) * this.grown((this.speed(this.y1) - this.v0) / FALL_G); }      // wie dick er ist
   get lumps() {                                           // alle Klumpen, die gerade fallen: Mitte, halbe Breite und Länge, Neigung
     const T = this.beat, now = this.age / T, old = (this.speed(this.y1) - this.v0) / FALL_G, young = this.on ? 0 : (this.vt - this.v0) / FALL_G, l = [];
     for (let i = Math.max(0, Math.floor(now - old / T) - 1); i < now; i++) {
@@ -4653,7 +4655,6 @@ const Flows = {
     this.time += dt;
     if (Screens.seen === 'river') return;                 // Farbfluss hat seine eigene Flüssigkeit
     Pool.step(dt);
-    const all = 5200;                                     // Farbe je Strahl als Fläche in Pixeln
     if (Screens.seen !== 'menu') for (const t of this.tanks) {
       if (Screens.seen === 'mixer' && t.state === 'flow') { t.state = 'wait'; t.wait = 1; if (t.stream) t.stream.on = false; }      // im Labor läuft nur das Rohr
       if (t.stream) {
@@ -4663,7 +4664,7 @@ const Flows = {
         if (t.stream.gone) t.stream = null;
       }
       if (t.state === 'flow') {
-        t.level -= dt / t.drain; Pool.add(all * dt / t.drain);
+        t.level -= dt / t.drain;
         if (t.level <= 0) { t.level = 0; t.stream.on = false; t.state = 'wait'; t.wait = rand(1.6, 5); }
       } else if (Screens.seen !== 'mixer' && (t.wait -= dt) <= 0 && !t.stream) {
         const old = t.c; while (t.c === old) t.c = Paint.strong();
@@ -4984,7 +4985,7 @@ function vividRgb(o, k) {
 const WATER = Object.assign([0, 0, 0], { wat: 1, oil: 0 }), OIL = Object.assign([.2, 1, 0], { wat: 0, oil: 1 });      // Malfarbe rot, gelb, blau; wat: Anteil klares Wasser
 const GRAINS = ['x', 'y', 'vx', 'vy', 'r', 'ye', 'b', 'top', 'age', 'wat', 'oil'];      // was jedes Teilchen bei sich trägt
 class Tank {
-  constructor() { this.kinds = false; this.swift = 0; this.oily = 0; this.n = 0; this.s = 4; this.cap = 0; this.solids = []; this.shape = null; this.finger = null; this.movers = null; this.land = null; this.crew = null; this.mirror = 0; this.vmax = 1300; this.drag = 0; this.loose = false; this.blend = .0022; this.vivid = 0; this.part = 0; this.fly = null; this.time = 0; this.fresh = true; this.owed = 0; this.calm = 0; this.sharp = 1; }
+  constructor() { this.kinds = false; this.swift = 0; this.oily = 0; this.n = 0; this.s = 4; this.cap = 0; this.solids = []; this.shape = null; this.finger = null; this.movers = null; this.land = null; this.crew = null; this.mirror = 0; this.vmax = 1300; this.drag = 0; this.loose = false; this.blend = .0022; this.vivid = 0; this.part = 0; this.flip = 0; this.thick = 0; this.tint = 0; this.fuse = 0; this.quick = .55; this.relief = 1; this.heal = 0; this.pure = 0; this.lone = .2; this.sink = 0; this.LIFE = 3; this.warm = 0; this.suck = 1; this.fly = null; this.time = 0; this.fresh = true; this.owed = 0; this.calm = 0; this.sharp = 1; }
 
   // Raum x, y, w, h in Bildpunkten; s ist der Abstand der Teilchen, cap die Höchstzahl, shape(px, py, out) hält sie in einer Form
   fit(x, y, w, h, s, cap, sharp = 1) {
@@ -5050,11 +5051,11 @@ class Tank {
     const movers = this.movers && this.movers.length ? this.movers : null; if (movers) this.calm = 0;
     if (this.calm > 40 && !f && this.gx === gx && this.gy === gy && !mix && (!crew || crew.still > 60)) return true;          // ruht völlig: nichts zu rechnen
     if (this.land && this.land.new) this.doors(); if (crew) crew.mark(this); this.team = crew; this.dt = dt;
-    const slow = Math.exp(-this.drag * dt), K = this.kinds, { wat, oil, den, W, H, C, gx0, gy0 } = this, deep = this.rest * .7, S = K && this.oily ? this.pull : null, inv = 1 / C;
+    const slow = Math.exp(-this.drag * dt), K = this.kinds, { wat, oil, den, W, H, C, gx0, gy0 } = this, deep = this.rest * .7, S = K && this.oily ? this.pull : null, inv = 1 / C, fall = this.sink;
     for (let i = 0; i < n; i++) {
       let ax = gx, ay = gy;
-      if (K) {                                            // im Wasser zählt, was leichter und was schwerer ist: Öl steigt auf, Farbe sinkt
-        const o = oil[i], e = o ? this.OIL : this.INK * (1 - wat[i]), c = clamp((y[i] - gy0) * inv | 0, 0, H - 1) * W + clamp((x[i] - gx0) * inv | 0, 0, W - 1);
+      if (K) {                                            // im Wasser zählt, was leichter und was schwerer ist: Öl steigt auf, Farbe sinkt, frische am schnellsten
+        const o = oil[i], e = o ? this.OIL : (this.INK + (fall ? fall * Math.max(0, 1 - (this.time - this.age[i]) / this.LIFE) : 0)) * (1 - wat[i]), c = clamp((y[i] - gy0) * inv | 0, 0, H - 1) * W + clamp((x[i] - gx0) * inv | 0, 0, W - 1);
         if (e && den[c] > deep) { ax += gx * e; ay += gy * e; } if (S) { const q = o ? this.MEET : -this.MEET; ax += S[2 * c] * q; ay += S[2 * c + 1] * q; }      // Öl findet zu Öl
       }
       vx[i] = vx[i] * slow + ax * dt; vy[i] = vy[i] * slow + ay * dt;
@@ -5157,7 +5158,8 @@ class Tank {
     for (let i = 0; i < n; i++) { const dx = x[i] - a[i], dy = y[i] - b[i], d = Math.hypot(dx, dy); if (d > most) { x[i] = a[i] + dx * most / d; y[i] = b[i] + dy * most / d; } }
   }
   clear(dt) {                                             // gegen Braun: was alle drei Malfarben gemeinsam haben, setzt sich langsam ab, der Farbton bleibt; je Schritt ein Achtel
-    const { n, r, ye, b } = this, k = Math.min(1, this.part * dt * 8); this.turn = ((this.turn | 0) + 1) % 8;
+    const { n, r, ye, b, top, wat } = this, k = Math.min(1, this.part * dt * 8), g = this.tint * dt * 8; this.turn = ((this.turn | 0) + 1) % 8;
+    if (g) for (let i = this.turn; i < n; i += 8) { const w = wat[i]; if (w < .01 || w > .985) continue; const q = 1 + w * g; wat[i] = 1 - (1 - w) * q; if (this.heal) { const t = Math.max(r[i], ye[i], b[i]) || 1, e = q - 1, m = v => v * (1 + e * (v / t) ** 2); r[i] = m(r[i]); ye[i] = m(ye[i]); b[i] = m(b[i]); } else { r[i] *= q; ye[i] *= q; b[i] *= q; } top[i] *= q; }      // ein wenig Farbe färbt viel Wasser: Wo sie hinkommt, wird es bald ganz bunt
     for (let i = this.turn; i < n; i += 8) { const lo = Math.min(r[i], ye[i], b[i]); if (lo < .01) continue; const hi = Math.max(r[i], ye[i], b[i]), q = lo * k, up = hi / (hi - q || 1); r[i] = (r[i] - q) * up; ye[i] = (ye[i] - q) * up; b[i] = (b[i] - q) * up; }
   }
   toGrid() {                                              // Schwung der Teilchen auf die Kanten der Zellen verteilen
@@ -5178,7 +5180,15 @@ class Tank {
       if (!open[c] || !fv[c] || c >= W && !open[c - W]) v[c] = B && (skin[c] || c >= W && skin[c - W]) ? B.vy + B.va * (gx0 + (c % W + .5) * C - B.x) : 0;
       if (!open[c]) wet[c] = 0;
     }
-    if (this.team) this.team.rake(this, this.dt); this.pu.set(u); this.pv.set(v); if (this.kinds) this.film(this.dt);
+    if (this.team) this.team.rake(this, this.dt); this.pu.set(u); this.pv.set(v); if (this.kinds) this.film(this.dt); if (this.thick) this.syrup(this.thick);
+  }
+  syrup(q) {                                              // Farbe ist etwas dicker als Wasser: Nachbarn nehmen einander mit, darum gibt es runde Wellen statt Gezappel
+    const { u, v, wu, wv, pu, pv, open, W, H } = this;     // pu und pv sind hier noch der Schwung von vorher, so hängt nichts von der Reihenfolge ab
+    for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) {
+      const c = j * W + i; if (!open[c]) continue;
+      if (wu[c] > 0 && open[c - 1]) { const a = wu[c - 1] > 0 ? pu[c - 1] : pu[c], b = wu[c + 1] > 0 ? pu[c + 1] : pu[c], d = wu[c - W] > 0 ? pu[c - W] : pu[c], e = wu[c + W] > 0 ? pu[c + W] : pu[c]; u[c] += ((a + b + d + e) / 4 - pu[c]) * q; }
+      if (wv[c] > 0 && open[c - W]) { const a = wv[c - 1] > 0 ? pv[c - 1] : pv[c], b = wv[c + 1] > 0 ? pv[c + 1] : pv[c], d = wv[c - W] > 0 ? pv[c - W] : pv[c], e = wv[c + W] > 0 ? pv[c + W] : pv[c]; v[c] += ((a + b + d + e) / 4 - pv[c]) * q; }
+    }
   }
   solve(dt) {                                             // Druck: was in eine volle Zelle hineinfließt, muss wieder hinaus
     const { u, v, den, wet, open, fu, fv, W, H, C, rest } = this, push = .12 * C / dt, S = this.probe ? this.sum1 && this.sum1.length === W * H ? this.sum1.fill(0) : (this.sum1 = new Float32Array(W * H)) : null; let m = 0;      // probe: den Druck mitschreiben, für den Röntgenblick im Labor
@@ -5193,17 +5203,22 @@ class Tank {
       }
       return;
     }
+    let P = null, F = null; if (this.warm) {
+      F = this.mid && this.mid.length === W * H ? this.mid : (this.mid = new Uint8Array(W * H)); for (let z = 0; z < m; z++) { const c = this.list[z], low = rest * .6, ok = q => !open[q] || den[q] > low; F[c] = ok(c - 1) && ok(c + 1) && ok(c - W) && ok(c + W) ? 1 : 0; }      // mitten im Wasser: Ist es dort zu locker, zieht es sich zusammen, sonst würde es mit der Zeit mehr                          // der Druck vom letzten Schritt ist fast schon der richtige: Von dort weiterzurechnen macht ruhiges Wasser wirklich ruhig
+      const A = this.old && this.old.length === W * H ? this.old : (this.old = new Float32Array(W * H)); P = this.now && this.now.length === W * H ? this.now.fill(0) : (this.now = new Float32Array(W * H)); this.old = P; this.now = A;
+      for (let z = 0; z < m; z++) { const c = this.list[z], p = A[c] * this.warm; if (!p) continue; P[c] = p; u[c] -= open[c - 1] * fu[c] * p; u[c + 1] += open[c + 1] * fu[c + 1] * p; v[c] -= open[c - W] * fv[c] * p; v[c + W] += open[c + W] * fv[c + W] * p; }
+    }
     for (let turn = 0; turn < 26; turn++) for (let z = 0; z < m; z++) {
       const c = this.list[z], l = open[c - 1] * fu[c], r = open[c + 1] * fu[c + 1], t = open[c - W] * fv[c], b = open[c + W] * fv[c + W], k = l + r + t + b; if (!k) continue;
-      let d = u[c + 1] - u[c] + v[c + W] - v[c]; const more = den[c] - rest; if (more > 0) d -= push * more;
-      const p = -d / k * 1.85; u[c] -= l * p; u[c + 1] += r * p; v[c] -= t * p; v[c + W] += b * p; if (S) S[c] += p;
+      let d = u[c + 1] - u[c] + v[c + W] - v[c]; const more = den[c] - rest; if (more > 0) d -= push * more; else if (P && F[c]) d -= push * this.suck * more;
+      const p = -d / k * 1.85; u[c] -= l * p; u[c + 1] += r * p; v[c] -= t * p; v[c + W] += b * p; if (S) S[c] += p; if (P) P[c] += p;
     }
     if (S) { const o = this.head && this.head.length === W * H ? this.head : (this.head = new Float32Array(W * H)), q = C / dt; for (let c = 0; c < W * H; c++) o[c] += (Math.max(0, S[c]) * q - o[c]) * .25; }
   }
   toParts() {                                             // neuer Schwung zurück an die Teilchen: fast nur die Änderung, so bleiben Wirbel und Spritzer lebendig
     const { n, x, y, vx, vy, u, v, pu, pv, wu, wv, W, H, C, gx0, gy0, oil } = this, k = 1 / C, N = W * H, K = this.kinds, top = this.vmax;
     for (let i = 0; i < n; i++) {
-      const F = K ? oil[i] ? .84 : .95 : .92;
+      const F = K ? oil[i] ? .84 : this.flip || .95 : .92;
       const a = clamp((x[i] - gx0) * k, 1, W - 1.001), b = clamp((y[i] - gy0) * k, 1, H - 1.001), ia = a | 0, ib = b | 0, a5 = a - .5, b5 = b - .5, ja = a5 | 0, jb = b5 | 0, fa = a - ia, fb = b - ib, ha = a5 - ja, hb = b5 - jb;
       if (this.fly && this.fly[ib * W + ia]) continue;      // hier fliegt jedes Teilchen für sich (am Trampolin kreuzen sich hin und zurück)
       for (let e = 0; e < 2; e++) {
@@ -5227,6 +5242,16 @@ class Tank {
   surface(px) { const a = clamp((px - this.gx0) / this.C - .5, 0, this.W - 1.001), i = a | 0; return lerp(this.tops[i], this.tops[i + 1], a - i); }
   line(px, down = true) {                                 // Wasserlinie an dieser Stelle; steht das Handy auf dem Kopf, von unten gesucht
     if (down) return this.surface(px); const { W, H, C, den, rest } = this, i = clamp((px - this.gx0) / C | 0, 1, W - 2); for (let j = H - 2; j > 0; j--) if (den[j * W + i] / rest > .5) return this.gy0 + (j + 1) * C; return this.Y;
+  }
+  /* Etwas mit Farbe und Schwung dringt ein: Was dort ist, nimmt beides an. k: wie stark, 0 bis 1; deep: so weit nach unten */
+  stain(px, py, r, deep, p, vx, vy, k, swap = false) {      // swap: einzelne Teilchen ganz umfärben statt alle ein wenig, sonst wird aus vielen Farben sofort eine
+    const { x, y, first, ids, W, H, C, gx0, gy0 } = this, a0 = clamp((px - r - gx0) / C | 0, 0, W - 1), a1 = clamp((px + r - gx0) / C | 0, 0, W - 1), b0 = clamp((py - r - gy0) / C | 0, 0, H - 1), b1 = clamp((py + deep - gy0) / C | 0, 0, H - 1), t = Math.max(p[0], p[1], p[2]);
+    for (let j = b0; j <= b1; j++) for (let z = first[j * W + a0], e = first[j * W + a1 + 1]; z < e; z++) {
+      const i = ids[z]; if (i >= this.n) continue; const d = (x[i] - px) / r, h = y[i] - py, m = h < 0 ? 1 + h / r : 1 - h / deep; if (d > 1 || d < -1 || m <= 0) continue;
+      const e2 = (1 - d * d) * m, f = Math.min(1, k * e2); this.vx[i] += (vx - this.vx[i]) * f * .5; if (this.vy[i] < vy) this.vy[i] += (vy * m - this.vy[i]) * f;
+      const all = Math.min(1, k * e2 * 1.6); if (this.oil[i] || swap && Math.random() > all) continue; const c = swap ? 1 : all; this.r[i] += (p[0] - this.r[i]) * c; this.ye[i] += (p[1] - this.ye[i]) * c; this.b[i] += (p[2] - this.b[i]) * c; this.top[i] += (t - this.top[i]) * c; this.wat[i] += ((p.wat || 0) - this.wat[i]) * c; if (c > .03) this.age[i] = Math.max(this.age[i], this.time - .3 * (1 - Math.min(1, c * 6)));
+    }
+    this.calm = 0;
   }
   splash(px, force, wide = 12) {                          // etwas fällt hinein: in der Mitte hinunter, daneben hinauf
     const y0 = this.surface(px);
@@ -5686,7 +5711,7 @@ const Gpu = {
       #endif
       a = col * m; b = vec4(w, fresh * m, e * e, m); }`,
   // Strömung zieht die Farbe mit; geschärfte Abtastung (Catmull-Rom), begrenzt auf die Nachbarn, damit nichts überschwingt
-  FLOW: `uniform sampler2D D, V, A, B; uniform vec2 dim, texel; uniform vec4 box, grid; uniform float dt, melt, part, soak; in vec2 uv; layout(location=0) out vec4 o;
+  FLOW: `uniform sampler2D D, V, A, B; uniform vec2 dim, texel; uniform vec4 box, grid; uniform float dt, melt, part, soak, tint, quick, heal, pure, lone0; in vec2 uv; layout(location=0) out vec4 o;
     #ifdef STUFF
     uniform sampler2D E, K; layout(location=1) out vec4 o2;      // E: wie viel Farbe gelöst ist, Schaum
     #endif
@@ -5704,6 +5729,8 @@ const Gpu = {
       #ifdef STUFF
       vec4 e2 = fine(E, q); if (d.w > .5 && e2.w > .5) {     // Farbe löst sich im Wasser: je dünner sie schon ist, desto schneller verschwimmt sie
         vec2 k = texel * 1.5, i = vec2(k.x, 0), j = vec2(0, k.y); vec4 a1 = texture(D, q + i), a2 = texture(D, q - i), a3 = texture(D, q + j), a4 = texture(D, q - j); if (min(min(a1.w, a2.w), min(a3.w, a4.w)) > .99) { vec4 b1 = .25 * (texture(E, q + i) + texture(E, q - i) + texture(E, q + j) + texture(E, q - j)); float h = clamp(soak * (1.1 - b1.x) + melt, 0., .9); d = mix(d, .25 * (a1 + a2 + a3 + a4), h); e2 = mix(e2, b1, h); }
+        float g = 1. + tint * dt * (1. - e2.x) * smoothstep(.01, .03, e2.x); if (heal > 0.) { float t = max(d.x, max(d.y, d.z)); if (t > 1e-4) { vec3 w = d.xyz / t; d.xyz *= 1. + (g - 1.) * w * w; } } else d.xyz *= g; d.w = 1. + (d.w - 1.) * g; e2.x *= g;      // ein wenig Farbe färbt viel Wasser, und dabei setzt sich die kräftigste durch
+        if (heal > 0.) { float lo = min(d.x, min(d.y, d.z)), hi = max(d.x, max(d.y, d.z)); if (lo > .01) { float t = lo * min(1., pure * dt); d.xyz = (d.xyz - t) * hi / max(hi - t, 1e-4); } }      // gegen Braun, wie Tank.clear
       }
       #else
       if (melt > 0. && d.w > .5) { vec2 k = texel * 1.6; vec4 e = .25 * (texture(D, q + vec2(k.x, 0)) + texture(D, q - vec2(k.x, 0)) + texture(D, q + vec2(0, k.y)) + texture(D, q - vec2(0, k.y))); if (min(min(texture(D, q + k * 1.5).w, texture(D, q - k * 1.5).w), min(texture(D, q + vec2(k.x, -k.y) * 1.5).w, texture(D, q + vec2(-k.x, k.y) * 1.5).w)) > .99) d = mix(d, e, melt); }
@@ -5720,10 +5747,14 @@ const Gpu = {
       }
       vec2 c = (p - box.xy) / box.zw; vec4 b = texture(B, c), a = texture(A, c) / max(b.w, 1e-5); a.w += 1.; float have = step(1e-4, b.w);
       float good = step(.99, d.w), young = b.w > 1e-4 ? b.y / b.w : 0.;                    // d.w unter 1: hier war noch nie Farbe
-      o = have > .5 ? mix(a, d, good * (1. - .55 * smoothstep(.12, .8, young))) : d * good;
+      float lone = heal > 0. ? smoothstep(lone0, lone0 + .4, young) : smoothstep(.12, .8, young);      // ein einzelnes frisches Teilchen malt keinen Punkt, erst viele zusammen färben
+      o = have > .5 ? mix(a, d, good * (1. - quick * lone)) : d * good;
       #ifdef STUFF
-      vec4 k = texture(K, c); float all = texture(B, c).x, sat = have > .5 ? 1. - clamp(k.y / b.w, 0., 1.) : e2.x, v = length(vel(p)), wild = smoothstep(420., 1300., v) * smoothstep(4.6, 2.4, all);      // wo schnelles Wasser an Luft kommt, wird es weiß
-      good *= step(.99, e2.w); o2 = vec4(have > .5 ? mix(sat, e2.x, good * (1. - .55 * smoothstep(.12, .8, young))) : e2.x * good, min(1., e2.y * exp(-dt * 1.5) * good + wild * dt * 5.), 0., step(.5, o.w)); if (good < .5 && have > .5) o = a;
+      vec4 k = texture(K, c); float all = texture(B, c).x, sat = have > .5 ? 1. - clamp(k.y / b.w, 0., 1.) : e2.x, v = length(vel(p)), wild = smoothstep(420., 1300., v) * smoothstep(4.6, 2.4, all) * (1. - .9 * smoothstep(.1, .6, e2.x));      // wo schnelles Wasser an Luft kommt, wird es weiß; Farbe schäumt kaum
+      good *= step(.99, e2.w); o2 = vec4(have > .5 ? mix(sat, e2.x, good * (1. - quick * lone)) : e2.x * good, min(1., e2.y * exp(-dt * 1.5) * good + wild * dt * 5.), 0., step(.5, o.w)); if (good < .5 && have > .5) {                // hier war gerade noch kein Wasser (etwa unter dem Knopf): Es läuft von nebenan zu, darum gilt die Farbe daneben, nicht die eines einzelnen Teilchens
+        o = a; if (heal > 0.) { vec4 m = vec4(0); float x = 0., z = 0.; ivec2 top = textureSize(D, 0) - 1; for (int i = 0; i < 16; i++) { float w = float(i) * 2.3999; vec2 g = q + vec2(cos(w), sin(w)) * heal * (.35 + .11 * float(i)) / dim; ivec2 t = clamp(ivec2(g / texel), ivec2(0), top); vec4 n = texelFetch(D, t, 0); if (n.w > .99) { float s = 1. / (1. + float(i) * .4); m += n * s; x += texelFetch(E, t, 0).x * s; z += s; } }
+          if (z > 0.) { float h = 1. - smoothstep(.4, .9, young); o = mix(a, m / z, h); o2.x = mix(o2.x, x / z, h); } }
+      }
       if (k.x > .72 * all) { o = vec4(0); o2 = vec4(0); }                                     // unter Öl ist keine Farbe
       #endif
     }`,
@@ -5769,7 +5800,7 @@ const Gpu = {
   WEB: `float web(vec2 p, float t) {                       // Lichtnetz, das die Wellen ins Wasser werfen
       vec2 q = p * .017; float s = 0.; for (int i = 0; i < 3; i++) { q = mat2(.8, .6, -.6, .8) * q * 1.22 + vec2(t * .19, -t * .15); q += .6 * vec2(sin(q.y * 1.3 + t * .5), sin(q.x * 1.2 - t * .4)); s += abs(sin(q.x) + sin(q.y)); } return pow(clamp(1. - s * .3, 0., 1.), 2.6); }
   `,
-  BODY: `uniform sampler2D S, D, E, A, B, K; uniform vec2 dim; uniform vec4 box; uniform float size, vivid, time; in vec2 uv; out vec4 o;
+  BODY: `uniform sampler2D S, D, E, A, B, K; uniform vec2 dim; uniform vec4 box; uniform float size, vivid, time, relief; in vec2 uv; out vec4 o;
     vec2 B1(vec2 p) { return texture(B, (p - box.xy) / box.zw).xz; }
     vec2 F(vec2 p) { vec2 b = B1(p); float w = b.x, r = 2.2 * size;
       if (p.x < r) w += B1(vec2(-p.x, p.y)).x; if (p.x > dim.x - r) w += B1(vec2(2. * dim.x - p.x, p.y)).x; if (p.y < r) w += B1(vec2(p.x, -p.y)).x; if (p.y > dim.y - r) w += B1(vec2(p.x, 2. * dim.y - p.y)).x; return vec2(w, b.y); }
@@ -5781,7 +5812,7 @@ const Gpu = {
       vec2 at = (p - box.xy) / box.zw; glint = 0.;
       vec4 d = texture(D, p / dim), b = texture(B, at), a = texture(A, at) / max(b.w, 1e-5), x = texture(E, p / dim); float have = step(1e-4, b.w); bool ok = d.w > .97 && x.w > .97; float ink = ok ? x.x : have * (1. - clamp(texture(K, at).y / max(b.w, 1e-5), 0., 1.)); d = ok ? vec4(d.xyz, d.w - 1.) : a;
       vec3 hue = lively(light(min(d / max(ink, .02), 1.)), vivid), sea = mix(vec3(.36, .68, .96), vec3(.07, .2, .5), z); float net = web(p, time) * (1. - .75 * z), clear = mix(.3, .58, z);
-      full = 1. - exp(-4.6 * ink); vec2 h = vec2(3.5, 0); vec2 gi = vec2(dense(p + h) - dense(p - h), dense(p + h.yx) - dense(p - h.yx)); float lit = clamp(dot(gi, vec2(.5, .86)) * 1.1, -.3, .3);      // Schleier haben eine helle und eine dunkle Seite
+      full = 1. - exp(-4.6 * ink); vec2 h = vec2(3.5, 0); vec2 gi = vec2(dense(p + h) - dense(p - h), dense(p + h.yx) - dense(p - h.yx)); float lit = clamp(dot(gi, vec2(.5, .86)) * 1.1, -.3, .3) * relief;      // Schleier haben eine helle und eine dunkle Seite
       vec3 c = mix(sea * (.92 + .5 * net), hue * (1. + lit), full); float cover = mix(clear + .22 * net, 1., full);
       if (base.w > 0.) { c = mix(c, base.xyz + amp.xyz * sin(p.x / dim.x * 9. + amp.w), base.w); cover = mix(cover, 1., base.w); }
       // Öl
@@ -5875,7 +5906,7 @@ class Dye {
       for (const i of [0, 1]) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.fs[i]); Gpu.use(K ? Gpu.calm2 : Gpu.calm, { B: i ? this.s[0] : this.b, K: this.mixed, dim, box, way: i ? [0, 1] : [1, 0], size: t.s, first: 1 - i }); gl.drawArrays(gl.TRIANGLES, 0, 3); }
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.v); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, t.W, t.H, gl.RG, gl.FLOAT, this.vel);
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.fd[1]); gl.viewport(0, 0, this.FW, this.FH);
-      Gpu.use(K ? Gpu.flow2 : Gpu.flow, { E: this.e[0], K: this.mixed, soak: .1, D: this.d[0], V: this.v, A: this.a, B: this.b, dim, texel: [1 / this.FW, 1 / this.FH], box, grid: [t.gx0 - t.X, t.gy0 - t.Y, t.W * t.C, t.H * t.C], dt, melt: clamp(t.melt || 0, 0, .8), part: t.part }); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      Gpu.use(K ? Gpu.flow2 : Gpu.flow, { E: this.e[0], K: this.mixed, soak: .1, heal: t.heal * t.s, pure: t.pure, lone0: t.lone, D: this.d[0], V: this.v, A: this.a, B: this.b, dim, texel: [1 / this.FW, 1 / this.FH], box, grid: [t.gx0 - t.X, t.gy0 - t.Y, t.W * t.C, t.H * t.C], dt, melt: clamp((t.melt || 0) + 1 - Math.exp(-t.fuse * dt), 0, .8), part: t.part, tint: t.tint, quick: 1 - Math.pow(1 - t.quick, dt * 60) }); gl.drawArrays(gl.TRIANGLES, 0, 3);
       this.d.reverse(); this.e.reverse(); this.fd.reverse();
     }
   }
@@ -5886,7 +5917,7 @@ class Dye {
     if (Gpu.cv.width < w || Gpu.cv.height < h) { Gpu.cv.width = Math.max(Gpu.cv.width, w); Gpu.cv.height = Math.max(Gpu.cv.height, h); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.bindVertexArray(Gpu.none);
     const base = look.base || [0, 0, 0], amp = look.amp || [0, 0, 0, 0], r = t.core;
-    Gpu.use(this.kinds ? Gpu.look2 : Gpu.look, { E: this.e[0], K: this.mixed, time: t.time, S: this.s[1], soft: look.soft === undefined ? .55 : look.soft, D: this.d[0], A: this.a, B: this.b, dim, down: [ux, uy], box, core: r ? [r.x - t.X, r.y - t.Y, r.w, r.r] : [0, 0, 0, 0], base: [...base.map(v => v / 255), look.base ? look.tint || .62 : 0], amp: [amp[0] / 255, amp[1] / 255, amp[2] / 255, amp[3]], deep: [far - span, far, look.shade || 0], size: t.s, cut: look.cut || 1.9, vivid: look.base ? 0 : t.vivid }); gl.drawArrays(gl.TRIANGLES, 0, 3); Gpu.rim(0, 0, w, h);
+    Gpu.use(this.kinds ? Gpu.look2 : Gpu.look, { E: this.e[0], K: this.mixed, time: t.time, relief: t.relief, S: this.s[1], soft: look.soft === undefined ? .55 : look.soft, D: this.d[0], A: this.a, B: this.b, dim, down: [ux, uy], box, core: r ? [r.x - t.X, r.y - t.Y, r.w, r.r] : [0, 0, 0, 0], base: [...base.map(v => v / 255), look.base ? look.tint || .62 : 0], amp: [amp[0] / 255, amp[1] / 255, amp[2] / 255, amp[3]], deep: [far - span, far, look.shade || 0], size: t.s, cut: look.cut || 1.9, vivid: look.base ? 0 : t.vivid }); gl.drawArrays(gl.TRIANGLES, 0, 3); Gpu.rim(0, 0, w, h);
     t.copy = [Gpu.cv, 0, Gpu.cv.height - h, w, h]; c.save(); c.globalAlpha *= alpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(Gpu.cv, 0, Gpu.cv.height - h, w, h, t.X, t.Y, t.w, t.h); c.restore();
   }
 }
@@ -5944,13 +5975,14 @@ const Wet = {
 
 /* =====================================================================
    BECKEN  –  ein Tank (tank.js) über den ganzen Bildschirm
-   Am Anfang leer, dann quillt etwas Farbe herein, damit der Knopf schwimmen kann. Strahlen und Tropfen bringen mehr. Im Startmenü steigt
+   Am Anfang steht darin ruhiges, klares Wasser, damit der Knopf schwimmen kann. Mehr wird es nur durch das, was
+   hineinläuft: Jeder Strahl bringt so viel mit, wie er dick ist, und färbt, wo er eintaucht. Im Startmenü steigt
    der Pegel, bis der ganze Bildschirm voll ist und der Knopf oben hinaus
    schwimmt. Danach weichen die ältesten Farben den neuen. Auf den anderen Bildschirmen steht es niedrig: Was zu
-   viel ist, läuft ab und kommt im Startmenü als Flut zurück.
+   viel ist, läuft ab, und im Startmenü steht es wieder so hoch wie vorher.
    ===================================================================== */
 class Basin extends Tank {
-  constructor() { super(); Object.assign(this, { TICK: 1 / 60, START: .17, wait: 0, cw: 0, ch: 0, pace: -1, key: '', depot: [], wallAt: '', drag: .5, vmax: 1700, kinds: true, blend: .00004, vivid: .6, part: .12, SOAK: .0006 }); }
+  constructor() { super(); Object.assign(this, { TICK: 1 / 60, START: .13, wait: 0, cw: 0, ch: 0, pace: -1, key: '', depot: [], wallAt: '', drag: .35, vmax: 1700, kinds: true, blend: .0012, vivid: .6, part: .05, SOAK: .006, flip: .9, thick: .15, warm: 1, tint: .5, fuse: .8, pure: .8, lone: .08, quick: .14, relief: .2, heal: 1, sink: .45, push: .16, dent: 40, crumb: 1.2 }); }
   get high() { return Screens.seen === 'menu' ? view.ch : view.ch * .17; }      // so hoch darf es stehen
 
   fit() {
@@ -5958,32 +5990,38 @@ class Basin extends Tank {
     this.cw = view.cw; this.ch = view.ch; this.pace = Pace.grain; this.wallAt = '';
     const all = view.cw * view.ch, most = clamp(4200 * Math.sqrt(all / 3e5), 3400, 6600) * Pace.grain, s = Math.sqrt(all / most / .95), was = this.area;
     super.fit(0, 0, view.cw, view.ch, s, Math.floor(most), Math.min(1.5, Math.sqrt((Pace.level ? 5e5 : 1.1e6) / all)));
-    if (!was) { this.depot = Array.from({ length: Math.floor(this.START * view.ch * view.cw / this.area) }, () => [0, 0, 0, 0, 1]); }      // am Anfang ist es klares Wasser
+    if (!was) this.fill(this.START * view.ch, null);      // am Anfang ist es klares Wasser
     if (was && was < this.area) this.depot.length = Math.floor(this.depot.length * was / this.area);
   }
   wetAt(x, y) { return this.at(x, y) > .55; }
-  add(area) {                                             // so viel Farbe steht dem nächsten Strahl zu; negativ: abpumpen
-    this.owed = Math.min(this.owed + area, this.area * 20);
-    while (this.owed <= -this.area && this.n) { this.drop(Math.random() * this.n | 0); this.owed += this.area; }
-  }
-  hit(q, dt) {                                            // laufender Strahl: neue Teilchen mit seinem Schwung
-    const p = paintOf(q.c), w = q.wide, x = q.foot, y = this.surface(x), v = Math.min(620, q.speed(y) * .6);
+  hit(q, dt) {                                            // laufender Strahl: bringt Farbe mit und drückt sie als Fahne hinunter
+    const p = paintOf(q.c), w = q.wide, x = q.foot, y = this.surface(x), v = q.speed(y), f = q.pulse;
     if (!q.wet) { q.wet = true; this.splash(x, Math.min(300, 60 + w * 14), 6 + w * .6); }
-    q.due = Math.min(4, (q.due || 0) + Math.min(this.owed / this.area, w * 26 * Acts.size * dt * q.pulse / this.area));
-    for (; q.due >= 1 && this.owed >= this.area; q.due--) { this.owed -= this.area; this.add1(x + rand(-.45, .45) * w, y - rand(2, 8), rand(-20, 20), v, p); }
-    if (Math.random() < dt * w * .35 * q.pulse) this.kick(x, y, w * 1.2, 90 + w * 6);
+    q.due = Math.min(4, (q.due || 0) + q.w * Acts.flow * dt * f / this.area);      // so viel, wie oben herauskommt: Dicke Strahlen füllen schneller als dünne
+    for (; q.due >= 1; q.due--) this.add1(x + rand(-.45, .45) * w, y - rand(1, 5), rand(-20, 20), Math.min(480, v * .45), p);
+    this.stain(x, y, Math.max(this.s * 1.3, w * .9), Math.min(150, 24 + w * 5), p, 0, Math.min(460, v * this.push), 1 - Math.exp(-dt * 13 * f));
+    const last = q.plop; for (let i = q.plop = q.fallen; last !== undefined && i > last && i > q.plop - 3; i--) this.plop(x, y, q.lump(i), v, p);
   }
-  kick(x, y, r, force) {                                  // ein paar Tropfen springen hoch
-    let left = 3; for (let k = 0; k < 40 && left; k++) { const i = Math.random() * this.n | 0; if (Math.abs(this.x[i] - x) < r * 2 && this.y[i] < y + 10) { this.vy[i] -= rand(.6, 1.2) * force * 1.6; this.vx[i] += rand(-.6, .6) * force; left--; } }
+  /* Ein Klumpen schlägt ein: Er drückt eine Mulde, ihr Rand steigt als kleine Krone, und daraus reißen Tropfen in seiner Farbe ab */
+  plop(x, y, a, v, p) {
+    if (a < 2.5 || !this.n) return; const k = clamp(a / 14, .2, 1.3), wide = Math.max(this.s * 1.1, a * 1.5); this.splash(x, this.dent * k * (1 + v * .0005), wide); let left = Math.floor(this.crumb * a * a / this.area + Math.random()), n = 0;
+    const { first, ids, W, H, C, gx0, gy0 } = this, a0 = clamp((x - wide * 2.4 - gx0) / C | 0, 0, W - 1), a1 = clamp((x + wide * 2.4 - gx0) / C | 0, 0, W - 1), b0 = clamp((y - this.s * 2 - gy0) / C | 0, 0, H - 1), b1 = clamp((y + this.s * 1.6 - gy0) / C | 0, 0, H - 1);
+    for (let j = b0; j <= b1 && left; j++) for (let z = first[j * W + a0], e = first[j * W + a1 + 1]; z < e && left; z++) {
+      const i = ids[z]; if (i >= this.n) continue; const d = (this.x[i] - x) / wide, m = Math.abs(d); if (m < .55 || m > 2.4 || this.y[i] > this.surface(this.x[i]) + this.s * .9 || Math.random() > .5) continue; left--;
+      const up = rand(.55, 1.15) * Math.min(520, (150 + v * .2) * (.6 + .5 * k)); this.vy[i] = -up; this.vx[i] += Math.sign(d) * up * rand(.16, .5); if (n++ % 3 < 2) { this.r[i] = p[0]; this.ye[i] = p[1]; this.b[i] = p[2]; this.top[i] = Math.max(p[0], p[1], p[2]); this.wat[i] = 0; this.age[i] = this.time; }
+    }
   }
   crown(x0, x1, v) {                                      // etwas Schweres fällt hinein: Links und rechts schießt eine Krone hoch
     const k = clamp((Math.abs(v) - 160) / 900, 0, 1); if (!k || !this.n) return; const r = lerp(16, 46, k), deep = lerp(10, 34, k);
     for (let i = 0; i < this.n; i++) { const x = this.x[i], s = x < x0 + 4 ? -1 : x > x1 - 4 ? 1 : 0, d = s < 0 ? x0 - x : x - x1; if (!s || d > r * 2.4) continue; const y = this.surface(x), q = (1 - Math.max(0, d) / (r * 2.4)) * (1 - (this.y[i] - y) / deep); if (this.y[i] < y + deep && q > 0) { const up = q * lerp(160, 760, k) * rand(.55, 1.15); this.vy[i] -= up; this.vx[i] += s * up * rand(.15, .55); } }
     this.calm = 0; Sound.glug(.35 + .5 * k);
   }
-  take(x, y, p, vx, vy) { if (Math.random() < .5 * Fluid.SIZE ** 2 / this.area) this.add1(x, y, vx * .7, vy * .7, p); else if (this.n) this.splash(x, Math.min(vy, 500) * .03, 6); }      // ein Teilchen der Strahlen taucht ein
-  fill(level, colors = [0, 2, 4]) {                       // für Vorschauen und Tests: ruhiges Becken in senkrechten Streifen
-    this.fit(); this.n = 0; const s = this.s, m = Math.min(this.cap, Math.floor(level * view.cw / this.area)), row = Math.floor((view.cw - s) / (s * .98)), ps = colors.map(paintOf);
+  take(x, y, p, vx, vy) {                                 // ein Teilchen vom Knopf herunter taucht ein: Es zählt so viel, wie der Strahl es wert war
+    this.owed += Acts.flow * Fluid.SIZE ** 2 / 132; if (this.owed >= this.area) { this.owed -= this.area; this.add1(x, y, vx * .6, vy * .6, p); }
+    this.stain(x, y, this.s * 1.25, this.s * 3, p, vx * .5, Math.min(vy, 600) * .5, .3, true);
+  }
+  fill(level, colors = [0, 2, 4]) {                       // ruhiges Becken in senkrechten Streifen; ohne Farben klares Wasser
+    if (colors) this.fit(); this.n = 0; const s = this.s, m = Math.min(this.cap, Math.floor(level * view.cw / this.area)), row = Math.floor((view.cw - s) / (s * .98)), ps = colors ? colors.map(paintOf) : [WATER];
     for (let i = 0; i < m; i++) { const x = s * .5 + (i % row + .5) / row * (view.cw - s), y = view.ch - s * .5 - Math.floor(i / row) * s * .97; super.add(x, y, 0, 0, ps[Math.min(ps.length - 1, x / view.cw * ps.length | 0)]); }
   }
 
@@ -6007,11 +6045,15 @@ class Basin extends Tank {
     const W = view.cw, H = view.ch, T = this.TICK; if (!this.eddies || (this.turn -= T) <= 0) { this.turn = .22; this.eddies = Array.from({ length: 7 }, (_, i) => { const j = Math.random() * this.n | 0; return [this.x[j], this.y[j], rand(.16, .34) * Math.min(W, H), (i % 2 ? 1 : -1) * rand(.6, 1.2)]; }); }
     for (let i = 0; i < this.n; i++) for (const e of this.eddies) { const dx = this.x[i] - e[0], dy = this.y[i] - e[1], q = (dx * dx + dy * dy) / (e[2] * e[2]); if (q < 1) { const a = 5200 * k * e[3] * (1 - q) * T / e[2]; this.vx[i] -= dy * a; this.vy[i] += dx * a; } }
   }
-  back() { const k = Math.floor(this.cap * .55); if (!Jelly.gone && this.depot.length + this.n > k) this.depot.length = Math.max(0, k - this.n); }      // wer aus einem Spiel zurückkommt, soll den Knopf noch erwischen
-  tide(menu) {                                            // zu viel läuft unten ab und wird aufgehoben, im Startmenü kommt es wieder
+  /* Zurück im Startmenü: Hinter dem Farbvorhang kommt wieder herein, was abgelaufen war, in Reihen über dem Rest. So steht es gleich ruhig da */
+  back() {
+    const k = Math.floor(this.cap * .55), s = this.s; if (!Jelly.gone && this.depot.length + this.n > k) this.depot.length = Math.max(0, k - this.n);      // wer aus einem Spiel zurückkommt, soll den Knopf noch erwischen
+    if (!this.depot.length) return; const row = Math.floor((view.cw - s) / (s * .98)), up = this.n * this.area / view.cw + s * .5; this.most = this.cap;
+    this.depot.reverse().forEach((p, i) => { const j = this.add1(s * .5 + (i % row + .5) / row * (view.cw - s), view.ch - up - Math.floor(i / row) * s * .97, 0, 0, p); this.top[j] = p[3]; this.wat[j] = p[4]; }); this.depot = [];
+  }
+  tide(menu) {                                            // zu viel läuft unten ab und wird aufgehoben
     const k = Math.ceil(this.cap / 130);
     if (this.n > this.most) for (let i = 0; i < k && this.n > this.most; i++) { let q = 0; for (let m = 0; m < 6; m++) { const j = Math.random() * this.n | 0; if (!m || this.y[j] > this.y[q]) q = j; } if (!menu) this.depot.push([this.r[q], this.ye[q], this.b[q], this.top[q], this.wat[q]]); this.drop(q); this.calm = 0; }
-    else if (menu && this.depot.length) for (let i = 0; i < k && this.depot.length && this.n < this.most; i++) { const p = this.depot.pop(), j = this.add1(rand(4, view.cw - 4), view.ch - rand(2, this.s * 2), 0, -170, p); this.top[j] = p[3]; this.wat[j] = p[4]; }
   }
   draw(c, alpha) {
     if (!this.cap || !this.n && !this.box) return;
@@ -6058,7 +6100,7 @@ const Jelly = {
       this.tank.core = core; this.tank.vivid = .6; this.tank.shape = (x, y, o) => Fluid.gap(core, x, y, o); this.tank.fit(-w / 2, -h / 2, w, h, s, Math.floor(w * h * .66 / (s * s * .95)), 2);
     }
   },
-  dip: 1,
+  dip: 1, CALM: .85, GAP: 14, give: 0, YIELD: .4,
   get sunk() { const r = this.r; return .6 * (Math.PI * r * r + 4 * this.hw * r + 4 * this.hh * (this.hw + r)); },      // so viel Wasser verdrängt er
   /* Er schwimmt immer auf dem Becken. In neun Spalten wird gerechnet, wie tief er im Wasser steckt: Daraus folgen Auftrieb und Kippen.
      Ist der ganze Bildschirm voll, treibt er oben hinaus und ist weg, bis jemand die Seite neu lädt. */
@@ -6070,7 +6112,8 @@ const Jelly = {
     const side = k => { let sum = 0, n = 0; for (let i = 0; i < 6; i++) { const x = this.cx + k * (ex + 5 + i * 8); if (x > 3 && x < view.cw - 3) { sum += Pool.line(x, down); n++; } } return n > 1 ? sum / n : null; };
     let L = side(-1), R = side(1); const mass = (Pool.n * Pool.area + this.sunk * this.dip) / view.cw, mean = down ? view.ch - mass : mass; if (L === null) L = R; if (R === null) R = L; if (L === null) L = R = mean; if (Math.abs(Tilt.gy) > .8) { const u = down ? 46 : 30, d = 76 - u; L = clamp(L, mean - u, mean + d); R = clamp(R, mean - u, mean + d); }      // hohe Spritzer tragen nicht
     const near = Math.min(1, dt * 7); this.line = this.line > 9e3 ? (L + R) / 2 : this.line + ((L + R) / 2 - this.line) * near; this.lean += ((R - L) / (2 * ex + 50) - this.lean) * near;
-    const lean = clamp(this.lean, -.6, .6), level = (Tilt.gy > .8 ? Math.min(mean, this.line) : this.line) - this.over; let sub = 0, turn = 0;
+    this.give += (clamp(this.line - mean, 0, 40) - this.give) * Math.min(1, dt * this.YIELD);      // steht das Wasser neben ihm tiefer als gerechnet, sinkt er langsam nach, bis er wirklich darin liegt
+    const lean = clamp(this.lean, -.6, .6), level = (Tilt.gy > .8 ? Math.min(mean + this.give, this.line) : this.line) - this.over; let sub = 0, turn = 0;
     for (let i = -4; i <= 4; i++) {
       const t = i / 4 * (w / 2 - h * .2), px = t * cos, py = t * sin, y = this.cy + py, k = clamp((down ? y + h / 2 - level - lean * px : level + lean * px - y + h / 2) / h, 0, 1.15) / .4; sub += k / 9;
       turn -= k * (px * gy - py * gx) / 9;                                                                   // Auftrieb wirkt gegen die Schwerkraft
@@ -6081,7 +6124,8 @@ const Jelly = {
     this.dip += (clamp(sub * .667, 0, 1) - this.dip) * near;      // so tief liegt er wirklich drin, gemessen an sunk
     const wet = this.wet = Math.min(1, sub), q = this.flow, K = w * w / 10;
     this.fx += (G * gx * (1 - sub) + G * lean * wet * gy * .8 * (1 - tip)) * dt; this.fy += G * gy * (1 - sub) * dt; this.va += G * turn / K * dt;
-    this.fx += (q[0] - this.fx) * (wet * 2.8 + .15) * dt; this.fy += (clamp(q[1], -120, 120) - this.fy) * (wet * 7 + .15) * dt; this.va += (q[2] - this.va) * (wet * 5 + .6) * dt; if (!wet) this.va -= this.a * 9 * dt;      // die Strömung nimmt ihn mit
+    this.fx += (q[0] - this.fx) * (wet * 2.8 + .15) * dt; const snug = down ? clamp((w / view.cw - .3) / .45, 0, 1) * wet * (1 - tip) : 0; this.fy += (clamp(q[1], -120, 120) * (1 - snug * this.CALM) - this.fy) * (wet * 7 + .15 + snug * this.GAP) * dt;      // ist rundum wenig Platz, muss das Wasser durch enge Spalten an ihm vorbei: Das bremst ihn, statt dass sich beide aufschaukeln
+    this.va += (q[2] - this.va) * (wet * 5 + .6) * dt; if (!wet) this.va -= this.a * 9 * dt;      // die Strömung nimmt ihn mit
     this.fy -= this.fy * Math.abs(this.fy) * wet * .0032 * dt; this.fx = clamp(this.fx, -fast, fast); this.fy = clamp(this.fy, -fast, fast); this.va = clamp(this.va, -2.6, 2.6);
     this.cx += this.fx * dt; this.cy += this.fy * dt; this.a += this.va * dt;
     if (Math.abs(this.a) > .34) { this.a = clamp(this.a, -.34, .34); this.va *= -.3; }
@@ -6743,9 +6787,10 @@ class Jet extends Stream {
 
 const Acts = {
   front: [], rain: [], side: [], back: [], rest: [],                // einzelne Strahlen, freie auf die Taste, ferne dahinter, abgerissene Stücke
-  next: 1, nextBack: .3, nextSide: .6, RISE: .0037, RUN: 1500,      // so viel vom Bildschirm füllt sich je Sekunde, davon läuft RUN schon über den Knopf
+  next: 1, nextBack: .3, nextSide: .6, RISE: .0052,       // so viel vom Bildschirm füllt sich je Sekunde, wenn gleich viele Strahlen laufen wie im Mittel
   get size() { return Math.max(1, view.cw * view.ch / 3e5); },             // Fläche gegenüber einem Handy: so viel mehr muss herunterkommen, damit das Becken gleich schnell steigt
   get thick() { return clamp(Math.sqrt(this.size), 1, 2); },
+  get flow() { return Screens.seen !== 'menu' ? 31 : this.RISE * view.cw * view.ch / (.56 * this.most * 15 * Math.min(1.65, this.thick) + (.85 * this.mostSide * 16 + .74 * Math.min(1, 1.4 - 434 / view.cw) * this.mostBack * 7) * this.thick); },      // Farbe je Sekunde und Bildpunkt Breite: gleich für alle Strahlen, darum steigt es nur, wenn etwas hineinläuft
   get mostSide() { return view.cw < 640 ? 0 : clamp(Math.round((view.cw - 300) / 190), 2, 9) - (Pace.level > 1 ? 1 : 0); },      // kräftige Strahlen neben dem Knopf, wo Platz ist
   get most() { return clamp(Math.round(view.cw / 150), 2, 4) - (Pace.level > 1 ? 1 : 0); },       // so viele freie Strahlen zugleich
   get mostBack() { return clamp(Math.round(view.cw / 110), 3, 14); },   // so viele ferne Strahlen zugleich
@@ -6760,13 +6805,12 @@ const Acts = {
     Fluid.step(DT);
   },
   drizzle() {                                             // Strahlen auf die Taste und dünne, dunklere ganz hinten
-    let sum = 0; for (const [list, flow] of [[this.rain, 34], [this.side, 12], [this.back, 12]]) for (const q of list) if (q.on) { q.left -= DT; sum += q.w * flow; if (q.left <= 0) q.on = false; }
-    if (sum) Pool.add(Math.min(sum * this.size, Math.max(200, view.cw * view.ch * this.RISE - this.RUN)) * DT);
+    for (const list of [this.rain, this.side, this.back]) for (const q of list) if (q.on && (q.left -= DT) <= 0) q.on = false;
     const b = Menu.rect;
     if (!b) return;
-    if ((this.next -= DT) <= 0) { this.next = rand(.6, 1.6); this.pour(this.rain, this.most, b.left + 30, b.right - 30, rand(8, 13) * Math.min(1.7, this.thick), 60, rand(3, 6)); }
+    if ((this.next -= DT) <= 0) { this.next = rand(.6, 1.6); this.pour(this.rain, this.most, b.left + 30, b.right - 30, rand(12, 18) * Math.min(1.65, this.thick), 60, rand(3, 6)); }
     if ((this.nextSide -= DT) <= 0) { this.nextSide = rand(.3, .9); this.pour(this.side, this.mostSide, 20, view.cw - 20, rand(12, 20) * this.thick, 70, rand(4, 9)); }
-    if ((this.nextBack -= DT) <= 0) { this.nextBack = rand(.25, .8); this.pour(this.back, this.mostBack, 6, view.cw - 6, rand(4, 8) * this.thick, 30, rand(3.5, 8)); }
+    if ((this.nextBack -= DT) <= 0) { this.nextBack = rand(.25, .8); this.pour(this.back, this.mostBack, 6, view.cw - 6, rand(5, 9) * this.thick, 30, rand(3.5, 8)); }
   },
   pour(list, most, from, to, w, gap, left) {              // neuer Strahl an einer freien Stelle, sonst später noch einmal
     if (list.length >= most || Fluid.n > Fluid.cap * .82) return;
@@ -6887,7 +6931,7 @@ const Menu = {
   },
   tap(x, y) {
     const c = Paint.strong();
-    if (y < Pool.surface(x) - 6) { Fluid.burst(x, Math.max(20, y - 46), c); Pool.add(30 * Fluid.SIZE * Fluid.SIZE * .5); Sound.pick(); return; }      // in der Luft entsteht eine Kugel Farbe
+    if (y < Pool.surface(x) - 6) { Fluid.burst(x, Math.max(20, y - 46), c); Sound.pick(); return; }      // in der Luft entsteht eine Kugel Farbe
     Pool.splash(x, 330, 16); Pool.spray(x, Pool.surface(x) - 3, paintOf(c), 22, 380); Sound.glug(.4);
   },
   play() {                                                // der Knopf platzt auf, genau seine Farbe überspült den Bildschirm
