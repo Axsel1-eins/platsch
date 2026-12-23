@@ -72,7 +72,7 @@ car.gas = 1;                         // -1 bremst und fährt rückwärts
 |---|---|
 | `car(x, y, {size, power, top, grip, hz, damp, shape, wheels, paint})` | ein Auto mit gefederten Rädern. `hz` ist die Härte der Federn |
 
-Steuern mit `.gas` und `.lean` (neigen, von -1 bis 1), ablesen mit `.x`, `.y`, `.speed`, `.ground` (Räder am Boden), `.air` (Sekunden in der Luft) und `.roof` (liegt auf dem Dach).
+Steuern mit `.gas` und `.lean` (neigen, von -1 bis 1), ablesen mit `.x`, `.y`, `.speed`, `.ground` (Räder am Boden), `.air` (Sekunden in der Luft) und `.roof` (liegt auf dem Dach). Ein Auto mit `.front = 1` wird vor den anderen gezeichnet.
 
 ## Wucht
 

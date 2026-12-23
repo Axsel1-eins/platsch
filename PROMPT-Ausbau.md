@@ -843,6 +843,15 @@ Eine zweite eigene Seite: `/platsch/waffen/`. Verspielt, nicht blutig: Ziel sind
 - Sterne für übrige Munition. Wer mehrmals scheitert, bekommt Raketen dazu.
 - **Spielplatz:** alle Waffen ohne Ende, dazu Wasserwerfer und eine Hand zum Packen und Werfen.
 
+## 61. Weitersuchen: was ein Spieler noch findet
+
+- Alle Seiten mit echten Eingaben durchspielen, in Computer-, Handy- und Tabletgröße, dazu ein „Affe“, der wild tippt, zieht und Tasten drückt. Kein Fehler darf eine Seite anhalten.
+- Explosionen klar gezeichnet, mit scharfen Rauchwolken statt verschwommener Flecken.
+- Im Rennen ist der eigene Wagen immer vorne, Namen verdecken sich nicht, und die Strecke bleibt auch beim höchsten Sprung im Bild. Schluchten werden nach unten dunkel.
+- Jeder Körper, auch das Boot, lässt sich zerschlagen und danach zeichnen. Das prüft ein Test.
+- Die Zeit läuft auf jedem Bildschirm gleich schnell, von 30 bis 360 Bildern je Sekunde.
+- Rumms: Die Level 1 bis 120 hat ein Testschütze jeweils in einem Format gelöst. Fällt die letzte Dose erst nach dem letzten Schuss, zählt das als geschafft.
+
 ## Stand
 
 | Etappe | Stand |
@@ -883,6 +892,7 @@ Eine zweite eigene Seite: `/platsch/waffen/`. Verspielt, nicht blutig: Ziel sind
 | Engine mit Autos, Geschossen, Explosionen, Zerbrechen, Laser und schwarzem Loch | fertig |
 | Eigene Seite *Flitz*: Rennen mit endlosen Strecken und Garage | fertig |
 | Eigene Seite *Rumms*: Burgen einreißen mit sechs Waffen und Spielplatz | fertig |
+| Zweite Fehlersuche auf allen Seiten | fertig |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

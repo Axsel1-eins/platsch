@@ -82,7 +82,7 @@ class World {
     const t = this.tank, c = this.crew, [gx, gy] = this.gravity; this.time += dt; this.fx.step(dt); for (const q of this.cars) q.step(dt); if (this.holes.length) { for (const q of this.holes) this.suck(q, dt); this.holes = this.holes.filter(q => q.age < q.time); } if (!t) { c.step(dt, gx, gy); return this; } for (const q of this.taps) if (q.on) this.pour(q, dt); if (this.stoves.length) t.stoves = this.stoves.map(q => ({ ...q, y: q.y - this.thick }));
     const f = this.finger; t.finger = f && !this.grab && !t.tug ? f : null; c.gx = gx; c.gy = gy; if (!t.step(dt, gx, gy, 0)) c.step(dt, gx, gy); t.gx = gx; t.gy = gy; t.warmth(dt); t.pop = 0; if (f) { f.vx *= .8; f.vy *= .8; } return this;
   }
-  start() { if (this.running) return this; this.running = true; let last = 0, wait = 0; const turn = at => { if (!this.running) return; wait = Math.min(.05, wait + (last ? (at - last) / 1000 : 0)); last = at; while (wait >= this.STEP - .002) { this.step(); wait = Math.max(0, wait - this.STEP); } this.draw(); requestAnimationFrame(turn); }; requestAnimationFrame(turn); return this; }
+  start() { if (this.running) return this; this.running = true; let last = 0, wait = 0; const turn = at => { if (!this.running) return; requestAnimationFrame(turn); wait = Math.min(.05, wait + (last ? (at - last) / 1000 : 0)); last = at; while (wait >= this.STEP - .002) { this.step(); wait = Math.max(0, wait - this.STEP); } this.draw(); }; requestAnimationFrame(turn); return this; }      // erst das nächste Bild bestellen: So hält ein einzelner Fehler nie alles an
   stop() { this.running = false; return this; }
 
   /* Finger und Maus: Körper packen und werfen, sonst durch das Wasser rühren */
@@ -105,7 +105,7 @@ class World {
   solids(c, box) {
     const w = this.crew, inside = b => !box || b.x1 > box[0] && b.x0 < box[2] && b.y1 > box[1] && b.y0 < box[3]; for (const j of w.joints) if (j.nodes) Wood.rope(c, w, j); else if (j.kind === 'spring') Wood.spring(c, w, j);
     if (w.loose && w.loose.length) { const has = new Set(w.list); w.loose = w.loose.filter(l => l.some(b => has.has(b))); for (const l of w.loose) { const n = l.filter(b => has.has(b)); if (n.length > 1) Wood.rope(c, w, { a: l.a && has.has(l.a) ? l.a : n[0], b: l.b && has.has(l.b) ? l.b : n[n.length - 1], p: l.a && has.has(l.a) ? l.p : l.p && !l.a ? n[0].local(...l.p) : [0, 0], q: l.b && has.has(l.b) ? l.q : l.q && !l.b ? n[n.length - 1].local(...l.q) : [0, 0], nodes: n }); } }
-    for (const b of w.list) if (!b.thin && !b.car && inside(b)) Wood.body(c, b); for (const q of this.cars) if (inside(q.body)) { for (const j of q.wheels) Wood.body(c, j.b); Wood.body(c, q.body); }
+    for (const b of w.list) if (!b.thin && !b.car && inside(b)) Wood.body(c, b); for (const q of this.cars.some(q => q.front) ? this.cars.slice().sort((a, b) => (a.front || 0) - (b.front || 0)) : this.cars) if (inside(q.body)) { for (const j of q.wheels) Wood.body(c, j.b); Wood.body(c, q.body); }
   }
   swirl(c, q) {                                           // ein schwarzes Loch, oder heller Wind, wenn es abstößt
     const k = Math.max(0, Math.min(1, q.age * 4, (q.time - q.age) * 5)), R = q.r * .17 * k, dark = q.power > 0; if (R < .5) return; let g = c.createRadialGradient(q.x, q.y, R * .6, q.x, q.y, q.r * k); g.addColorStop(0, dark ? 'rgba(150, 70, 255, .55)' : 'rgba(120, 230, 255, .5)'); g.addColorStop(.35, dark ? 'rgba(90, 40, 200, .2)' : 'rgba(120, 220, 255, .18)'); g.addColorStop(1, 'rgba(90, 40, 200, 0)'); c.fillStyle = g; c.beginPath(); c.arc(q.x, q.y, q.r * k, 0, 7); c.fill();

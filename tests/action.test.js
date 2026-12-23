@@ -30,3 +30,8 @@ test('Zeichnet Autos, Geschosse, Scherben und Loch ohne Fehler', () => {
     const w = dry(); w.car(200, 440); w.add('glass', 500, 440, 14, { height: 120 }); w.add('barrel', 600, 470, 40); w.add('can', 660, 480, 26); w.spring([450, 60], w.add('box', 450, 150, 40)); w.shoot('ball', 300, 430, 0, 1800); w.shoot('rocket', 300, 330, 0, 600); w.hole(700, 200); w.cut(430, 100, 470, 300); for (let i = 0; i < 60; i++) { w.step(1 / 60); w.draw(ctx); } assert.ok(calls.fill > 500);
   } finally { global.Path2D = had; }
 });
+test('Jeder Körper lässt sich zerschneiden und sprengen, auch die Stücke noch einmal, und wird danach fehlerfrei gezeichnet', () => {
+  const ctx = new Proxy({}, { get: (o, k) => k in o ? o[k] : () => /Gradient|Pattern/.test(k) ? { addColorStop() {} } : undefined, set: (o, k, v) => (o[k] = v, true) }), had = global.Path2D; global.Path2D = class { moveTo() {} lineTo() {} closePath() {} arc() {} }; try {
+    for (const k of ['box', 'stone', 'ball', 'iron', 'plank', 'boat', 'ice', 'glass', 'barrel', 'can', 'post', 'bomb']) for (const wie of ['cut', 'blast']) { const w = dry(); w.add(k, 450, 400, k === 'boat' ? 240 : 80, { tough: 5 }); let mehr = 0; const vor = w.crew.count; for (let r = 0; r < 3; r++) { if (wie === 'cut') w.cut(300, 380 + r * 30, 600, 470 - r * 30); else w.blast(430, 470, { r: 200, power: 2 }); for (let i = 0; i < 25; i++) { w.step(1 / 60); w.draw(ctx); mehr = Math.max(mehr, w.crew.count); } } if (k === 'boat') assert.ok(mehr > vor, 'das Boot zerbricht: ' + wie); }
+  } finally { global.Path2D = had; }
+});

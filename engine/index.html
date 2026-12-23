@@ -9,7 +9,7 @@
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
   nav { position: fixed; left: 0; right: 0; top: max(10px, env(safe-area-inset-top)); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 10px; pointer-events: none; }
   nav button { pointer-events: auto; min-height: 40px; padding: 0 14px; border: 1px solid #ffffff38; border-radius: 12px; background: #2b2070d9; color: inherit; font: inherit; cursor: pointer; }
-  #links { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); gap: 16px; } #links a { pointer-events: auto; padding: 8px 4px; color: inherit; text-shadow: 0 1px 6px #0b0628; }
+  #links { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); gap: 16px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 96vw; padding: 2px 16px; border-radius: 18px; background: rgba(20, 10, 56, .84); } #links a { pointer-events: auto; padding: 8px 4px; color: inherit; }
   nav button:hover { background: #3d2f94; }
   nav button:focus-visible { outline: 3px solid #ffd84a; outline-offset: 2px; }
 </style>

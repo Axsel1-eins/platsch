@@ -18,7 +18,7 @@ const Sound = {
         this.hiss = c.createGain(); this.hiss.gain.value = 0;
         src.connect(this.hissF); this.hissF.connect(this.hiss); this.hiss.connect(this.master); src.start();
       }
-      if (this.ctx.state === 'suspended') { const r = this.ctx.resume(); if (r && r.catch) r.catch(() => {}); }
+      if (this.ctx.state !== 'running') { const r = this.ctx.resume(); if (r && r.catch) r.catch(() => {}); }
     } catch (e) { this.ctx = null; }
   },
   ready() { return this.on && this.ctx && this.ctx.state === 'running'; },

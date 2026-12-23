@@ -217,7 +217,7 @@ const Curtain = {
   },
   draw(c, dt) {
     if (!this.on) return;
-    this.t += dt;
+    this.t += dt; if (!this.opened && this.t > 3) this.open();      // Sicherung: Der Vorhang geht auf jeden Fall wieder auf
     const H = view.ch, W = view.cw, from = this.up ? H + 5 : -5, to = this.up ? -5 : H + 5;
     const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
     if (this.spot) { this.burst(c, smooth); return; }
