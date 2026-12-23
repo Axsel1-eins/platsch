@@ -16,6 +16,18 @@ const html = read('page.html').replace('{{CSS}}', () => read('style.css')).repla
 fs.writeFileSync(path.join(__dirname, 'index.html'), html);
 console.log('index.html: ' + (Buffer.byteLength(html) / 1024).toFixed(0) + ' KB');
 
+// Die Physik zum Mitnehmen: dieselben Quellen wie im Spiel, dazu die wenigen Helfer, die sie brauchen, und eine Hülle (src/engine.js)
+const pick = (file, ...names) => names.map(name => {      // eine einzelne Erklärung aus einer Datei holen, bis alle Klammern wieder zu sind
+  const l = read(file).split('\n'), a = l.findIndex(q => new RegExp('^(const|function|class) ' + name + '\\b').test(q)); if (a < 0) throw new Error(name + ' fehlt in ' + file); let b = a, deep = 0;
+  for (; b < l.length; b++) { for (const c of l[b].replace(/\/\/.*$/, '')) if ('([{'.includes(c)) deep++; else if (')]}'.includes(c)) deep--; if (deep <= 0) break; } return l.slice(a, b + 1).join('\n');
+}).join('\n');
+const gap = read('fluid.js').match(/^  gap\(o[\s\S]*?^  \}/m)[0];
+const engine = ['/* Platsch-Engine: Wasser, Öl, Farbe, Honig, Sand, Lava, Eis, Pudding und feste Körper in einer Datei. Anleitung: engine/README.md. Gebaut von build.js, nicht von Hand ändern. */', '(function (root) {', "'use strict';",
+  "const view = { get dpr() { return Math.min(3, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1); } }, ink = c => c;", pick('physics.js', 'clamp', 'lerp', 'rand'), pick('colors.js', 'channels', 'toPaint', 'fromPaint', 'blend', 'paintOf'), pick('render.js', 'mix'), pick('fluid.js', 'paintRgb', 'vividRgb'), 'const Fluid = {\n' + gap + '\n};',
+  ...['tank.js', 'grain.js', 'bodies.js', 'heat.js', 'pudding.js', 'dye.js', 'engine.js'].map(read), "const Platsch = { World, materials: Object.keys(STUFFS), bodies: Object.keys({ ...SOLIDS, ...SOFTS }) };", "if (typeof module === 'object' && module.exports) module.exports = Platsch; else root.Platsch = Platsch;", "})(typeof globalThis === 'object' ? globalThis : this);"].join('\n\n') + '\n';
+fs.mkdirSync(path.join(__dirname, 'engine'), { recursive: true }); fs.writeFileSync(path.join(__dirname, 'engine', 'platsch-engine.js'), engine);
+console.log('platsch-engine.js: ' + (Buffer.byteLength(engine) / 1024).toFixed(0) + ' KB');
+
 // Für die Veröffentlichung: Symbole und Offline-Betrieb. Die Kennung ändert sich mit jedem neuen Inhalt.
 const out = (name, data) => fs.writeFileSync(path.join(__dirname, name), data), icon = require('./icons.js');
 out('icon-192.png', icon(192)); out('icon-512.png', icon(512));

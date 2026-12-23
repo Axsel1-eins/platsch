@@ -5507,6 +5507,7 @@ class Bodies {
   key(a, b) { return a.id < b.id ? a.id * 65536 + b.id : b.id * 65536 + a.id; }
   /* Seil von Punkt zu Punkt; a und b: Körper oder null für einen Nagel in der Wand */
   rope(a, x0, y0, b, x1, y1, slack = 1.04, o) {
+    if (a && !b) return this.rope(null, x1, y1, a, x0, y0, slack, o);      // der Nagel kommt immer zuerst
     const l = Math.hypot(x1 - x0, y1 - y0) * slack, n = Math.max(2, Math.round(l / 13)), nodes = []; let last = a, px = x0, py = y0;
     for (let i = 1; i < n; i++) { const x = lerp(x0, x1, i / n), y = lerp(y0, y1, i / n), k = this.add(new Body('seil', x, y, [{ r: 3.4 }], { thin: true, ...o })); nodes.push(k); this.link(last, k, last === a ? [px, py] : null, null, l / n); last = k; px = x; py = y; }
     this.link(last, b, null, [x1, y1], l / n); const r = { kind: 'rope', a, b, p: a ? a.local(x0, y0) : [x0, y0], q: b ? b.local(x1, y1) : [x1, y1], len: l * 1.01, ix: 0, nodes, far: true }; if (b || a) this.joints.push(r);

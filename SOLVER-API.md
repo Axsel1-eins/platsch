@@ -1,4 +1,4 @@
-# Engine-API
+# Schnittstelle zum Lösen der Rätsel
 
 Das Spiel lässt sich aus der Browserkonsole (F12) auslesen, steuern und lösen. Eigene Engines schließt du in JavaScript oder als Programm auf deinem Rechner an.
 

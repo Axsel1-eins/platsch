@@ -65,10 +65,11 @@ Rund die Hälfte der Zeit kostet es, Teilchen auseinanderzuschieben (`mingle`), 
 - Öl (schwimmt auf Wasser), Honig (zäh), Sand (bildet Haufen) und Luftblasen.
 - Wärme: Eis schmilzt, Wasser verdampft, Lava wird fest.
 
-### 5. Engine zum Mitnehmen (mittel)
-- Strahlen und Becken nutzen dasselbe Verfahren.
-- Eine einzelne Datei `platsch-engine.js`, dazu eine Anleitung, ein Beispiel mit wenigen Zeilen und eine Lizenz, damit andere sie benutzen dürfen. Der Code selbst ist schon jetzt öffentlich.
-- `ENGINE.md` beschreibt bisher nur die Schnittstelle zum Lösen der Rätsel und bekommt einen eindeutigen Namen.
+### 5. Engine zum Mitnehmen – bis auf zwei Punkte erledigt
+- Eine einzelne Datei `engine/platsch-engine.js` mit [Anleitung](engine/README.md) und [Beispiel](https://axsel1-eins.github.io/platsch/engine/). Sie entsteht bei jedem Bauen neu aus den Quellen des Spiels.
+- Die Schnittstelle zum Lösen der Rätsel heißt jetzt `SOLVER-API.md`.
+- Offen: eine Lizenz, damit andere die Datei benutzen dürfen. Die sucht der Besitzer aus.
+- Offen: Strahlen und Becken nutzen dasselbe Verfahren.
 
 ### 6. Rechnen auf der Grafikkarte (sehr groß, Kür)
 - Ziel sind deutlich über 100 000 Teilchen. Braucht WebGPU, das nicht jeder Browser hat. Die jetzige Fassung bleibt als Ersatz.

@@ -37,3 +37,10 @@ test('Der Link #labor führt gleich ins Labor, zurück geht es ins Startmenü; i
   g.el('rgBack').onclick(); Screens.reveal(); assert.equal(Screens.now, 'menu'); assert.ok(!Rig.open); const n = Rig.time; g.T.advance(.1); assert.equal(Rig.time, n, 'verlassen ruht es'); Screens.go('modes'); Screens.reveal(); g.el('gaRig').onclick(); Screens.reveal(); assert.equal(Screens.now, 'rig');
   const m = start({ width: 375, height: 760 }); m.stop(); assert.equal(m.T.Screens.now, 'menu', 'ohne Link beginnt alles wie immer');
 });
+
+test('Ein Seil hält in beide Richtungen: vom Körper zur Wand und von der Wand zum Körper', () => {
+  for (const back of [false, true]) {
+    const g = bench(900, 600), { Rig: R } = g, c = R.crew; R.load('leer'); R.tool = 'body'; const b = R.put('kiste', R.w / 2, R.h * .4), at = (x, y) => ({ clientX: x + R.x, clientY: y + R.y }), ends = [at(b.x, b.y), at(R.w / 2, 20)]; if (back) ends.reverse(); R.thing = 'seil'; R.down(ends[0]); R.move(ends[1]); R.up();
+    assert.equal(c.joints.filter(j => j.nodes).length, 1); g.run(2); assert.ok(b.y < R.h * .55, 'hängt: ' + b.y / R.h); g.T.render(1); g.stop();
+  }
+});

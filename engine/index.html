@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platsch-Engine: Beispiel</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #171040; color: #efe8ff; font: 600 15px system-ui, sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+  nav { position: fixed; left: 0; right: 0; top: max(10px, env(safe-area-inset-top)); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 10px; pointer-events: none; }
+  nav button { pointer-events: auto; min-height: 40px; padding: 0 14px; border: 1px solid #ffffff38; border-radius: 12px; background: #2b2070d9; color: inherit; font: inherit; cursor: pointer; }
+  nav button:hover { background: #3d2f94; }
+  nav button:focus-visible { outline: 3px solid #ffd84a; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<canvas id="see"></canvas>
+<nav id="nav" aria-label="Etwas hineinwerfen"></nav>
+<script src="platsch-engine.js"></script>
+<script>
+  const W = innerWidth, H = innerHeight, world = new Platsch.World(document.getElementById('see'), { width: W, height: H });
+
+  world.fill(0, H * .68, W, H, 'water');
+  const tap = world.tap(W * .2, 150, '#ff2d6a', { width: 16 });
+  world.wall([W * .06, H * .42], [W * .36, H * .47]);
+  world.add('boat', W * .76, H * .62, Math.min(170, W * .36));
+  world.touch().start();
+  setTimeout(() => { tap.on = false; }, 3000);
+
+  const names = { box: 'Kiste', ball: 'Ball', iron: 'Eisen', ice: 'Eis', pudding: 'Pudding', bear: 'Gummibär' }, button = (label, act) => { const b = document.createElement('button'); b.textContent = label; b.onclick = act; document.getElementById('nav').append(b); };
+  for (const kind in names) button(names[kind], () => world.add(kind, W * (.45 + .45 * Math.random()), 150, kind === 'pudding' || kind === 'bear' ? 90 : 52));
+  button('Hahn', () => { tap.what = ['#ff2d6a', '#ffd21f', '#1f6bff', 'oil'][Math.random() * 4 | 0]; tap.on = !tap.on; });
+</script>
+</body>
+</html>

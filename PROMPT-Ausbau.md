@@ -43,7 +43,7 @@ Stelle `window.WaterSort` bereit, nutzbar aus der Browserkonsole und für angesc
 - Im Browser: `attachEngine({name, nextMove(state)})`. `nextMove` liefert `{from, to}` oder `null`, auch als Promise.
 - Als externes Programm: `connectEngine('ws://127.0.0.1:8765')`. Zeilenweise JSON: Spiel sendet `{"type":"state", ...}`, Engine antwortet `{"type":"move","from":0,"to":3}`.
 - Nur Adressen auf dem eigenen Rechner zulassen und vor dem Verbinden fragen. Zeitlimit pro Zug, saubere Trennung bei Fehlern, keine Ausführung von empfangenem Code.
-- Lege eine Beispiel-Engine in Python (nur Standardbibliothek) und eine in JavaScript bei, dazu `ENGINE.md` mit dem Protokoll.
+- Lege eine Beispiel-Engine in Python (nur Standardbibliothek) und eine in JavaScript bei, dazu `SOLVER-API.md` mit dem Protokoll.
 
 **Fairness:** Rückgabewerte sind Kopien, die API kann den Zustand nur über gültige Züge ändern. Von Engine, `solve` oder `autoplay` unterstützte Level zählen als „mit Engine gelöst“ und geben keine Münzen. In Online-Partien ist die API gesperrt, außer im eigenen Modus „Engine gegen Engine“.
 
@@ -136,7 +136,7 @@ GitHub Pages liefert nur Dateien aus, daher braucht der Online-Modus einen Diens
 
 ## 8. GitHub Pages
 
-- Repo `platsch` (früher `water-sort-puzzle`) mit Readme, `ENGINE.md` und einer GitHub Action, die testet, baut und auf Pages veröffentlicht. Alle Pfade relativ.
+- Repo `platsch` (früher `water-sort-puzzle`) mit Readme, `SOLVER-API.md` und einer GitHub Action, die testet, baut und auf Pages veröffentlicht. Alle Pfade relativ.
 - Als App installierbar (Manifest, Service Worker), offline spielbar, neue Versionen kommen zuverlässig an.
 - Vor dem ersten Push prüfen: keine Schlüssel, Mailadressen oder lokalen Pfade in Dateien und Commits. Die Commit-Mail ist die `noreply`-Adresse von GitHub.
 - Vor dem Anlegen des öffentlichen Repos einmal Konto, Name und Sichtbarkeit bestätigen lassen.
@@ -786,6 +786,16 @@ Auftrag: *„mach alles was sonst noch geht“*, hier Etappe 4 aus dem Plan der 
 - **Schmelzen:** Ab 58 Grad oder wenn mehr als die Hälfte fehlt, wird Saft in seiner Farbe daraus.
 - **Bild:** Der Umriss folgt den Teilchen daneben, dazu Glanz auf allem, was nach oben links zeigt. Neu: die Szene *Wackelpudding* und *Pudding* in der Leiste *Körper*, höchstens acht auf einmal.
 
+## 56. Engine zum Mitnehmen
+
+- **Eine Datei:** `node build.js` schreibt neben dem Spiel auch `engine/platsch-engine.js`. Sie besteht aus denselben Quellen wie das Spiel, dazu die wenigen Helfer, die sie brauchen, und eine Hülle (`src/engine.js`). Verbesserungen am Spiel kommen so von selbst in die Engine.
+- **Einfache Befehle:** `new Platsch.World(canvas)`, dann `fill`, `tap`, `add`, `wall`, `rope`, `stove`, `bubble`, `remove`, `touch`, `start`. Falsche Namen werden mit einer Liste der möglichen abgelehnt.
+- **Auch ohne Bild:** Ohne Canvas rechnet sie nur, auch in Node.
+- **Beispiel und Anleitung:** `engine/index.html` zeigt Wasser, einen Hahn, ein Boot und Knöpfe zum Hineinwerfen, `engine/README.md` erklärt jeden Befehl. Beides kommt mit auf die Webseite unter `/platsch/engine/`.
+- **Umbenannt:** `ENGINE.md` heißt jetzt `SOLVER-API.md`, weil es dort um das Lösen der Rätsel geht.
+- **Behoben:** Ein Seil vom Körper zu einer freien Stelle im Labor brachte die Rechnung zum Absturz.
+- **Offen:** eine Lizenz, die der Besitzer aussucht.
+
 ## Stand
 
 | Etappe | Stand |
@@ -821,6 +831,7 @@ Auftrag: *„mach alles was sonst noch geht“*, hier Etappe 4 aus dem Plan der 
 | Fast doppelt so schnelle Physik, Stresstest mit Regler | fertig |
 | Weiche Körper: Kleckse und Oktopusse aus Gelee | fertig |
 | Wackelpudding im Labor | fertig |
+| Engine als einzelne Datei mit Anleitung und Beispiel | fertig, ohne Lizenz |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

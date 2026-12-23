@@ -26,7 +26,8 @@ Spiele aus flüssiger Farbe im Browser. Die Farbe schwappt, fließt und tropft n
 - Freies Mischlabor: Grundfarben aus dem Rohr laufen lassen, mischen, kippen.
 - Levelgenerator, Bau-Sandbox mit Lösbarkeitsprüfung und Korrektur, Teilen per Link. Das ganze Level steckt im Link, es wird nichts hochgeladen.
 - Duelle per Link für bis zu acht Spieler gegen aufgezeichnete Läufe und jeden Tag ein neues Tagesrätsel
-- Schnittstelle für eigene Engines, siehe [ENGINE.md](ENGINE.md)
+- Schnittstelle für eigene Löser, siehe [SOLVER-API.md](SOLVER-API.md)
+- Die Physik zum Mitnehmen: eine Datei mit Anleitung, siehe [engine](engine/README.md)
 
 ## Daten
 
