@@ -1,5 +1,5 @@
 // Offline-Betrieb: zuerst das Netz, damit neue Versionen sofort ankommen, sonst der Zwischenspeicher
-const CACHE = 'water-sort-d25d5b54402a', FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'engine/', 'engine/platsch-engine.js', 'rennen/', 'waffen/'];
+const CACHE = 'water-sort-ea2d33169cd8', FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'engine/', 'engine/platsch-engine.js', 'rennen/', 'waffen/'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Promise.all(all.filter(k => k.startsWith('water-sort-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
