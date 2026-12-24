@@ -77,7 +77,7 @@ const RIG_SCENES = {
 class Bench {
   constructor() {
     this.crew = new Bodies(); this.thing = 'kiste'; this.grab = null; this.line = null; this.TICK = 1 / 60; this.R = 5; this.OWN = 40; this.tank = new Tank(); Object.assign(this.tank, { crew: this.crew, vmax: 1600, swift: 9, kinds: true, drag: .1, blend: .0004, vivid: .6, part: .03, twice: true });
-    this.x = this.y = this.w = this.h = 0; this.pace = -1; this.open = false; this.scene = ''; this.view = 'farbe'; this.tool = 'pour'; this.panel = 'pour'; this.ink = 1; this.rub = false; this.still = false; this.slow = false; this.many = 0; this.wait = 0; this.ms = 0; this.fps = 60; this.steps = 0; this.poured = 0; this.hand = { on: false, x: 0, y: 0 }; this.crew.tank = this.tank; this.reset();
+    this.x = this.y = this.w = this.h = 0; this.z = 1; this.pace = -1; this.open = false; this.scene = ''; this.view = 'farbe'; this.tool = 'pour'; this.panel = 'pour'; this.ink = 1; this.rub = false; this.still = false; this.slow = false; this.many = 0; this.wait = 0; this.ms = 0; this.fps = 60; this.steps = 0; this.poured = 0; this.hand = { on: false, x: 0, y: 0 }; this.crew.tank = this.tank; this.reset();
   }
   reset() { Object.assign(this, { walls: [], masses: [], gates: [], taps: [], wheels: [], plates: [], vents: [], drain: null, turns: false, swing: false, auto: null, spin: 0, dry: 0, limit: .62, cur: null, time: 0, grab: null, line: null }); this.crew.clear(); this.tank.cool(); this.tank.jells = []; this.tank.tug = null; this.tank.n = 0; this.tank.most = this.tank.cap; this.tank.fresh = true; this.tank.calm = 0; if (this.tank.dye) this.tank.dye.clear(); }
 
@@ -107,18 +107,23 @@ class Bench {
   rush(now) {                                             // von selbst: immer mehr, bis es ruckelt
     const a = this.auto; if (!a || now - a.at < 1700) return; a.at = now; if (this.fps > 52 && this.ms < 13 && this.many < 60000) { a.best = this.many; const s = this.scene; this.crowd(this.many * 1.25); this.reset(); RIG_SCENES[s].build(this); this.lay(); this.tank.most = this.most; this.auto = a; } else { if (a.best) this.crowd(a.best); this.auto = null; toast('Dein Gerät schafft ' + num(a.best || this.many) + ' Teilchen mit 60 Bildern je Sekunde.'); } this.show();
   }
+  get stiff() { const c = this.crew; return c.list.some(b => b.fixed) || c.joints.some(j => j.kind === 'pin') || this.tank.jells.length > 0; }      // Räder, Brücken und Pudding passen nur neu gebaut
   size(x, y, w, h, few = 1) {
-    this.x = x; this.y = y; this.pace = Pace.grain; if (w === this.w && h === this.h && this.tank.cap && this.level === Pace.grain) return; const soft = w === this.w && h === this.h && this.level > 0 && !!this.tank.cap; this.w = w; this.h = h; this.level = Pace.grain;
-    const crew = this.crew, back = !soft && (crew.list.some(b => b.fixed) || crew.joints.some(j => j.kind === 'pin')) || this.tank.jells.length; crew.fit(w, h); crew.MOST = [48, 32, 20][Pace.level];
+    this.x = x; this.y = y; this.z = 1; this.pace = Pace.grain; if (w === this.w && h === this.h && this.tank.cap && this.level === Pace.grain) return; const soft = w === this.w && h === this.h && this.level > 0 && !!this.tank.cap; this.w = w; this.h = h; this.level = Pace.grain;
+    const crew = this.crew, back = this.tank.jells.length > 0 || !soft && this.stiff; crew.fit(w, h); crew.MOST = [48, 32, 20][Pace.level];
     const cap = this.many ? Math.ceil(this.many * 1.3) : Math.floor(clamp(5400 * Math.sqrt(w * h / 3e5), 3600, 7600) * Pace.grain * few), s = Math.sqrt(w * h * .62 / cap / .95); this.R = clamp(s * .9, 5, 8); this.tank.fit(0, 0, w, h, s, cap, Math.min(1.6, Math.sqrt((Pace.level ? 5e5 : 1.1e6) / (w * h)))); if (back && this.scene) this.load(this.scene); else { this.lay(); if (soft) this.tank.most = this.most; }      // Räder und Brücken passen nur neu gebaut. Wird es bloß sparsamer (soft), bleibt alles stehen, wie es ist
   }
   layout() {
-    const short = view.ch < 480, W = view.cw, H = view.ch, side = short ? Math.min(300, W * .36) + 12 : 0, top = short ? 58 : 66, low = short ? 10 : 158, h = Math.round(H - top - low), w = Math.round(Math.min(W - 20 - side, h * 2.1));
+    const short = view.ch < 480, W = view.cw, H = view.ch, side = short ? Math.min(300, W * .36) + 12 : 0, [top, low] = Pad.room('rgBack', 'rgTools', short ? 58 : 66, short ? 10 : 158, 10, 8, true), h = Math.round(H - top - low), w = Math.round(Math.min(W - 20 - side, h * 2.1));
+    if (this.open && this.scene && this.w && (w !== this.w || h !== this.h) && this.stiff) {      // gedreht oder geteilt: Was gerade läuft, bleibt, wie es ist, und wird nur größer oder kleiner gezeigt. Die nächste Szene füllt wieder alles
+      const z = this.z = Math.min(w / this.w, h / this.h); this.pace = Pace.grain; this.x = Math.round((W - side - this.w * z) / 2 + (short ? 2 : 0)); this.y = Math.round(top + (h - this.h * z) / 2); return;
+    }
     this.size(Math.round((W - side - w) / 2 + (short ? 2 : 0)), top, w, h);
   }
   start() { this.open = true; this.last = 0; this.layout(); if (!this.scene) this.load('damm'); this.show(); }
   leave() { if (!this.open) return; this.open = false; this.let(); this.hand.on = false; this.cur = null; }
   load(id) {
+    if (this.z !== 1) { this.scene = ''; this.layout(); }
     if (id === 'stress' ? !this.many : this.many) { this.scene = ''; this.crowd(id === 'stress' ? Math.max(6000, this.tank.cap) : 0); } if (this.panel === 'stress' && id !== 'stress') this.panel = 'scene'; else if (id === 'stress') this.panel = 'stress';
     this.scene = id; this.reset(); RIG_SCENES[id].build(this); this.lay(); this.tank.most = this.most; if (this.still) this.still = false; }
   get most() { return Math.min(this.tank.cap, Math.floor(this.limit * this.w * this.h / this.tank.area)); }
@@ -132,7 +137,7 @@ class Bench {
   }
 
   /* ---- Bedienen ---- */
-  spot(e) { return [e.clientX - this.x, e.clientY - this.y]; }
+  spot(e) { return [(e.clientX - this.x) / this.z, (e.clientY - this.y) / this.z]; }
   down(e) {
     const [x, y] = this.spot(e); if (x < -8 || x > this.w + 8 || y < -8 || y > this.h + 8 || this.spin) return;
     const g = this.gates.find(g => !g.gone && Math.abs(x - g.u * this.w) < 22 && y > g.from * this.h - 20 && y < this.end(g) + 24); if (g) { g.want = !g.want; g.at = 0; Sound.glug(g.want ? .7 : .3); return; }
@@ -157,7 +162,7 @@ class Bench {
     const c = this.crew, l = this.line; this.tank.tug = null; if (this.grab) c.free(this.grab); this.grab = this.line = null; if (!l) return; const p = l.a ? l.a.world(...l.p) : l.p, at = c.at(l.x, l.y, 8), b = at && !at.thin && at !== l.a ? at : null;
     if (Math.hypot(l.x - p[0], l.y - p[1]) < 26 || !l.a && !b) { toast('Zieh das Seil von einem Körper zu einem anderen oder an eine freie Stelle.'); return; } if (c.joints.filter(j => j.nodes).length >= 10) { toast('Mehr Seile passen nicht hinein.'); return; } c.rope(l.a, p[0], p[1], b, l.x, l.y); Sound.drop();
   }
-  up() { this.let(); const q = this.cur; this.hand.on = false; this.cur = null; if (!q) return; if (q.p.length < 2) this.walls.pop(); else Sound.drop(); this.lay(); }
+  up(e) { this.let(); const q = this.cur; this.hand.on = false; this.cur = null; if (!q) return; if (q.p.length < 2 || e && e.palm) this.walls.pop(); else Sound.drop(); this.lay(); }
   erase(x, y) { const b = this.crew.at(x, y, 5); if (b) { this.crew.away(b); Sound.drop(); } const g = this.tank.jells.length && this.tank.jellAt(x, y, 4); if (g && g.g) { this.tank.spoon(g.g); Sound.drop(); }
     const l = this.tank.rocks, m = l.length; if (m) { this.tank.rocks = l.filter(q => Math.hypot(q.x - x, q.y - y) > 16); if (m !== this.tank.rocks.length) { this.tank.bake = 1; this.lay(); } }
     const n = this.walls.length; this.walls = this.walls.filter(q => !q.px.some((p, i) => i && Worlds.near(x, y, ...q.px[i - 1], ...p) < 14)); if (n !== this.walls.length) { this.lay(); Sound.drop(); } }
@@ -177,7 +182,7 @@ class Bench {
     for (const p of this.taps) if (p.on && (!p.when || p.when())) this.jet(p, p.u * this.w, 24, this.paint(p.ink), dt, p.wide);
     if (this.drain) { const d = this.drain(); if (d) for (let k = 0; k < 3; k++) { let q = -1; for (let i = 0; i < 40; i++) { const j = Math.random() * t.n | 0; if (!t.gel[j] && t.x[j] > d[0] * this.w && t.x[j] < d[1] * this.w && (q < 0 || t.y[j] > t.y[q])) q = j; } if (q >= 0) t.drop(q); } }
     if (h.on && this.tool === 'pour' && h.y > 0 && this.clear(h.x, h.y) > 0) { const n = t.n; this.jet(h, clamp(h.x, 4, this.w - 4), clamp(h.y, 4, this.h - 6), this.paint(this.ink), dt, 1); this.poured += dt; if (n < 40) t.calm = 0; }
-    const f = Touch.finger, stir = this.tool === 'stir' && !this.grab && !t.tug && f && (h.on || Touch.kind === 'mouse'); const at = stir && this.spot({ clientX: f.x, clientY: f.y }); t.finger = stir ? { x: at[0], y: at[1], vx: f.vx, vy: f.vy, r: Math.max(36, Math.min(this.w, this.h) * .1) } : null;
+    const f = Touch.finger, stir = this.tool === 'stir' && !this.grab && !t.tug && f && (h.on || Touch.kind === 'mouse'); const at = stir && this.spot({ clientX: f.x, clientY: f.y }); t.finger = stir ? { x: at[0], y: at[1], vx: f.vx / this.z, vy: f.vy / this.z, r: Math.max(36, Math.min(this.w, this.h) * .1) } : null;
     t.movers = []; for (const q of this.wheels) { q.a += q.om * dt; for (const [e, k] of [[1, .5], [.55, .4]]) for (const s of [0, Math.PI]) { const r = q.r * this.h * e, a = q.a + s, c = Math.cos(a), n = Math.sin(a); t.movers.push({ x: q.u * this.w + c * r, y: q.v * this.h + n * r, vx: -n * r * q.om, vy: c * r * q.om, r: q.r * this.h * .34, k }); } }
     if (this.plates.length) t.stoves = this.plates.map(q => ({ x0: q.u0 * this.w, x1: q.u1 * this.w, y: q.v * this.h - this.R, power: q.power, on: q.on }));
     for (const q of this.vents) if (q.on && t.airs.length < 60 && (q.due -= dt) < 0) { q.due = q.every * rand(.6, 1.5); const r = rand(4, 10); t.bubble(q.u * this.w + rand(-9, 9), q.v * this.h - r, Math.PI * r * r); }
@@ -211,6 +216,7 @@ class Bench {
       i.oninput = () => { this.auto = null; this.crowd(2000 * 30 ** (i.value / 100)); tell(); }; l.append(s); l.append(i); box.append(l); add(this.auto ? 'Halt' : 'Von selbst', !!this.auto, () => { this.auto = this.auto ? null : { at: performance.now(), best: 0 }; });
     }
     if (this.panel === 'view') for (const k in RIG_VIEWS) add(RIG_VIEWS[k], this.view === k, () => { this.view = k; });
+    Pad.edge(box);
     this.count(true);
   }
   count(now) {                                            // die Zahlen oben, viermal je Sekunde
@@ -262,13 +268,14 @@ class Bench {
     const l = this.line; if (l) { const p = l.a ? l.a.world(...l.p) : l.p; c.strokeStyle = '#ffe08a'; c.lineWidth = 3; c.setLineDash([7, 6]); c.beginPath(); c.moveTo(...p); c.lineTo(l.x, l.y); c.stroke(); c.setLineDash([]); } const j = this.grab; if (j) { const p = j.b.world(...j.q); c.strokeStyle = 'rgba(255, 255, 255, .7)'; c.lineWidth = 2; c.beginPath(); c.moveTo(...p); c.lineTo(...j.p); c.stroke(); c.beginPath(); c.arc(p[0], p[1], 5, 0, 7); c.stroke(); } c.restore();
   }
   legend(c) {                                             // links oben die Zahlen, rechts oben, was die Farben bedeuten
+    const z = Pad.z / this.z, W = this.w / z; c.save(); c.scale(z, z);
     if (this.facts) { c.font = '700 12px system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; const k = Math.max(...this.facts.map(q => c.measureText(q).width)); c.fillStyle = 'rgba(12, 5, 38, .6)'; c.beginPath(); c.roundRect(7, 7, k + 18, this.facts.length * 16 + 9, 11); c.fill(); c.fillStyle = '#efe8ff'; this.facts.forEach((q, i) => c.fillText(q, 16, 23 + i * 16)); }
-    if (!['tempo', 'druck', 'waerme'].includes(this.view)) return; const [lo, hi] = { tempo: ['langsam', 'schnell'], druck: ['wenig', 'viel'], waerme: ['kalt', 'heiß'] }[this.view]; const l = 92, x = this.w - l - 14, y = 14, g = c.createLinearGradient(x, 0, x + l, 0); for (let i = 0; i <= 5; i++) g.addColorStop(i / 5, 'rgb(' + this.heat(i / 5).join() + ')'); c.fillStyle = 'rgba(12, 5, 38, .6)'; c.beginPath(); c.roundRect(x - 8, y - 7, l + 16, 36, 11); c.fill(); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, l, 8, 4); c.fill();
-    c.fillStyle = '#efe8ff'; c.font = '700 12px system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillText(lo, x, y + 22); c.textAlign = 'right'; c.fillText(hi, x + l, y + 22);
+    if (!['tempo', 'druck', 'waerme'].includes(this.view)) { c.restore(); return; } const [lo, hi] = { tempo: ['langsam', 'schnell'], druck: ['wenig', 'viel'], waerme: ['kalt', 'heiß'] }[this.view]; const l = 92, x = W - l - 14, y = 14, g = c.createLinearGradient(x, 0, x + l, 0); for (let i = 0; i <= 5; i++) g.addColorStop(i / 5, 'rgb(' + this.heat(i / 5).join() + ')'); c.fillStyle = 'rgba(12, 5, 38, .6)'; c.beginPath(); c.roundRect(x - 8, y - 7, l + 16, 36, 11); c.fill(); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, l, 8, 4); c.fill();
+    c.fillStyle = '#efe8ff'; c.font = '700 12px system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillText(lo, x, y + 22); c.textAlign = 'right'; c.fillText(hi, x + l, y + 22); c.restore();
   }
   glass(c, f) { c.save(); c.beginPath(); c.roundRect(-2, -2, this.w + 4, this.h + 4, 16); c.clip(); c.fillStyle = 'rgba(10, 6, 40, .55)'; c.fillRect(-2, -2, this.w + 4, this.h + 4); f(); c.restore(); c.lineWidth = 2; c.strokeStyle = 'rgba(255, 255, 255, .34)'; c.beginPath(); c.roundRect(-2, -2, this.w + 4, this.h + 4, 16); c.stroke(); }
   draw(c) {
-    if (Screens.seen !== 'rig' || !this.tank.cap) return; River.sky(c, 226); const d = view.dpr; c.setTransform(d, 0, 0, d, this.x * d, this.y * d);
+    if (Screens.seen !== 'rig' || !this.tank.cap) return; River.sky(c, 226); const d = view.dpr, z = d * this.z; c.setTransform(z, 0, 0, z, this.x * d, this.y * d);
     const k = this.still ? 1 : clamp(this.wait / this.TICK, 0, 1); this.tank.ahead = (k - 1) * this.TICK * (this.slow ? .25 : 1); this.crew.show(k); this.glass(c, () => { this.stage(c); this.legend(c); }); this.crew.hide(); c.setTransform(d, 0, 0, d, 0, 0); this.count();
   }
   static stove(c, x0, x1, y, on) {                       // Herdplatte mit glühenden Stäben
@@ -280,8 +287,8 @@ class Bench {
   }
   /* Bild für die Spielauswahl: links die Farbe, rechts der Röntgenblick */
   static poster(cv) {
-    if (cv.width === 440 || !cv.getContext) return; cv.width = 440; cv.height = 500; const c = cv.getContext('2d'), b = new Bench(), keep = Sound.on; Sound.on = false; b.size(0, 0, 293, 333, .5); b.load('wirbel'); for (let i = 0; i < 84; i++) { b.tick(b.TICK); if (Gpu.init() && i % 2) b.tank.show(c, 0, { shade: 0, gx: 0, gy: 1 }, null); }      // die Farbe liegt auf der Grafikkarte und muss mitfließen
-    c.setTransform(1.5, 0, 0, 1.5, 0, 0); b.stage(c); c.save(); c.beginPath(); c.moveTo(178, 0); c.lineTo(293, 0); c.lineTo(293, 333); c.lineTo(118, 333); c.clip(); c.clearRect(0, 0, 293, 333); b.view = 'tempo'; b.stage(c); c.restore(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(178, 0); c.lineTo(118, 333); c.stroke(); c.setTransform(1, 0, 0, 1, 0, 0); if (b.tank.dye) b.tank.dye.free(); Sound.on = keep;
+    const f = Pad.sheet(cv); if (!f) return; const c = cv.getContext('2d'), b = new Bench(), keep = Sound.on; Sound.on = false; b.size(0, 0, 293, 333, .5); b.load('wirbel'); for (let i = 0; i < 84; i++) { b.tick(b.TICK); if (Gpu.init() && i % 2) b.tank.show(c, 0, { shade: 0, gx: 0, gy: 1 }, null); }      // die Farbe liegt auf der Grafikkarte und muss mitfließen
+    c.setTransform(1.5 * f, 0, 0, 1.5 * f, 0, 0); b.stage(c); c.save(); c.beginPath(); c.moveTo(178, 0); c.lineTo(293, 0); c.lineTo(293, 333); c.lineTo(118, 333); c.clip(); c.clearRect(0, 0, 293, 333); b.view = 'tempo'; b.stage(c); c.restore(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(178, 0); c.lineTo(118, 333); c.stroke(); c.setTransform(1, 0, 0, 1, 0, 0); if (b.tank.dye) b.tank.dye.free(); Sound.on = keep;
   }
 }
 const Rig = new Bench();

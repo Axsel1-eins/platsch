@@ -961,6 +961,17 @@ Prompt: „Ab und an, wenn man die Farben vermischt, lädt die Farbe neu und ist
 - **Ruhigere Regelung:** Ein kurzer Aussetzer ändert nichts mehr. Erst wenn es länger zu langsam ist, wird es sparsamer, und sobald wieder Luft ist, wird es wieder schöner. Vorher blieb es für immer grob.
 - **Labor:** Wird es dort sparsamer, bleibt alles stehen, statt die Szene neu aufzubauen.
 
+## 72. iPad
+
+Prompt: „Wir brauchen auch einen iPad-Support.“
+
+- **Eigene Aufteilung:** Hochkant stehen Leiste und Knöpfe über und unter dem Feld. Quer nutzt das Feld die ganze Höhe, alles andere steht links und rechts daneben. Im schmalen geteilten Bildschirm gilt die Aufteilung vom Handy.
+- **Größe:** Knöpfe, Schrift und Bilder wachsen mit dem Gerät, vom iPad mini bis zum iPad Pro. Bilder werden in der größeren Feinheit neu gezeichnet statt gestreckt.
+- **Drehen und Teilen mitten im Spiel:** Nichts beginnt von vorn. Im Labor läuft die Szene weiter und wird nur kleiner gezeigt.
+- **Finger und Pencil:** Genau ein Zeiger führt. Ein zweiter Finger oder der Handballen reißt keinen Strich an sich, der Pencil geht vor.
+- **Safari-Eigenheiten:** kein versehentliches Vergrößern der Seite, kein Zurückblättern beim Malen am Rand, Fenster rücken über die Bildschirmtastatur. Mit zwei Fingern auf dem Trackpad zoomt man im 3D-Spielplatz und im Bauplatz.
+- **Handy und Computer** behalten ihre Aufteilung. Geprüft wird das in `tests/pad.test.js`.
+
 ## Stand
 
 | Etappe | Stand |
@@ -1011,3 +1022,4 @@ Prompt: „Ab und an, wenn man die Farben vermischt, lädt die Farbe neu und ist
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |
+| iPad: eigene Aufteilung quer und hochkant, geteilter Bildschirm, Pencil und Handballen | fertig |

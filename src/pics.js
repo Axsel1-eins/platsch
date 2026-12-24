@@ -10,8 +10,8 @@ const Pics = {
   },
   make(id, w, h, jar) { const cv = make('canvas', 'pic'); cv.setAttribute('aria-hidden', 'true'); this.draw(cv, id, w, h, jar); return cv; },
   draw(cv, id, w, h, jar) {                                    // id: 'bonus.undo' oder ein Teil wie 'glass.kelch'
-    const c = cv.getContext('2d'), d = view.dpr, [slot, key] = id.split('.');
-    cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    const c = cv.getContext('2d'), z = Pad.z, d = view.dpr * z, [slot, key] = id.split('.');
+    cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = +(w * z).toFixed(1) + 'px'; cv.style.height = +(h * z).toFixed(1) + 'px';
     c.setTransform(d, 0, 0, d, 0, 0); c.lineCap = c.lineJoin = 'round';
     if (slot === 'bonus') this.bonus(c, key, w, h); else this[slot](c, key || jar, w, h);
   },

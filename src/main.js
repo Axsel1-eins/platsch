@@ -330,14 +330,15 @@ const Brush = {                                           // über die Gläser w
     if (Math.abs(v) > .15) g.phiV = clamp(g.phiV - clamp(v, -2, 2) * .5, -4, 4);
   }
 };
-canvas.addEventListener('pointermove', e => { if (Screens.now === 'game') Brush.move(e); if (e.pointerType === 'mouse') Special.hover(Screens.now === 'game' && !Screens.timer ? glassAt(e) : -1); });
-window.addEventListener('pointermove', e => Mixer.drag(e.clientX));
-for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => Mixer.up());
+canvas.addEventListener('pointermove', e => { if (Lead.palm(e)) return; if (Screens.now === 'game') Brush.move(e); if (e.pointerType === 'mouse' || e.pointerType === 'pen' && !e.buttons) Special.hover(Screens.now === 'game' && !Screens.timer ? glassAt(e) : -1); });
 canvas.addEventListener('pointerleave', () => { Special.hover(-1); Brush.at = null; });
 // Zeiger und Finger wirken auf jedem Bildschirm auf Becken, Strahlen und Tasten
-window.addEventListener('pointerdown', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Touch.down = true; }, { capture: true, passive: true });
-window.addEventListener('pointermove', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Reach.move(e); if (Screens.now === 'menu') { Jelly.drag(e.clientX, e.clientY); Menu.move(e.clientX, e.clientY); } if (Screens.now === 'river') River.move(e); if (Screens.now === 'isle') Isle.move(e); if (Screens.now === 'rig') Rig.move(e); }, { passive: true });
-for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { Touch.down = false; Jelly.free(); River.up(); Klecks.up(e); Isle.up(e); Rig.up(e); Menu.lift(ev === 'pointerup' && e.target === canvas ? e.clientX : undefined, e.clientY); if (e.pointerType !== 'mouse') { Touch.lift(); Reach.leave(); Brush.at = null; } });
+window.addEventListener('pointerdown', e => { if (!Lead.take(e)) return; Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Touch.down = true; }, { capture: true, passive: true });
+window.addEventListener('pointermove', e => { if (!Lead.follow(e)) return; Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Reach.move(e); Mixer.drag(e.clientX); if (Screens.now === 'menu') { Jelly.drag(e.clientX, e.clientY); Menu.move(e.clientX, e.clientY); } if (Screens.now === 'river') River.move(e); if (Screens.now === 'isle') Isle.move(e); if (Screens.now === 'rig') Rig.move(e); }, { passive: true });
+const lift = (e, ev) => { Touch.down = false; Mixer.up(); Jelly.free(); River.up(e); Klecks.up(e); Isle.up(e); Rig.up(e); Menu.lift(ev === 'pointerup' && e.target === canvas ? e.clientX : undefined, e.clientY); if (e.pointerType !== 'mouse') { Touch.lift(); Reach.leave(); Brush.at = null; } };
+for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { if (Lead.free(e)) lift(e, ev); });
+Lead.drop = () => { lift({ type: 'pointercancel', pointerType: 'touch', palm: true }, 'pointercancel'); for (const f of Yard.fingers.values()) Yard.release(f); Yard.fingers.clear(); Editor.hands.clear(); Editor.letGo(); };
+window.addEventListener('pointerout', e => { if (e.pointerType === 'pen' && !e.relatedTarget && !e.buttons) { Touch.lift(); Reach.leave(); Special.hover(-1); } });      // der Pencil schwebt nicht mehr über dem Glas
 document.addEventListener('pointerleave', () => { Touch.lift(); Reach.leave(); });
 $('bPlay').addEventListener('pointerdown', e => { if (e.button) return; try { $('bPlay').setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Jelly.moved = false; if (!Prefs.calm && Prefs.effects) { Jelly.press(e.clientX, e.clientY); Sound.pick(); } });
 $('bPlay').addEventListener('dragstart', e => e.preventDefault());
@@ -345,7 +346,7 @@ for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () 
 canvas.addEventListener('pointerdown', e => {
   if (e.button) return;
   e.preventDefault();
-  if (Screens.timer) return;
+  if (Screens.timer || !(Screens.now === 'game' ? !Lead.palm(e) : Lead.is(e))) return;
   if (Screens.now === 'menu') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Menu.down(e.clientX, e.clientY); return; }
   if (Screens.now === 'river') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } River.down(e); return; }
   if (Screens.now === 'isle') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Isle.down(e); return; }
@@ -393,7 +394,11 @@ window.addEventListener('keydown', e => {
   else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
   else Screens.back();
 });
-const refit = () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'klecks') Klecks.layout(); if (Screens.seen === 'isle') Isle.layout(); if (Screens.seen === 'rig') Rig.layout(); if (Screens.seen === 'levels') Overview.show(); };
+const refit = () => {
+  if (Pad.typing && window.innerWidth === view.cw && window.innerHeight < view.ch) return;      // nur die Bildschirmtastatur; danach merkt es frame()
+  const fine = view.dpr * Pad.z; layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'klecks') Klecks.layout(); if (Screens.seen === 'isle') Isle.layout(); if (Screens.seen === 'rig') { Rig.layout(); Pad.edge($('rgPick')); } if (Screens.seen === 'levels') Overview.show(true); if (Screens.seen === 'look') Look.fit();
+  if (fine !== view.dpr * Pad.z) { if (Screens.seen === 'hub') Hub.show(); if (Screens.seen === 'modes') Modes.show(); if (Screens.seen === 'shop') Wallet.show(); if (Screens.seen === 'look') Look.list(); if (Gift.on) Gift.shelf(); }      // andere Größe: Bilder neu zeichnen statt strecken
+};
 window.addEventListener('resize', refit);
 
 $('bPlay').onclick = e => { if (Jelly.moved && !(e && e.detail === 0)) Jelly.moved = false; else Menu.play(); };      // verschoben ist nicht gedrückt
@@ -446,7 +451,7 @@ $('bEIn').onclick = () => Editor.zoom(1.3); $('bEOut').onclick = () => Editor.zo
 $('bEPlay').onclick = () => Editor.play(); $('bEShare').onclick = () => { if (Editor.state === 'yes') Share.show(Editor.text, Editor.name, Editor.at); };
 $('eTabB').onclick = () => Editor.pick(0); $('eTabS').onclick = () => Editor.pick('S'); $('eTabX').onclick = () => Editor.pick('X');
 for (const k of ['G', 'L', 'F', 'V', 'Z']) $('eTool' + k).onclick = () => Editor.pick(Editor.tool === k ? 0 : k);
-$('eBoard').addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); try { $('eBoard').setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Editor.down(e); });
+$('eBoard').addEventListener('pointerdown', e => { if (e.button || Lead.palm(e)) return; e.preventDefault(); try { $('eBoard').setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Editor.down(e); });
 $('eBoard').addEventListener('pointermove', e => Editor.drag(e));
 $('eBoard').addEventListener('pointerup', e => Editor.up(e)); $('eBoard').addEventListener('pointercancel', e => Editor.up(e, true));
 $('eBoard').addEventListener('wheel', e => { e.preventDefault(); const p = Editor.at2(e); Editor.zoom(Math.exp(-clamp(e.deltaY, -200, 200) * .0016), p[0], p[1]); }, { passive: false });
@@ -474,7 +479,7 @@ $('isBack').onclick = () => Screens.back(); $('isBook').onclick = () => { Sound.
 for (const k of ['pour', 'seed', 'draw', 'blob', 'wipe']) $('is-' + k).onclick = () => Isle.use(k);
 $('gaYard').onclick = () => Screens.go('yard'); $('ydBack').onclick = () => Screens.back(); $('ydPause').onclick = () => { Yard.still = !Yard.still; Sound.pick(); Yard.show(); }; $('ydStep').onclick = () => Yard.once(); $('ydSlow').onclick = () => { Yard.slow = !Yard.slow; Sound.pick(); Yard.show(); };
 for (const k of ['hand', 'thing', 'pour', 'hose', 'rub', 'scene', 'cam', 'clear']) $('yd-' + k).onclick = () => Yard.use(k);
-{ const s = $('space'), hold = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } }; s.addEventListener('pointerdown', e => { e.preventDefault(); if (Screens.now !== 'yard' || Screens.timer) return; hold(s, e); Yard.down(e); }); s.addEventListener('pointermove', e => Yard.move(e)); for (const ev of ['pointerup', 'pointercancel']) s.addEventListener(ev, e => Yard.up(e)); s.addEventListener('contextmenu', e => e.preventDefault()); s.addEventListener('wheel', e => { e.preventDefault(); Yard.wheel(e); }, { passive: false });
+{ const s = $('space'), hold = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } }; s.addEventListener('pointerdown', e => { e.preventDefault(); if (Screens.now !== 'yard' || Screens.timer || Lead.palm(e)) return; hold(s, e); Yard.down(e); }); s.addEventListener('pointermove', e => Yard.move(e)); for (const ev of ['pointerup', 'pointercancel']) s.addEventListener(ev, e => Yard.up(e)); s.addEventListener('contextmenu', e => e.preventDefault()); s.addEventListener('wheel', e => { e.preventDefault(); Yard.wheel(e); }, { passive: false });
   const p = $('ydPad'); p.addEventListener('pointerdown', e => { e.preventDefault(); hold(p, e); Yard.pad(e, true); p.held = true; }); p.addEventListener('pointermove', e => { if (p.held) Yard.pad(e, true); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) p.addEventListener(ev, e => { p.held = false; Yard.pad(e, false); }); window.addEventListener('keydown', e => Yard.key(e, true)); window.addEventListener('keyup', e => Yard.key(e, false)); window.addEventListener('blur', () => Yard.keys.clear()); }
 $('gaRig').onclick = () => Screens.go('rig'); $('rgBack').onclick = () => Screens.back(); $('rgPause').onclick = () => Rig.pause(); $('rgDeep').onclick = () => Yard.visit(Rig.scene); $('rgStep').onclick = () => Rig.once(); $('rgSlow').onclick = () => { Rig.slow = !Rig.slow; Sound.pick(); Rig.show(); };
 for (const k of ['pour', 'wall', 'body', 'stir', 'scene', 'view', 'clear']) $('rg-' + k).onclick = () => Rig.use(k);
@@ -490,7 +495,7 @@ $('bWipe').onclick = () => Settings.wipe();
 $('bCodeNo').onclick = () => $('vCode').classList.remove('on');
 
 /* Hauptschleife: fester Zeitschritt mit Akkumulator */
-let last = 0, acc = 0, lastFrame = 0, lastBack = 0;
+let turns = 0, last = 0, acc = 0, lastFrame = 0, lastBack = 0;
 function advance(dt) {
   dt = clamp(dt, 0, .1);                                  // nach Tabwechsel wird nichts nachgeholt
   const began = performance.now();
@@ -512,7 +517,7 @@ function beat() {
   if (acc < 1 / 200) return; const n = Math.max(1, Math.ceil(acc * 120 - .35)); DT = acc / n; acc = 0; for (let i = 0; i < n; i++) physicsStep();
 }
 function frame(now) {
-  requestAnimationFrame(frame); if (window.devicePixelRatio !== view.raw) refit();      // auf einen anderen Monitor gezogen: gleich wieder scharf
+  requestAnimationFrame(frame); if (window.devicePixelRatio !== view.raw || (++turns & 15) === 0 && (Math.max(1, window.innerWidth) !== view.cw || Math.max(1, window.innerHeight) !== view.ch)) refit();      // auf einen anderen Monitor gezogen: gleich wieder scharf. Beim Drehen nennt das iPad zuerst noch die alte Größe, darum wird nachgesehen
   lastFrame = performance.now();
   const dt = (now - last) / 1000; last = now;
   advance(dt);
@@ -550,7 +555,7 @@ document.addEventListener('pointerdown', adopt, { capture: true, passive: true }
 // Installierbar und offline nutzbar, aber nur von einem Webserver, nicht als geöffnete Datei
 if (window.isSecureContext && navigator.serviceWorker && /^https?:$/.test(window.location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { /* geht auch ohne */ });
 
-Store.load(); Tilt.init();
+Store.load(); Tilt.init(); Pad.init();
 Levels.load();
 Sound.on = Store.data.sound;
 Look.apply();

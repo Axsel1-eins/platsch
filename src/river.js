@@ -44,7 +44,7 @@ const River = {
     Q.forEach((q, i) => { q.wish = { x: best[i].x - q.x, y: best[i].y - q.top, s: best[i].s }; });
   },
   layout() {
-    const short = view.ch < 480, top = short ? 58 : 122, h = view.ch - top - (short ? 8 : 84);
+    const short = view.ch < 480, [top, low] = Pad.room('rvSay', 'rvTools', short ? 58 : 122, short ? 8 : 84, 37 * Pad.u, 34 * Pad.u), h = view.ch - top - low;
     this.k = Math.min(view.cw / RIVER_W, h / RIVER_H); this.ox = (view.cw - RIVER_W * this.k) / 2; this.oy = top + (h - RIVER_H * this.k) / 2; this.octo.settle();
   },
   /* Feld der Abstände zu allem Festen: ein Nachschlagen je Teilchen, egal wie viel gemalt ist */
@@ -74,10 +74,10 @@ const River = {
   veil(p) {                                               // im Nebel reißt der Strich ab
     this.puff = { x: p[0], y: p[1], t: 0 }; if (this.cur && this.cur.length > 1) this.up(); else if (this.cur) { this.strokes.pop(); this.cur = null; } Sound.tone(300, 170, .16, .1); if (!this.octo.told.fog) { this.octo.told.fog = true; this.octo.tell('Im Nebel hält kein Strich!', 3); }
   },
-  up() {
-    const s = this.cur; this.cur = null; if (!s) return;
+  up(e) {
+    const s = this.cur; this.cur = null; if (!s) return; if (e && e.palm && s.length > 1) { this.erase(this.strokes.indexOf(s)); return; }      // war nur der Handballen
     if (s.length > 1) { Sound.drop(); return; }
-    this.strokes.pop(); const [x, y] = s[0];              // nur getippt: eine Rampe an dieser Stelle verschwindet
+    this.strokes.pop(); if (e && e.type === 'pointercancel') return; const [x, y] = s[0];              // nur getippt: eine Rampe an dieser Stelle verschwindet
     const i = this.strokes.findIndex(q => q.some((b, j) => { if (!j) return false; const a = q[j - 1], ux = b[0] - a[0], uy = b[1] - a[1], t = clamp(((x - a[0]) * ux + (y - a[1]) * uy) / (ux * ux + uy * uy || 1), 0, 1); return Math.hypot(x - a[0] - ux * t, y - a[1] - uy * t) < 13; }));
     if (i >= 0) this.erase(i);
   },

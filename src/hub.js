@@ -40,7 +40,7 @@ const Hub = {
   show() {
     const m = this.mode, q = this.cur, levels = Series.has(m), s = levels && Series.of(m), pic = $('huPic'), c = pic.getContext('2d'), stats = q.stats ? q.stats() : [[num(s.done), 'geschafft'], [num(s.sum), 'Sterne'], [num(s.max), m === 'mix' ? 'Auftrag offen' : 'höchstes Level']];
     $('sHub').style.background = 'linear-gradient(172deg, ' + veil(mix(q.tone[0], '#12082f', .1), .93) + ', ' + veil(mix(q.tone[1], '#1a0b40', .38), .9) + ')'; $('huTitle').textContent = q.name; $('huText').textContent = q.text;
-    if (['river', 'klecks', 'isle'].includes(m)) { const from = $('gaPic-' + m); (m === 'river' ? Modes : m === 'klecks' ? Klecks : Isle).poster(from); pic.width = 440; pic.height = 500; pic.style.width = ''; pic.style.height = ''; c.drawImage(from, 0, 0); } else { const k = view.cw >= 1100 && view.ch >= 700 ? 1.6 : 1; Pics.draw(pic, 'mode.' + m, 168 * k, 190 * k); }
+    if (['river', 'klecks', 'isle'].includes(m)) { const from = $('gaPic-' + m); (m === 'river' ? Modes : m === 'klecks' ? Klecks : Isle).poster(from); pic.width = from.width; pic.height = from.height; pic.style.width = ''; pic.style.height = ''; c.drawImage(from, 0, 0); } else { const k = Pad.on ? 1.7 : view.cw >= 1100 && view.ch >= 700 ? 1.6 : 1; Pics.draw(pic, 'mode.' + m, 168 * k, 190 * k); }
     for (let i = 0; i < 3; i++) { $('huN' + i).textContent = stats[i] ? stats[i][0] : ''; $('huL' + i).textContent = stats[i] ? stats[i][1] : ''; $('huStat' + i).hidden = !stats[i]; }
     $('huAt').textContent = q.at ? q.at() : this.at(m); $('huGo').textContent = (levels && m !== 'mix' && (s.done || s.max > 1)) || m === 'isle' || m === 'klecks' && Klecks.data.merged ? 'Weiter' : 'Start';
     this.tile('huLevels', levels && ['levels', m === 'mix' ? 'Alle Aufträge' : 'Levelübersicht', 'Bis ' + num(s.max) + ' offen']); this.tile('huTeach', ['teach', 'So geht’s', 'Kurzes Tutorial']); this.tile('huLuck', levels && s.max > 2 && ['luck', 'Zufallslevel', 'Irgendeins von dir']);
@@ -63,23 +63,23 @@ const Hub = {
 
 /* Levelübersicht: nur sichtbare Reihen stehen im Dokument, so bleibt sie auch bei Tausenden Leveln schnell. */
 const Overview = {
-  CELL: 84, mode: 'classic', cols: 4, count: 0, cells: new Map(), from: -1, to: -1,
+  get CELL() { return Pad.on ? Math.round(84 * Pad.u * 1.08) : 84; }, mode: 'classic', cols: 4, count: 0, cells: new Map(), from: -1, to: -1,
   open(mode) { this.mode = Series.has(mode) ? mode : 'classic'; this.count = 0; Screens.go('levels'); },
-  show() {
-    const list = $('lvList'), s = this.set = Series.of(this.mode);
+  show(keep) {                                            // keep: nur neu aufgeteilt, zum Beispiel gedreht; dieselben Level bleiben im Bild
+    const list = $('lvList'), mid = keep && this.mid, s = this.set = Series.of(this.mode);
     $('lvStars').textContent = num(s.sum); $('lvMode').textContent = HUBS[this.mode].name;
     for (const c of this.cells.values()) c.remove();
     this.cells.clear(); this.from = this.to = -1;
     this.cols = Math.max(3, Math.min(10, Math.floor((list.clientWidth - 24) / this.CELL)));
     this.count = Math.min(LEVEL_MAX, Math.max(this.count, Math.min(s.max, 300000) + 60));
     this.size();
-    list.scrollTop = Math.max(0, (Math.floor((s.now - 1) / this.cols) + .5) * this.CELL - list.clientHeight / 2);
+    list.scrollTop = Math.max(0, (Math.floor(((mid || s.now) - 1) / this.cols) + .5) * this.CELL - list.clientHeight / 2);
     this.draw();
   },
-  size() { $('lvGrid').style.height = Math.ceil(this.count / this.cols) * this.CELL + 'px'; $('lvGrid').style.width = this.cols * this.CELL + 'px'; },
+  size() { $('lvGrid').style.height = Math.ceil(this.count / this.cols) * this.CELL + 'px'; $('lvGrid').style.width = this.cols * this.CELL + 'px'; $('lvGrid').style.setProperty('--cell', this.CELL + 'px'); },
   draw() {
     if (Screens.seen !== 'levels' || !this.set) return;
-    const list = $('lvList'), end = Math.ceil(this.count / this.cols);
+    const list = $('lvList'), end = Math.ceil(this.count / this.cols); this.mid = clamp(Math.floor((list.scrollTop + list.clientHeight / 2) / this.CELL) * this.cols + 1, 1, this.count);
     if (list.scrollTop + list.clientHeight * 2 > end * this.CELL && this.count < 400000) { this.count += 60; this.size(); }
     const from = Math.max(0, Math.floor(list.scrollTop / this.CELL) - 2), to = Math.min(Math.ceil(this.count / this.cols), from + Math.ceil(list.clientHeight / this.CELL) + 5);
     if (from === this.from && to === this.to) return;

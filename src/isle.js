@@ -76,7 +76,7 @@ const Isle = new (class extends Flock {
     this.full = t.n; t.tops.fill(t.h - level);
   }
   layout() {                                              // quer stehen die Werkzeuge rechts neben der Insel
-    const short = view.ch < 480, top = short ? 16 : 76, h = view.ch - top - (short ? 9 : 172); this.k = Math.min(view.cw / RIVER_W, h / RIVER_H); this.ox = (view.cw - RIVER_W * this.k) / 2; this.oy = top + (h - RIVER_H * this.k) / 2;
+    const short = view.ch < 480, [top, low] = Pad.room('isBook', 'isTools', short ? 16 : 76, short ? 9 : 172, 30), h = view.ch - top - low; this.k = Math.min(view.cw / RIVER_W, h / RIVER_H); this.ox = (view.cw - RIVER_W * this.k) / 2; this.oy = top + (h - RIVER_H * this.k) / 2;
   }
 
   /* ---- Ablauf ---- */
@@ -141,7 +141,7 @@ const Isle = new (class extends Flock {
   }
   up(e) {
     const s = this.cur, b = this.grip, f = this.from; this.cur = null; this.rain = 0; this.rub = false; this.grip = null; this.from = null; if (!this.open) return;
-    if (s) { if (s.length < 2) this.strokes.pop(); this.lay(); this.save(); }
+    if (s) { if (s.length < 2 || e && e.palm) this.strokes.pop(); this.lay(); this.save(); }
     if (b && f) { const [x, y] = this.spot(e); if (Math.hypot(x - f[0], y - f[1]) < 10 && Touch.now() - f[2] < 350) { b.joy = 1; b.hop(260); const [q] = Book.near(b.p, b.top); Book.ring(q.i); } }
   }
   async clear() {
@@ -215,8 +215,8 @@ const Isle = new (class extends Flock {
     c.save(); c.beginPath(); c.roundRect(0, -14, RIVER_W, RIVER_H + 14, 18); c.clip(); this.sky(c); this.scene(c); c.restore(); c.lineWidth = 2; c.strokeStyle = 'rgb(128,120,172)'; c.beginPath(); c.roundRect(-1, -15, RIVER_W + 2, RIVER_H + 16, 19); c.stroke(); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   }
   poster(cv) {                                            // Bild für die Spielauswahl, einmal gezeichnet
-    if (cv.width === 440 || !cv.getContext) return; const c = cv.getContext('2d'), keep = Sound.on, B = Book.all, own = (k, x, i) => ({ k, x, n: PLANTS[k][1], p: B[i].p, t: B[i].top }); cv.width = 440; cv.height = 500; Sound.on = false;
+    const f = Pad.sheet(cv); if (!f) return; const c = cv.getContext('2d'), keep = Sound.on, B = Book.all, own = (k, x, i) => ({ k, x, n: PLANTS[k][1], p: B[i].p, t: B[i].top }); Sound.on = false;
     this.start({ book: [0], strokes: [], blobs: [], plants: [own('palme', 100, 11), own('pilz', 140, 13), own('blume', 176, 8), own('baum', 262, 15), own('blume', 300, 0)], soil: Array.from({ length: 40 }, (_, i) => ({ k: 1, p: B[[4, 17, 19, 8, 6, 15][i / 7 | 0]].p, t: B[[4, 17, 19, 8, 6, 15][i / 7 | 0]].top })) });
-    this.kind = ''; this.time = 1; c.setTransform(1.5, 0, 0, 1.5, 220 - 192 * 1.5, 500 - 562 * 1.5); this.tank.smear = .1; for (let i = 0; i < 60; i++) { this.tank.step(1 / 60, 0, 1000); if (i > 20) this.tank.show(c, 0, { shade: .4, gx: 0, gy: 1 }, null); } this.tank.smear = .02; this.sky(c); this.scene(c); c.setTransform(1, 0, 0, 1, 0, 0); this.open = false; this.tank.n = 0; this.list = []; Sound.on = keep;
+    this.kind = ''; this.time = 1; c.setTransform(1.5 * f, 0, 0, 1.5 * f, (220 - 192 * 1.5) * f, (500 - 562 * 1.5) * f); this.tank.smear = .1; for (let i = 0; i < 60; i++) { this.tank.step(1 / 60, 0, 1000); if (i > 20) this.tank.show(c, 0, { shade: .4, gx: 0, gy: 1 }, null); } this.tank.smear = .02; this.sky(c); this.scene(c); c.setTransform(1, 0, 0, 1, 0, 0); this.open = false; this.tank.n = 0; this.list = []; Sound.on = keep;
   }
 })();

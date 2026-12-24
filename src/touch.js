@@ -8,26 +8,27 @@
 const GRAVITY = 2000;                                     // Bildpunkte je Sekunde²: So fällt alles gleich, ob Strahl, Knopf, Kiste oder Welle
 const Tilt = {
   get ax() { return GRAVITY * this.gx + this.px; }, get ay() { return GRAVITY * this.gy + this.py; },      // was gerade an allem zieht: Schwerkraft und Schütteln
-  raw: [0, 1], gx: 0, gy: 1, jerk: [0, 0], px: 0, py: 0, shake: 0, base: null, on: false, live: false, asked: false, seat: null,
+  raw: [0, 1], gx: 0, gy: 1, jerk: [0, 0], hang: null, way: 1, px: 0, py: 0, shake: 0, base: null, on: false, live: false, asked: false, seat: null,
   get active() { return Prefs.tilt && !Prefs.calm; },
   get x() { return Screens.seen === 'mixer' ? 0 : clamp(this.gx, -.6, .6); },              // für die Gläser; im Mischlabor kippt man von Hand
-  get angle() { return ((window.screen && window.screen.orientation && window.screen.orientation.angle) || 0) * Math.PI / 180; },
+  get angle() { const o = window.screen && window.screen.orientation, a = o && typeof o.angle === 'number' ? o.angle : +window.orientation || 0; return a * Math.PI / 180; },      // ältere iPads kennen nur window.orientation
   turn(x, y) { const a = this.angle; return [x * Math.cos(a) + y * Math.sin(a), y * Math.cos(a) - x * Math.sin(a)]; },         // vom Gerät auf den Bildschirm
   read(e) {
     if (typeof e.gamma !== 'number' || typeof e.beta !== 'number') return;      // Rechner ohne Sensor melden einmal null
     this.live = true;
-    const g = e.gamma * Math.PI / 180, b = e.beta * Math.PI / 180, q = this.turn(Math.cos(b) * Math.sin(g), Math.sin(b));
+    const g = e.gamma * Math.PI / 180, b = e.beta * Math.PI / 180, q = this.turn(Math.cos(b) * Math.sin(g), Math.sin(b)); this.hang = [-Math.cos(b) * Math.sin(g), Math.sin(b), Math.cos(b) * Math.cos(g)];
     const flat = Math.max(0, .4 - Math.hypot(q[0], q[1]));                      // liegt das Handy flach, zieht es sanft nach unten
     q[1] += flat; const k = Math.min(1.5, 1 / Math.max(.3, Math.hypot(q[0], q[1])));       // schräg gehalten fließt es fast so flott wie aufrecht
     this.raw = [q[0] * k, q[1] * k];
   },
   move(e) {                                               // Schütteln: das Wasser bleibt zurück, wenn das Handy losfährt
-    let a = e.acceleration; const all = e.accelerationIncludingGravity;
+    let a = e.acceleration; const all = e.accelerationIncludingGravity, h = this.hang;
+    if (h && a && all && typeof a.x === 'number' && typeof all.x === 'number') { const d = (all.x - a.x) * h[0] + (all.y - a.y) * h[1] + (all.z - a.z) * h[2]; if (Math.abs(d) > 4) this.way = d < 0 ? -1 : 1; }      // iPhone und iPad zählen jede Beschleunigung andersherum; an der Schwerkraft sieht man es
     if (!a || typeof a.x !== 'number') {                  // ohne eigenen Wert: das Langsame ist die Schwerkraft, der Rest ist Schütteln
       if (!all || typeof all.x !== 'number') return;
       this.base = this.base ? [lerp(this.base[0], all.x, .1), lerp(this.base[1], all.y, .1)] : [all.x, all.y]; a = { x: all.x - this.base[0], y: all.y - this.base[1] };
     }
-    const q = this.turn(-a.x, a.y); this.push(q[0] * 260, q[1] * 260);
+    const q = this.turn(-a.x * this.way, a.y * this.way); this.push(q[0] * 260, q[1] * 260);
   },
   push(x, y) { const l = Math.hypot(x, y), k = l > 9000 ? 9000 / l : 1; this.jerk = l < 160 ? [0, 0] : [x * k, y * k]; this.age = 0; },      // Bildpunkte je Sekunde²
   listen() { if (!this.on) { this.on = true; window.addEventListener('deviceorientation', e => this.read(e)); window.addEventListener('devicemotion', e => this.move(e)); } },

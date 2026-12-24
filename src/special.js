@@ -115,7 +115,7 @@ const Special = {
     c.restore();
   },
   put(cv, k, n, used) {                                   // Symbol groß in einem Fenster zeigen
-    const c = cv.getContext('2d'), size = 58, d = view.dpr;
+    const c = cv.getContext('2d'), size = 58, d = view.dpr * Pad.z;
     cv.width = cv.height = Math.round(size * d); c.setTransform(d * 1.6, 0, 0, d * 1.6, size * d / 2, size * d / 2);
     this.icon(c, k, n, used, .3);
   },

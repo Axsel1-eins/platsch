@@ -55,7 +55,7 @@ const Coach = {
         { say: 'Es trinkt und wächst. Nimm jetzt unten eine andere Farbe und gieß weiter, dann mischt es sie.', hand: () => { const b = $('isPick').children[Isle.color === 1 ? 0 : 1]; if (!b || !b.getBoundingClientRect || Isle.rain) return null; const z = b.getBoundingClientRect(); return { tap: [(z.left + z.right) / 2, (z.top + z.bottom) / 2] }; }, done: () => Isle.plants.some(q => q.n >= PLANTS[q.k][1]) },
         { say: 'Schön! Neue Mischungen kommen oben ins Farbbuch. Unten kannst du säen, Rampen malen und Kleckse aussetzen.' }] },
       rig: { once: true, on: () => Screens.seen === 'rig' && Rig.open, steps: [
-        { say: 'Willkommen im Labor! Halt den Finger ins Becken, dann läuft Farbe hinein.', hand: () => ({ tap: [Rig.x + Rig.w * .68, Rig.y + Rig.h * .3] }), done: () => Rig.poured > .6 },
+        { say: 'Willkommen im Labor! Halt den Finger ins Becken, dann läuft Farbe hinein.', hand: () => ({ tap: [Rig.x + Rig.w * Rig.z * .68, Rig.y + Rig.h * Rig.z * .3] }), done: () => Rig.poured > .6 },
         { say: 'Und so rechnet die Physik: Tipp auf „Röntgen“ und dann auf „Tempo“.', hand: () => { if (Rig.panel !== 'view') return { tap: mid('rg-view') }; const b = $('rgPick').children[2], z = b && b.getBoundingClientRect && b.getBoundingClientRect(); return z ? { tap: [(z.left + z.right) / 2, (z.top + z.bottom) / 2] } : null; }, done: () => Rig.view !== 'farbe' },
         { say: 'Oben hältst du die Zeit an oder machst sie langsam. Unter „Szenen“ warten Versuche, mit „3D“ geht es auf den 3D-Spielplatz.' }] },      // wer selbst eine Szene öffnet, kennt sich schon aus: Rig und Yard rufen dann know()
       yard: { once: true, on: () => Screens.seen === 'yard' && Yard.open, steps: [

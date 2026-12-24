@@ -236,7 +236,7 @@ const Klecks = new (class extends Flock {
     for (let i = 0; i < m; i++) { const u = (i % row + .5) / row, k = clamp(i / m * 1.3 - .15 + .12 * Math.sin(u * 9), 0, 1); t.add(s * .5 + u * (t.w - s), t.h - s * .5 - Math.floor(i / row) * s * .97, 0, 0, ps[0].map((v, q) => lerp(v, ps[1][q], k))); } t.most = t.cap; this.full = m; t.tops.fill(t.h - level);
   }
   layout() {                                              // quer stehen Text und Knöpfe neben dem Feld
-    const short = view.ch < 480 && view.cw > view.ch, low = view.ch <= 480 && !short, top = short ? 12 : low ? 104 : 124, h = view.ch - top - (short ? 8 : low ? 58 : 84); this.k = Math.min((view.cw - 12) / this.W, h / this.H); this.ox = (view.cw - this.W * this.k) / 2; this.oy = top + (h - this.H * this.k) / 2;
+    const short = view.ch < 480 && view.cw > view.ch, flat = view.ch <= 480 && !short, [top, low] = Pad.room('klInfo', 'klTools', short ? 12 : flat ? 104 : 124, short ? 8 : flat ? 58 : 84, 30), h = view.ch - top - low; this.k = Math.min((view.cw - 12) / this.W, h / this.H); this.ox = (view.cw - this.W * this.k) / 2; this.oy = top + (h - this.H * this.k) / 2;
   }
 
   /* ---- Ablauf ---- */
@@ -406,8 +406,8 @@ const Klecks = new (class extends Flock {
     c.save(); c.beginPath(); c.roundRect(0, -14, this.W, this.H + 14, 20); c.clip(); if (this.quake > .1 && !Prefs.calm) c.translate(Math.sin(this.time * 71) * this.quake, Math.cos(this.time * 83) * this.quake); this.scene(c); c.restore(); c.lineWidth = 2.5; c.strokeStyle = 'rgb(150,140,190)'; c.beginPath(); c.roundRect(-1, -15, this.W + 2, this.H + 16, 21); c.stroke(); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   }
   poster(cv) {                                            // Bild für die Spielauswahl, einmal gezeichnet
-    if (cv.width === 440 || !cv.getContext || this.open) return; const c = cv.getContext('2d'), keep = Sound.on; cv.width = 440; cv.height = 500; Sound.on = false; this.trial = Object.assign(this.fresh(), { n: 12, board: [[23, 'gelb', 3], [24, 'rot', 4], [29, 'blau', 5], [30, 'grün', 7], [32, 'grün', 7], [33, 'gelb', 2], [36, 'rosa', 6], [38, 'blau', 3], [39, 'orange', 5]] }); this.start(); this.map.rules = []; this.map.nests = []; this.map.rows = []; this.rocks = []; this.mood = 262; this.notes = []; this.guests.forEach(g => { g.leave(); g.wish = null; });
+    const f = !this.open && Pad.sheet(cv); if (!f) return; const c = cv.getContext('2d'), keep = Sound.on; Sound.on = false; this.trial = Object.assign(this.fresh(), { n: 12, board: [[23, 'gelb', 3], [24, 'rot', 4], [29, 'blau', 5], [30, 'grün', 7], [32, 'grün', 7], [33, 'gelb', 2], [36, 'rosa', 6], [38, 'blau', 3], [39, 'orange', 5]] }); this.start(); this.map.rules = []; this.map.nests = []; this.map.rows = []; this.rocks = []; this.mood = 262; this.notes = []; this.guests.forEach(g => { g.leave(); g.wish = null; });
     const o = this.guests[0]; o.come(180, { c: 'grün', s: 8, n: 1, got: 0, who: 1, vip: false, gift: 'stern', big: false }); o.y = this.SEA; for (let i = 0; i < 220; i++) { for (const b of this.list) { b.think = 9; b.live(DT); b.flex(DT); } if (i % 2) this.tank.step(1 / 60, 0, 1000); o.live(DT); } o.blink = 1; o.look = [.1, -.6]; for (const b of this.list) { b.blink = 1; b.look = [.1, .2]; b.joy = b.stage > 4 ? 1 : 0; }
-    c.setTransform(1.8, 0, 0, 1.8, 220 - 180 * 1.8, 500 - 528 * 1.8); this.pipes = []; this.scene(c); c.setTransform(1, 0, 0, 1, 0, 0); this.list = []; this.tank.n = 0; this.tank.fresh = true; o.leave(); o.wish = null; this.map = null; this.trial = null; this.open = false; Sound.on = keep;
+    c.setTransform(1.8 * f, 0, 0, 1.8 * f, (220 - 180 * 1.8) * f, (500 - 528 * 1.8) * f); this.pipes = []; this.scene(c); c.setTransform(1, 0, 0, 1, 0, 0); this.list = []; this.tank.n = 0; this.tank.fresh = true; o.leave(); o.wish = null; this.map = null; this.trial = null; this.open = false; Sound.on = keep;
   }
 })();

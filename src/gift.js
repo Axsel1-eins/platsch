@@ -90,7 +90,7 @@ const Gift = {
   },
 
   draw() {
-    const cv = $('dPic'), c = cv.getContext('2d'), d = view.dpr, W = this.W, H = this.H, R = this.R, x = W / 2, b = this.base, [, one, two] = POTIONS[this.day], T = this.time;
+    const cv = $('dPic'), c = cv.getContext('2d'), d = view.dpr * Pad.z, W = this.W, H = this.H, R = this.R, x = W / 2, b = this.base, [, one, two] = POTIONS[this.day], T = this.time;
     if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
     c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H); c.lineCap = c.lineJoin = 'round';
     if (this.phase !== 'rest') {                          // Strahlen dahinter

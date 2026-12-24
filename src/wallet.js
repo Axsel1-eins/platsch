@@ -120,7 +120,7 @@ const Wallet = {
     Store.data.own.push(id); put(); Sound.cling(); toast('„' + p.name + '“ gehört dir und ist angelegt.');
   },
   shelf() {                                               // Regale mit Bildern, nur bei einer Änderung neu gebaut
-    const d = Store.data, key = [d.own.join(), JSON.stringify(d.look)].join('/'), box = $('shSkins');
+    const d = Store.data, key = [d.own.join(), JSON.stringify(d.look), view.dpr * Pad.z].join('/'), box = $('shSkins');
     if (key === this.skins) return;
     this.skins = key; box.textContent = '';
     for (const slot of Object.keys(SLOTS)) {

@@ -47,12 +47,12 @@ const MODES = {
 const Modes = {
   last: null, tone: [92, 60, 190],
   poster(cv) {                                            // Bild von Farbfluss, einmal vorausberechnet
-    if (cv.width === 440 || !cv.getContext) return;
-    const c = cv.getContext('2d'), R = River, keep = [R.level, Store.data.river]; cv.width = 440; cv.height = 500;
+    const f = Pad.sheet(cv); if (!f) return;
+    const c = cv.getContext('2d'), R = River, keep = [R.level, Store.data.river];
     R.demo = Worlds.finish({ name: '', say: '', walls: [], ink: 900, pipes: [[112, 'gelb'], [248, 'blau']], drinks: [[180, 236, ['gelb', 'blau']]], way: [[[80, 96], [164, 152]], [[280, 96], [196, 152]]] }); R.start(1);
     for (const v of R.map.way) { R.strokes.push(v); R.block(...v[0], ...v[1], R.R); }
     const quiet = Sound.on; Sound.on = false; for (let i = 0; i < 170; i++) R.step(); Sound.on = quiet; const q = R.drinks[0]; q.got = q.need * .55; q.blink = 1; q.yuck = 0; q.sip = .2; q.s = 0; q.look = [-.5, -.7];
-    c.setTransform(1.92, 0, 0, 1.92, 220 - 180 * 1.92, -94); R.scene(c); c.setTransform(1, 0, 0, 1, 0, 0);
+    c.setTransform(1.92 * f, 0, 0, 1.92 * f, (220 - 180 * 1.92) * f, -94 * f); R.scene(c); c.setTransform(1, 0, 0, 1, 0, 0);
     R.demo = null; R.tank.n = 0; R.tank.fresh = true; R.strokes = []; R.level = keep[0];
   },
   fresh() { return { blind: this.track(null), few: this.track(null), race: { best: 0, day: '', coins: 0 } }; },

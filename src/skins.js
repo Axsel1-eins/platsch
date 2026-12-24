@@ -215,9 +215,9 @@ const Look = {
   show() {
     this.trial = {};
     if (!this.glass) this.glass = newGlass([0, 3, 6, 2]);
-    const g = this.glass, cv = $('lkGlass');
+    const g = this.glass;
     g.cork = 1; g.corkY = 0; g.corkV = 0; g.hx = g.bx = g.x = g.ox = 44; g.hy = g.by = g.y = g.oy = 32; g.vx = g.vy = 0; g.fresh = 3;
-    cv.width = Math.round(150 * view.dpr); cv.height = Math.round(230 * view.dpr);
+    this.fit();
     const box = $('lkSlots'); box.textContent = '';
     this.tabs = Object.keys(SLOTS).map(slot => {
       const b = document.createElement('button');
@@ -225,6 +225,9 @@ const Look = {
       box.appendChild(b); return { slot, b };
     });
     this.list();
+  },
+  fit() {                                                 // das Glas in der Vorschau, auf dem Tablet größer
+    const cv = $('lkGlass'), q = this.res = view.dpr * (Pad.on ? 1.5 * Pad.u : 1), w = Math.round(150 * q), h = Math.round(230 * q); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   },
   leave() { this.trial = {}; this.fx = []; this.spin = 0; this.apply(); },
   open() { const ids = Object.keys(this.trial).map(s => s + '.' + this.trial[s]).filter(id => !this.owns(id)); return { ids, sum: ids.reduce((n, id) => n + PARTS[id].price, 0) }; },
@@ -281,10 +284,10 @@ const Look = {
   draw(a) {                                               // echtes Glas aus derselben Physik auf einer eigenen Fläche
     const g = this.glass;
     if (!g || Screens.seen !== 'look') return;
-    const main = ctx, cv = $('lkGlass'), k = view.dpr * 1.12;
+    const main = ctx, cv = $('lkGlass'), k = this.res * 1.12;
     ctx = cv.getContext('2d');
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.setTransform(k, 0, 0, k, 25 * view.dpr, 0);
+    ctx.setTransform(k, 0, 0, k, 25 * this.res, 0);
     drawGlass(g, a, -2); this.drawFx(ctx);
     ctx = main;
   },

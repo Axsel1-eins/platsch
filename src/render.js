@@ -94,7 +94,7 @@ function placeSpots(n, topPx, aw, ah) {                   // selbst gebaute Leve
 /* Anordnung in 1 bis 5 Reihen. Es wird immer Platz für das Extra-Glas
    mitgerechnet, damit sich die Größe beim Hinzufügen nicht ändert. */
 function layout(snap) {
-  view.cw = Math.max(1, window.innerWidth); view.ch = Math.max(1, window.innerHeight);
+  view.cw = Math.max(1, window.innerWidth); view.ch = Math.max(1, window.innerHeight); Pad.fit(view.cw, view.ch);
   view.raw = window.devicePixelRatio; view.dpr = clamp(view.raw || 1, 1, 3);
   /* Genau so viele Bildpunkte, wie der Schirm hat. Bei 125 oder 150 % Windows-Skalierung ist das Fenster eine krumme Zahl von CSS-Punkten groß; wer da rundet, bekommt ein minimal gestrecktes und damit weiches Bild */
   const root = document.documentElement, box = root && root.getBoundingClientRect ? root.getBoundingClientRect() : { width: view.cw, height: view.ch }, exact = (v, w) => Math.abs(v - w) < 1.5 ? v : w, pw = Math.ceil(exact(box.width, view.cw) * view.dpr - .02), ph = Math.ceil(exact(box.height, view.ch) * view.dpr - .02);

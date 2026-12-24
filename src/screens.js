@@ -111,7 +111,7 @@ const Settings = {
   rows: { oSound: 'sound', oEffects: 'effects', oCalm: 'calm', oTilt: 'tilt' },
   show() {
     const on = { sound: Sound.on, effects: Prefs.effects, calm: Prefs.calm, tilt: Prefs.tilt };
-    $('oTilt').hidden = !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);      // nur Geräte zum Anfassen haben den Sensor
+    $('oTilt').hidden = !(Pad.kind || window.matchMedia && window.matchMedia('(pointer: coarse)').matches); $('tTilt').textContent = 'Kipp das ' + (Pad.kind || 'Handy') + ', dann fließt alles mit';      // nur Geräte zum Anfassen haben den Sensor, ein iPad auch mit Trackpad
     for (const id of Object.keys(this.rows)) $(id).setAttribute('aria-checked', String(on[this.rows[id]]));
     const n = Levels.ready();
     $('tStock').textContent = n ? 'Level-Vorrat: ' + n + ' von ' + Levels.AHEAD + ', spielbar bis Level ' + (Levels.from + n).toLocaleString('de-DE') : 'Level-Vorrat: wird bei Bedarf berechnet';

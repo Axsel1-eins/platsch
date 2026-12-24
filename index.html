@@ -411,6 +411,110 @@
   }
   @media (max-width: 340px) { #sKlecks .bar { padding-left: 8px; padding-right: 8px; gap: 8px; } #sKlecks .back { flex: none; width: 40px; } #sKlecks .grow { min-width: 0; } #sKlecks h2 { font-size: 16.5px; } #klPow { gap: 3px; padding: 0 7px 0 3px; } #klWait { font-size: 11px; } #klInfo { font-size: 12px; } #klInfo .drip { transform: scale(.8); } }
   @media (max-width: 600px) and (max-height: 620px) { #klWords #klSay { font-size: 13px; line-height: 1.2; } #klFeat { font-size: 13px; padding: 3px 9px 3px 6px; } }
+  /* =====================================================================
+     TABLET  –  iPad und andere große Geräte zum Anfassen (pad.js)
+     body.pad: Tablet mit genug Platz, body.side: dazu quer.
+     --u wächst mit der kürzeren Seite (iPad mini 1, iPad Pro 12,9" 1,3), --z so viel größer sind die kleinen Bilder.
+     Handy und Computer behalten ihre Regeln aus style.css.
+     ===================================================================== */
+  :root { --u: 1; --z: 1; --vh: 100vh; --kb: 0px; --rim-t: env(safe-area-inset-top, 0px); --rim-b: env(safe-area-inset-bottom, 0px); }
+  html, body { touch-action: pan-x pan-y; -webkit-touch-callout: none; } canvas, svg, a { -webkit-user-drag: none; }      /* kein Vergrößern mit zwei Fingern, keine Lupe und kein Menü beim langen Drücken */
+  .veil, .sheet { bottom: var(--kb); }                    /* über der Bildschirmtastatur bleiben */
+  @supports (-webkit-touch-callout: none) { .card textarea { font-size: 16px; } }      /* unter 16 Punkten vergrößert Safari beim Tippen die ganze Seite */
+  @media (pointer: coarse) { #lkSlots button { min-height: 44px; } .slide input { height: 44px; margin: -4px 0; } }
+
+  /* ---- Knöpfe, Leisten, Hinweise ---- */
+  .pad header, .pad footer, .pad .bar { padding-left: max(calc(18px * var(--u)), env(safe-area-inset-left)); padding-right: max(calc(18px * var(--u)), env(safe-area-inset-right)); }
+  .pad .back, .pad .turn button, .pad #bSound, .pad #bPause, .pad #bSettings, .pad #bGift { width: calc(52px * var(--u)); height: calc(52px * var(--u)); border-radius: calc(16px * var(--u)); } .pad .card .turn button { flex: none; min-height: 0; } .pad .back.wide { width: auto; padding: 0 calc(16px * var(--u)); font-size: calc(19px * var(--u)); } .pad :is(#sRig, #sYard) .bar .back { width: calc(52px * var(--u)); }
+  .pad :is(.back, #bSound, #bPause, #bSettings, #bGift, .tool) svg { width: calc(25px * var(--u)); height: calc(25px * var(--u)); } .pad .right, .pad .corner { gap: calc(11px * var(--u)); }
+  .pad .bar h2, .pad :is(#sRig, #sYard, #sIsle) .bar h2 { font-size: calc(27px * var(--u)); } .pad .bar h2 small { font-size: calc(16px * var(--u)) !important; } .pad .sum { font-size: calc(21px * var(--u)); }
+  .pad .level { font-size: calc(29px * var(--u)); } .pad .moves { font-size: calc(18px * var(--u)); gap: 12px; }
+  .pad .coins { min-height: calc(44px * var(--u)); border-radius: calc(22px * var(--u)); padding: 0 calc(17px * var(--u)) 0 calc(11px * var(--u)); font-size: calc(20px * var(--u)); } .pad .coins i { width: calc(25px * var(--u)); height: calc(25px * var(--u)); }
+  .pad footer { gap: calc(13px * var(--u)); } .pad .tool { flex: 0 1 calc(134px * var(--u)); min-height: calc(66px * var(--u)); gap: 5px; font-size: calc(15.5px * var(--u)); border-radius: calc(18px * var(--u)); }
+  .pad .num { top: 5px; right: 6px; min-width: calc(23px * var(--u)); height: calc(23px * var(--u)); border-radius: 12px; font-size: calc(14px * var(--u)); line-height: calc(23px * var(--u)); }
+  .pad #bRecipes { min-height: 48px; font-size: calc(17px * var(--u)); } .pad .order { width: calc(31px * var(--u)); height: calc(40px * var(--u)); font-size: calc(19px * var(--u)); } .pad .rival { font-size: calc(14.5px * var(--u)); } .pad .rival small { font-size: calc(13.5px * var(--u)); }
+  .pad #toast { bottom: calc(112px * var(--u) + env(safe-area-inset-bottom)); max-width: min(90vw, 600px); padding: calc(14px * var(--u)) calc(23px * var(--u)); border-radius: 18px; font-size: calc(17.5px * var(--u)); } body.pad:has(:is(#sRig, #sYard, #sIsle):not([hidden])) #toast { bottom: calc(182px * var(--u) + env(safe-area-inset-bottom)); }
+  .pad #info { max-width: 420px; font-size: calc(17px * var(--u)); padding: 15px 18px; border-radius: 18px; } .pad #info b { font-size: calc(19px * var(--u)); } .pad :is(#iIcon, #aIcon):not(.wide) { width: calc(58px * var(--z)); height: calc(58px * var(--z)); }
+
+  /* ---- Startbild ---- */
+  .pad #menuCol { width: min(100%, 700px); gap: calc(var(--vh) * .13); padding-top: calc(var(--vh) * .165 + var(--rim-t)); } .pad #title { font-size: calc(122px * var(--u)); } .side #menuCol { gap: calc(var(--vh) * .1); padding-top: calc(var(--vh) * .14 + var(--rim-t)); }
+  .pad #bPlay { width: calc(350px * var(--u)); min-height: calc(110px * var(--u)); border-radius: calc(55px * var(--u)); } .pad #bPlay b { font-size: calc(39px * var(--u)); -webkit-text-stroke-width: 6px; }
+
+  /* ---- Listen: Shop, Umkleide, Einstellungen, Bauen, Duelle ---- */
+  .pad .opts { width: min(95%, calc(720px * var(--u))); font-size: calc(17px * var(--u)); } .pad .opts h3 { font-size: calc(18px * var(--u)); } .pad .note { font-size: calc(16.5px * var(--u)); line-height: 1.4; }
+  .pad .opt { min-height: calc(68px * var(--u)); margin-bottom: 11px; padding: 11px calc(20px * var(--u)); border-radius: calc(18px * var(--u)); font-size: calc(18.5px * var(--u)); } .pad .opt small { font-size: calc(15.5px * var(--u)); } .pad .opt i { width: 60px; height: 35px; border-radius: 18px; } .pad .opt i::after { width: 29px; height: 29px; } .pad .opt[aria-checked="true"] i::after { transform: translateX(25px); }
+  .pad .seg button { min-height: calc(52px * var(--u)); font-size: calc(17px * var(--u)); border-radius: 14px; } .pad .panel { padding: calc(20px * var(--u)) calc(22px * var(--u)) calc(10px * var(--u)); border-radius: 22px; }
+  .pad :is(.act, .buy) { min-height: calc(54px * var(--u)); font-size: calc(18px * var(--u)); border-radius: 16px; } .pad .acts button { min-height: calc(50px * var(--u)); font-size: calc(16.5px * var(--u)); }
+  .pad .slide { font-size: calc(18px * var(--u)); } .pad .slide b { font-size: calc(23px * var(--u)); } .pad .slide input { height: 48px; margin: 0; } .pad .seed input, .pad #eName { min-height: 50px; font-size: calc(18px * var(--u)); } .pad .seed input { width: 150px; } .pad .seed button { min-height: 50px; padding: 0 20px; font-size: calc(17px * var(--u)); } .pad .seed small { font-size: calc(15px * var(--u)); }
+  .pad .mine { padding: 16px 20px 8px; border-radius: 18px; } .pad .mine b { font-size: calc(20px * var(--u)); } .pad .mine small { font-size: calc(16px * var(--u)); }
+  .pad #sShop .opts { width: min(95%, 1160px); } .pad #shList { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; } .pad .ware { margin: 0; padding: calc(13px * var(--u)) calc(16px * var(--u)); border-radius: 18px; } .pad .ware b { font-size: calc(19px * var(--u)); } .pad .ware :is(small, .have) { font-size: calc(15px * var(--u)); }
+  .pad .shelf, .pad #lkParts { grid-template-columns: repeat(4, 1fr) !important; gap: calc(11px * var(--u)); } .side .shelf { grid-template-columns: repeat(8, 1fr) !important; gap: 9px; } .side #sShop .opts { width: min(94%, calc(1060px * var(--u))); } .pad .part { padding: calc(12px * var(--u)) 4px; border-radius: 18px; } .pad .part b { font-size: calc(17px * var(--u)); } .pad .part small { font-size: calc(15px * var(--u)); }
+  .pad #lkGlass { width: calc(225px * var(--u)); height: calc(345px * var(--u)); } .pad #lkStage { gap: calc(30px * var(--u)); } .pad #lkStage > div { max-width: 300px; } .pad #lkSlots { gap: 9px; margin: 16px 0; } .pad #lkSlots button { min-height: calc(48px * var(--u)); padding: 0 calc(18px * var(--u)); border-radius: 24px; font-size: calc(16.5px * var(--u)); } .pad #lkSaved button { flex: 1 1 15%; min-height: calc(54px * var(--u)); font-size: calc(16.5px * var(--u)); }
+  .pad .two.gap:has([hidden]) { grid-template-columns: 1fr; }
+  .side #lkBody { width: min(95%, 1160px); display: grid; grid-template-columns: minmax(250px, 30%) 1fr; column-gap: 36px; align-content: start; } .side #lkBody > * { grid-column: 2; } .side #lkBody > #lkStage { grid-column: 1; grid-row: 1 / 8; align-self: start; position: sticky; top: 0; flex-direction: column; } .side #lkStage > div { flex: none; width: 100%; } .side #lkGlass { width: calc(195px * var(--u)); height: calc(299px * var(--u)); } .side #lkSlots { margin-top: 2px; } .side #lkParts { grid-template-columns: repeat(4, 1fr) !important; }
+  .side #sSettings .opts { width: min(95%, 1080px); display: grid; grid-template-columns: 1fr 1fr; column-gap: 13px; align-content: start; } .side #sSettings .opts > :is(.choice, h3, .note, #bTeach, #bWipe) { grid-column: 1 / -1; }
+
+  /* ---- Spiele: alle Bilder nebeneinander, die Seite gefüllt ---- */
+  .pad #sModes .opts { width: min(95%, 1200px); display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: max-content; gap: calc(13px * var(--u)); align-content: start; } .pad #sModes .opts > * { grid-column: 1 / -1; margin-bottom: 0; } .pad #sModes .opts > h3 { margin: 10px 4px -4px; } .pad #sModes .tiles { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: calc(11px * var(--u)); }
+  .pad #sModes .hero { grid-column: span 2; border-radius: 26px; } .pad #sModes .hero:nth-child(-n+2) { grid-column: span 3; } .pad #sModes .hero:nth-child(n+3) { flex-direction: column; } .pad #sModes .hero:nth-child(n+3) canvas { width: 100%; max-width: none; height: calc(205px * var(--u)); aspect-ratio: auto; object-position: 50% 70%; -webkit-mask: linear-gradient(#000 84%, transparent); mask: linear-gradient(#000 84%, transparent); } .pad #sModes .hero:nth-child(n+3) span { width: 100%; padding: 5px calc(17px * var(--u)) 18px; align-self: stretch; }
+  .pad #sModes .hero b { font-size: calc(26px * var(--u)); } .pad #sModes .hero :is(small, em) { font-size: calc(15.5px * var(--u)); } .pad .tile { min-height: calc(146px * var(--u)); border-radius: 22px; } .pad .tile b { font-size: calc(16px * var(--u)); } .pad .tile small { font-size: calc(14px * var(--u)); } .side .tile { min-height: calc(134px * var(--u)); } .pad .tile svg { width: calc(46px * var(--u)); height: calc(46px * var(--u)); }
+
+  /* ---- Menü eines Spiels: hoch untereinander und groß, quer nebeneinander ---- */
+  .pad #huBody { display: flex; flex-direction: column; width: min(92%, calc(640px * var(--u))); padding-bottom: calc(24px + env(safe-area-inset-bottom)); } .pad #huTop { margin-top: auto; } .pad #huSide { margin-bottom: auto; } .pad #huPic { width: min(44vw, var(--vh) * .29) !important; height: auto !important; border-radius: 34px; } .pad #huText { max-width: 560px; margin: calc(14px * var(--u)) 0 calc(22px * var(--u)); font-size: calc(21px * var(--u)); text-wrap: balance; }
+  .pad #huStats { gap: 12px; margin-bottom: 16px; } .pad #huStats div { padding: calc(15px * var(--u)) 6px calc(16px * var(--u)); border-radius: 22px; } .pad #huStats b { font-size: calc(29px * var(--u)); } .pad #huStats small { font-size: calc(16px * var(--u)); } .pad .go { min-height: calc(108px * var(--u)); margin-bottom: 20px; border-radius: 32px; } .pad .go b { font-size: calc(38px * var(--u)); } .pad .go small { font-size: calc(18.5px * var(--u)); }
+  .pad #huSide .tiles { gap: 13px; } .pad #huSide .tile { min-height: calc(124px * var(--u)); } .pad #huSide .tile.flat { min-height: calc(68px * var(--u)); } .pad #huSide .tile b { font-size: calc(19px * var(--u)); } .pad #huSide .tile small { font-size: calc(15.5px * var(--u)); } .pad #huSide .tile svg { width: calc(36px * var(--u)); height: calc(36px * var(--u)); }
+  .side #huBody { display: grid; width: min(94%, 1080px); max-width: none; grid-template-columns: .85fr 1.15fr; gap: 44px; align-content: center; } .side #huTop, .side #huSide { margin: 0; } .side #huPic { width: min(31vw, var(--vh) * .48) !important; } .side #huText { font-size: calc(20px * var(--u)); margin-bottom: 0; } .side #huSide .tile { min-height: calc(112px * var(--u)); }
+
+  /* ---- Fenster ---- */
+  .pad .card { width: min(100%, calc(440px * var(--u))); padding: calc(32px * var(--u)) calc(30px * var(--u)) calc(30px * var(--u)); border-radius: calc(32px * var(--u)); } .pad .card h2 { font-size: calc(35px * var(--u)); margin-bottom: 9px; } .pad .card p { font-size: calc(18.5px * var(--u)); } .pad .card .row { gap: 13px; } .pad .card .row button, .pad .card .row.col button { min-height: calc(60px * var(--u)); font-size: calc(18.5px * var(--u)); border-radius: calc(18px * var(--u)); } .pad .card small { font-size: calc(15px * var(--u)); } .pad .card input:not([type=range]) { min-height: 56px; font-size: 20px; }
+  .pad :is(#vBook, #vShelf) .card { width: min(100%, calc(660px * var(--u))); } .pad :is(#bkList, #kcList) { grid-template-columns: repeat(auto-fill, minmax(calc(108px * var(--u)), 1fr)); gap: 10px; max-height: calc(var(--vh) * .54); } .pad :is(#bkList, #kcList) b { font-size: calc(16px * var(--u)); } .pad :is(#bkList, #kcList) small { font-size: calc(14px * var(--u)); } .side :is(#bkList, #kcList) { max-height: calc(var(--vh) * .44); }
+  .pad :is(#vMap, #vGlass, #vCode, #vRecipes) .card { width: min(100%, calc(520px * var(--u))); } .pad #rvLevels { gap: 11px; } .pad #rvLevels button { height: calc(68px * var(--u)); font-size: calc(21px * var(--u)); border-radius: 18px; } .pad #rvLevels button .tri { --tri: calc(16px * var(--u)); } .pad .card #gzShapes { gap: 9px; } .pad .card #gzShapes small { font-size: calc(14px * var(--u)); } .pad .card textarea { height: calc(var(--vh) * .22); font-size: 16px; } .pad .recipe { font-size: calc(17px * var(--u)); padding: 10px 8px; }
+  .pad #vDaily .card { width: min(100%, calc(302px * var(--z) + 76px)); } .pad #vDaily #dStage, .pad #dPic { width: calc(302px * var(--z)); height: calc(206px * var(--z)); min-height: 0; } .pad #dKind { font-size: calc(16px * var(--u)); } .pad #vDaily h2 { font-size: calc(31px * var(--u)); } .pad #vDaily p { font-size: calc(17.5px * var(--u)); } .pad .card .day { min-height: calc(92px * var(--u)); border-radius: 18px; font-size: calc(15px * var(--u)); } .pad .day > i { width: calc(25px * var(--u)); height: calc(25px * var(--u)); font-size: calc(14px * var(--u)); } .pad .loot { font-size: calc(18px * var(--u)); padding: 16px 18px 13px; }
+  .side #vDaily .card { width: min(100%, calc(302px * var(--z) + max(480px, 445px * var(--u)))); display: grid; grid-template-columns: calc(302px * var(--z)) 1fr; column-gap: 28px; align-content: center; } .side :is(#dKind, #dTitle, #vDaily p, #dList, #vDaily .row) { grid-column: 2; } .side #vDaily #dStage { grid-column: 1; grid-row: 1 / 6; align-self: center; }
+
+  /* ---- Levelübersicht ---- */
+  .pad .lv { width: calc(var(--cell, 84px) - 8px); height: calc(var(--cell, 84px) - 8px); border-radius: 18px; } .pad .lv .n { font-size: calc(24px * var(--u)); } .pad .lv .mv { font-size: calc(13.5px * var(--u)); line-height: 1.2; } .pad .lv .st { --tri: calc(17px * var(--u)); }
+
+  /* ---- Farbfluss, Klecks, Farbinsel: Zeilen und Knöpfe ---- */
+  .pad :is(#sRiver, #sKlecks) h2 { font-size: calc(24px * var(--u)); } .pad #rvBar { --st: calc(38px * var(--u)); } .pad #rvLeft { font-size: calc(16px * var(--u)); } .pad #rvSay { font-size: calc(17.5px * var(--u)); } .pad #rvSay[data-long="true"] { font-size: calc(16px * var(--u)); margin-top: 0; } .pad #rvTools { gap: calc(13px * var(--u)); padding-bottom: calc(14px + env(safe-area-inset-bottom)); } .pad #rvTools .tool { flex: 0 0 calc(134px * var(--u)); }
+  .pad #sKlecks .bar, .pad #klTools { max-width: calc(690px * var(--u)); } .pad #klPow { height: calc(46px * var(--u)); padding: 0 calc(16px * var(--u)) 0 calc(10px * var(--u)); border-radius: calc(23px * var(--u)); } .pad #klPow svg { width: calc(25px * var(--u)); height: calc(25px * var(--u)); } .pad #klPow b { font-size: calc(20px * var(--u)); } .pad #klPow small { font-size: calc(15px * var(--u)); } .pad #klBar { height: 14px; border-radius: 8px; } .pad #klInfo { font-size: calc(16.5px * var(--u)); min-height: calc(25px * var(--u)); } .pad #klNextDrop { width: 19px; height: 19px; } .pad #klWords { gap: calc(8px * var(--u)); } .pad #klWords #klSay { font-size: calc(17.5px * var(--u)); } .pad #klTools .tool { flex: 0 0 calc(112px * var(--u)); }
+  .pad #klFeat { font-size: calc(17px * var(--u)); gap: calc(9px * var(--u)); padding: calc(7px * var(--u)) calc(15px * var(--u)) calc(7px * var(--u)) calc(10px * var(--u)); border-radius: calc(19px * var(--u)); } .pad #klFeat svg { width: calc(24px * var(--u)); height: calc(24px * var(--u)); }
+  .pad #vPerl .card { width: min(100%, calc(520px * var(--u))); padding: calc(30px * var(--u)) calc(28px * var(--u)); max-height: calc(var(--vh) - 24px); } .pad #vPerl h2 { font-size: calc(35px * var(--u)); } .pad #vPerl #peRules p { font-size: calc(18px * var(--u)); padding: calc(12px * var(--u)) calc(16px * var(--u)); gap: calc(14px * var(--u)); } .pad #peRules svg { width: calc(42px * var(--u)); height: calc(42px * var(--u)); } .pad #vPerl #peText { font-size: calc(18px * var(--u)); margin: calc(18px * var(--u)) 0 calc(13px * var(--u)); }
+  .pad #pePick { gap: calc(14px * var(--u)); } .pad #pePick button { min-height: calc(206px * var(--u)); padding: calc(18px * var(--u)) calc(14px * var(--u)) calc(15px * var(--u)); gap: calc(7px * var(--u)); border-radius: calc(24px * var(--u)); } .pad #pePick svg { width: calc(54px * var(--u)); height: calc(54px * var(--u)); } .pad #pePick b { font-size: calc(21px * var(--u)); } .pad #pePick small { font-size: calc(17px * var(--u)); } .pad #pePick u { width: calc(10px * var(--u)); height: calc(10px * var(--u)); }
+  .pad #vShelf .card { width: min(100%, calc(600px * var(--u))); } .pad #kcBox { max-height: calc(var(--vh) - calc(330px * var(--u))); } .pad #kcBox h3 { font-size: calc(20px * var(--u)); } .pad .kcRow { grid-template-columns: repeat(auto-fill, minmax(calc(118px * var(--u)), 1fr)); gap: calc(10px * var(--u)); } .pad .kcRow div { padding: calc(13px * var(--u)) calc(7px * var(--u)); border-radius: calc(19px * var(--u)); } .pad .kcRow svg { width: calc(44px * var(--u)); height: calc(44px * var(--u)); } .pad .kcRow b { font-size: calc(16px * var(--u)); } .pad .kcRow small { font-size: calc(14.5px * var(--u)); }
+  .pad #isTools { width: min(100%, calc(680px * var(--u))); } .pad #isPick { height: calc(82px * var(--u)); gap: 9px; justify-content: safe center; } .pad #isPick button { min-width: calc(84px * var(--u)); height: calc(78px * var(--u)); border-radius: 19px; } .pad #isPick button small { font-size: calc(15px * var(--u)); } .pad #isPick button .drip { width: calc(29px * var(--u)); height: calc(29px * var(--u)); } .pad #isPick p { font-size: calc(17px * var(--u)); } .pad #isRow { gap: 9px; } .pad #isRow .tool { font-size: calc(15.5px * var(--u)); }
+
+  /* ---- Labor und 3D-Spielplatz: die Leisten nutzen die ganze Breite ---- */
+  .pad :is(#rgTools, #ydTools) { width: min(100%, 1180px); padding: 0 14px calc(13px + env(safe-area-inset-bottom)); } .pad :is(#rgPick, #ydPick) { height: calc(64px * var(--u)); gap: 7px; margin-bottom: 9px; justify-content: safe center; } .pad :is(#rgPick, #ydPick) button { flex: 1 0 auto; min-width: 50px; max-width: 190px; height: calc(62px * var(--u)); padding: 3px calc(9px * var(--u)) 6px; border-radius: 17px; } .pad :is(#rgPick, #ydPick) button:is(:has(.drip), :has(.pic)) { flex: 1 1 0; padding: 3px 4px 6px; } .pad :is(#rgPick, #ydPick) button small, .pad :is(#rgPick, #ydPick) button:is(:has(.drip), :has(.pic)) small { font-size: calc(14.5px * var(--u)); } .pad :is(#rgPick, #ydPick) .drip { width: calc(21px * var(--u)); height: calc(21px * var(--u)); } .pad :is(#rgPick, #ydPick) p { font-size: calc(17px * var(--u)); } .pad #rgPick .many { height: calc(62px * var(--u)); font-size: calc(16px * var(--u)); } .pad #rgPick .many input { height: 32px; margin: 0; }
+  .pad #ydPick { flex-wrap: wrap; height: auto; } .pad #ydPick button:not(:has(.drip)):not(:has(.pic)) { height: calc(50px * var(--u)); padding-bottom: 3px; }
+  .pad .more-r { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 64px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 64px), transparent); } .pad .more-l { -webkit-mask: linear-gradient(270deg, #000 calc(100% - 64px), transparent); mask: linear-gradient(270deg, #000 calc(100% - 64px), transparent); } .pad .more-l.more-r { -webkit-mask: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent); mask: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent); }      /* hier geht es seitlich weiter */
+  .pad :is(#rgRow, #ydRow) { width: min(100%, calc(820px * var(--u))); margin: 0 auto; gap: 8px; } .pad :is(#rgRow, #ydRow) .tool { font-size: calc(15px * var(--u)); } .pad :is(#sRig, #sYard) .bar { max-width: none; gap: calc(10px * var(--u)); } .pad :is(#rgSlow, #ydSlow, #rgDeep) b { font-size: calc(18px * var(--u)); }
+  .pad #ydPad { left: max(calc(24px * var(--u)), env(safe-area-inset-left)); bottom: calc(222px * var(--u) + env(safe-area-inset-bottom)); width: calc(136px * var(--u)); height: calc(136px * var(--u)); } .pad #ydKnob { width: calc(58px * var(--u)); height: calc(58px * var(--u)); margin: calc(-29px * var(--u)); }
+
+  .side #ydPad { bottom: calc(166px * var(--u) + env(safe-area-inset-bottom)); }
+
+  /* ---- Mischlabor und Bauplatz ---- */
+  .pad #mxJobs { min-height: calc(52px * var(--u)); padding: 0 20px; border-radius: 16px; font-size: calc(18px * var(--u)); } .pad #mxBases { width: min(100%, calc(700px * var(--u))); gap: 11px; } .pad #mxBases button { min-height: calc(82px * var(--u)); font-size: calc(17px * var(--u)); border-radius: 19px; } .pad #mxBases i { width: calc(36px * var(--u)); height: calc(36px * var(--u)); margin-bottom: 5px; } .pad #mxTools { width: min(100%, calc(700px * var(--u))); padding: 14px 22px calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; } .pad #mxInfo { font-size: calc(18px * var(--u)); min-height: calc(48px * var(--u)); } .pad #mxRun { min-height: calc(72px * var(--u)); font-size: calc(22px * var(--u)); } .pad #mxTiltRow { font-size: calc(18px * var(--u)); } .pad #mxTilt { height: 54px; }
+  .side #sMixer { display: grid; grid-template: auto auto 1fr / 1fr min(40%, 480px); } .side #sMixer[hidden] { display: none; } .side #mxBar { grid-column: 1 / 3; } .side #mxBases, .side #mxStage { grid-column: 1; } .side #mxTools { grid-column: 2; grid-row: 2 / 4; align-self: end; width: 100%; border-radius: 26px 0 0 0; } .side #mxShelf { flex-wrap: wrap; }
+  .pad #sEdit .bar .act, .pad #eTabs button { min-height: calc(52px * var(--u)); font-size: calc(17px * var(--u)); } .pad #eCheck #eState { font-size: calc(16.5px * var(--u)); padding: 11px 16px; } .pad .float { top: 12px; gap: 10px; } .pad .float.l { left: 14px; } .pad .float.r { right: 14px; } .pad .float button { width: calc(52px * var(--u)); height: calc(52px * var(--u)); border-radius: 16px; } .pad #eDock { padding: 14px 18px calc(16px + env(safe-area-inset-bottom)); } .pad #eDock > * { max-width: calc(820px * var(--u)); margin-left: auto; margin-right: auto; } .pad #eColors { grid-template-rows: repeat(2, calc(54px * var(--u))); gap: 8px; } .pad .ec { font-size: calc(16px * var(--u)); padding-bottom: 14px; } .pad .ec em { font-size: 13px; line-height: 17px; } .pad #ePaneB .tools button { font-size: calc(16px * var(--u)); }
+  .side #sEdit { display: grid; grid-template: auto auto 1fr / 1fr min(37%, 440px); } .side #sEdit[hidden] { display: none; } .side #sEdit .bar { grid-column: 1 / 3; } .side #eCheck, .side #eStage { grid-column: 1; } .side #eDock { grid-column: 2; grid-row: 2 / 4; overflow-y: auto; border-top: 0; border-left: 1px solid var(--line); border-radius: 26px 0 0 0; } .side #eColors { grid-template-rows: none; grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(calc(56px * var(--u)), 1fr)); grid-auto-rows: calc(54px * var(--u)); max-height: calc(var(--vh) * .42); overflow: hidden auto; } .side #ePaneB .tools { grid-template-columns: repeat(2, 1fr); gap: 8px; } .side #ePaneB .tools button:last-child { grid-column: 1 / -1; }
+
+  /* ---- Tutorial ---- */
+  .pad #coach { width: min(90vw, calc(460px * var(--u))); bottom: calc(120px * var(--u) + env(safe-area-inset-bottom)); padding: calc(18px * var(--u)) calc(22px * var(--u)) calc(14px * var(--u)); border-radius: 26px; } .pad #coach p { margin-bottom: 12px; font-size: calc(20px * var(--u)); } .pad #coDots { font-size: calc(15.5px * var(--u)); } .pad #coach button { min-height: calc(48px * var(--u)); padding: 0 18px; font-size: calc(17.5px * var(--u)); border-radius: 16px; }
+  .pad #coach[data-at="game"], .pad #coach:is([data-at="isle"], [data-at="rig"], [data-at="yard"]) { bottom: auto; top: calc(86px * var(--u) + env(safe-area-inset-top)); } .pad #coach:is([data-at="mixer"], [data-at="edit"]) { bottom: auto; top: 34%; }
+  .pad #coach[data-at="river"] { bottom: auto; top: calc(158px * var(--u) + env(safe-area-inset-top)); left: auto; right: 18px; width: min(46vw, calc(340px * var(--u))); transform: none; } .pad #coach[data-at="river"][data-side="left"] { right: auto; left: 18px; } .pad #coach[data-at="klecks"] { bottom: calc(10px + env(safe-area-inset-bottom)); width: min(97vw, calc(720px * var(--u))); }
+  .pad:not(.side) #coach[data-at="klecks"]:not([hidden]) { display: flex; align-items: center; gap: 16px; padding: 11px 12px 11px 24px; } .pad:not(.side) #coach[data-at="klecks"] p { flex: 1; margin: 0; font-size: calc(18.5px * var(--u)); } .pad:not(.side) #coach[data-at="klecks"] div { flex-direction: column; gap: 0; } .pad:not(.side) #coach[data-at="klecks"] #coDots { flex: none; }      /* eine flache Zeile über „Tipp“, damit der Oktopus frei bleibt */
+  #coHand, #coRing { margin: 0; } .pad #coHand { width: 64px; height: 64px; }
+
+  /* ---- Quer: Feld in voller Höhe, alles andere links und rechts daneben. --half: halbe Breite des Felds ---- */
+  .side { --half: calc(.3303 * (var(--vh) - 48px)); --rest: calc(50vw - var(--half) - 34px); }
+  .side :is(#sRiver, #sKlecks) .bar { max-width: none; margin: 0; align-items: flex-start; } .side :is(#sRiver, #sKlecks) .grow { flex: none; width: calc(var(--rest) - 64px * var(--u)); } .side :is(#rvMap, #klShelf) { margin-left: auto; } .side #rvInfo { flex-wrap: wrap; gap: 5px 12px; margin-top: 7px; } .side #rvSay { width: calc(var(--rest) - 6px); margin: 4px 0 0 calc(18px * var(--u)); text-align: left; font-size: calc(19px * var(--u)); } .side #rvSay[data-long="true"] { font-size: calc(17px * var(--u)); line-height: 1.3; }
+  .side #rvTools { position: absolute; right: calc(18px * var(--u)); bottom: calc(18px + env(safe-area-inset-bottom)); padding: 0; flex-direction: column; } .side #rvTools .tool { flex: none; width: calc(168px * var(--u)); min-height: calc(72px * var(--u)); }
+  .side #klTop { flex-wrap: wrap; } .side #klInfo { flex-wrap: wrap; margin-top: 9px; } .side #klTools { position: absolute; right: calc(18px * var(--u)); bottom: calc(18px + env(safe-area-inset-bottom)); width: var(--rest); max-width: none; padding: 0; flex-direction: column; align-items: flex-end; text-align: right; } .side #klTools .tool { flex: none; width: calc(168px * var(--u)); min-height: calc(72px * var(--u)); } .side #klTitle { flex: 1 0 100%; overflow: visible; } .side #klWords { flex: none; align-items: flex-end; } .side #klFeat { align-self: flex-end; font-size: calc(15.5px * var(--u)); } .side #klFeat span { white-space: normal; } .side #klWords #klSay { font-size: calc(18px * var(--u)); }
+  .side #isTools { position: absolute; right: calc(16px * var(--u)); bottom: calc(18px + env(safe-area-inset-bottom)); width: var(--rest); padding: 0; } .side #isPick { height: auto; flex-wrap: wrap; justify-content: flex-start; max-height: calc(var(--vh) * .5); margin-bottom: 14px; overflow: hidden auto; } .side #isPick button { flex: 1 1 calc(66px * var(--u)); min-width: 0; } .side #isRow { grid-template-columns: repeat(3, 1fr); } .side #isRow .tool { min-height: calc(72px * var(--u)); }
+  .side #coach:is([data-at="river"], [data-at="klecks"], [data-at="isle"]), .side #coach[data-at="river"][data-side="left"] { left: calc(18px * var(--u)); right: auto; top: auto; bottom: calc(20px + env(safe-area-inset-bottom)); width: var(--rest); transform: none; } .side #coach[data-at="mixer"] { top: auto; bottom: 28px; left: 24px; width: min(30vw, 340px); transform: none; } .side #coach[data-at="edit"] { left: 31%; }
+  .side #coach[data-at="river"], .side #coach[data-at="river"][data-side="left"] { bottom: calc(var(--vh) * .2); }      /* unten links sitzt der Oktopus */
+  body.side:has(#sIsle:not([hidden])) #toast { bottom: calc(26px + env(safe-area-inset-bottom)); }
 </style>
 </head>
 <body>
@@ -462,7 +566,7 @@
     <button class="opt" id="oSound" type="button" role="switch"><span>Ton</span><i></i></button>
     <button class="opt" id="oEffects" type="button" role="switch"><span>Effekte<small>Strömende Farbe, Spritzer, Blasen und Konfetti</small></span><i></i></button>
     <button class="opt" id="oCalm" type="button" role="switch"><span>Weniger Bewegung<small>Stehender Hintergrund, keine Übergänge</small></span><i></i></button>
-    <button class="opt" id="oTilt" type="button" role="switch"><span>Neigen<small>Kipp das Handy, dann fließt alles mit</small></span><i></i></button>
+    <button class="opt" id="oTilt" type="button" role="switch"><span>Neigen<small id="tTilt">Kipp das Handy, dann fließt alles mit</small></span><i></i></button>
     <div class="opt choice" role="radiogroup" aria-labelledby="lLabels">
       <span id="lLabels">Beschriftung der Farben<small>Automatisch zeigt Symbole nur in großen Leveln</small></span>
       <div class="seg">
@@ -2117,6 +2221,79 @@ const SYMBOLS = [
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWX';
 
 /* =====================================================================
+   TABLET  –  iPad und andere große Geräte zum Anfassen
+   Das iPad gibt sich als Mac aus, meldet aber mehrere Finger. Ob gerade
+   eine Tastatur mit Trackpad dranhängt, spielt keine Rolle: Alles bleibt
+   gleich, auch wenn man sie mitten im Spiel ansteckt.
+   on:   Tablet mit genug Platz; im schmalen geteilten Bildschirm gilt das Handy
+   side: quer, die Spielfelder nutzen die ganze Höhe, alles andere steht daneben
+   u:    wächst mit der kürzeren Seite, z: um so viel größer sind die kleinen Bilder
+   Die Regeln dazu stehen in pad.css unter body.pad und body.side.
+   ===================================================================== */
+const Pad = {
+  on: false, side: false, u: 1, z: 1, up: 0, low: 0,
+  get kind() {                                            // 'iPad', 'Tablet' oder '' für Handy und Computer
+    const n = window.navigator; if (!n || !(n.maxTouchPoints > 1)) return ''; const s = n.userAgent || '';
+    return /iPad|Macintosh/.test(s) ? 'iPad' : /Android/.test(s) && window.screen && Math.min(window.screen.width, window.screen.height) >= 600 ? 'Tablet' : '';
+  },
+  fit(w, h) {                                             // gehört vor jede Aufteilung: layout() ruft es
+    this.on = !!this.kind && w >= 620 && h >= 560; this.side = this.on && w >= 880 && w > h * 1.15;
+    this.u = this.on ? clamp(Math.min(w, h) / 744, .9, 1.3) : 1; this.z = this.on ? this.u * 1.18 : 1;
+    const root = document.documentElement, list = document.body && document.body.classList; if (!list || !root || !root.style || !root.style.setProperty) return;
+    list.toggle('pad', this.on); list.toggle('side', this.side); root.style.setProperty('--u', this.u.toFixed(3)); root.style.setProperty('--z', this.z.toFixed(3)); root.style.setProperty('--vh', h + 'px');
+    const css = window.getComputedStyle && window.getComputedStyle(root), rim = q => Math.max(0, (parseFloat(css && css.getPropertyValue ? css.getPropertyValue(q) : 0) || 0) - 12);
+    this.up = rim('--rim-t'); this.low = rim('--rim-b');       // Uhr und Strich am Rand: so viel kommt zu den üblichen zwölf Punkten dazu
+  },
+  /* Platz für ein Spielfeld: [oben, unten] in Bildpunkten. Auf dem Tablet zählt, wie hoch Leiste und Knöpfe dort wirklich sind; quer stehen sie daneben */
+  room(bar, tools, top, low, gap = 12, foot = 12, wide = false) {      // gap, foot: Luft über und unter dem Feld; wide: füllt auch quer die ganze Breite
+    if (this.side && !wide) return [30 + this.up, 18 + this.low]; if (!this.on) return [top + this.up, low + (low > 40 ? this.low : 0)];
+    const a = $(bar).getBoundingClientRect(), b = $(tools).getBoundingClientRect(); return a.height && b.height ? [Math.round(a.bottom + gap), Math.round(view.ch - b.top + foot)] : [top * this.u + this.up, low * this.u + this.low];
+  },
+  /* Bilder der Spielauswahl werden einmal gezeichnet, 440 mal 500. Auf dem Tablet sind sie größer zu sehen, darum dort in doppelter Feinheit. 0: schon da */
+  sheet(cv) { const f = this.on ? 2 : 1; if (!cv.getContext || cv.width === 440 * f || cv.width === 880) return 0; cv.width = 440 * f; cv.height = 500 * f; return f; },
+  /* Leiste, die seitlich weitergeht: Der Rand blendet aus, statt einen Knopf mittendurch zu schneiden */
+  edge(e) { if (!e || !e.classList) return; const x = e.scrollLeft || 0, far = (e.scrollWidth || 0) - (e.clientWidth || 0); e.classList.toggle('more-l', x > 4); e.classList.toggle('more-r', far > 4 && x < far - 4); },
+  /* Bildschirmtastatur: Sie legt sich über die Seite. Fenster und Listen rücken so weit hoch, dass das Feld zu sehen bleibt */
+  keys() {
+    const v = window.visualViewport, all = document.documentElement.clientHeight || view.ch, k = v && this.typing && Math.abs(v.scale - 1) < .05 ? Math.max(0, Math.round(all - v.height - v.offsetTop)) : 0;
+    if (k === this.board) return; this.board = k; document.documentElement.style.setProperty('--kb', k + 'px'); if (!k && window.scrollTo) window.scrollTo(0, 0);      // Safari schiebt die Seite hoch und vergisst sie dort
+  },
+  board: 0,
+  get typing() { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName || '') && a.type !== 'range'; },
+  init() {
+    const v = window.visualViewport, w = window; if (v && v.addEventListener) { v.addEventListener('resize', () => this.keys()); v.addEventListener('scroll', () => this.keys()); } w.addEventListener('focusin', () => this.keys()); w.addEventListener('focusout', () => setTimeout(() => this.keys(), 60));
+    /* Safari vergrößert mit zwei Fingern die ganze Seite, auch wenn man es verbietet. Auf dem Trackpad holt dieselbe Geste im 3D-Spielplatz und im Bauplatz näher heran */
+    if (document.addEventListener) document.addEventListener('scroll', e => { if (e.target && e.target.id === 'rgPick') this.edge(e.target); }, { capture: true, passive: true });
+    let was = 1; const list = (el, ev, f) => el && el.addEventListener && el.addEventListener(ev, f, { passive: false });
+    list(document, 'gesturestart', e => { e.preventDefault(); was = 1; });
+    list(document, 'gesturechange', e => { e.preventDefault(); const f = e.scale / was; was = e.scale; if (!(f > .2 && f < 5) || Lead.down) return; if (Screens.now === 'yard') Yard.wheel({ deltaY: -Math.log(f) * 420 }); else if (Screens.now === 'edit' && e.target === $('eBoard')) { const p = Editor.at2(e); Editor.zoom(f, p[0], p[1]); } });
+    list(document, 'gestureend', e => e.preventDefault());
+    /* Der Pencil will Handschrift erkennen und verschluckt dafür kurze Striche, solange jemand die Bewegung nicht für sich beansprucht.
+       Und wer am linken oder rechten Rand zu malen beginnt, blättert in Safari sonst zur vorigen Seite */
+    for (const id of ['game', 'space', 'eBoard', 'ydPad']) { list($(id), 'touchmove', e => { if (e.cancelable) e.preventDefault(); }); list($(id), 'touchstart', e => { const t = e.touches && e.touches[0]; if (t && e.cancelable && (t.clientX < 26 || t.clientX > view.cw - 26)) e.preventDefault(); }); }
+  }
+};
+
+/* Genau ein Zeiger führt. Ein zweiter Finger oder der Handballen darf einen Strich nicht an sich reißen und einen
+   getragenen Klecks nicht fallen lassen. Der Pencil geht vor: Liegt er auf oder schwebt er knapp darüber, zählt keine Hand.
+   Der 3D-Spielplatz, der Bauplatz und die Gläser beim Sortieren kennen mehrere Finger und fragen nur nach dem Handballen. */
+const Lead = {
+  id: null, kind: '', pen: -1e9, down: 0, list: new Set(),
+  now() { return window.performance.now(); },
+  palm(e) { return e.pointerType === 'touch' && (this.kind === 'pen' && this.id !== null || this.now() - this.pen < 500); },
+  see(e) { if (e.pointerType === 'pen') this.pen = this.now(); },
+  take(e) {                                               // aufgesetzt: darf dieser Zeiger führen?
+    this.see(e); if (e.isPrimary) this.list.clear(); this.list.add(e.pointerId); this.down = this.list.size; if (this.palm(e)) return false;
+    if (this.id !== null && this.id !== e.pointerId) { if (e.pointerType === 'pen' && this.kind === 'touch') this.drop(); else if (!(e.isPrimary && e.pointerType === this.kind)) return false; }      // der erste Finger einer neuen Berührung: Vom alten fehlt nur die Meldung, dass er weg ist
+    this.id = e.pointerId === undefined ? 'maus' : e.pointerId; this.kind = e.pointerType || ''; return true;
+  },
+  is(e) { return this.id === (e.pointerId === undefined ? 'maus' : e.pointerId); },
+  follow(e) { this.see(e); return this.id === null ? !this.palm(e) : this.is(e); },      // schwebt nur oder führt
+  free(e) { this.see(e); this.list.delete(e.pointerId); this.down = this.list.size; if (this.id === null) return !this.palm(e); if (!this.is(e)) return false; this.id = null; return true; },
+  drop() {}                                               // was die Hand begonnen hat, endet, bevor der Pencil übernimmt (main.js)
+};
+
+/* =====================================================================
    ANZEIGE
    ===================================================================== */
 const $ = id => document.getElementById(id);
@@ -2212,7 +2389,7 @@ function placeSpots(n, topPx, aw, ah) {                   // selbst gebaute Leve
 /* Anordnung in 1 bis 5 Reihen. Es wird immer Platz für das Extra-Glas
    mitgerechnet, damit sich die Größe beim Hinzufügen nicht ändert. */
 function layout(snap) {
-  view.cw = Math.max(1, window.innerWidth); view.ch = Math.max(1, window.innerHeight);
+  view.cw = Math.max(1, window.innerWidth); view.ch = Math.max(1, window.innerHeight); Pad.fit(view.cw, view.ch);
   view.raw = window.devicePixelRatio; view.dpr = clamp(view.raw || 1, 1, 3);
   /* Genau so viele Bildpunkte, wie der Schirm hat. Bei 125 oder 150 % Windows-Skalierung ist das Fenster eine krumme Zahl von CSS-Punkten groß; wer da rundet, bekommt ein minimal gestrecktes und damit weiches Bild */
   const root = document.documentElement, box = root && root.getBoundingClientRect ? root.getBoundingClientRect() : { width: view.cw, height: view.ch }, exact = (v, w) => Math.abs(v - w) < 1.5 ? v : w, pw = Math.ceil(exact(box.width, view.cw) * view.dpr - .02), ph = Math.ceil(exact(box.height, view.ch) * view.dpr - .02);
@@ -2654,7 +2831,7 @@ const Wallet = {
     Store.data.own.push(id); put(); Sound.cling(); toast('„' + p.name + '“ gehört dir und ist angelegt.');
   },
   shelf() {                                               // Regale mit Bildern, nur bei einer Änderung neu gebaut
-    const d = Store.data, key = [d.own.join(), JSON.stringify(d.look)].join('/'), box = $('shSkins');
+    const d = Store.data, key = [d.own.join(), JSON.stringify(d.look), view.dpr * Pad.z].join('/'), box = $('shSkins');
     if (key === this.skins) return;
     this.skins = key; box.textContent = '';
     for (const slot of Object.keys(SLOTS)) {
@@ -2903,9 +3080,9 @@ const Look = {
   show() {
     this.trial = {};
     if (!this.glass) this.glass = newGlass([0, 3, 6, 2]);
-    const g = this.glass, cv = $('lkGlass');
+    const g = this.glass;
     g.cork = 1; g.corkY = 0; g.corkV = 0; g.hx = g.bx = g.x = g.ox = 44; g.hy = g.by = g.y = g.oy = 32; g.vx = g.vy = 0; g.fresh = 3;
-    cv.width = Math.round(150 * view.dpr); cv.height = Math.round(230 * view.dpr);
+    this.fit();
     const box = $('lkSlots'); box.textContent = '';
     this.tabs = Object.keys(SLOTS).map(slot => {
       const b = document.createElement('button');
@@ -2913,6 +3090,9 @@ const Look = {
       box.appendChild(b); return { slot, b };
     });
     this.list();
+  },
+  fit() {                                                 // das Glas in der Vorschau, auf dem Tablet größer
+    const cv = $('lkGlass'), q = this.res = view.dpr * (Pad.on ? 1.5 * Pad.u : 1), w = Math.round(150 * q), h = Math.round(230 * q); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   },
   leave() { this.trial = {}; this.fx = []; this.spin = 0; this.apply(); },
   open() { const ids = Object.keys(this.trial).map(s => s + '.' + this.trial[s]).filter(id => !this.owns(id)); return { ids, sum: ids.reduce((n, id) => n + PARTS[id].price, 0) }; },
@@ -2969,10 +3149,10 @@ const Look = {
   draw(a) {                                               // echtes Glas aus derselben Physik auf einer eigenen Fläche
     const g = this.glass;
     if (!g || Screens.seen !== 'look') return;
-    const main = ctx, cv = $('lkGlass'), k = view.dpr * 1.12;
+    const main = ctx, cv = $('lkGlass'), k = this.res * 1.12;
     ctx = cv.getContext('2d');
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.setTransform(k, 0, 0, k, 25 * view.dpr, 0);
+    ctx.setTransform(k, 0, 0, k, 25 * this.res, 0);
     drawGlass(g, a, -2); this.drawFx(ctx);
     ctx = main;
   },
@@ -2991,8 +3171,8 @@ const Pics = {
   },
   make(id, w, h, jar) { const cv = make('canvas', 'pic'); cv.setAttribute('aria-hidden', 'true'); this.draw(cv, id, w, h, jar); return cv; },
   draw(cv, id, w, h, jar) {                                    // id: 'bonus.undo' oder ein Teil wie 'glass.kelch'
-    const c = cv.getContext('2d'), d = view.dpr, [slot, key] = id.split('.');
-    cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    const c = cv.getContext('2d'), z = Pad.z, d = view.dpr * z, [slot, key] = id.split('.');
+    cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = +(w * z).toFixed(1) + 'px'; cv.style.height = +(h * z).toFixed(1) + 'px';
     c.setTransform(d, 0, 0, d, 0, 0); c.lineCap = c.lineJoin = 'round';
     if (slot === 'bonus') this.bonus(c, key, w, h); else this[slot](c, key || jar, w, h);
   },
@@ -3205,7 +3385,7 @@ const Special = {
     c.restore();
   },
   put(cv, k, n, used) {                                   // Symbol groß in einem Fenster zeigen
-    const c = cv.getContext('2d'), size = 58, d = view.dpr;
+    const c = cv.getContext('2d'), size = 58, d = view.dpr * Pad.z;
     cv.width = cv.height = Math.round(size * d); c.setTransform(d * 1.6, 0, 0, d * 1.6, size * d / 2, size * d / 2);
     this.icon(c, k, n, used, .3);
   },
@@ -4318,12 +4498,12 @@ const MODES = {
 const Modes = {
   last: null, tone: [92, 60, 190],
   poster(cv) {                                            // Bild von Farbfluss, einmal vorausberechnet
-    if (cv.width === 440 || !cv.getContext) return;
-    const c = cv.getContext('2d'), R = River, keep = [R.level, Store.data.river]; cv.width = 440; cv.height = 500;
+    const f = Pad.sheet(cv); if (!f) return;
+    const c = cv.getContext('2d'), R = River, keep = [R.level, Store.data.river];
     R.demo = Worlds.finish({ name: '', say: '', walls: [], ink: 900, pipes: [[112, 'gelb'], [248, 'blau']], drinks: [[180, 236, ['gelb', 'blau']]], way: [[[80, 96], [164, 152]], [[280, 96], [196, 152]]] }); R.start(1);
     for (const v of R.map.way) { R.strokes.push(v); R.block(...v[0], ...v[1], R.R); }
     const quiet = Sound.on; Sound.on = false; for (let i = 0; i < 170; i++) R.step(); Sound.on = quiet; const q = R.drinks[0]; q.got = q.need * .55; q.blink = 1; q.yuck = 0; q.sip = .2; q.s = 0; q.look = [-.5, -.7];
-    c.setTransform(1.92, 0, 0, 1.92, 220 - 180 * 1.92, -94); R.scene(c); c.setTransform(1, 0, 0, 1, 0, 0);
+    c.setTransform(1.92 * f, 0, 0, 1.92 * f, (220 - 180 * 1.92) * f, -94 * f); R.scene(c); c.setTransform(1, 0, 0, 1, 0, 0);
     R.demo = null; R.tank.n = 0; R.tank.fresh = true; R.strokes = []; R.level = keep[0];
   },
   fresh() { return { blind: this.track(null), few: this.track(null), race: { best: 0, day: '', coins: 0 } }; },
@@ -4480,26 +4660,27 @@ const Race = {
 const GRAVITY = 2000;                                     // Bildpunkte je Sekunde²: So fällt alles gleich, ob Strahl, Knopf, Kiste oder Welle
 const Tilt = {
   get ax() { return GRAVITY * this.gx + this.px; }, get ay() { return GRAVITY * this.gy + this.py; },      // was gerade an allem zieht: Schwerkraft und Schütteln
-  raw: [0, 1], gx: 0, gy: 1, jerk: [0, 0], px: 0, py: 0, shake: 0, base: null, on: false, live: false, asked: false, seat: null,
+  raw: [0, 1], gx: 0, gy: 1, jerk: [0, 0], hang: null, way: 1, px: 0, py: 0, shake: 0, base: null, on: false, live: false, asked: false, seat: null,
   get active() { return Prefs.tilt && !Prefs.calm; },
   get x() { return Screens.seen === 'mixer' ? 0 : clamp(this.gx, -.6, .6); },              // für die Gläser; im Mischlabor kippt man von Hand
-  get angle() { return ((window.screen && window.screen.orientation && window.screen.orientation.angle) || 0) * Math.PI / 180; },
+  get angle() { const o = window.screen && window.screen.orientation, a = o && typeof o.angle === 'number' ? o.angle : +window.orientation || 0; return a * Math.PI / 180; },      // ältere iPads kennen nur window.orientation
   turn(x, y) { const a = this.angle; return [x * Math.cos(a) + y * Math.sin(a), y * Math.cos(a) - x * Math.sin(a)]; },         // vom Gerät auf den Bildschirm
   read(e) {
     if (typeof e.gamma !== 'number' || typeof e.beta !== 'number') return;      // Rechner ohne Sensor melden einmal null
     this.live = true;
-    const g = e.gamma * Math.PI / 180, b = e.beta * Math.PI / 180, q = this.turn(Math.cos(b) * Math.sin(g), Math.sin(b));
+    const g = e.gamma * Math.PI / 180, b = e.beta * Math.PI / 180, q = this.turn(Math.cos(b) * Math.sin(g), Math.sin(b)); this.hang = [-Math.cos(b) * Math.sin(g), Math.sin(b), Math.cos(b) * Math.cos(g)];
     const flat = Math.max(0, .4 - Math.hypot(q[0], q[1]));                      // liegt das Handy flach, zieht es sanft nach unten
     q[1] += flat; const k = Math.min(1.5, 1 / Math.max(.3, Math.hypot(q[0], q[1])));       // schräg gehalten fließt es fast so flott wie aufrecht
     this.raw = [q[0] * k, q[1] * k];
   },
   move(e) {                                               // Schütteln: das Wasser bleibt zurück, wenn das Handy losfährt
-    let a = e.acceleration; const all = e.accelerationIncludingGravity;
+    let a = e.acceleration; const all = e.accelerationIncludingGravity, h = this.hang;
+    if (h && a && all && typeof a.x === 'number' && typeof all.x === 'number') { const d = (all.x - a.x) * h[0] + (all.y - a.y) * h[1] + (all.z - a.z) * h[2]; if (Math.abs(d) > 4) this.way = d < 0 ? -1 : 1; }      // iPhone und iPad zählen jede Beschleunigung andersherum; an der Schwerkraft sieht man es
     if (!a || typeof a.x !== 'number') {                  // ohne eigenen Wert: das Langsame ist die Schwerkraft, der Rest ist Schütteln
       if (!all || typeof all.x !== 'number') return;
       this.base = this.base ? [lerp(this.base[0], all.x, .1), lerp(this.base[1], all.y, .1)] : [all.x, all.y]; a = { x: all.x - this.base[0], y: all.y - this.base[1] };
     }
-    const q = this.turn(-a.x, a.y); this.push(q[0] * 260, q[1] * 260);
+    const q = this.turn(-a.x * this.way, a.y * this.way); this.push(q[0] * 260, q[1] * 260);
   },
   push(x, y) { const l = Math.hypot(x, y), k = l > 9000 ? 9000 / l : 1; this.jerk = l < 160 ? [0, 0] : [x * k, y * k]; this.age = 0; },      // Bildpunkte je Sekunde²
   listen() { if (!this.on) { this.on = true; window.addEventListener('deviceorientation', e => this.read(e)); window.addEventListener('devicemotion', e => this.move(e)); } },
@@ -6882,7 +7063,7 @@ const Gift = {
   },
 
   draw() {
-    const cv = $('dPic'), c = cv.getContext('2d'), d = view.dpr, W = this.W, H = this.H, R = this.R, x = W / 2, b = this.base, [, one, two] = POTIONS[this.day], T = this.time;
+    const cv = $('dPic'), c = cv.getContext('2d'), d = view.dpr * Pad.z, W = this.W, H = this.H, R = this.R, x = W / 2, b = this.base, [, one, two] = POTIONS[this.day], T = this.time;
     if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
     c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H); c.lineCap = c.lineJoin = 'round';
     if (this.phase !== 'rest') {                          // Strahlen dahinter
@@ -8211,7 +8392,7 @@ const River = {
     Q.forEach((q, i) => { q.wish = { x: best[i].x - q.x, y: best[i].y - q.top, s: best[i].s }; });
   },
   layout() {
-    const short = view.ch < 480, top = short ? 58 : 122, h = view.ch - top - (short ? 8 : 84);
+    const short = view.ch < 480, [top, low] = Pad.room('rvSay', 'rvTools', short ? 58 : 122, short ? 8 : 84, 37 * Pad.u, 34 * Pad.u), h = view.ch - top - low;
     this.k = Math.min(view.cw / RIVER_W, h / RIVER_H); this.ox = (view.cw - RIVER_W * this.k) / 2; this.oy = top + (h - RIVER_H * this.k) / 2; this.octo.settle();
   },
   /* Feld der Abstände zu allem Festen: ein Nachschlagen je Teilchen, egal wie viel gemalt ist */
@@ -8241,10 +8422,10 @@ const River = {
   veil(p) {                                               // im Nebel reißt der Strich ab
     this.puff = { x: p[0], y: p[1], t: 0 }; if (this.cur && this.cur.length > 1) this.up(); else if (this.cur) { this.strokes.pop(); this.cur = null; } Sound.tone(300, 170, .16, .1); if (!this.octo.told.fog) { this.octo.told.fog = true; this.octo.tell('Im Nebel hält kein Strich!', 3); }
   },
-  up() {
-    const s = this.cur; this.cur = null; if (!s) return;
+  up(e) {
+    const s = this.cur; this.cur = null; if (!s) return; if (e && e.palm && s.length > 1) { this.erase(this.strokes.indexOf(s)); return; }      // war nur der Handballen
     if (s.length > 1) { Sound.drop(); return; }
-    this.strokes.pop(); const [x, y] = s[0];              // nur getippt: eine Rampe an dieser Stelle verschwindet
+    this.strokes.pop(); if (e && e.type === 'pointercancel') return; const [x, y] = s[0];              // nur getippt: eine Rampe an dieser Stelle verschwindet
     const i = this.strokes.findIndex(q => q.some((b, j) => { if (!j) return false; const a = q[j - 1], ux = b[0] - a[0], uy = b[1] - a[1], t = clamp(((x - a[0]) * ux + (y - a[1]) * uy) / (ux * ux + uy * uy || 1), 0, 1); return Math.hypot(x - a[0] - ux * t, y - a[1] - uy * t) < 13; }));
     if (i >= 0) this.erase(i);
   },
@@ -8744,7 +8925,7 @@ const Klecks = new (class extends Flock {
     for (let i = 0; i < m; i++) { const u = (i % row + .5) / row, k = clamp(i / m * 1.3 - .15 + .12 * Math.sin(u * 9), 0, 1); t.add(s * .5 + u * (t.w - s), t.h - s * .5 - Math.floor(i / row) * s * .97, 0, 0, ps[0].map((v, q) => lerp(v, ps[1][q], k))); } t.most = t.cap; this.full = m; t.tops.fill(t.h - level);
   }
   layout() {                                              // quer stehen Text und Knöpfe neben dem Feld
-    const short = view.ch < 480 && view.cw > view.ch, low = view.ch <= 480 && !short, top = short ? 12 : low ? 104 : 124, h = view.ch - top - (short ? 8 : low ? 58 : 84); this.k = Math.min((view.cw - 12) / this.W, h / this.H); this.ox = (view.cw - this.W * this.k) / 2; this.oy = top + (h - this.H * this.k) / 2;
+    const short = view.ch < 480 && view.cw > view.ch, flat = view.ch <= 480 && !short, [top, low] = Pad.room('klInfo', 'klTools', short ? 12 : flat ? 104 : 124, short ? 8 : flat ? 58 : 84, 30), h = view.ch - top - low; this.k = Math.min((view.cw - 12) / this.W, h / this.H); this.ox = (view.cw - this.W * this.k) / 2; this.oy = top + (h - this.H * this.k) / 2;
   }
 
   /* ---- Ablauf ---- */
@@ -8914,9 +9095,9 @@ const Klecks = new (class extends Flock {
     c.save(); c.beginPath(); c.roundRect(0, -14, this.W, this.H + 14, 20); c.clip(); if (this.quake > .1 && !Prefs.calm) c.translate(Math.sin(this.time * 71) * this.quake, Math.cos(this.time * 83) * this.quake); this.scene(c); c.restore(); c.lineWidth = 2.5; c.strokeStyle = 'rgb(150,140,190)'; c.beginPath(); c.roundRect(-1, -15, this.W + 2, this.H + 16, 21); c.stroke(); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   }
   poster(cv) {                                            // Bild für die Spielauswahl, einmal gezeichnet
-    if (cv.width === 440 || !cv.getContext || this.open) return; const c = cv.getContext('2d'), keep = Sound.on; cv.width = 440; cv.height = 500; Sound.on = false; this.trial = Object.assign(this.fresh(), { n: 12, board: [[23, 'gelb', 3], [24, 'rot', 4], [29, 'blau', 5], [30, 'grün', 7], [32, 'grün', 7], [33, 'gelb', 2], [36, 'rosa', 6], [38, 'blau', 3], [39, 'orange', 5]] }); this.start(); this.map.rules = []; this.map.nests = []; this.map.rows = []; this.rocks = []; this.mood = 262; this.notes = []; this.guests.forEach(g => { g.leave(); g.wish = null; });
+    const f = !this.open && Pad.sheet(cv); if (!f) return; const c = cv.getContext('2d'), keep = Sound.on; Sound.on = false; this.trial = Object.assign(this.fresh(), { n: 12, board: [[23, 'gelb', 3], [24, 'rot', 4], [29, 'blau', 5], [30, 'grün', 7], [32, 'grün', 7], [33, 'gelb', 2], [36, 'rosa', 6], [38, 'blau', 3], [39, 'orange', 5]] }); this.start(); this.map.rules = []; this.map.nests = []; this.map.rows = []; this.rocks = []; this.mood = 262; this.notes = []; this.guests.forEach(g => { g.leave(); g.wish = null; });
     const o = this.guests[0]; o.come(180, { c: 'grün', s: 8, n: 1, got: 0, who: 1, vip: false, gift: 'stern', big: false }); o.y = this.SEA; for (let i = 0; i < 220; i++) { for (const b of this.list) { b.think = 9; b.live(DT); b.flex(DT); } if (i % 2) this.tank.step(1 / 60, 0, 1000); o.live(DT); } o.blink = 1; o.look = [.1, -.6]; for (const b of this.list) { b.blink = 1; b.look = [.1, .2]; b.joy = b.stage > 4 ? 1 : 0; }
-    c.setTransform(1.8, 0, 0, 1.8, 220 - 180 * 1.8, 500 - 528 * 1.8); this.pipes = []; this.scene(c); c.setTransform(1, 0, 0, 1, 0, 0); this.list = []; this.tank.n = 0; this.tank.fresh = true; o.leave(); o.wish = null; this.map = null; this.trial = null; this.open = false; Sound.on = keep;
+    c.setTransform(1.8 * f, 0, 0, 1.8 * f, (220 - 180 * 1.8) * f, (500 - 528 * 1.8) * f); this.pipes = []; this.scene(c); c.setTransform(1, 0, 0, 1, 0, 0); this.list = []; this.tank.n = 0; this.tank.fresh = true; o.leave(); o.wish = null; this.map = null; this.trial = null; this.open = false; Sound.on = keep;
   }
 })();
 
@@ -9265,7 +9446,7 @@ const Isle = new (class extends Flock {
     this.full = t.n; t.tops.fill(t.h - level);
   }
   layout() {                                              // quer stehen die Werkzeuge rechts neben der Insel
-    const short = view.ch < 480, top = short ? 16 : 76, h = view.ch - top - (short ? 9 : 172); this.k = Math.min(view.cw / RIVER_W, h / RIVER_H); this.ox = (view.cw - RIVER_W * this.k) / 2; this.oy = top + (h - RIVER_H * this.k) / 2;
+    const short = view.ch < 480, [top, low] = Pad.room('isBook', 'isTools', short ? 16 : 76, short ? 9 : 172, 30), h = view.ch - top - low; this.k = Math.min(view.cw / RIVER_W, h / RIVER_H); this.ox = (view.cw - RIVER_W * this.k) / 2; this.oy = top + (h - RIVER_H * this.k) / 2;
   }
 
   /* ---- Ablauf ---- */
@@ -9330,7 +9511,7 @@ const Isle = new (class extends Flock {
   }
   up(e) {
     const s = this.cur, b = this.grip, f = this.from; this.cur = null; this.rain = 0; this.rub = false; this.grip = null; this.from = null; if (!this.open) return;
-    if (s) { if (s.length < 2) this.strokes.pop(); this.lay(); this.save(); }
+    if (s) { if (s.length < 2 || e && e.palm) this.strokes.pop(); this.lay(); this.save(); }
     if (b && f) { const [x, y] = this.spot(e); if (Math.hypot(x - f[0], y - f[1]) < 10 && Touch.now() - f[2] < 350) { b.joy = 1; b.hop(260); const [q] = Book.near(b.p, b.top); Book.ring(q.i); } }
   }
   async clear() {
@@ -9404,9 +9585,9 @@ const Isle = new (class extends Flock {
     c.save(); c.beginPath(); c.roundRect(0, -14, RIVER_W, RIVER_H + 14, 18); c.clip(); this.sky(c); this.scene(c); c.restore(); c.lineWidth = 2; c.strokeStyle = 'rgb(128,120,172)'; c.beginPath(); c.roundRect(-1, -15, RIVER_W + 2, RIVER_H + 16, 19); c.stroke(); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   }
   poster(cv) {                                            // Bild für die Spielauswahl, einmal gezeichnet
-    if (cv.width === 440 || !cv.getContext) return; const c = cv.getContext('2d'), keep = Sound.on, B = Book.all, own = (k, x, i) => ({ k, x, n: PLANTS[k][1], p: B[i].p, t: B[i].top }); cv.width = 440; cv.height = 500; Sound.on = false;
+    const f = Pad.sheet(cv); if (!f) return; const c = cv.getContext('2d'), keep = Sound.on, B = Book.all, own = (k, x, i) => ({ k, x, n: PLANTS[k][1], p: B[i].p, t: B[i].top }); Sound.on = false;
     this.start({ book: [0], strokes: [], blobs: [], plants: [own('palme', 100, 11), own('pilz', 140, 13), own('blume', 176, 8), own('baum', 262, 15), own('blume', 300, 0)], soil: Array.from({ length: 40 }, (_, i) => ({ k: 1, p: B[[4, 17, 19, 8, 6, 15][i / 7 | 0]].p, t: B[[4, 17, 19, 8, 6, 15][i / 7 | 0]].top })) });
-    this.kind = ''; this.time = 1; c.setTransform(1.5, 0, 0, 1.5, 220 - 192 * 1.5, 500 - 562 * 1.5); this.tank.smear = .1; for (let i = 0; i < 60; i++) { this.tank.step(1 / 60, 0, 1000); if (i > 20) this.tank.show(c, 0, { shade: .4, gx: 0, gy: 1 }, null); } this.tank.smear = .02; this.sky(c); this.scene(c); c.setTransform(1, 0, 0, 1, 0, 0); this.open = false; this.tank.n = 0; this.list = []; Sound.on = keep;
+    this.kind = ''; this.time = 1; c.setTransform(1.5 * f, 0, 0, 1.5 * f, (220 - 192 * 1.5) * f, (500 - 562 * 1.5) * f); this.tank.smear = .1; for (let i = 0; i < 60; i++) { this.tank.step(1 / 60, 0, 1000); if (i > 20) this.tank.show(c, 0, { shade: .4, gx: 0, gy: 1 }, null); } this.tank.smear = .02; this.sky(c); this.scene(c); c.setTransform(1, 0, 0, 1, 0, 0); this.open = false; this.tank.n = 0; this.list = []; Sound.on = keep;
   }
 })();
 
@@ -9489,7 +9670,7 @@ const RIG_SCENES = {
 class Bench {
   constructor() {
     this.crew = new Bodies(); this.thing = 'kiste'; this.grab = null; this.line = null; this.TICK = 1 / 60; this.R = 5; this.OWN = 40; this.tank = new Tank(); Object.assign(this.tank, { crew: this.crew, vmax: 1600, swift: 9, kinds: true, drag: .1, blend: .0004, vivid: .6, part: .03, twice: true });
-    this.x = this.y = this.w = this.h = 0; this.pace = -1; this.open = false; this.scene = ''; this.view = 'farbe'; this.tool = 'pour'; this.panel = 'pour'; this.ink = 1; this.rub = false; this.still = false; this.slow = false; this.many = 0; this.wait = 0; this.ms = 0; this.fps = 60; this.steps = 0; this.poured = 0; this.hand = { on: false, x: 0, y: 0 }; this.crew.tank = this.tank; this.reset();
+    this.x = this.y = this.w = this.h = 0; this.z = 1; this.pace = -1; this.open = false; this.scene = ''; this.view = 'farbe'; this.tool = 'pour'; this.panel = 'pour'; this.ink = 1; this.rub = false; this.still = false; this.slow = false; this.many = 0; this.wait = 0; this.ms = 0; this.fps = 60; this.steps = 0; this.poured = 0; this.hand = { on: false, x: 0, y: 0 }; this.crew.tank = this.tank; this.reset();
   }
   reset() { Object.assign(this, { walls: [], masses: [], gates: [], taps: [], wheels: [], plates: [], vents: [], drain: null, turns: false, swing: false, auto: null, spin: 0, dry: 0, limit: .62, cur: null, time: 0, grab: null, line: null }); this.crew.clear(); this.tank.cool(); this.tank.jells = []; this.tank.tug = null; this.tank.n = 0; this.tank.most = this.tank.cap; this.tank.fresh = true; this.tank.calm = 0; if (this.tank.dye) this.tank.dye.clear(); }
 
@@ -9519,18 +9700,23 @@ class Bench {
   rush(now) {                                             // von selbst: immer mehr, bis es ruckelt
     const a = this.auto; if (!a || now - a.at < 1700) return; a.at = now; if (this.fps > 52 && this.ms < 13 && this.many < 60000) { a.best = this.many; const s = this.scene; this.crowd(this.many * 1.25); this.reset(); RIG_SCENES[s].build(this); this.lay(); this.tank.most = this.most; this.auto = a; } else { if (a.best) this.crowd(a.best); this.auto = null; toast('Dein Gerät schafft ' + num(a.best || this.many) + ' Teilchen mit 60 Bildern je Sekunde.'); } this.show();
   }
+  get stiff() { const c = this.crew; return c.list.some(b => b.fixed) || c.joints.some(j => j.kind === 'pin') || this.tank.jells.length > 0; }      // Räder, Brücken und Pudding passen nur neu gebaut
   size(x, y, w, h, few = 1) {
-    this.x = x; this.y = y; this.pace = Pace.grain; if (w === this.w && h === this.h && this.tank.cap && this.level === Pace.grain) return; const soft = w === this.w && h === this.h && this.level > 0 && !!this.tank.cap; this.w = w; this.h = h; this.level = Pace.grain;
-    const crew = this.crew, back = !soft && (crew.list.some(b => b.fixed) || crew.joints.some(j => j.kind === 'pin')) || this.tank.jells.length; crew.fit(w, h); crew.MOST = [48, 32, 20][Pace.level];
+    this.x = x; this.y = y; this.z = 1; this.pace = Pace.grain; if (w === this.w && h === this.h && this.tank.cap && this.level === Pace.grain) return; const soft = w === this.w && h === this.h && this.level > 0 && !!this.tank.cap; this.w = w; this.h = h; this.level = Pace.grain;
+    const crew = this.crew, back = this.tank.jells.length > 0 || !soft && this.stiff; crew.fit(w, h); crew.MOST = [48, 32, 20][Pace.level];
     const cap = this.many ? Math.ceil(this.many * 1.3) : Math.floor(clamp(5400 * Math.sqrt(w * h / 3e5), 3600, 7600) * Pace.grain * few), s = Math.sqrt(w * h * .62 / cap / .95); this.R = clamp(s * .9, 5, 8); this.tank.fit(0, 0, w, h, s, cap, Math.min(1.6, Math.sqrt((Pace.level ? 5e5 : 1.1e6) / (w * h)))); if (back && this.scene) this.load(this.scene); else { this.lay(); if (soft) this.tank.most = this.most; }      // Räder und Brücken passen nur neu gebaut. Wird es bloß sparsamer (soft), bleibt alles stehen, wie es ist
   }
   layout() {
-    const short = view.ch < 480, W = view.cw, H = view.ch, side = short ? Math.min(300, W * .36) + 12 : 0, top = short ? 58 : 66, low = short ? 10 : 158, h = Math.round(H - top - low), w = Math.round(Math.min(W - 20 - side, h * 2.1));
+    const short = view.ch < 480, W = view.cw, H = view.ch, side = short ? Math.min(300, W * .36) + 12 : 0, [top, low] = Pad.room('rgBack', 'rgTools', short ? 58 : 66, short ? 10 : 158, 10, 8, true), h = Math.round(H - top - low), w = Math.round(Math.min(W - 20 - side, h * 2.1));
+    if (this.open && this.scene && this.w && (w !== this.w || h !== this.h) && this.stiff) {      // gedreht oder geteilt: Was gerade läuft, bleibt, wie es ist, und wird nur größer oder kleiner gezeigt. Die nächste Szene füllt wieder alles
+      const z = this.z = Math.min(w / this.w, h / this.h); this.pace = Pace.grain; this.x = Math.round((W - side - this.w * z) / 2 + (short ? 2 : 0)); this.y = Math.round(top + (h - this.h * z) / 2); return;
+    }
     this.size(Math.round((W - side - w) / 2 + (short ? 2 : 0)), top, w, h);
   }
   start() { this.open = true; this.last = 0; this.layout(); if (!this.scene) this.load('damm'); this.show(); }
   leave() { if (!this.open) return; this.open = false; this.let(); this.hand.on = false; this.cur = null; }
   load(id) {
+    if (this.z !== 1) { this.scene = ''; this.layout(); }
     if (id === 'stress' ? !this.many : this.many) { this.scene = ''; this.crowd(id === 'stress' ? Math.max(6000, this.tank.cap) : 0); } if (this.panel === 'stress' && id !== 'stress') this.panel = 'scene'; else if (id === 'stress') this.panel = 'stress';
     this.scene = id; this.reset(); RIG_SCENES[id].build(this); this.lay(); this.tank.most = this.most; if (this.still) this.still = false; }
   get most() { return Math.min(this.tank.cap, Math.floor(this.limit * this.w * this.h / this.tank.area)); }
@@ -9544,7 +9730,7 @@ class Bench {
   }
 
   /* ---- Bedienen ---- */
-  spot(e) { return [e.clientX - this.x, e.clientY - this.y]; }
+  spot(e) { return [(e.clientX - this.x) / this.z, (e.clientY - this.y) / this.z]; }
   down(e) {
     const [x, y] = this.spot(e); if (x < -8 || x > this.w + 8 || y < -8 || y > this.h + 8 || this.spin) return;
     const g = this.gates.find(g => !g.gone && Math.abs(x - g.u * this.w) < 22 && y > g.from * this.h - 20 && y < this.end(g) + 24); if (g) { g.want = !g.want; g.at = 0; Sound.glug(g.want ? .7 : .3); return; }
@@ -9569,7 +9755,7 @@ class Bench {
     const c = this.crew, l = this.line; this.tank.tug = null; if (this.grab) c.free(this.grab); this.grab = this.line = null; if (!l) return; const p = l.a ? l.a.world(...l.p) : l.p, at = c.at(l.x, l.y, 8), b = at && !at.thin && at !== l.a ? at : null;
     if (Math.hypot(l.x - p[0], l.y - p[1]) < 26 || !l.a && !b) { toast('Zieh das Seil von einem Körper zu einem anderen oder an eine freie Stelle.'); return; } if (c.joints.filter(j => j.nodes).length >= 10) { toast('Mehr Seile passen nicht hinein.'); return; } c.rope(l.a, p[0], p[1], b, l.x, l.y); Sound.drop();
   }
-  up() { this.let(); const q = this.cur; this.hand.on = false; this.cur = null; if (!q) return; if (q.p.length < 2) this.walls.pop(); else Sound.drop(); this.lay(); }
+  up(e) { this.let(); const q = this.cur; this.hand.on = false; this.cur = null; if (!q) return; if (q.p.length < 2 || e && e.palm) this.walls.pop(); else Sound.drop(); this.lay(); }
   erase(x, y) { const b = this.crew.at(x, y, 5); if (b) { this.crew.away(b); Sound.drop(); } const g = this.tank.jells.length && this.tank.jellAt(x, y, 4); if (g && g.g) { this.tank.spoon(g.g); Sound.drop(); }
     const l = this.tank.rocks, m = l.length; if (m) { this.tank.rocks = l.filter(q => Math.hypot(q.x - x, q.y - y) > 16); if (m !== this.tank.rocks.length) { this.tank.bake = 1; this.lay(); } }
     const n = this.walls.length; this.walls = this.walls.filter(q => !q.px.some((p, i) => i && Worlds.near(x, y, ...q.px[i - 1], ...p) < 14)); if (n !== this.walls.length) { this.lay(); Sound.drop(); } }
@@ -9589,7 +9775,7 @@ class Bench {
     for (const p of this.taps) if (p.on && (!p.when || p.when())) this.jet(p, p.u * this.w, 24, this.paint(p.ink), dt, p.wide);
     if (this.drain) { const d = this.drain(); if (d) for (let k = 0; k < 3; k++) { let q = -1; for (let i = 0; i < 40; i++) { const j = Math.random() * t.n | 0; if (!t.gel[j] && t.x[j] > d[0] * this.w && t.x[j] < d[1] * this.w && (q < 0 || t.y[j] > t.y[q])) q = j; } if (q >= 0) t.drop(q); } }
     if (h.on && this.tool === 'pour' && h.y > 0 && this.clear(h.x, h.y) > 0) { const n = t.n; this.jet(h, clamp(h.x, 4, this.w - 4), clamp(h.y, 4, this.h - 6), this.paint(this.ink), dt, 1); this.poured += dt; if (n < 40) t.calm = 0; }
-    const f = Touch.finger, stir = this.tool === 'stir' && !this.grab && !t.tug && f && (h.on || Touch.kind === 'mouse'); const at = stir && this.spot({ clientX: f.x, clientY: f.y }); t.finger = stir ? { x: at[0], y: at[1], vx: f.vx, vy: f.vy, r: Math.max(36, Math.min(this.w, this.h) * .1) } : null;
+    const f = Touch.finger, stir = this.tool === 'stir' && !this.grab && !t.tug && f && (h.on || Touch.kind === 'mouse'); const at = stir && this.spot({ clientX: f.x, clientY: f.y }); t.finger = stir ? { x: at[0], y: at[1], vx: f.vx / this.z, vy: f.vy / this.z, r: Math.max(36, Math.min(this.w, this.h) * .1) } : null;
     t.movers = []; for (const q of this.wheels) { q.a += q.om * dt; for (const [e, k] of [[1, .5], [.55, .4]]) for (const s of [0, Math.PI]) { const r = q.r * this.h * e, a = q.a + s, c = Math.cos(a), n = Math.sin(a); t.movers.push({ x: q.u * this.w + c * r, y: q.v * this.h + n * r, vx: -n * r * q.om, vy: c * r * q.om, r: q.r * this.h * .34, k }); } }
     if (this.plates.length) t.stoves = this.plates.map(q => ({ x0: q.u0 * this.w, x1: q.u1 * this.w, y: q.v * this.h - this.R, power: q.power, on: q.on }));
     for (const q of this.vents) if (q.on && t.airs.length < 60 && (q.due -= dt) < 0) { q.due = q.every * rand(.6, 1.5); const r = rand(4, 10); t.bubble(q.u * this.w + rand(-9, 9), q.v * this.h - r, Math.PI * r * r); }
@@ -9623,6 +9809,7 @@ class Bench {
       i.oninput = () => { this.auto = null; this.crowd(2000 * 30 ** (i.value / 100)); tell(); }; l.append(s); l.append(i); box.append(l); add(this.auto ? 'Halt' : 'Von selbst', !!this.auto, () => { this.auto = this.auto ? null : { at: performance.now(), best: 0 }; });
     }
     if (this.panel === 'view') for (const k in RIG_VIEWS) add(RIG_VIEWS[k], this.view === k, () => { this.view = k; });
+    Pad.edge(box);
     this.count(true);
   }
   count(now) {                                            // die Zahlen oben, viermal je Sekunde
@@ -9674,13 +9861,14 @@ class Bench {
     const l = this.line; if (l) { const p = l.a ? l.a.world(...l.p) : l.p; c.strokeStyle = '#ffe08a'; c.lineWidth = 3; c.setLineDash([7, 6]); c.beginPath(); c.moveTo(...p); c.lineTo(l.x, l.y); c.stroke(); c.setLineDash([]); } const j = this.grab; if (j) { const p = j.b.world(...j.q); c.strokeStyle = 'rgba(255, 255, 255, .7)'; c.lineWidth = 2; c.beginPath(); c.moveTo(...p); c.lineTo(...j.p); c.stroke(); c.beginPath(); c.arc(p[0], p[1], 5, 0, 7); c.stroke(); } c.restore();
   }
   legend(c) {                                             // links oben die Zahlen, rechts oben, was die Farben bedeuten
+    const z = Pad.z / this.z, W = this.w / z; c.save(); c.scale(z, z);
     if (this.facts) { c.font = '700 12px system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; const k = Math.max(...this.facts.map(q => c.measureText(q).width)); c.fillStyle = 'rgba(12, 5, 38, .6)'; c.beginPath(); c.roundRect(7, 7, k + 18, this.facts.length * 16 + 9, 11); c.fill(); c.fillStyle = '#efe8ff'; this.facts.forEach((q, i) => c.fillText(q, 16, 23 + i * 16)); }
-    if (!['tempo', 'druck', 'waerme'].includes(this.view)) return; const [lo, hi] = { tempo: ['langsam', 'schnell'], druck: ['wenig', 'viel'], waerme: ['kalt', 'heiß'] }[this.view]; const l = 92, x = this.w - l - 14, y = 14, g = c.createLinearGradient(x, 0, x + l, 0); for (let i = 0; i <= 5; i++) g.addColorStop(i / 5, 'rgb(' + this.heat(i / 5).join() + ')'); c.fillStyle = 'rgba(12, 5, 38, .6)'; c.beginPath(); c.roundRect(x - 8, y - 7, l + 16, 36, 11); c.fill(); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, l, 8, 4); c.fill();
-    c.fillStyle = '#efe8ff'; c.font = '700 12px system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillText(lo, x, y + 22); c.textAlign = 'right'; c.fillText(hi, x + l, y + 22);
+    if (!['tempo', 'druck', 'waerme'].includes(this.view)) { c.restore(); return; } const [lo, hi] = { tempo: ['langsam', 'schnell'], druck: ['wenig', 'viel'], waerme: ['kalt', 'heiß'] }[this.view]; const l = 92, x = W - l - 14, y = 14, g = c.createLinearGradient(x, 0, x + l, 0); for (let i = 0; i <= 5; i++) g.addColorStop(i / 5, 'rgb(' + this.heat(i / 5).join() + ')'); c.fillStyle = 'rgba(12, 5, 38, .6)'; c.beginPath(); c.roundRect(x - 8, y - 7, l + 16, 36, 11); c.fill(); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, l, 8, 4); c.fill();
+    c.fillStyle = '#efe8ff'; c.font = '700 12px system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillText(lo, x, y + 22); c.textAlign = 'right'; c.fillText(hi, x + l, y + 22); c.restore();
   }
   glass(c, f) { c.save(); c.beginPath(); c.roundRect(-2, -2, this.w + 4, this.h + 4, 16); c.clip(); c.fillStyle = 'rgba(10, 6, 40, .55)'; c.fillRect(-2, -2, this.w + 4, this.h + 4); f(); c.restore(); c.lineWidth = 2; c.strokeStyle = 'rgba(255, 255, 255, .34)'; c.beginPath(); c.roundRect(-2, -2, this.w + 4, this.h + 4, 16); c.stroke(); }
   draw(c) {
-    if (Screens.seen !== 'rig' || !this.tank.cap) return; River.sky(c, 226); const d = view.dpr; c.setTransform(d, 0, 0, d, this.x * d, this.y * d);
+    if (Screens.seen !== 'rig' || !this.tank.cap) return; River.sky(c, 226); const d = view.dpr, z = d * this.z; c.setTransform(z, 0, 0, z, this.x * d, this.y * d);
     const k = this.still ? 1 : clamp(this.wait / this.TICK, 0, 1); this.tank.ahead = (k - 1) * this.TICK * (this.slow ? .25 : 1); this.crew.show(k); this.glass(c, () => { this.stage(c); this.legend(c); }); this.crew.hide(); c.setTransform(d, 0, 0, d, 0, 0); this.count();
   }
   static stove(c, x0, x1, y, on) {                       // Herdplatte mit glühenden Stäben
@@ -9692,8 +9880,8 @@ class Bench {
   }
   /* Bild für die Spielauswahl: links die Farbe, rechts der Röntgenblick */
   static poster(cv) {
-    if (cv.width === 440 || !cv.getContext) return; cv.width = 440; cv.height = 500; const c = cv.getContext('2d'), b = new Bench(), keep = Sound.on; Sound.on = false; b.size(0, 0, 293, 333, .5); b.load('wirbel'); for (let i = 0; i < 84; i++) { b.tick(b.TICK); if (Gpu.init() && i % 2) b.tank.show(c, 0, { shade: 0, gx: 0, gy: 1 }, null); }      // die Farbe liegt auf der Grafikkarte und muss mitfließen
-    c.setTransform(1.5, 0, 0, 1.5, 0, 0); b.stage(c); c.save(); c.beginPath(); c.moveTo(178, 0); c.lineTo(293, 0); c.lineTo(293, 333); c.lineTo(118, 333); c.clip(); c.clearRect(0, 0, 293, 333); b.view = 'tempo'; b.stage(c); c.restore(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(178, 0); c.lineTo(118, 333); c.stroke(); c.setTransform(1, 0, 0, 1, 0, 0); if (b.tank.dye) b.tank.dye.free(); Sound.on = keep;
+    const f = Pad.sheet(cv); if (!f) return; const c = cv.getContext('2d'), b = new Bench(), keep = Sound.on; Sound.on = false; b.size(0, 0, 293, 333, .5); b.load('wirbel'); for (let i = 0; i < 84; i++) { b.tick(b.TICK); if (Gpu.init() && i % 2) b.tank.show(c, 0, { shade: 0, gx: 0, gy: 1 }, null); }      // die Farbe liegt auf der Grafikkarte und muss mitfließen
+    c.setTransform(1.5 * f, 0, 0, 1.5 * f, 0, 0); b.stage(c); c.save(); c.beginPath(); c.moveTo(178, 0); c.lineTo(293, 0); c.lineTo(293, 333); c.lineTo(118, 333); c.clip(); c.clearRect(0, 0, 293, 333); b.view = 'tempo'; b.stage(c); c.restore(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(178, 0); c.lineTo(118, 333); c.stroke(); c.setTransform(1, 0, 0, 1, 0, 0); if (b.tank.dye) b.tank.dye.free(); Sound.on = keep;
   }
 }
 const Rig = new Bench();
@@ -10449,7 +10637,7 @@ const Yard = {
   start() {
     const cv = $('space'); if (!Look3.init(cv)) { toast('Dein Gerät kann den 3D-Spielplatz leider nicht zeigen.'); Screens.back(); return; }
     if (!this.link) { const t = Pace.told || 1.5; this.h = Pace.level || t > 2.1 ? 1.5 : t > 1.05 ? 1.2 : 1; this.wire(); if (typeof Worker !== 'undefined') this.link({ a: 'new', h: this.h }); Look3.lost = () => { if (this.open) { toast('Die Grafikkarte ist ausgestiegen. Komm gleich noch einmal her.'); Screens.back(); } }; }
-    this.open = true; this.last = 0; cv.hidden = false; if (!this.scene) { this.load(this.want || 'damm'); this.stand('ecke', true); this.tour = !Prefs.calm; } requestAnimationFrame(() => cv.classList.add('on')); if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) $('ydPad').hidden = false; this.show();
+    this.open = true; this.last = 0; cv.hidden = false; if (!this.scene) { this.load(this.want || 'damm'); this.stand('ecke', true); this.tour = !Prefs.calm; } requestAnimationFrame(() => cv.classList.add('on')); if (Pad.kind || window.matchMedia && window.matchMedia('(pointer: coarse)').matches) $('ydPad').hidden = false; this.show();
   },
   visit(id) { if (this.link && World3.SCENES[id]) this.load(id); else if (World3.SCENES[id]) this.want = id; Sound.pick(); Screens.go('yard'); },      // aus dem Labor: dieselbe Szene, falls es sie hier gibt
   leave() { if (!this.open) return; this.open = false; this.drop(); this.keys.clear(); this.stick = [0, 0]; const cv = $('space'); cv.classList.remove('on'); setTimeout(() => { if (!this.open) cv.hidden = true; }, 420); },
@@ -10528,7 +10716,7 @@ const Yard = {
   },
   /* Bild für die Spielauswahl: ein Becken von schräg oben */
   poster(cv) {
-    if (cv.width === 440 || !cv.getContext) return; cv.width = 440; cv.height = 500; const c = cv.getContext('2d'), P = (x, y, z) => [220 + (x - z) * 150, 300 + (x + z) * 74 - y * 150], poly = (col, ...p) => { c.fillStyle = col; c.beginPath(); p.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](...P(...q))); c.closePath(); c.fill(); }, g = c.createLinearGradient(0, 0, 0, 500); g.addColorStop(0, '#2b1766'); g.addColorStop(.6, '#5a2f9a'); g.addColorStop(1, '#1d1050'); c.fillStyle = g; c.fillRect(0, 0, 440, 500);
+    const f = Pad.sheet(cv); if (!f) return; const c = cv.getContext('2d'); c.setTransform(f, 0, 0, f, 0, 0); const P = (x, y, z) => [220 + (x - z) * 150, 300 + (x + z) * 74 - y * 150], poly = (col, ...p) => { c.fillStyle = col; c.beginPath(); p.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](...P(...q))); c.closePath(); c.fill(); }, g = c.createLinearGradient(0, 0, 0, 500); g.addColorStop(0, '#2b1766'); g.addColorStop(.6, '#5a2f9a'); g.addColorStop(1, '#1d1050'); c.fillStyle = g; c.fillRect(0, 0, 440, 500);
     poly('#dfeaf6', [-.7, 0, -.7], [.7, 0, -.7], [.7, 0, .7], [-.7, 0, .7]); const h = (x, z) => .42 + .05 * Math.sin(x * 5 + z * 3) + .03 * Math.sin(z * 9), rim = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n * 1.4 - .7)); poly('rgba(30, 140, 220, .78)', [-.7, 0, .7], [.7, 0, .7], ...rim(20, t => [-t, h(-t, .7), .7])); poly('rgba(18, 104, 190, .82)', [.7, 0, .7], [.7, 0, -.7], ...rim(20, t => [.7, h(.7, t), t])); poly('rgba(96, 200, 250, .9)', ...rim(20, t => [t, h(t, -.7), -.7]), ...rim(20, t => [.7, h(.7, t), t]), ...rim(20, t => [-t, h(-t, .7), .7]), ...rim(20, t => [-.7, h(-.7, -t), -t]));
     const cube = (x, y, z, s, a, b, e) => { poly(a, [x - s, y - s, z + s], [x + s, y - s, z + s], [x + s, y + s, z + s], [x - s, y + s, z + s]); poly(b, [x + s, y - s, z + s], [x + s, y - s, z - s], [x + s, y + s, z - s], [x + s, y + s, z + s]); poly(e, [x - s, y + s, z - s], [x + s, y + s, z - s], [x + s, y + s, z + s], [x - s, y + s, z + s]); }; cube(-.25, .5, -.2, .17, '#c98843', '#9a622a', '#f3bd78'); cube(.05, .92, -.25, .14, '#c98843', '#9a622a', '#f3bd78');
     const [bx, by] = P(.35, .55, .25), r = 44; for (const [k, col] of [[1, '#ff4061'], [.45, '#fbfaff']]) { c.fillStyle = col; c.beginPath(); c.ellipse(bx, by, r * k, r, .3, 0, 7); c.fill(); } c.fillStyle = 'rgba(255, 255, 255, .8)'; c.beginPath(); c.ellipse(bx - 15, by - 19, 11, 7, -.6, 0, 7); c.fill(); poly('rgba(96, 200, 250, .5)', ...rim(12, t => [.1 + (t + .7) * .4, h(.4, .5) + .02 * Math.sin(t * 9), .55]), [.66, .3, .66], [.1, .3, .66]);
@@ -10593,7 +10781,7 @@ const Coach = {
         { say: 'Es trinkt und wächst. Nimm jetzt unten eine andere Farbe und gieß weiter, dann mischt es sie.', hand: () => { const b = $('isPick').children[Isle.color === 1 ? 0 : 1]; if (!b || !b.getBoundingClientRect || Isle.rain) return null; const z = b.getBoundingClientRect(); return { tap: [(z.left + z.right) / 2, (z.top + z.bottom) / 2] }; }, done: () => Isle.plants.some(q => q.n >= PLANTS[q.k][1]) },
         { say: 'Schön! Neue Mischungen kommen oben ins Farbbuch. Unten kannst du säen, Rampen malen und Kleckse aussetzen.' }] },
       rig: { once: true, on: () => Screens.seen === 'rig' && Rig.open, steps: [
-        { say: 'Willkommen im Labor! Halt den Finger ins Becken, dann läuft Farbe hinein.', hand: () => ({ tap: [Rig.x + Rig.w * .68, Rig.y + Rig.h * .3] }), done: () => Rig.poured > .6 },
+        { say: 'Willkommen im Labor! Halt den Finger ins Becken, dann läuft Farbe hinein.', hand: () => ({ tap: [Rig.x + Rig.w * Rig.z * .68, Rig.y + Rig.h * Rig.z * .3] }), done: () => Rig.poured > .6 },
         { say: 'Und so rechnet die Physik: Tipp auf „Röntgen“ und dann auf „Tempo“.', hand: () => { if (Rig.panel !== 'view') return { tap: mid('rg-view') }; const b = $('rgPick').children[2], z = b && b.getBoundingClientRect && b.getBoundingClientRect(); return z ? { tap: [(z.left + z.right) / 2, (z.top + z.bottom) / 2] } : null; }, done: () => Rig.view !== 'farbe' },
         { say: 'Oben hältst du die Zeit an oder machst sie langsam. Unter „Szenen“ warten Versuche, mit „3D“ geht es auf den 3D-Spielplatz.' }] },      // wer selbst eine Szene öffnet, kennt sich schon aus: Rig und Yard rufen dann know()
       yard: { once: true, on: () => Screens.seen === 'yard' && Yard.open, steps: [
@@ -10764,7 +10952,7 @@ const Settings = {
   rows: { oSound: 'sound', oEffects: 'effects', oCalm: 'calm', oTilt: 'tilt' },
   show() {
     const on = { sound: Sound.on, effects: Prefs.effects, calm: Prefs.calm, tilt: Prefs.tilt };
-    $('oTilt').hidden = !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);      // nur Geräte zum Anfassen haben den Sensor
+    $('oTilt').hidden = !(Pad.kind || window.matchMedia && window.matchMedia('(pointer: coarse)').matches); $('tTilt').textContent = 'Kipp das ' + (Pad.kind || 'Handy') + ', dann fließt alles mit';      // nur Geräte zum Anfassen haben den Sensor, ein iPad auch mit Trackpad
     for (const id of Object.keys(this.rows)) $(id).setAttribute('aria-checked', String(on[this.rows[id]]));
     const n = Levels.ready();
     $('tStock').textContent = n ? 'Level-Vorrat: ' + n + ' von ' + Levels.AHEAD + ', spielbar bis Level ' + (Levels.from + n).toLocaleString('de-DE') : 'Level-Vorrat: wird bei Bedarf berechnet';
@@ -10850,7 +11038,7 @@ const Hub = {
   show() {
     const m = this.mode, q = this.cur, levels = Series.has(m), s = levels && Series.of(m), pic = $('huPic'), c = pic.getContext('2d'), stats = q.stats ? q.stats() : [[num(s.done), 'geschafft'], [num(s.sum), 'Sterne'], [num(s.max), m === 'mix' ? 'Auftrag offen' : 'höchstes Level']];
     $('sHub').style.background = 'linear-gradient(172deg, ' + veil(mix(q.tone[0], '#12082f', .1), .93) + ', ' + veil(mix(q.tone[1], '#1a0b40', .38), .9) + ')'; $('huTitle').textContent = q.name; $('huText').textContent = q.text;
-    if (['river', 'klecks', 'isle'].includes(m)) { const from = $('gaPic-' + m); (m === 'river' ? Modes : m === 'klecks' ? Klecks : Isle).poster(from); pic.width = 440; pic.height = 500; pic.style.width = ''; pic.style.height = ''; c.drawImage(from, 0, 0); } else { const k = view.cw >= 1100 && view.ch >= 700 ? 1.6 : 1; Pics.draw(pic, 'mode.' + m, 168 * k, 190 * k); }
+    if (['river', 'klecks', 'isle'].includes(m)) { const from = $('gaPic-' + m); (m === 'river' ? Modes : m === 'klecks' ? Klecks : Isle).poster(from); pic.width = from.width; pic.height = from.height; pic.style.width = ''; pic.style.height = ''; c.drawImage(from, 0, 0); } else { const k = Pad.on ? 1.7 : view.cw >= 1100 && view.ch >= 700 ? 1.6 : 1; Pics.draw(pic, 'mode.' + m, 168 * k, 190 * k); }
     for (let i = 0; i < 3; i++) { $('huN' + i).textContent = stats[i] ? stats[i][0] : ''; $('huL' + i).textContent = stats[i] ? stats[i][1] : ''; $('huStat' + i).hidden = !stats[i]; }
     $('huAt').textContent = q.at ? q.at() : this.at(m); $('huGo').textContent = (levels && m !== 'mix' && (s.done || s.max > 1)) || m === 'isle' || m === 'klecks' && Klecks.data.merged ? 'Weiter' : 'Start';
     this.tile('huLevels', levels && ['levels', m === 'mix' ? 'Alle Aufträge' : 'Levelübersicht', 'Bis ' + num(s.max) + ' offen']); this.tile('huTeach', ['teach', 'So geht’s', 'Kurzes Tutorial']); this.tile('huLuck', levels && s.max > 2 && ['luck', 'Zufallslevel', 'Irgendeins von dir']);
@@ -10873,23 +11061,23 @@ const Hub = {
 
 /* Levelübersicht: nur sichtbare Reihen stehen im Dokument, so bleibt sie auch bei Tausenden Leveln schnell. */
 const Overview = {
-  CELL: 84, mode: 'classic', cols: 4, count: 0, cells: new Map(), from: -1, to: -1,
+  get CELL() { return Pad.on ? Math.round(84 * Pad.u * 1.08) : 84; }, mode: 'classic', cols: 4, count: 0, cells: new Map(), from: -1, to: -1,
   open(mode) { this.mode = Series.has(mode) ? mode : 'classic'; this.count = 0; Screens.go('levels'); },
-  show() {
-    const list = $('lvList'), s = this.set = Series.of(this.mode);
+  show(keep) {                                            // keep: nur neu aufgeteilt, zum Beispiel gedreht; dieselben Level bleiben im Bild
+    const list = $('lvList'), mid = keep && this.mid, s = this.set = Series.of(this.mode);
     $('lvStars').textContent = num(s.sum); $('lvMode').textContent = HUBS[this.mode].name;
     for (const c of this.cells.values()) c.remove();
     this.cells.clear(); this.from = this.to = -1;
     this.cols = Math.max(3, Math.min(10, Math.floor((list.clientWidth - 24) / this.CELL)));
     this.count = Math.min(LEVEL_MAX, Math.max(this.count, Math.min(s.max, 300000) + 60));
     this.size();
-    list.scrollTop = Math.max(0, (Math.floor((s.now - 1) / this.cols) + .5) * this.CELL - list.clientHeight / 2);
+    list.scrollTop = Math.max(0, (Math.floor(((mid || s.now) - 1) / this.cols) + .5) * this.CELL - list.clientHeight / 2);
     this.draw();
   },
-  size() { $('lvGrid').style.height = Math.ceil(this.count / this.cols) * this.CELL + 'px'; $('lvGrid').style.width = this.cols * this.CELL + 'px'; },
+  size() { $('lvGrid').style.height = Math.ceil(this.count / this.cols) * this.CELL + 'px'; $('lvGrid').style.width = this.cols * this.CELL + 'px'; $('lvGrid').style.setProperty('--cell', this.CELL + 'px'); },
   draw() {
     if (Screens.seen !== 'levels' || !this.set) return;
-    const list = $('lvList'), end = Math.ceil(this.count / this.cols);
+    const list = $('lvList'), end = Math.ceil(this.count / this.cols); this.mid = clamp(Math.floor((list.scrollTop + list.clientHeight / 2) / this.CELL) * this.cols + 1, 1, this.count);
     if (list.scrollTop + list.clientHeight * 2 > end * this.CELL && this.count < 400000) { this.count += 60; this.size(); }
     const from = Math.max(0, Math.floor(list.scrollTop / this.CELL) - 2), to = Math.min(Math.ceil(this.count / this.cols), from + Math.ceil(list.clientHeight / this.CELL) + 5);
     if (from === this.from && to === this.to) return;
@@ -11581,14 +11769,15 @@ const Brush = {                                           // über die Gläser w
     if (Math.abs(v) > .15) g.phiV = clamp(g.phiV - clamp(v, -2, 2) * .5, -4, 4);
   }
 };
-canvas.addEventListener('pointermove', e => { if (Screens.now === 'game') Brush.move(e); if (e.pointerType === 'mouse') Special.hover(Screens.now === 'game' && !Screens.timer ? glassAt(e) : -1); });
-window.addEventListener('pointermove', e => Mixer.drag(e.clientX));
-for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => Mixer.up());
+canvas.addEventListener('pointermove', e => { if (Lead.palm(e)) return; if (Screens.now === 'game') Brush.move(e); if (e.pointerType === 'mouse' || e.pointerType === 'pen' && !e.buttons) Special.hover(Screens.now === 'game' && !Screens.timer ? glassAt(e) : -1); });
 canvas.addEventListener('pointerleave', () => { Special.hover(-1); Brush.at = null; });
 // Zeiger und Finger wirken auf jedem Bildschirm auf Becken, Strahlen und Tasten
-window.addEventListener('pointerdown', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Touch.down = true; }, { capture: true, passive: true });
-window.addEventListener('pointermove', e => { Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Reach.move(e); if (Screens.now === 'menu') { Jelly.drag(e.clientX, e.clientY); Menu.move(e.clientX, e.clientY); } if (Screens.now === 'river') River.move(e); if (Screens.now === 'isle') Isle.move(e); if (Screens.now === 'rig') Rig.move(e); }, { passive: true });
-for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { Touch.down = false; Jelly.free(); River.up(); Klecks.up(e); Isle.up(e); Rig.up(e); Menu.lift(ev === 'pointerup' && e.target === canvas ? e.clientX : undefined, e.clientY); if (e.pointerType !== 'mouse') { Touch.lift(); Reach.leave(); Brush.at = null; } });
+window.addEventListener('pointerdown', e => { if (!Lead.take(e)) return; Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Touch.down = true; }, { capture: true, passive: true });
+window.addEventListener('pointermove', e => { if (!Lead.follow(e)) return; Touch.kind = e.pointerType; Touch.move(e.clientX, e.clientY); Reach.move(e); Mixer.drag(e.clientX); if (Screens.now === 'menu') { Jelly.drag(e.clientX, e.clientY); Menu.move(e.clientX, e.clientY); } if (Screens.now === 'river') River.move(e); if (Screens.now === 'isle') Isle.move(e); if (Screens.now === 'rig') Rig.move(e); }, { passive: true });
+const lift = (e, ev) => { Touch.down = false; Mixer.up(); Jelly.free(); River.up(e); Klecks.up(e); Isle.up(e); Rig.up(e); Menu.lift(ev === 'pointerup' && e.target === canvas ? e.clientX : undefined, e.clientY); if (e.pointerType !== 'mouse') { Touch.lift(); Reach.leave(); Brush.at = null; } };
+for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { if (Lead.free(e)) lift(e, ev); });
+Lead.drop = () => { lift({ type: 'pointercancel', pointerType: 'touch', palm: true }, 'pointercancel'); for (const f of Yard.fingers.values()) Yard.release(f); Yard.fingers.clear(); Editor.hands.clear(); Editor.letGo(); };
+window.addEventListener('pointerout', e => { if (e.pointerType === 'pen' && !e.relatedTarget && !e.buttons) { Touch.lift(); Reach.leave(); Special.hover(-1); } });      // der Pencil schwebt nicht mehr über dem Glas
 document.addEventListener('pointerleave', () => { Touch.lift(); Reach.leave(); });
 $('bPlay').addEventListener('pointerdown', e => { if (e.button) return; try { $('bPlay').setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Jelly.moved = false; if (!Prefs.calm && Prefs.effects) { Jelly.press(e.clientX, e.clientY); Sound.pick(); } });
 $('bPlay').addEventListener('dragstart', e => e.preventDefault());
@@ -11596,7 +11785,7 @@ for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () 
 canvas.addEventListener('pointerdown', e => {
   if (e.button) return;
   e.preventDefault();
-  if (Screens.timer) return;
+  if (Screens.timer || !(Screens.now === 'game' ? !Lead.palm(e) : Lead.is(e))) return;
   if (Screens.now === 'menu') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Menu.down(e.clientX, e.clientY); return; }
   if (Screens.now === 'river') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } River.down(e); return; }
   if (Screens.now === 'isle') { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Isle.down(e); return; }
@@ -11644,7 +11833,11 @@ window.addEventListener('keydown', e => {
   else if (Screens.now === 'game') { if (!$('vWin').classList.contains('on') && !$('vStuck').classList.contains('on')) Screens.pause(!$('vPause').classList.contains('on')); }
   else Screens.back();
 });
-const refit = () => { layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'klecks') Klecks.layout(); if (Screens.seen === 'isle') Isle.layout(); if (Screens.seen === 'rig') Rig.layout(); if (Screens.seen === 'levels') Overview.show(); };
+const refit = () => {
+  if (Pad.typing && window.innerWidth === view.cw && window.innerHeight < view.ch) return;      // nur die Bildschirmtastatur; danach merkt es frame()
+  const fine = view.dpr * Pad.z; layout(true); if (Screens.seen === 'menu') Menu.layout(); if (Screens.seen === 'mixer') Mixer.layout(); if (Screens.seen === 'river') River.layout(); if (Screens.seen === 'klecks') Klecks.layout(); if (Screens.seen === 'isle') Isle.layout(); if (Screens.seen === 'rig') { Rig.layout(); Pad.edge($('rgPick')); } if (Screens.seen === 'levels') Overview.show(true); if (Screens.seen === 'look') Look.fit();
+  if (fine !== view.dpr * Pad.z) { if (Screens.seen === 'hub') Hub.show(); if (Screens.seen === 'modes') Modes.show(); if (Screens.seen === 'shop') Wallet.show(); if (Screens.seen === 'look') Look.list(); if (Gift.on) Gift.shelf(); }      // andere Größe: Bilder neu zeichnen statt strecken
+};
 window.addEventListener('resize', refit);
 
 $('bPlay').onclick = e => { if (Jelly.moved && !(e && e.detail === 0)) Jelly.moved = false; else Menu.play(); };      // verschoben ist nicht gedrückt
@@ -11697,7 +11890,7 @@ $('bEIn').onclick = () => Editor.zoom(1.3); $('bEOut').onclick = () => Editor.zo
 $('bEPlay').onclick = () => Editor.play(); $('bEShare').onclick = () => { if (Editor.state === 'yes') Share.show(Editor.text, Editor.name, Editor.at); };
 $('eTabB').onclick = () => Editor.pick(0); $('eTabS').onclick = () => Editor.pick('S'); $('eTabX').onclick = () => Editor.pick('X');
 for (const k of ['G', 'L', 'F', 'V', 'Z']) $('eTool' + k).onclick = () => Editor.pick(Editor.tool === k ? 0 : k);
-$('eBoard').addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); try { $('eBoard').setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Editor.down(e); });
+$('eBoard').addEventListener('pointerdown', e => { if (e.button || Lead.palm(e)) return; e.preventDefault(); try { $('eBoard').setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } Editor.down(e); });
 $('eBoard').addEventListener('pointermove', e => Editor.drag(e));
 $('eBoard').addEventListener('pointerup', e => Editor.up(e)); $('eBoard').addEventListener('pointercancel', e => Editor.up(e, true));
 $('eBoard').addEventListener('wheel', e => { e.preventDefault(); const p = Editor.at2(e); Editor.zoom(Math.exp(-clamp(e.deltaY, -200, 200) * .0016), p[0], p[1]); }, { passive: false });
@@ -11725,7 +11918,7 @@ $('isBack').onclick = () => Screens.back(); $('isBook').onclick = () => { Sound.
 for (const k of ['pour', 'seed', 'draw', 'blob', 'wipe']) $('is-' + k).onclick = () => Isle.use(k);
 $('gaYard').onclick = () => Screens.go('yard'); $('ydBack').onclick = () => Screens.back(); $('ydPause').onclick = () => { Yard.still = !Yard.still; Sound.pick(); Yard.show(); }; $('ydStep').onclick = () => Yard.once(); $('ydSlow').onclick = () => { Yard.slow = !Yard.slow; Sound.pick(); Yard.show(); };
 for (const k of ['hand', 'thing', 'pour', 'hose', 'rub', 'scene', 'cam', 'clear']) $('yd-' + k).onclick = () => Yard.use(k);
-{ const s = $('space'), hold = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } }; s.addEventListener('pointerdown', e => { e.preventDefault(); if (Screens.now !== 'yard' || Screens.timer) return; hold(s, e); Yard.down(e); }); s.addEventListener('pointermove', e => Yard.move(e)); for (const ev of ['pointerup', 'pointercancel']) s.addEventListener(ev, e => Yard.up(e)); s.addEventListener('contextmenu', e => e.preventDefault()); s.addEventListener('wheel', e => { e.preventDefault(); Yard.wheel(e); }, { passive: false });
+{ const s = $('space'), hold = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch (x) { /* geht auch ohne */ } }; s.addEventListener('pointerdown', e => { e.preventDefault(); if (Screens.now !== 'yard' || Screens.timer || Lead.palm(e)) return; hold(s, e); Yard.down(e); }); s.addEventListener('pointermove', e => Yard.move(e)); for (const ev of ['pointerup', 'pointercancel']) s.addEventListener(ev, e => Yard.up(e)); s.addEventListener('contextmenu', e => e.preventDefault()); s.addEventListener('wheel', e => { e.preventDefault(); Yard.wheel(e); }, { passive: false });
   const p = $('ydPad'); p.addEventListener('pointerdown', e => { e.preventDefault(); hold(p, e); Yard.pad(e, true); p.held = true; }); p.addEventListener('pointermove', e => { if (p.held) Yard.pad(e, true); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) p.addEventListener(ev, e => { p.held = false; Yard.pad(e, false); }); window.addEventListener('keydown', e => Yard.key(e, true)); window.addEventListener('keyup', e => Yard.key(e, false)); window.addEventListener('blur', () => Yard.keys.clear()); }
 $('gaRig').onclick = () => Screens.go('rig'); $('rgBack').onclick = () => Screens.back(); $('rgPause').onclick = () => Rig.pause(); $('rgDeep').onclick = () => Yard.visit(Rig.scene); $('rgStep').onclick = () => Rig.once(); $('rgSlow').onclick = () => { Rig.slow = !Rig.slow; Sound.pick(); Rig.show(); };
 for (const k of ['pour', 'wall', 'body', 'stir', 'scene', 'view', 'clear']) $('rg-' + k).onclick = () => Rig.use(k);
@@ -11741,7 +11934,7 @@ $('bWipe').onclick = () => Settings.wipe();
 $('bCodeNo').onclick = () => $('vCode').classList.remove('on');
 
 /* Hauptschleife: fester Zeitschritt mit Akkumulator */
-let last = 0, acc = 0, lastFrame = 0, lastBack = 0;
+let turns = 0, last = 0, acc = 0, lastFrame = 0, lastBack = 0;
 function advance(dt) {
   dt = clamp(dt, 0, .1);                                  // nach Tabwechsel wird nichts nachgeholt
   const began = performance.now();
@@ -11763,7 +11956,7 @@ function beat() {
   if (acc < 1 / 200) return; const n = Math.max(1, Math.ceil(acc * 120 - .35)); DT = acc / n; acc = 0; for (let i = 0; i < n; i++) physicsStep();
 }
 function frame(now) {
-  requestAnimationFrame(frame); if (window.devicePixelRatio !== view.raw) refit();      // auf einen anderen Monitor gezogen: gleich wieder scharf
+  requestAnimationFrame(frame); if (window.devicePixelRatio !== view.raw || (++turns & 15) === 0 && (Math.max(1, window.innerWidth) !== view.cw || Math.max(1, window.innerHeight) !== view.ch)) refit();      // auf einen anderen Monitor gezogen: gleich wieder scharf. Beim Drehen nennt das iPad zuerst noch die alte Größe, darum wird nachgesehen
   lastFrame = performance.now();
   const dt = (now - last) / 1000; last = now;
   advance(dt);
@@ -11801,7 +11994,7 @@ document.addEventListener('pointerdown', adopt, { capture: true, passive: true }
 // Installierbar und offline nutzbar, aber nur von einem Webserver, nicht als geöffnete Datei
 if (window.isSecureContext && navigator.serviceWorker && /^https?:$/.test(window.location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { /* geht auch ohne */ });
 
-Store.load(); Tilt.init();
+Store.load(); Tilt.init(); Pad.init();
 Levels.load();
 Sound.on = Store.data.sound;
 Look.apply();
