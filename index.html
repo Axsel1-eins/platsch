@@ -4587,11 +4587,11 @@ const Modes = {
 /* Zeitrennen: Ein Rätsel nach dem anderen, jedes bringt neue Sekunden. Die Uhr beginnt mit dem ersten Zug
    und steht, solange ein Rätsel fertig ist, eine Frage offen ist oder Pause gedrückt wurde. */
 const Race = {
-  START: 60, GAIN: 5, COINS: 5, DAY: 100,                 // Sekunden zu Beginn und je Farbe, Münzen je Rätsel und höchstens am Tag
+  START: 90, GAIN: 6, PACE: 1.6, COINS: 5, DAY: 100,      // Sekunden zu Beginn und je Farbe, Tempo beim Gießen (sonst frisst das Zusehen die Uhr), Münzen je Rätsel und höchstens am Tag
   on: false, running: false, left: 0, score: 0, seed: 1, shown: -1, calm: false,      // calm: ohne Uhr, dafür ohne Rekord und Münzen
 
   start(calm = false) {
-    Runner.stop('race'); Api.speed = 1; $('vRace').classList.remove('on');
+    Runner.stop('race'); Api.speed = this.PACE; $('vRace').classList.remove('on');
     this.on = true; this.calm = !!calm; this.running = false; this.left = this.START; this.score = 0; this.shown = -1; this.seed = 1 + Math.floor(Math.random() * 99999999);
     this.open(); Screens.go('game');
   },
@@ -4600,7 +4600,7 @@ const Race = {
     Game.open({ level: this.score + 1, free: 'race', tubes: q.tubes, par: q.path.length, name: MODES.race.name });
   },
   more() {                                                // nach dem Ende ohne Uhr am selben Rätsel weiter
-    $('vRace').classList.remove('on'); this.on = this.calm = true; this.running = false; Sound.pick(); if (Game.won) this.open(); else { this.line(); Game.ui(); Game.checkStuck(); }
+    $('vRace').classList.remove('on'); this.on = this.calm = true; this.running = false; Api.speed = this.PACE; Sound.pick(); if (Game.won) this.open(); else { this.line(); Game.ui(); Game.checkStuck(); }
   },
   get held() { return !!Ask.cancel || $('vPause').classList.contains('on'); },
   step(dt) {
@@ -4644,7 +4644,7 @@ const Race = {
     $('vPause').classList.remove('on'); $('vStuck').classList.remove('on'); $('vRace').classList.add('on'); $('bRaAgain').focus({ preventScroll: true });
     if (b.record || calm) { Sound.win(); burstConfetti(); } else Sound.bad();
   },
-  stop() { this.on = false; clearTimeout(Game.timer); document.body.classList.remove('covered'); },
+  stop() { this.on = false; Api.speed = 1; clearTimeout(Game.timer); document.body.classList.remove('covered'); },
   leave() { if (this.on) { if (!this.calm) this.book(); this.stop(); } },                      // verlassen: was gelöst ist, zählt
   async quit() { if (await Ask.open('Zeitrennen beenden?', 'Bisher ' + Modes.solved(this.score) + '. ' + (this.calm ? 'Ohne Uhr gibt es keinen Rekord.' : 'Das zählt auch, wenn du jetzt aufhörst.'), 'Beenden', 'Weiterspielen') && this.on) this.finish(); },
   done() { $('vRace').classList.remove('on'); Screens.back(); }
@@ -7754,9 +7754,9 @@ const FLOWS = `
 3ab56r|6we5b,9ndpr|2o2s3p4c4k30624v|7o977ob32s5s3u5s56a156ap8bbk8bd2||||||
 29b5dr70g|4rclb,7ke9r,9gcdg|1n742w924r9l5ybg6e7d7n99|3i6u3i7x1w9x2m9x354a484a6nac7nac||||||
 5ug7eba3r|2jckg,4jceb,8ze5r|6g534z7b804v7469ap738x8f63ad79bc|9g949gay8ubt9zcl6q8e6q9374787o7m65d078c9||||||
-1zr3eg6yb|3ye5r,6ne3g,9he5b|1d9i2ab02sa348ba6c8a7fa0|23br23dn6wc27wc248ci4yd08c6h8c86||||||
-51r77g9sb|2mctr,4le9g,7kd1b|5n784g987t8i6iakae7n9d9e|96ax96bw6acd6ae247ax47ci5p8z5p9q||||||
 5ar8rba3g|2qe7r,65d5b,83dpg|5w8z4dbe9d8i8b9tap9c9taq|7o627o867ccd82bw4mcq4mdn3d8f3d9p6c5e6c74||||||
+51r77g9sb|2mctr,4le9g,7kd1b|5n784g987t8i6iakae7n9d9e|96ax96bw6acd6ae247ax47ci5p8z5p9q||||||
+1zr3eg6yb|3ye5r,6ne3g,9he5b|1d9i2ab02sa348ba6c8a7fa0|23br23dn6wc27wc248ci4yd08c6h8c86||||||
 29g6kb|5gd0g,8fcab|1n4e2h5m5y5v6x7f|585i587762b46maq1hax31ax865b915x|9g9k135e|||||
 57b7vra5g|3adgb,5tdjr,83dng|5t3a4x3v8h6b7j7qar8y9oar|996s99914v6g647a7g988a9s70cg82bq9sboaibo|2b5315474ta8155c|||||
 5dg81ba3r|3odfg,5ie6b,7hdnr|5z7o508a8n8y7caxap8793as|3g794g7951bj51cn559r63ae9qb1agb12v6j3p6j5p8v757v|2u9c1555|||||
@@ -8481,18 +8481,18 @@ const River = {
     else { q.got = Math.max(0, q.got - 1); if (!q.yuck) { q.sv += 3; if (this.time - (q.said || -9) > 3) { q.said = this.time; Sound.bad(); this.octo.yuck(); } } q.yuck = .6; q.bad = [this.tank.r[i], this.tank.ye[i], this.tank.b[i]]; }
   },
   get spare() { const m = this.map, u = this.used, [a, b] = u <= m.three ? [0, m.three] : u <= m.two ? [m.three, m.two] : [m.two, m.ink]; return clamp((b - u) / (b - a || 1), 0, 1); },      // wie viel vom jetzigen Stern noch übrig ist
-  get stars() { return this.used <= this.map.three ? 3 : this.used <= this.map.two ? 2 : 1; },
+  get stars() { const n = this.used <= this.map.three ? 3 : this.used <= this.map.two ? 2 : 1; return this.tips > 1 ? Math.min(2, n) : n; },
   win() {
     this.won = true; this.octo.tell('Alle satt, juhu!', 4); this.octo.joy = 6; const n = this.stars, d = this.data, old = d.stars[this.level] || 0, fresh = this.level % Worlds.SIZE === 0 && !old, coins = old ? Math.max(0, n - old) * 10 : 20 + 10 * n + (fresh ? 50 : 0);
     d.stars[this.level] = Math.max(old, n); d.max = Math.max(d.max, Math.min(this.level + 1, this.MOST)); if (coins) Wallet.earn(coins); else Store.flush();
     this.timer = setTimeout(() => {
       if (Screens.seen !== 'river') return;
-      const text = fresh ? 'Welt geschafft! Als Nächstes: ' + Worlds.realm(Worlds.of(this.level) + 1).name + '.' : n === 3 ? 'Alle sind satt, und du hast wenig gemalt.' : 'Alle sind satt. Mit weniger Rampen gibt es mehr Sterne.'; Finish.show(this, { title: 'Alle sind satt!', stars: n, text, coins, next: fresh ? 'Zur neuen Welt' : 'Nächstes Level' });
+      const text = fresh ? 'Welt geschafft! Als Nächstes: ' + Worlds.realm(Worlds.of(this.level) + 1).name + '.' : n === 3 ? 'Alle sind satt, und du hast wenig gemalt.' : this.tips > 1 && this.used <= this.map.three ? 'Alle sind satt. Drei Sterne gibt es mit höchstens einem Tipp.' : 'Alle sind satt. Mit weniger Rampen gibt es mehr Sterne.'; Finish.show(this, { title: 'Alle sind satt!', stars: n, text, coins, next: fresh ? 'Zur neuen Welt' : 'Nächstes Level' });
     }, 900);
   },
   next() { this.start(this.level + 1); },
-  tip() {                                                 // zeigt die Rampen der Lösung, bei jedem Tippen eine mehr
-    if (this.won) return; const n = this.map.way.length; if (this.tips >= n) { this.octo.tell('Mehr Rampen braucht es nicht!', 3); return; } this.tips++; this.octo.point(this.map.way[this.tips - 1][0]); this.octo.tell(this.tips > 1 ? 'Und hier entlang!' : 'Mal hier entlang!', 4); Sound.pick(); this.show();
+  tip() {                                                 // zeigt die Rampen der Lösung, bei jedem Tippen eine mehr; die erste ist frei, danach sind höchstens zwei Sterne drin
+    if (this.won) return; const n = this.map.way.length; if (this.tips >= n) { this.octo.tell('Mehr Rampen braucht es nicht!', 3); return; } this.tips++; this.octo.point(this.map.way[this.tips - 1][0]); this.octo.tell(this.tips === 2 ? 'Und hier entlang! Jetzt sind noch zwei Sterne drin.' : this.tips > 1 ? 'Und hier entlang!' : 'Mal hier entlang!', this.tips === 2 ? 6 : 4); Sound.pick(); this.show();
   },
   again() { this.start(this.level); },
   world(w) { return Worlds.realm(w); },
@@ -11025,7 +11025,7 @@ const HUBS = {
   river: { name: 'Farbfluss', tone: ['#6a2f9c', '#c2457f'], text: 'Mal Rampen und lenk die Farben zu den durstigen Klecksen.', lesson: 'river', start: () => Series.of('river').play(River.data.max), at: () => 'Level ' + num(River.data.max) + ', ' + Worlds.realm(Worlds.of(River.data.max)).name, more: [] },
   klecks: { name: 'Klecks', tone: ['#0d5f6e', '#4c9a3f'], text: 'Ein Raster voller Kleckse: gleiche zusammenführen, Oktopusse füttern.', lesson: 'klecks', start: () => Screens.go('klecks'), at: () => { const d = Klecks.data, l = Klecks.need(d.n) - d.hearts; return d.fed || d.merged ? (l === 1 ? 'Noch ein Gast' : 'Noch ' + l + ' Gäste') + (d.n < OPENS.length ? ' bis zum nächsten Strahl' : ' bis zum nächsten Raum') : 'Ein Feld ohne Ende'; }, stats: () => { const d = Klecks.data, l = Object.values(d.best); return [[num(d.fed), d.fed === 1 ? 'Gast satt' : 'Gäste satt'], [l.length ? num(Math.max(...l)) : '–', 'größte Zahl'], [num(Klecks.energy()), 'Energie']]; }, more: [['book', 'Sammlung', () => { const d = Klecks.data, c = Object.keys(d.cups).length; return Object.keys(d.best).length + ' von ' + KINDS.length + ' Farben' + (c ? ', ' + c + (c === 1 ? ' Pokal' : ' Pokale') : ''); }, () => { Sound.pick(); Klecks.shelf(); }], ['wipe', 'Neu anfangen', 'Leeres Feld', () => Klecks.wipe()]] },
   isle: { name: 'Farbinsel', tone: ['#15347f', '#a35ccf'], text: 'Deine eigene Insel. Hier gibt es kein Ziel, nur Farbe.', lesson: 'isle', start: () => Screens.go('isle'), at: () => 'Zur Insel', stats: () => { const d = Isle.data; return [[d.book.length + ' / ' + PAGES.length, 'Farben'], [String(d.plants.length), d.plants.length === 1 ? 'Pflanze' : 'Pflanzen'], [String(d.blobs.length), d.blobs.length === 1 ? 'Klecks' : 'Kleckse']]; }, more: [['book', 'Farbbuch', 'Was du entdeckt hast', () => { Sound.pick(); Isle.book(); }]] },
-  race: { name: 'Zeitrennen', tone: ['#8a2348', '#d8583f'], text: 'Löse Rätsel um die Wette mit der Uhr. Jedes bringt neue Sekunden.', lesson: 'race', start: () => Race.start(), at: () => '60 Sekunden, und los', stats: () => { const r = Store.data.modes.race; return [[r.best ? num(r.best) : '–', 'Rekord'], [(r.day === Wallet.today() ? r.coins : 0) + ' / ' + Race.DAY, 'Münzen heute']]; }, more: [['calm', 'Ohne Uhr', 'Endlos und in Ruhe', () => Race.start(true)]] },
+  race: { name: 'Zeitrennen', tone: ['#8a2348', '#d8583f'], text: 'Löse Rätsel um die Wette mit der Uhr. Jedes bringt neue Sekunden.', lesson: 'race', start: () => Race.start(), at: () => Race.START + ' Sekunden, und los', stats: () => { const r = Store.data.modes.race; return [[r.best ? num(r.best) : '–', 'Rekord'], [(r.day === Wallet.today() ? r.coins : 0) + ' / ' + Race.DAY, 'Münzen heute']]; }, more: [['calm', 'Ohne Uhr', 'Endlos und in Ruhe', () => Race.start(true)]] },
   blind: { name: 'Blindmodus', tone: ['#23264f', '#5a4f9e'], text: 'Du siehst nur die oberste Farbe. Was liegt wohl darunter?', lesson: 'blind', more: [] },
   few: { name: 'Wenige Züge', tone: ['#7a3a12', '#d98a2b'], text: 'Jeder Zug zählt. Schaffst du es, bevor sie ausgehen?', lesson: 'few', more: [] },
   mix: { name: 'Mischlabor', tone: ['#1c5a8a', '#3fae8f'], text: 'Misch frei drauflos oder erledige Aufträge mit Grundfarben.', lesson: 'mix', start: () => Screens.go('mixer'), at: () => 'Frei mischen', more: [['jobs', 'Aufträge', '', () => Series.track('mix', Hub.due('mix'))]] }

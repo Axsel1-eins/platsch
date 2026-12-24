@@ -136,11 +136,11 @@ const Modes = {
 /* Zeitrennen: Ein Rätsel nach dem anderen, jedes bringt neue Sekunden. Die Uhr beginnt mit dem ersten Zug
    und steht, solange ein Rätsel fertig ist, eine Frage offen ist oder Pause gedrückt wurde. */
 const Race = {
-  START: 60, GAIN: 5, COINS: 5, DAY: 100,                 // Sekunden zu Beginn und je Farbe, Münzen je Rätsel und höchstens am Tag
+  START: 90, GAIN: 6, PACE: 1.6, COINS: 5, DAY: 100,      // Sekunden zu Beginn und je Farbe, Tempo beim Gießen (sonst frisst das Zusehen die Uhr), Münzen je Rätsel und höchstens am Tag
   on: false, running: false, left: 0, score: 0, seed: 1, shown: -1, calm: false,      // calm: ohne Uhr, dafür ohne Rekord und Münzen
 
   start(calm = false) {
-    Runner.stop('race'); Api.speed = 1; $('vRace').classList.remove('on');
+    Runner.stop('race'); Api.speed = this.PACE; $('vRace').classList.remove('on');
     this.on = true; this.calm = !!calm; this.running = false; this.left = this.START; this.score = 0; this.shown = -1; this.seed = 1 + Math.floor(Math.random() * 99999999);
     this.open(); Screens.go('game');
   },
@@ -149,7 +149,7 @@ const Race = {
     Game.open({ level: this.score + 1, free: 'race', tubes: q.tubes, par: q.path.length, name: MODES.race.name });
   },
   more() {                                                // nach dem Ende ohne Uhr am selben Rätsel weiter
-    $('vRace').classList.remove('on'); this.on = this.calm = true; this.running = false; Sound.pick(); if (Game.won) this.open(); else { this.line(); Game.ui(); Game.checkStuck(); }
+    $('vRace').classList.remove('on'); this.on = this.calm = true; this.running = false; Api.speed = this.PACE; Sound.pick(); if (Game.won) this.open(); else { this.line(); Game.ui(); Game.checkStuck(); }
   },
   get held() { return !!Ask.cancel || $('vPause').classList.contains('on'); },
   step(dt) {
@@ -193,7 +193,7 @@ const Race = {
     $('vPause').classList.remove('on'); $('vStuck').classList.remove('on'); $('vRace').classList.add('on'); $('bRaAgain').focus({ preventScroll: true });
     if (b.record || calm) { Sound.win(); burstConfetti(); } else Sound.bad();
   },
-  stop() { this.on = false; clearTimeout(Game.timer); document.body.classList.remove('covered'); },
+  stop() { this.on = false; Api.speed = 1; clearTimeout(Game.timer); document.body.classList.remove('covered'); },
   leave() { if (this.on) { if (!this.calm) this.book(); this.stop(); } },                      // verlassen: was gelöst ist, zählt
   async quit() { if (await Ask.open('Zeitrennen beenden?', 'Bisher ' + Modes.solved(this.score) + '. ' + (this.calm ? 'Ohne Uhr gibt es keinen Rekord.' : 'Das zählt auch, wenn du jetzt aufhörst.'), 'Beenden', 'Weiterspielen') && this.on) this.finish(); },
   done() { $('vRace').classList.remove('on'); Screens.back(); }

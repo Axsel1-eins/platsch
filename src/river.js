@@ -133,18 +133,18 @@ const River = {
     else { q.got = Math.max(0, q.got - 1); if (!q.yuck) { q.sv += 3; if (this.time - (q.said || -9) > 3) { q.said = this.time; Sound.bad(); this.octo.yuck(); } } q.yuck = .6; q.bad = [this.tank.r[i], this.tank.ye[i], this.tank.b[i]]; }
   },
   get spare() { const m = this.map, u = this.used, [a, b] = u <= m.three ? [0, m.three] : u <= m.two ? [m.three, m.two] : [m.two, m.ink]; return clamp((b - u) / (b - a || 1), 0, 1); },      // wie viel vom jetzigen Stern noch übrig ist
-  get stars() { return this.used <= this.map.three ? 3 : this.used <= this.map.two ? 2 : 1; },
+  get stars() { const n = this.used <= this.map.three ? 3 : this.used <= this.map.two ? 2 : 1; return this.tips > 1 ? Math.min(2, n) : n; },
   win() {
     this.won = true; this.octo.tell('Alle satt, juhu!', 4); this.octo.joy = 6; const n = this.stars, d = this.data, old = d.stars[this.level] || 0, fresh = this.level % Worlds.SIZE === 0 && !old, coins = old ? Math.max(0, n - old) * 10 : 20 + 10 * n + (fresh ? 50 : 0);
     d.stars[this.level] = Math.max(old, n); d.max = Math.max(d.max, Math.min(this.level + 1, this.MOST)); if (coins) Wallet.earn(coins); else Store.flush();
     this.timer = setTimeout(() => {
       if (Screens.seen !== 'river') return;
-      const text = fresh ? 'Welt geschafft! Als Nächstes: ' + Worlds.realm(Worlds.of(this.level) + 1).name + '.' : n === 3 ? 'Alle sind satt, und du hast wenig gemalt.' : 'Alle sind satt. Mit weniger Rampen gibt es mehr Sterne.'; Finish.show(this, { title: 'Alle sind satt!', stars: n, text, coins, next: fresh ? 'Zur neuen Welt' : 'Nächstes Level' });
+      const text = fresh ? 'Welt geschafft! Als Nächstes: ' + Worlds.realm(Worlds.of(this.level) + 1).name + '.' : n === 3 ? 'Alle sind satt, und du hast wenig gemalt.' : this.tips > 1 && this.used <= this.map.three ? 'Alle sind satt. Drei Sterne gibt es mit höchstens einem Tipp.' : 'Alle sind satt. Mit weniger Rampen gibt es mehr Sterne.'; Finish.show(this, { title: 'Alle sind satt!', stars: n, text, coins, next: fresh ? 'Zur neuen Welt' : 'Nächstes Level' });
     }, 900);
   },
   next() { this.start(this.level + 1); },
-  tip() {                                                 // zeigt die Rampen der Lösung, bei jedem Tippen eine mehr
-    if (this.won) return; const n = this.map.way.length; if (this.tips >= n) { this.octo.tell('Mehr Rampen braucht es nicht!', 3); return; } this.tips++; this.octo.point(this.map.way[this.tips - 1][0]); this.octo.tell(this.tips > 1 ? 'Und hier entlang!' : 'Mal hier entlang!', 4); Sound.pick(); this.show();
+  tip() {                                                 // zeigt die Rampen der Lösung, bei jedem Tippen eine mehr; die erste ist frei, danach sind höchstens zwei Sterne drin
+    if (this.won) return; const n = this.map.way.length; if (this.tips >= n) { this.octo.tell('Mehr Rampen braucht es nicht!', 3); return; } this.tips++; this.octo.point(this.map.way[this.tips - 1][0]); this.octo.tell(this.tips === 2 ? 'Und hier entlang! Jetzt sind noch zwei Sterne drin.' : this.tips > 1 ? 'Und hier entlang!' : 'Mal hier entlang!', this.tips === 2 ? 6 : 4); Sound.pick(); this.show();
   },
   again() { this.start(this.level); },
   world(w) { return Worlds.realm(w); },
