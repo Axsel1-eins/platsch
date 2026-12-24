@@ -120,7 +120,7 @@ class Tank {
       if (x[i] < l) { x[i] = l; if (vx[i] < 0) vx[i] *= -.1; } else if (x[i] > r) { x[i] = r; if (vx[i] > 0) vx[i] *= -.1; }
       if (y[i] < t) { y[i] = t; if (vy[i] < 0) vy[i] *= -.1; } else if (y[i] > b) { y[i] = b; if (vy[i] > 0) vy[i] *= -.1; }
       if (S) for (const q of S) {
-        const d = Fluid.gap(q, x[i], y[i], o) - p; if (d >= 0) continue;
+        if (q.w !== undefined) { const m = q.w + q.h + q.r + p, u = x[i] - q.x, v = y[i] - q.y; if (u > m || u < -m || v > m || v < -m) continue; } const d = Fluid.gap(q, x[i], y[i], o) - p; if (d >= 0) continue;
         const rx = x[i] - q.x, ry = y[i] - q.y, m = (vx[i] - (q.vx || 0) + (q.va || 0) * ry) * o[0] + (vy[i] - (q.vy || 0) - (q.va || 0) * rx) * o[1]; x[i] -= o[0] * d; y[i] -= o[1] * d; if (m < 0) { vx[i] -= o[0] * m * 1.15; vy[i] -= o[1] * m * 1.15; }
         x[i] = clamp(x[i], l, r); y[i] = clamp(y[i], t, b);      // zwischen Körper und Wand geht der Rand vor
       }

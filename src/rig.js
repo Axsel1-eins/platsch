@@ -168,7 +168,7 @@ class Bench {
 
   /* ---- Ablauf ---- */
   step() {
-    if (!this.open || this.still) return; if (this.pace !== Pace.grain) this.layout(); this.wait += DT; if (this.wait < this.TICK - 1e-6) return; this.wait = 0; this.tick(this.TICK * (this.slow ? .25 : 1));
+    if (!this.open || this.still) return; if (this.pace !== Pace.grain) this.layout(); this.wait += DT; if (this.wait < this.TICK - 1e-6) return; this.wait = Math.min(this.TICK, this.wait - this.TICK); this.tick(this.TICK * (this.slow ? .25 : 1));
   }
   tick(dt) {
     const t = this.tank, h = this.hand; this.time += dt; this.steps++; t.most = this.most;
@@ -269,7 +269,7 @@ class Bench {
   glass(c, f) { c.save(); c.beginPath(); c.roundRect(-2, -2, this.w + 4, this.h + 4, 16); c.clip(); c.fillStyle = 'rgba(10, 6, 40, .55)'; c.fillRect(-2, -2, this.w + 4, this.h + 4); f(); c.restore(); c.lineWidth = 2; c.strokeStyle = 'rgba(255, 255, 255, .34)'; c.beginPath(); c.roundRect(-2, -2, this.w + 4, this.h + 4, 16); c.stroke(); }
   draw(c) {
     if (Screens.seen !== 'rig' || !this.tank.cap) return; River.sky(c, 226); const d = view.dpr; c.setTransform(d, 0, 0, d, this.x * d, this.y * d);
-    this.glass(c, () => { this.stage(c); this.legend(c); }); c.setTransform(d, 0, 0, d, 0, 0); this.count();
+    const k = this.still ? 1 : clamp(this.wait / this.TICK, 0, 1); this.tank.ahead = (k - 1) * this.TICK * (this.slow ? .25 : 1); this.crew.show(k); this.glass(c, () => { this.stage(c); this.legend(c); }); this.crew.hide(); c.setTransform(d, 0, 0, d, 0, 0); this.count();
   }
   static stove(c, x0, x1, y, on) {                       // Herdplatte mit glühenden Stäben
     c.fillStyle = '#2b2440'; c.beginPath(); c.roundRect(x0 - 10, y + 3, x1 - x0 + 20, 15, 6); c.fill(); const n = Math.max(3, Math.round((x1 - x0) / 34)); c.save(); if (on) { c.shadowColor = '#ff5a1a'; c.shadowBlur = 14; } c.strokeStyle = on ? '#ff7a2e' : '#6a5f86'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i < n; i++) { const a = x0 + (i + .2) / n * (x1 - x0), e = x0 + (i + .8) / n * (x1 - x0); c.moveTo(a, y + 10); c.lineTo(e, y + 10); } c.stroke(); c.restore();

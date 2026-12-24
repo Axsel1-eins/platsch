@@ -54,7 +54,10 @@ function vividRgb(o, k) {
 
 const Fluid = {
   gap(o, x, y, out) {
-    let dx, dy, R = o.r; if (o.a) { const c = Math.cos(o.a), s = Math.sin(o.a), px = x - o.x, py = y - o.y; const q = this.gap(Object.assign(this.flat || (this.flat = {}), { x: 0, y: 0, w: o.w, h: o.h, r: R }), px * c + py * s, py * c - px * s, out), nx = out[0]; out[0] = nx * c - out[1] * s; out[1] = nx * s + out[1] * c; return q; }      // gekippt: in seiner eigenen Lage rechnen
+    let dx, dy; const R = o.r; if (o.a) {                 // gekippt: in seiner eigenen Lage rechnen
+      const c = Math.cos(o.a), s = Math.sin(o.a), px = x - o.x, py = y - o.y, u = px * c + py * s, v = py * c - px * s, a = u - clamp(u, -o.w, o.w), b = v - clamp(v, -o.h, o.h), l = Math.sqrt(a * a + b * b);
+      if (l < 1e-4) { out[0] = s; out[1] = -c; return -R - Math.min(v + o.h, R); } out[0] = (a * c - b * s) / l; out[1] = (a * s + b * c) / l; return l - R;
+    }
     if (o.bx !== undefined) { const ux = o.bx - o.ax, uy = o.by - o.ay, t = clamp(((x - o.ax) * ux + (y - o.ay) * uy) / (ux * ux + uy * uy || 1), 0, 1); dx = x - o.ax - ux * t; dy = y - o.ay - uy * t; }       // Rampe: Strecke mit runden Enden
     else if (o.w === undefined) { dx = x - o.x; dy = y - o.y; } else { dx = x - clamp(x, o.x - o.w, o.x + o.w); dy = y - clamp(y, o.y - o.h, o.y + o.h); }        // Rechteck mit runden Ecken: Kern und Radius
     const d = Math.hypot(dx, dy);
@@ -186,7 +189,7 @@ class Tank {
       if (x[i] < l) { x[i] = l; if (vx[i] < 0) vx[i] *= -.1; } else if (x[i] > r) { x[i] = r; if (vx[i] > 0) vx[i] *= -.1; }
       if (y[i] < t) { y[i] = t; if (vy[i] < 0) vy[i] *= -.1; } else if (y[i] > b) { y[i] = b; if (vy[i] > 0) vy[i] *= -.1; }
       if (S) for (const q of S) {
-        const d = Fluid.gap(q, x[i], y[i], o) - p; if (d >= 0) continue;
+        if (q.w !== undefined) { const m = q.w + q.h + q.r + p, u = x[i] - q.x, v = y[i] - q.y; if (u > m || u < -m || v > m || v < -m) continue; } const d = Fluid.gap(q, x[i], y[i], o) - p; if (d >= 0) continue;
         const rx = x[i] - q.x, ry = y[i] - q.y, m = (vx[i] - (q.vx || 0) + (q.va || 0) * ry) * o[0] + (vy[i] - (q.vy || 0) - (q.va || 0) * rx) * o[1]; x[i] -= o[0] * d; y[i] -= o[1] * d; if (m < 0) { vx[i] -= o[0] * m * 1.15; vy[i] -= o[1] * m * 1.15; }
         x[i] = clamp(x[i], l, r); y[i] = clamp(y[i], t, b);      // zwischen Körper und Wand geht der Rand vor
       }
@@ -632,7 +635,7 @@ class Bodies {
     const ropes = this.joints.filter(j => j.nodes && (j.a === b || j.b === b || j.nodes.includes(b))), gone = new Set(ropes.flatMap(j => j.nodes)); if (!b.thin) gone.add(b);
     this.list = this.list.filter(q => !gone.has(q)); this.joints = this.joints.filter(j => !gone.has(j.a) && !gone.has(j.b) && !ropes.includes(j)); this.still = 0;
   }
-  turn() { const { w, h } = this; for (const b of this.list) { b.x = w - b.x; b.y = h - b.y; b.a += Math.PI; b.vx = b.vy = b.w = b.cx = b.cy = b.cw = 0; b.place(); } this.cons = []; this.still = 0; }      // die Sanduhr dreht sich um
+  turn() { const { w, h } = this; for (const b of this.list) { b.x = w - b.x; b.y = h - b.y; b.a += Math.PI; b.vx = b.vy = b.w = b.cx = b.cy = b.cw = 0; b.px = undefined; b.place(); } this.cons = []; this.still = 0; }      // die Sanduhr dreht sich um
   fit(w, h) {                                             // anderes Fenster: alles rückt mit, die Größen bleiben
     const u = this.w ? w / this.w : 1, v = this.h ? h / this.h : 1; this.w = w; this.h = h; if (u === 1 && v === 1) return; for (const b of this.list) { b.x *= u; b.y *= v; b.vx = b.vy = b.w = 0; b.place(); }
     for (const j of this.joints) { if (!j.a && j.kind !== 'hand') j.p = [j.p[0] * u, j.p[1] * v]; } for (const j of this.joints) if (j.kind === 'rope') { this.ends(j); if (!j.nodes) j.len = Math.hypot(j.sx, j.sy); } for (const j of this.joints) if (j.nodes) { let l = 0; for (const q of this.joints) if (!q.nodes && q.kind === 'rope' && (j.nodes.includes(q.a) || j.nodes.includes(q.b))) l += q.len; j.len = l; } this.cons = []; this.still = 0;
@@ -692,19 +695,23 @@ class Bodies {
     if (l < 1e-6) { o[0] = 0; o[1] = -1; } else { o[0] = nx / l; o[1] = ny / l; } return (d0 + (d1 - d0) * f) * (1 - g) + (d2 + (d3 - d2) * f) * g;
   }
 
+  /* Fürs Bild: Auf schnellen Monitoren kommen mehrere Bilder auf einen Schritt. show stellt alles zwischen den letzten und den jetzigen Ort (k von 0 bis 1), hide wieder zurück. */
+  show(k) { if (k >= 1 || this.shown) return; this.shown = true; for (const b of this.list) { b.tx = b.x; b.ty = b.y; b.ta = b.a; if (b.px === undefined || Math.abs(b.px - b.x) + Math.abs(b.py - b.y) > 90) continue; b.x = lerp(b.px, b.x, k); b.y = lerp(b.py, b.y, k); b.a = lerp(b.pa, b.a, k); b.place(); } }
+  hide() { if (!this.shown) return; this.shown = false; for (const b of this.list) if (b.tx !== undefined) { b.x = b.tx; b.y = b.ty; b.a = b.ta; b.place(); } }
+
   /* ---- Bewegen ---- */
   static soft(hz, z, h) { const w = 2 * Math.PI * hz, a1 = 2 * z + h * w, a2 = h * w * a1, a3 = 1 / (1 + a2); return { rate: w / a1, mass: a2 * a3, keep: a3 }; }      // Feder und Dämpfer, die auch bei großen Schritten ruhig bleiben
   step(dt, gx = this.gx, gy = this.gy) {
     const L = this.list, h = dt / this.SUB; this.time += dt; this.gx = gx; this.gy = gy; if (!L.length || dt <= 0) return; if (this.rush) this.rush(dt); this.find(dt);
-    const soft = Bodies.soft(Math.min(60, .25 / h), 10, h), firm = Bodies.soft(Math.min(120, .25 / h), 10, h), tie = Bodies.soft(Math.min(60, .25 / h), 2, h), hand = Bodies.soft(5, .9, h); let fast = 0;
-    for (const b of L) { b.dx = b.dy = b.da = 0; b.dc = 1; b.ds = 0; b.sx = b.vx; b.sy = b.vy; b.sw = b.w; }
+    const soft = Bodies.soft(Math.min(60, .25 / h), 10, h), firm = Bodies.soft(Math.min(120, .25 / h), 10, h), tie = Bodies.soft(Math.min(60, .25 / h), 2, h), hand = Bodies.soft(5, .9, h); let fast = 0; for (const j of this.joints) if (j.hz) j.own = Bodies.soft(j.hz, 1, h);
+    for (const b of L) { b.px = b.x; b.py = b.y; b.pa = b.a; b.dx = b.dy = b.da = 0; b.dc = 1; b.ds = 0; b.sx = b.vx; b.sy = b.vy; b.sw = b.w; }
     for (const j of this.joints) this.ready(j);
     for (let k = 0; k < this.SUB; k++) {
       for (const b of L) { if (!b.im) continue; const top = b.top || this.VMAX, spin = b.spin || 30; b.vx += (gx + b.ax) * h; b.vy += (gy + b.ay) * h; b.w += b.aw * h; const v = Math.hypot(b.vx, b.vy); if (v > top) { b.vx *= top / v; b.vy *= top / v; } b.w = clamp(b.w * (1 - .12 * h), -spin, spin); }
       for (const j of this.joints) this.warm(j); for (const q of this.cons) { const { a, b } = q, x = q.nx * q.pn - q.ny * q.pt, y = q.ny * q.pn + q.nx * q.pt; a.vx -= x * a.im; a.vy -= y * a.im; a.w -= (q.rax * y - q.ray * x) * a.ii; b.vx += x * b.im; b.vy += y * b.im; b.w += (q.rbx * y - q.rby * x) * b.ii; }
-      for (const j of this.joints) this.tie(j, j.kind === 'hand' ? hand : tie, h, true); for (const q of this.cons) this.press(q, q.a.im ? soft : firm, h, true);
+      for (const j of this.joints) this.tie(j, j.own || (j.kind === 'hand' ? hand : tie), h, true); for (const q of this.cons) this.press(q, q.a.im ? soft : firm, h, true);
       for (const b of L) { b.x += b.vx * h; b.y += b.vy * h; b.a += b.w * h; b.dx += b.vx * h; b.dy += b.vy * h; b.da += b.w * h; b.dc = Math.cos(b.da); b.ds = Math.sin(b.da); }
-      for (const j of this.joints) this.tie(j, j.kind === 'hand' ? hand : tie, h, false); for (const q of this.cons) this.press(q, soft, h, false);
+      for (const j of this.joints) this.tie(j, j.own || (j.kind === 'hand' ? hand : tie), h, false); for (const q of this.cons) this.press(q, soft, h, false);
     }
     for (const q of this.cons) if (q.hop && q.was < -70 && q.top > 0) {      // zurückspringen, erst ganz zum Schluss
       const { a, b, nx, ny, rax, ray, rbx, rby } = q, v = (b.vx - b.w * rby - a.vx + a.w * ray) * nx + (b.vy + b.w * rbx - a.vy - a.w * rax) * ny, p = Math.max(-q.pn, -q.mn * (v + q.hop * q.was)); q.pn += p; a.vx -= nx * p * a.im; a.vy -= ny * p * a.im; a.w -= (rax * ny - ray * nx) * p * a.ii; b.vx += nx * p * b.im; b.vy += ny * p * b.im; b.w += (rbx * ny - rby * nx) * p * b.ii;
@@ -1258,6 +1265,10 @@ const Gpu = {
       o = vec4(s);
       #endif
     }`,
+  /* Zwischen zwei Rechenschritten (60 je Sekunde) fließt das Bild mit der Strömung weiter. ahead: wie weit das Bild vom letzten Schritt entfernt ist, unter null heißt: noch auf dem Weg dorthin */
+  GLIDE: `uniform sampler2D V; uniform vec4 grid; uniform float ahead;
+    vec2 glide(vec2 p, vec2 dim) { if (ahead == 0.) return p; vec2 v = texture(V, (p - grid.xy) / grid.zw).xy; v = texture(V, (p - v * ahead * .5 - grid.xy) / grid.zw).xy; return clamp(p - v * ahead, vec2(.5), dim - .5); }
+  `,
   LOOK: `uniform sampler2D S, D, A, B; uniform vec2 dim, down; uniform vec4 box, core, base, amp; uniform vec3 deep; uniform float size, cut, vivid, soft; in vec2 uv; out vec4 o;
     vec4 B1(vec2 p) { return texture(B, (p - box.xy) / box.zw); }
     float gap(vec2 p) { vec2 q = abs(p - core.xy) - vec2(core.z, 0.); return length(max(q, 0.)) - core.w; }
@@ -1268,7 +1279,7 @@ const Gpu = {
     }
     float high(vec2 p) { vec2 q = (p - box.xy) / box.zw; float s = texture(S, q).x; return clamp(max((s - .7) / 2.8, (texture(B, q).z - .42) * 1.5 * (1. - smoothstep(.5, 1.5, s))), 0., 1.); }      // 0 am Rand, 1 mitten im Wasser; ein einzelner Tropfen zählt nur, wo er allein ist
     void main() {
-      vec2 p = vec2(uv.x, 1. - uv.y) * dim, w = F(p); float s = texture(S, (p - box.xy) / box.zw).x, f = max((mix(w.x, s, soft) - cut) / 1.4, max((w.y - .42) * .9 * (1. - .7 * smoothstep(.6, 1.6, s)), (s - 1.15) * .8)), px = f / max(fwidth(f), 1e-5), al = clamp(px + .5, 0., 1.); if (al <= 0.) { o = vec4(0); return; }
+      vec2 p = glide(vec2(uv.x, 1. - uv.y) * dim, dim), w = F(p); float s = texture(S, (p - box.xy) / box.zw).x, f = max((mix(w.x, s, soft) - cut) / 1.4, max((w.y - .42) * .9 * (1. - .7 * smoothstep(.6, 1.6, s)), (s - 1.15) * .8)), px = f / max(fwidth(f), 1e-5), al = clamp(px + .5, 0., 1.); if (al <= 0.) { o = vec4(0); return; }
       vec4 d = texture(D, p / dim), a = texture(A, (p - box.xy) / box.zw) / max(B1(p).w, 1e-5); d = d.w > .97 ? vec4(d.xyz, d.w - 1.) : a;
       vec3 c = lively(light(d), vivid);                                       // leuchtend statt braun oder beige
       if (base.w > 0.) c = mix(c, base.xyz + amp.xyz * sin(p.x / dim.x * 9. + amp.w), base.w);
@@ -1324,7 +1335,7 @@ const Gpu = {
 `,
   STUFF: `uniform vec2 down; uniform vec4 base, amp; uniform vec3 deep; uniform float cut, soft;
     void main() {
-      vec2 p = vec2(uv.x, 1. - uv.y) * dim, w = F(p), at = (p - box.xy) / box.zw; float s = texture(S, at).x, f = max((mix(w.x, s, soft) - cut) / 1.4, max((w.y - .42) * .9 * (1. - .7 * smoothstep(.6, 1.6, s)), (s - 1.15) * .8)), al = clamp(f / max(fwidth(f), 1e-5) + .5, 0., 1.); if (al <= 0.) { o = vec4(0); return; }
+      vec2 p = glide(vec2(uv.x, 1. - uv.y) * dim, dim), w = F(p), at = (p - box.xy) / box.zw; float s = texture(S, at).x, f = max((mix(w.x, s, soft) - cut) / 1.4, max((w.y - .42) * .9 * (1. - .7 * smoothstep(.6, 1.6, s)), (s - 1.15) * .8)), al = clamp(f / max(fwidth(f), 1e-5) + .5, 0., 1.); if (al <= 0.) { o = vec4(0); return; }
       float z = smoothstep(deep.x, deep.y, dot(p - dim * .5, down)), t = high(p), e = size * .5, full, glint; vec3 n = vec3(0, 0, 1);
       if (t < 1.) { vec2 g = vec2(high(p + vec2(e, 0)) - high(p - vec2(e, 0)), high(p + vec2(0, e)) - high(p - vec2(0, e))) / (2. * e); n = normalize(vec3(-g * size * 2.4 * (1. - t), sqrt(1. - (1. - t) * (1. - t)) + .05)); }
       vec4 m = stuff(p, z, base, amp, full, glint); vec3 c = m.rgb; float cover = m.a; c = mix(c, vec3(.06, .015, .17), deep.z * z * max(full, base.w));
@@ -1356,7 +1367,7 @@ const Gpu = {
         gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
         const at = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i).name; at[u] = gl.getUniformLocation(p, u); } return { p, at };
       };
-      this.dots = make(this.DOTS, this.DOTF); this.flow = make(this.QUAD, this.FLOW); this.calm = make(this.QUAD, this.CALM); this.comb = make(this.QUAD, this.COMB); this.look = make(this.QUAD, this.LIGHT + this.LOOK); this.make = make; const K = '#define STUFF\n'; this.dots2 = make(this.DOTS, this.DOTF, K); this.flow2 = make(this.QUAD, this.FLOW, K); this.calm2 = make(this.QUAD, this.CALM, K); this.look2 = make(this.QUAD, this.LIGHT + this.WEB + this.BODY + this.STUFF); this.sandy = make(this.GRITV, this.GRITF);
+      this.dots = make(this.DOTS, this.DOTF); this.flow = make(this.QUAD, this.FLOW); this.calm = make(this.QUAD, this.CALM); this.comb = make(this.QUAD, this.COMB); this.look = make(this.QUAD, this.LIGHT + this.GLIDE + this.LOOK); this.make = make; const K = '#define STUFF\n'; this.dots2 = make(this.DOTS, this.DOTF, K); this.flow2 = make(this.QUAD, this.FLOW, K); this.calm2 = make(this.QUAD, this.CALM, K); this.look2 = make(this.QUAD, this.LIGHT + this.GLIDE + this.WEB + this.BODY + this.STUFF); this.sandy = make(this.GRITV, this.GRITF);
       this.none = gl.createVertexArray(); this.ok = gl.getError() === gl.NO_ERROR;
       const t = this.texture(8, 8), f = this.frame([t]); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) this.ok = false; gl.deleteFramebuffer(f); gl.deleteTexture(t);
       this.slow = this.ok && this.probe();
@@ -1435,7 +1446,7 @@ class Dye {
     const w = Math.max(1, Math.round(flat ? pw * q / z : t.w * q)), h = Math.max(1, Math.round(flat ? ph * q / z : t.h * q)), l = Math.hypot(look.gx, look.gy) || 1, ux = look.gx / l, uy = look.gy / l, far = (Math.abs(ux) * t.w + Math.abs(uy) * t.h) / 2, span = Math.max(20, t.n * t.area / (Math.abs(uy) * t.w + Math.abs(ux) * t.h + 1));
     const [bx, by, bw, bh] = Gpu.slow ? this.wet(w, h) : [0, 0, w, h]; if (bw < 1 || bh < 1) { t.copy = null; return; } const to = Gpu.area(w, h, bx, by, bw, bh); gl.bindVertexArray(Gpu.none);
     const base = look.base || [0, 0, 0], amp = look.amp || [0, 0, 0, 0], r = t.core;
-    Gpu.use(this.kinds ? Gpu.look2 : Gpu.look, { E: this.e[0], K: this.mixed, time: t.time, relief: t.relief, S: this.s[1], soft: look.soft === undefined ? .55 : look.soft, D: this.d[0], A: this.a, B: this.b, dim, down: [ux, uy], box, core: r ? [r.x - t.X, r.y - t.Y, r.w, r.r] : [0, 0, 0, 0], base: [...base.map(v => v / 255), look.base ? look.tint || .62 : 0], amp: [amp[0] / 255, amp[1] / 255, amp[2] / 255, amp[3]], deep: [far - span, far, look.shade || 0], size: t.s, cut: look.cut || 1.9, vivid: look.base ? 0 : t.vivid }); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    Gpu.use(this.kinds ? Gpu.look2 : Gpu.look, { E: this.e[0], K: this.mixed, V: this.v, grid: [t.gx0 - t.X, t.gy0 - t.Y, t.W * t.C, t.H * t.C], ahead: t.calm > 40 ? 0 : clamp(t.ahead || 0, -.025, .025), time: t.time + (t.ahead || 0), relief: t.relief, S: this.s[1], soft: look.soft === undefined ? .55 : look.soft, D: this.d[0], A: this.a, B: this.b, dim, down: [ux, uy], box, core: r ? [r.x - t.X, r.y - t.Y, r.w, r.r] : [0, 0, 0, 0], base: [...base.map(v => v / 255), look.base ? look.tint || .62 : 0], amp: [amp[0] / 255, amp[1] / 255, amp[2] / 255, amp[3]], deep: [far - span, far, look.shade || 0], size: t.s, cut: look.cut || 1.9, vivid: look.base ? 0 : t.vivid }); gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (this.kinds && t.sandy && t.n) { gl.bindVertexArray(this.vao); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for (const layer of [0, 1]) { Gpu.use(Gpu.sandy, { S: this.s[1], box, dim, shift: [t.X, t.Y], size: t.s, zoom: q, layer }); gl.drawArrays(gl.POINTS, 0, t.n); } gl.disable(gl.BLEND); gl.bindVertexArray(Gpu.none); }
     Gpu.rim(...to.at); t.copy = to.from;
     if (Gpu.slow) { const v = this.keep || (this.keep = document.createElement('canvas')), g = v.getContext('2d'); if (v.width < bw || v.height < bh) { v.width = Math.max(v.width, bw); v.height = Math.max(v.height, bh); } g.clearRect(0, 0, bw, bh); g.drawImage(...to.from, 0, 0, bw, bh); t.copy = [v, 0, 0, bw, bh]; }
@@ -1773,7 +1784,7 @@ class World {
     const t = this.tank, c = this.crew, [gx, gy] = this.gravity; this.time += dt; this.fx.step(dt); for (const q of this.cars) q.step(dt); if (this.holes.length) { for (const q of this.holes) this.suck(q, dt); this.holes = this.holes.filter(q => q.age < q.time); } if (!t) { c.step(dt, gx, gy); return this; } for (const q of this.taps) if (q.on) this.pour(q, dt); if (this.stoves.length) t.stoves = this.stoves.map(q => ({ ...q, y: q.y - this.thick }));
     const f = this.finger; t.finger = f && !this.grab && !t.tug ? f : null; c.gx = gx; c.gy = gy; if (!t.step(dt, gx, gy, 0)) c.step(dt, gx, gy); t.gx = gx; t.gy = gy; t.warmth(dt); t.pop = 0; if (f) { f.vx *= .8; f.vy *= .8; } return this;
   }
-  start() { if (this.running) return this; this.running = true; let last = 0, wait = 0; const turn = at => { if (!this.running) return; requestAnimationFrame(turn); wait = Math.min(.05, wait + (last ? (at - last) / 1000 : 0)); last = at; while (wait >= this.STEP - .002) { this.step(); wait = Math.max(0, wait - this.STEP); } this.draw(); }; requestAnimationFrame(turn); return this; }      // erst das nächste Bild bestellen: So hält ein einzelner Fehler nie alles an
+  start() { if (this.running) return this; this.running = true; let last = 0, wait = 0; const turn = at => { if (!this.running) return; requestAnimationFrame(turn); wait = Math.min(.05, wait + (last ? (at - last) / 1000 : 0)); last = at; while (wait >= this.STEP - .002) { this.step(); wait = Math.max(0, wait - this.STEP); } this.between = Math.min(1, wait / this.STEP); this.draw(); this.between = 1; }; requestAnimationFrame(turn); return this; }      // erst das nächste Bild bestellen: So hält ein einzelner Fehler nie alles an
   stop() { this.running = false; return this; }
 
   /* Finger und Maus: Körper packen und werfen, sonst durch das Wasser rühren */
@@ -1788,11 +1799,12 @@ class World {
   look(x, y, zoom = 1) { this.camera = { x, y, zoom }; return this; }      // Kamera für Welten, die größer sind als das Bild
   draw(c = this.canvas && this.canvas.getContext('2d'), box) {      // box: nur, was in [x0, y0, x1, y1] liegt
     if (!c) return this; if (this.canvas && this.dpr !== view.dpr) { const d = this.dpr = view.dpr; this.canvas.width = Math.round(this.width * d); this.canvas.height = Math.round(this.height * d); }      // anderer Monitor oder Zoom: gleich wieder scharf
+    const k = this.between === undefined ? 1 : this.between; this.crew.show(k); if (this.tank) this.tank.ahead = (k - 1) * this.STEP;      // zwischen zwei Schritten weich weiter
     const t = this.tank, d = this.dpr || 1, [gx, gy] = this.gravity, line = (p, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); p.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); if (p.length === 1) c.lineTo(p[0][0] + .01, p[0][1]); c.stroke(); }; if (this.canvas) { c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, this.width, this.height); const q = this.camera; if (q) { const w = this.canvas.width / d, h = this.canvas.height / d; c.translate(w / 2, h / 2); c.scale(q.zoom, q.zoom); c.translate(-q.x, -q.y); } }
     c.save(); c.lineCap = c.lineJoin = 'round'; if (t) { t.crag(c); for (const q of this.stoves) { line([[q.x0, q.y + 11], [q.x1, q.y + 11]], 13, '#2b2440'); line([[q.x0 + 4, q.y + 10], [q.x1 - 4, q.y + 10]], 4, q.on ? '#ff7a2e' : '#6a5f86'); }
     t.show(c, .98, { shade: .3, gx: gx || 0, gy: gx || gy ? gy : 1, fine: 2 }, null); if (t.heats) t.glow(c); t.jelly(c); } for (const q of this.holes) this.swirl(c, q); this.solids(c, box); if (t && t.heats) t.haze(c);
     for (const q of this.walls) { const R = this.thick; line(q.points, R * 2, '#a99be0'); line(q.points.map(([x, y]) => [x, y - R * .25]), R * 1.1, '#f4f0ff'); }
-    for (const q of this.taps) { const x = q.x, r = q.width / 2 + 6; c.globalAlpha = q.on ? 1 : .5; line([[x, q.y - RIM], [x, q.y - 6]], r * 2, '#a99be0'); line([[x, q.y - RIM], [x, q.y - 8]], r, '#f4f0ff'); c.globalAlpha = 1; } this.fx.draw(c); c.restore(); return this;
+    for (const q of this.taps) { const x = q.x, r = q.width / 2 + 6; c.globalAlpha = q.on ? 1 : .5; line([[x, q.y - RIM], [x, q.y - 6]], r * 2, '#a99be0'); line([[x, q.y - RIM], [x, q.y - 8]], r, '#f4f0ff'); c.globalAlpha = 1; } this.fx.draw(c); c.restore(); this.crew.hide(); return this;
   }
   solids(c, box) {
     const w = this.crew, inside = b => !box || b.x1 > box[0] && b.x0 < box[2] && b.y1 > box[1] && b.y0 < box[3]; for (const j of w.joints) if (j.nodes) Wood.rope(c, w, j); else if (j.kind === 'spring') Wood.spring(c, w, j);

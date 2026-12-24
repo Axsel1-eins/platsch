@@ -66,7 +66,10 @@ class Stream {
     if (this.on) { this.tail = this.y0; this.vt = this.v0; return; }
     this.vt += FALL_G * dt; this.tail = Math.min(this.y1, this.tail + this.vt * dt);
   }
-  luck(i, k) { const v = Math.sin(i * 127.1 + k * 311.7 + this.f * 74.7) * 43758.5453; return v - Math.floor(v); }      // fester Zufall je Klumpen
+  luck(i, k) {                                            // fester Zufall je Klumpen; einmal gerechnet, dann gemerkt
+    const T = this.know || (this.know = { at: new Int32Array(1536).fill(-1e9), v: new Float64Array(1536) }), z = (i & 31) * 48 + k; if (T.at[z] === i) return T.v[z];
+    const v = Math.sin(i * 127.1 + k * 311.7 + this.f * 74.7) * 43758.5453; T.at[z] = i; return T.v[z] = v - Math.floor(v);
+  }
   born(i) { return i + .5 + .62 * (this.luck(i, 1) - .5); }                   // wann Klumpen i aus dem Rohr kam, in Vielfachen von beat
   grown(age) { const g = clamp((age - .08) / .46, 0, 1); return g * g * (3 - 2 * g); }      // 0: noch glatter Strahl, 1: ganz zu Klumpen geworden
   edge(y) {                                               // der Strahl selbst, ohne Klumpen: Mitte und halbe Breite an der Stelle y
@@ -92,9 +95,9 @@ class Stream {
   }
   blobs() {                                               // derselbe Strahl als weiche Stücke für wet.js: Faden und Klumpen fließen dort zusammen
     const a = this.tail, b = this.head; if (b - a < 1) return; if (this.pig !== this.c) { this.pig = this.c; const p = paintOf(ink(this.c)); this.dye = [p[0], p[1], p[2], Math.max(p[0], p[1], p[2])]; }
-    const p = this.dye, far = this.far ? 1 : 0, end = this.solid ? this.y1 : this.y1 + this.w * .4, n = Math.ceil((b - a) / 5), L = this.lumps; let last = null;
+    const p = this.dye, far = this.far ? 1 : 0, end = this.solid ? this.y1 : this.y1 + this.w * .4, n = Math.ceil((b - a) / 5), L = this.lumps; let last = null, low = L.length - 1;      // L läuft von unten nach oben, low: der unterste Klumpen, der noch vor uns liegt
     // in einem Klumpen gibt es keinen Faden mehr
-    for (let i = 0; i <= n; i++) { const y = a + (b - a) * i / n, [x, h] = this.edge(y); if (h > .3 && !L.some(q => h < q.a * .8 && Math.abs(y - q.y) < q.b * .8)) { const k = h * 1.36; Wet.put(x, Math.min(y, end - h * .3), k, Math.max(k, 10), last === null ? 0 : Math.atan2(last - x, (b - a) / n), p, far, Math.min(1, h * .9)); } last = x; }
+    for (let i = 0; i <= n; i++) { const y = a + (b - a) * i / n, [x, h] = this.edge(y); while (low > 0 && L[low].y + L[low].b < y) low--; let in1 = false; for (let e = low; e >= 0 && e > low - 3; e--) { const q = L[e]; if (h < q.a * .8 && Math.abs(y - q.y) < q.b * .8) in1 = true; } if (h > .3 && !in1) { const k = h * 1.36; Wet.put(x, Math.min(y, end - h * .3), k, Math.max(k, 10), last === null ? 0 : Math.atan2(last - x, (b - a) / n), p, far, Math.min(1, h * .9)); } last = x; }
     for (const q of L) {                                  // jeder Klumpen besteht aus einigen ungleichen Stücken, die umeinander schwappen
       const m = q.b > q.a * 1.35 ? 5 : 4, u = -Math.sin(q.turn), v = Math.cos(q.turn);
       for (let j = 0; j < m; j++) { const t = (j / (m - 1) * 2 - 1) * 1.02, r = q.a * lerp(1.04 - .56 * Math.abs(t) ** 1.5 + .1 * t, .5 + .5 * this.luck(q.i, 10 + j), .14), e = (this.luck(q.i, 20 + j) - .5) * q.a * .16 + Math.sin(this.age * 9 + j * 2.1 + q.i) * q.a * .05, k = r * 1.4; Wet.put(q.x + u * q.b * t + v * e, Math.min(q.y + v * q.b * t - u * e, end - r * .5), k, k * lerp(1, 1.2, this.luck(q.i, 30 + j)), q.turn, p, far); }

@@ -889,13 +889,57 @@ Wunsch des Besitzers: Rumms und Flitz sollen echtes 3D sein, nicht von der Seite
 
 ## 66. Flitz neu: Formelrennen in 3D
 
-Ersetzt Abschnitt 59. Vorbild ist das Gefühl von F1 25, aber mit eigenen Teams, Namen und Strecken und ohne fremde Marken.
+Ersetzt Abschnitt 59. Prompt: „Das Rennen soll wie F1 aussehen, mit guten Sounds, guter Physik, verschiedenen Autos, die man umbauen kann. Plane das alles und noch mehr, baue deine Ideen ein und schau dir immer alles aus Sicht der Spieler an.“ Eigene Teams, Namen und Strecken, keine fremden Marken.
 
+**A. Das Rennen**
 - Offene Rennwagen mit Halo, Flügeln und Federung. Reifen, Abtrieb, Gewicht, Windschatten und Motor mit acht Gängen rechnet die eigene Engine.
-- Rundstrecken aus Nummern, jede geschlossen und fahrbar: Randsteine, Kies, Tribünen, Boxengebäude, Bäume, Hügel, Sonne, Abend, Nacht und Regen.
+- Rundstrecken aus Nummern, jede geschlossen und fahrbar: Randsteine, Kies, Tribünen, Boxengebäude, Bäume, Hügel. Fünf Landschaften (Wald, Berge, Wüste, Küste, Stadt), dazu Sonne, Abend, Nacht und Regen.
 - Fünf rote Lichter, Startaufstellung, Gegner, die Ideallinie fahren, bremsen und überholen. Rundenzeiten, Rangliste, Streckenkarte, Drehzahl, Gang, Batterie und Klappflügel im Bild.
-- Kameras: hinter dem Wagen, über dem Fahrer, im Cockpit. Hilfen wie die bunte Ideallinie kann man abschalten.
-- Tastatur, Gamepad und Handy. Garage mit Wagen zum Drehen. Zeitfahren gegen den eigenen Geist.
+- Kameras: hinter dem Wagen, über dem Fahrer, im Cockpit. Bunte Ideallinie, Bremshilfe und Lenkhilfe kann man abschalten.
+- Tastatur, Gamepad, Handy und iPad.
+
+**B. Autos und Werkstatt**
+- Vier Bauarten, die anders aussehen, fahren und klingen: moderner Formelwagen, leichter Nachwuchswagen, alter V10-Renner und Elektro-Formel.
+- Werkstatt mit drehbarem Wagen in 3D. **Aussehen:** Grundfarbe, zweite Farbe, Muster, Lack (glänzend, matt, Chrom), Felgen, Helm, Startnummer. **Technik:** Front- und Heckflügel, Motor, Getriebe, Fahrwerk, Bremsen, Reifen.
+- Jeder Umbau hat zwei Seiten: Mehr Flügel hält in Kurven, kostet aber Tempo auf der Geraden. Balken zeigen Tempo, Kurven, Bremsen und Beschleunigung sofort.
+- Teile bezahlt man mit Punkten aus Rennen. Kein Echtgeld, keine Glückskisten.
+
+**C. Klang**
+- Motor aus Zündfolge und Drehzahl gerechnet, je Bauart eigen: V6 mit Turbo, Vierzylinder, kreischender V10, surrender Elektromotor. Dazu Schalten, Fehlzündung beim Gaswegnehmen, Fahrtwind, quietschende Reifen, Randstein, Kies, Regen, Stoß, vorbeifahrende Gegner mit Dopplereffekt, Zuschauer am Ziel.
+
+**D. Eigene Ideen dazu**
+- Reifen nutzen sich ab; Boxenstopp mit Reifenwahl in längeren Rennen.
+- Wetter kann im Rennen umschlagen: Es beginnt zu regnen, und Regenreifen lohnen sich.
+- Zeitfahren gegen den eigenen Geist. Wiederholung mit Fernsehkameras nach dem Ziel. Fotomodus.
+- Funkspruch vom Team in kurzen Sätzen. Abgebrochener Frontflügel nach hartem Stoß.
+- Meisterschaft: mehrere Rennen, Punktetabelle, Pokal.
+
+**Prüfen:** Jeder Teil wird erst fertig genannt, wenn ich ihn selbst wie ein Spieler gefahren bin: am Rechner, am Handy und am iPad, mit Blick auf Bild, Lesbarkeit, Steuerung und Tempo.
+
+## 67. Gleichmäßiger Takt auf jedem Monitor
+
+Prompt: „Das Mischen buggt: Statt sich glatt zu vermischen, sieht es aus, als würden die Bilder springen.“
+
+- **Ursache:** Becken und Knopf rechneten in festen Schritten (60 und 120 je Sekunde). Ein Monitor mit 144 Bildern je Sekunde zeigte deshalb jedes sechste Bild unverändert, und andere sprangen doppelt so weit.
+- **Lösung:** Wo Wasser fließt, bekommt jedes Bild gleich viele und gleich lange Schritte (`beat`). Zwischen zwei Schritten des Wassers zeigt das Bild genau den Zustand dazwischen: Das Wasser gleitet mit der Strömung (`ahead`, `GLIDE`), Körper stehen zwischen altem und neuem Ort (`Bodies.show`). Das gilt auch für Labor, Farbinsel, Klecks, Anleitungen und die Engine als einzelne Datei. Spiele mit Lösungen (Klassiker, Farbfluss) rechnen weiter in festen Schritten, damit jedes Level bei allen gleich ausgeht.
+- **Gemessen** bei 144 Bildern je Sekunde: vorher 6 von 72 Bildern ohne Bewegung und starkes Zittern, jetzt keines, und die Bewegung ist mehr als fünfmal so gleichmäßig.
+
+## 68. Der Knopf „Spielen“ ist ein echter Körper
+
+Prompt: „Die Physik vom Spielen-Knopf ist fragwürdig. Er soll glaubwürdig fallen und verschoben werden können.“
+
+- Er wird von derselben Engine gerechnet wie Kisten und Boote im Labor: mit Gewicht, Schwerpunkt, Drehung und dem Druck des Wassers rundum. Auftrieb, Wellen und Kippen entstehen daraus, statt vorgegeben zu sein.
+- Sein Schwerpunkt liegt tief wie bei einem Boot mit Kiel. Darum richtet er sich nach jedem Wurf von selbst auf, und die Schrift bleibt lesbar.
+- Man fasst ihn genau dort an, wo man hingreift: Er hängt und pendelt am Finger, zieht im Wasser eine Welle hinter sich her und fliegt beim Loslassen mit dem Schwung der Hand weiter.
+
+## 69. Engine anschauen: 2D und 3D, mit schönerer Grafik
+
+Prompt: „Mach einen Modus, in dem man sich die Engine in 2D und in 3D anschauen kann. Die Grafik soll bei allem besser werden, vor allem hier: 2D und 3D sollen super aussehen.“
+
+- Ein Umschalter **2D | 3D** oben in der Mitte wechselt zwischen Labor und 3D-Spielplatz. Die Szene geht mit: Was in 2D der Dammbruch ist, ist in 3D auch der Dammbruch.
+- **3D:** echtes Licht mit weichen Schatten, Wasser mit Spiegelung, Brechung, Tiefe und Lichtnetz am Boden, Holz, Metall und Gummi mit eigener Oberfläche, Himmel und Umgebung.
+- **2D:** Körper mit Material statt flacher Farbe, Schatten im und unter Wasser, Licht durch das Wasser, sauberer Glanz.
+- Danach dieselbe Sorgfalt für die anderen Spiele.
 
 ## Stand
 
@@ -938,6 +982,9 @@ Ersetzt Abschnitt 59. Vorbild ist das Gefühl von F1 25, aber mit eigenen Teams,
 | Eigene Seite *Flitz*: Formelrennen in 3D | in Arbeit |
 | Eigene Seite *Rumms*: Schießstand in 3D | fertig |
 | Zweite, dritte und vierte Fehlersuche auf allen Seiten | fertig |
+| Gleichmäßige Bewegung auf jedem Monitor, auch bei 144 Bildern je Sekunde | fertig |
+| Knopf „Spielen“ als echter Körper: fällt, taucht, pendelt an der Hand | fertig |
+| Engine anschauen: 2D und 3D, schönere Grafik | in Arbeit |
 | Prüfung in Firefox und Safari-Kern (WebKit) | fertig, auf einem echten iPhone noch offen |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |

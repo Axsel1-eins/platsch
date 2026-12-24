@@ -1,6 +1,6 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert');
-const { start } = require('./harness');
+const { start, timed } = require('./harness');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const settle = async g => { while (g.T.pours.length || g.T.transfers.length) await wait(1); };
 
@@ -21,7 +21,7 @@ test('Mischregeln: gleich viel verbraucht, doppelt so viel Ergebnis, umkehrbar',
 test('Mischlevel 1 bis 300: Aufträge gehen auf, Solver findet die Lösung, schnell', () => {
   const g = start(), { mixLevel, mixSpec, Logic, Position, solve } = g.T; g.stop();
   for (let L = 1; L <= 300; L++) {
-    const t = performance.now(), r = mixLevel(L), ms = performance.now() - t, T = Logic.copy(r.tubes);
+    const [r, ms] = timed(() => mixLevel(L), 1200), T = Logic.copy(r.tubes);
     assert.ok(ms < 1200, L + ': ' + ms); assert.equal(T.orders.length, mixSpec(L).orders); assert.ok(T.orders.some(c => [3, 5, 7, 8, 14].includes(c)), 'ohne Mischen ist es kein Mischlevel');
     const s = solve(T, 20000); assert.equal(s.path.length, r.par);
     for (const m of s.path) { assert.equal(Logic.amount(T, m.a, m.b), m.n); Logic.move(T, m.a, m.b, m.n); }

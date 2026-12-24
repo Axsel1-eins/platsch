@@ -82,7 +82,7 @@ class World {
     const t = this.tank, c = this.crew, [gx, gy] = this.gravity; this.time += dt; this.fx.step(dt); for (const q of this.cars) q.step(dt); if (this.holes.length) { for (const q of this.holes) this.suck(q, dt); this.holes = this.holes.filter(q => q.age < q.time); } if (!t) { c.step(dt, gx, gy); return this; } for (const q of this.taps) if (q.on) this.pour(q, dt); if (this.stoves.length) t.stoves = this.stoves.map(q => ({ ...q, y: q.y - this.thick }));
     const f = this.finger; t.finger = f && !this.grab && !t.tug ? f : null; c.gx = gx; c.gy = gy; if (!t.step(dt, gx, gy, 0)) c.step(dt, gx, gy); t.gx = gx; t.gy = gy; t.warmth(dt); t.pop = 0; if (f) { f.vx *= .8; f.vy *= .8; } return this;
   }
-  start() { if (this.running) return this; this.running = true; let last = 0, wait = 0; const turn = at => { if (!this.running) return; requestAnimationFrame(turn); wait = Math.min(.05, wait + (last ? (at - last) / 1000 : 0)); last = at; while (wait >= this.STEP - .002) { this.step(); wait = Math.max(0, wait - this.STEP); } this.draw(); }; requestAnimationFrame(turn); return this; }      // erst das nächste Bild bestellen: So hält ein einzelner Fehler nie alles an
+  start() { if (this.running) return this; this.running = true; let last = 0, wait = 0; const turn = at => { if (!this.running) return; requestAnimationFrame(turn); wait = Math.min(.05, wait + (last ? (at - last) / 1000 : 0)); last = at; while (wait >= this.STEP - .002) { this.step(); wait = Math.max(0, wait - this.STEP); } this.between = Math.min(1, wait / this.STEP); this.draw(); this.between = 1; }; requestAnimationFrame(turn); return this; }      // erst das nächste Bild bestellen: So hält ein einzelner Fehler nie alles an
   stop() { this.running = false; return this; }
 
   /* Finger und Maus: Körper packen und werfen, sonst durch das Wasser rühren */
@@ -97,11 +97,12 @@ class World {
   look(x, y, zoom = 1) { this.camera = { x, y, zoom }; return this; }      // Kamera für Welten, die größer sind als das Bild
   draw(c = this.canvas && this.canvas.getContext('2d'), box) {      // box: nur, was in [x0, y0, x1, y1] liegt
     if (!c) return this; if (this.canvas && this.dpr !== view.dpr) { const d = this.dpr = view.dpr; this.canvas.width = Math.round(this.width * d); this.canvas.height = Math.round(this.height * d); }      // anderer Monitor oder Zoom: gleich wieder scharf
+    const k = this.between === undefined ? 1 : this.between; this.crew.show(k); if (this.tank) this.tank.ahead = (k - 1) * this.STEP;      // zwischen zwei Schritten weich weiter
     const t = this.tank, d = this.dpr || 1, [gx, gy] = this.gravity, line = (p, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); p.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); if (p.length === 1) c.lineTo(p[0][0] + .01, p[0][1]); c.stroke(); }; if (this.canvas) { c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, this.width, this.height); const q = this.camera; if (q) { const w = this.canvas.width / d, h = this.canvas.height / d; c.translate(w / 2, h / 2); c.scale(q.zoom, q.zoom); c.translate(-q.x, -q.y); } }
     c.save(); c.lineCap = c.lineJoin = 'round'; if (t) { t.crag(c); for (const q of this.stoves) { line([[q.x0, q.y + 11], [q.x1, q.y + 11]], 13, '#2b2440'); line([[q.x0 + 4, q.y + 10], [q.x1 - 4, q.y + 10]], 4, q.on ? '#ff7a2e' : '#6a5f86'); }
     t.show(c, .98, { shade: .3, gx: gx || 0, gy: gx || gy ? gy : 1, fine: 2 }, null); if (t.heats) t.glow(c); t.jelly(c); } for (const q of this.holes) this.swirl(c, q); this.solids(c, box); if (t && t.heats) t.haze(c);
     for (const q of this.walls) { const R = this.thick; line(q.points, R * 2, '#a99be0'); line(q.points.map(([x, y]) => [x, y - R * .25]), R * 1.1, '#f4f0ff'); }
-    for (const q of this.taps) { const x = q.x, r = q.width / 2 + 6; c.globalAlpha = q.on ? 1 : .5; line([[x, q.y - RIM], [x, q.y - 6]], r * 2, '#a99be0'); line([[x, q.y - RIM], [x, q.y - 8]], r, '#f4f0ff'); c.globalAlpha = 1; } this.fx.draw(c); c.restore(); return this;
+    for (const q of this.taps) { const x = q.x, r = q.width / 2 + 6; c.globalAlpha = q.on ? 1 : .5; line([[x, q.y - RIM], [x, q.y - 6]], r * 2, '#a99be0'); line([[x, q.y - RIM], [x, q.y - 8]], r, '#f4f0ff'); c.globalAlpha = 1; } this.fx.draw(c); c.restore(); this.crew.hide(); return this;
   }
   solids(c, box) {
     const w = this.crew, inside = b => !box || b.x1 > box[0] && b.x0 < box[2] && b.y1 > box[1] && b.y0 < box[3]; for (const j of w.joints) if (j.nodes) Wood.rope(c, w, j); else if (j.kind === 'spring') Wood.spring(c, w, j);

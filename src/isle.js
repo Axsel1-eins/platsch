@@ -86,7 +86,7 @@ const Isle = new (class extends Flock {
     super.step(DT); this.fade(DT); this.octo.live(DT);
     for (const q of this.notes) { q.t += DT; q.y -= 20 * DT; } if (this.notes.length) this.notes = this.notes.filter(q => q.t < 2.2);
     for (const q of this.plants) { q.v += (-q.s * 60 - q.v * 5) * DT; q.s += q.v * DT; q.joy = Math.max(0, q.joy - DT); }
-    if ((this.wait += DT) < 1 / 60) return; this.wait = 0; const w = this.tank;
+    this.wait += DT; const w = this.tank; if (this.wait < 1 / 60 - 1e-6) { w.ahead = this.wait - 1 / 60; return; } this.wait = Math.min(1 / 60, this.wait - 1 / 60); w.ahead = this.wait - 1 / 60;
     if (this.rain && h.down) this.pour(h.x, h.y); else this.rain = 0;
     this.drink(); w.movers = this.movers;
     for (let i = 0; i < 12 && w.n > this.full + 420; i++) { let q = Math.random() * w.n | 0; for (let m = 0; m < 5; m++) { const j = Math.random() * w.n | 0; if (w.y[j] > w.y[q]) q = j; } w.drop(q); }      // was zu viel ist, versickert am Meeresgrund

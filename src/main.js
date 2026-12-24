@@ -495,14 +495,21 @@ function advance(dt) {
   dt = clamp(dt, 0, .1);                                  // nach Tabwechsel wird nichts nachgeholt
   const began = performance.now();
   clock += dt; acc += dt * Api.speed;
-  while (acc >= DT) { physicsStep(); acc -= DT; } if (Game.late.length) Game.catchUp();
+  beat(); if (Game.late.length) Game.catchUp();
   let q = 0, fill = 0;
   for (const p of pours) if (p.flow > 0) { q = Math.max(q, p.flow / QMAX); fill = volume(p.B) / CAP; }
   Sound.flow(q, fill);
   Tilt.step(dt); Touch.step(dt); Flows.step(dt); Duel.step(); Race.step(dt); Gift.step(dt);
-  render(acc / DT);
+  render(evenly() ? 1 : acc / DT);
   stepConfetti(dt);
   if (!(Rig.open && Rig.many)) Pace.note(performance.now() - began, dt);      // ein Stresstest soll nicht das ganze Spiel sparsamer machen
+}
+/* Der Takt: Spiele rechnen in festen Schritten, dazwischen wird überblendet. Wo überall Wasser fließt, bekommt dagegen jedes Bild gleich viele
+   und gleich lange Schritte. Sonst stünde auf einem Monitor mit 144 Bildern je Sekunde jedes sechste Bild still, und andere sprängen doppelt so weit. */
+function evenly() { return !['game', 'river', 'edit'].includes(Screens.seen); }
+function beat() {
+  if (!evenly()) { DT = 1 / 120; while (acc >= DT) { physicsStep(); acc -= DT; } return; }
+  if (acc < 1 / 200) return; const n = Math.max(1, Math.ceil(acc * 120 - .35)); DT = acc / n; acc = 0; for (let i = 0; i < n; i++) physicsStep();
 }
 function frame(now) {
   requestAnimationFrame(frame); if (window.devicePixelRatio !== view.raw) refit();      // auf einen anderen Monitor gezogen: gleich wieder scharf

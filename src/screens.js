@@ -11,7 +11,7 @@ const Screens = {
   init() {
     this.record('replaceState');
     window.addEventListener('popstate', e => {
-      const s = e.state && e.state.screens;
+      const s = e.state && e.state.screens; if (!s && this.now === { '#3d': 'yard', '#labor': 'rig' }[window.location.hash]) { this.record('replaceState'); return; }      // denselben Link noch einmal aufgerufen: einfach dableiben
       const depth = this.stack.length;
       this.stack = Array.isArray(s) && s.length && s.every(n => this.names.includes(n)) ? s.slice() : ['menu'];
       this.up = this.stack.length < depth;

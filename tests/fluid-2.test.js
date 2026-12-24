@@ -8,7 +8,7 @@ test('Der Knopf schwimmt wie Holz: kommt nach dem Untertauchen hoch, ein Teil sc
     const g = menu(w, h), { Jelly, Pool, Menu } = g.T, home = Jelly.cy; g.run(1); assert.ok(Math.abs(Jelly.cy - home) < 1, 'ohne Wasser bleibt er am Platz');
     Pool.fill(h * .7); g.run(8); const at = Jelly.cy, wet = []; assert.ok(at < home - 40, 'schwimmt auf: ' + [home, at]);
     g.run(1, () => { for (const s of [-1, 1]) wet.push(Pool.surface(Math.min(w - 6, Math.max(6, Jelly.cx + s * (Jelly.w / 2 + 14))))); }); const line = middle(wet); assert.ok(at - Jelly.h / 2 < line && at + Jelly.h / 2 > line - 6, 'halb im Wasser: ' + [at, line]);
-    Jelly.cy += 70; Jelly.fy = 0; let low = Jelly.cy; g.run(.5); assert.ok(Jelly.cy < low - 20, 'untergetaucht schnellt er hoch: ' + (low - Jelly.cy)); g.run(5); assert.ok(Math.abs(Jelly.cy - at) < 40, 'und beruhigt sich bis auf sanfte Wellen: ' + [at, Jelly.cy]);
+    Jelly.put(Jelly.cx, Jelly.cy + 70); let low = Jelly.cy; g.run(.5); assert.ok(Jelly.cy < low - 20, 'untergetaucht schnellt er hoch: ' + (low - Jelly.cy)); g.run(5); assert.ok(Math.abs(Jelly.cy - at) < 40, 'und beruhigt sich bis auf sanfte Wellen: ' + [at, Jelly.cy]);
     Pool.fill(h * .97); for (let i = 0; i < 30 && !Jelly.gone; i++) g.run(1, () => { for (let k = 0; k < 6 && Pool.n < Pool.most; k++) Pool.add1(Math.random() * w, h * .5, 0, 0, [1, 0, 0]); });      // es läuft immer etwas nach
     assert.ok(Jelly.gone, 'treibt hinaus: ' + Jelly.cy); assert.equal(g.el('bPlay').style.visibility, 'hidden');
     Menu.layout(); g.run(1); assert.ok(Jelly.gone && Jelly.cy < -100, 'bleibt weg bis zum Neuladen');

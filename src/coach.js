@@ -72,7 +72,7 @@ const Coach = {
   find() { for (const [id, l] of Object.entries(this.lessons)) if (l.on() && !(l.once && this.taught(id))) return id; return ''; },
 
   tick(dt) {
-    this.t += dt; if ((this.wait += dt) < 1 / 60) return; this.wait = 0;
+    this.t += dt; if ((this.wait += dt) < 1 / 60 - 1e-6) return; this.wait = Math.min(1 / 60, this.wait - 1 / 60);
     const id = this.find(); if (id !== this.id) { this.id = id; this.i = 0; this.t = 0; this.off = ''; this.was = Mixer.base; this.key = ''; }
     const l = this.lessons[id], fresh = id && this.stamp(id); if (id && fresh !== this.key) { this.key = fresh; this.i = 0; this.off = ''; }      // Level neu begonnen: wieder von vorn
     if (!id || this.off === id || this.covered()) { this.hide(); return; }

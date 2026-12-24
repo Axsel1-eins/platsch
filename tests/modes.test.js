@@ -1,6 +1,6 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert');
-const { start } = require('./harness');
+const { start, timed } = require('./harness');
 const KEY = 'reagenz-sortierer-v2';
 const settle = g => { let n = 0; do { for (let i = 0; i < 6; i++) g.T.advance(1 / 60); assert.ok(++n < 900, 'hängt'); } while (g.T.pours.length || g.T.transfers.length); };
 const play = (g, m) => { g.T.Game.tap(m.a); g.T.Game.tap(m.b); settle(g); };
@@ -37,7 +37,7 @@ test('Kürzeste Lösung: gültig, nie länger als der Solver, gleich lang wie ei
 test('Level der Modi 1 bis 60: lösbar, Zuggrenze reicht, überall gleich, schnell', () => {
   const g = start(), h = start(), { Modes, Logic, Position, solve, shortest } = g.T; g.stop(); h.stop();
   for (const mode of ['blind', 'few']) for (let L = 1; L <= 60; L++) {
-    const t = performance.now(), r = Modes.level(mode, L), ms = performance.now() - t; assert.ok(ms < 1200, mode + L + ': ' + ms);
+    const [r, ms] = timed(() => Modes.level(mode, L), 1200); assert.ok(ms < 1200, mode + L + ': ' + ms);
     assert.ok(!Logic.won(r.tubes)); assert.equal(Position.write(h.T.Modes.level(mode, L).tubes), Position.write(r.tubes));
     if (mode === 'few') { const s = shortest(r.tubes, 40000); assert.equal(s.path.length, r.par); assert.ok(r.limit >= r.par + (L > 25 && L % 10 === 0 ? 1 : 2) && r.limit <= r.par + 5); } else { assert.equal(r.limit, 0); assert.ok(solve(r.tubes, 12000).ok); }
   }

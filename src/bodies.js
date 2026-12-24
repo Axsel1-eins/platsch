@@ -103,7 +103,7 @@ class Bodies {
     const ropes = this.joints.filter(j => j.nodes && (j.a === b || j.b === b || j.nodes.includes(b))), gone = new Set(ropes.flatMap(j => j.nodes)); if (!b.thin) gone.add(b);
     this.list = this.list.filter(q => !gone.has(q)); this.joints = this.joints.filter(j => !gone.has(j.a) && !gone.has(j.b) && !ropes.includes(j)); this.still = 0;
   }
-  turn() { const { w, h } = this; for (const b of this.list) { b.x = w - b.x; b.y = h - b.y; b.a += Math.PI; b.vx = b.vy = b.w = b.cx = b.cy = b.cw = 0; b.place(); } this.cons = []; this.still = 0; }      // die Sanduhr dreht sich um
+  turn() { const { w, h } = this; for (const b of this.list) { b.x = w - b.x; b.y = h - b.y; b.a += Math.PI; b.vx = b.vy = b.w = b.cx = b.cy = b.cw = 0; b.px = undefined; b.place(); } this.cons = []; this.still = 0; }      // die Sanduhr dreht sich um
   fit(w, h) {                                             // anderes Fenster: alles rückt mit, die Größen bleiben
     const u = this.w ? w / this.w : 1, v = this.h ? h / this.h : 1; this.w = w; this.h = h; if (u === 1 && v === 1) return; for (const b of this.list) { b.x *= u; b.y *= v; b.vx = b.vy = b.w = 0; b.place(); }
     for (const j of this.joints) { if (!j.a && j.kind !== 'hand') j.p = [j.p[0] * u, j.p[1] * v]; } for (const j of this.joints) if (j.kind === 'rope') { this.ends(j); if (!j.nodes) j.len = Math.hypot(j.sx, j.sy); } for (const j of this.joints) if (j.nodes) { let l = 0; for (const q of this.joints) if (!q.nodes && q.kind === 'rope' && (j.nodes.includes(q.a) || j.nodes.includes(q.b))) l += q.len; j.len = l; } this.cons = []; this.still = 0;
@@ -163,19 +163,23 @@ class Bodies {
     if (l < 1e-6) { o[0] = 0; o[1] = -1; } else { o[0] = nx / l; o[1] = ny / l; } return (d0 + (d1 - d0) * f) * (1 - g) + (d2 + (d3 - d2) * f) * g;
   }
 
+  /* Fürs Bild: Auf schnellen Monitoren kommen mehrere Bilder auf einen Schritt. show stellt alles zwischen den letzten und den jetzigen Ort (k von 0 bis 1), hide wieder zurück. */
+  show(k) { if (k >= 1 || this.shown) return; this.shown = true; for (const b of this.list) { b.tx = b.x; b.ty = b.y; b.ta = b.a; if (b.px === undefined || Math.abs(b.px - b.x) + Math.abs(b.py - b.y) > 90) continue; b.x = lerp(b.px, b.x, k); b.y = lerp(b.py, b.y, k); b.a = lerp(b.pa, b.a, k); b.place(); } }
+  hide() { if (!this.shown) return; this.shown = false; for (const b of this.list) if (b.tx !== undefined) { b.x = b.tx; b.y = b.ty; b.a = b.ta; b.place(); } }
+
   /* ---- Bewegen ---- */
   static soft(hz, z, h) { const w = 2 * Math.PI * hz, a1 = 2 * z + h * w, a2 = h * w * a1, a3 = 1 / (1 + a2); return { rate: w / a1, mass: a2 * a3, keep: a3 }; }      // Feder und Dämpfer, die auch bei großen Schritten ruhig bleiben
   step(dt, gx = this.gx, gy = this.gy) {
     const L = this.list, h = dt / this.SUB; this.time += dt; this.gx = gx; this.gy = gy; if (!L.length || dt <= 0) return; if (this.rush) this.rush(dt); this.find(dt);
-    const soft = Bodies.soft(Math.min(60, .25 / h), 10, h), firm = Bodies.soft(Math.min(120, .25 / h), 10, h), tie = Bodies.soft(Math.min(60, .25 / h), 2, h), hand = Bodies.soft(5, .9, h); let fast = 0;
-    for (const b of L) { b.dx = b.dy = b.da = 0; b.dc = 1; b.ds = 0; b.sx = b.vx; b.sy = b.vy; b.sw = b.w; }
+    const soft = Bodies.soft(Math.min(60, .25 / h), 10, h), firm = Bodies.soft(Math.min(120, .25 / h), 10, h), tie = Bodies.soft(Math.min(60, .25 / h), 2, h), hand = Bodies.soft(5, .9, h); let fast = 0; for (const j of this.joints) if (j.hz) j.own = Bodies.soft(j.hz, 1, h);
+    for (const b of L) { b.px = b.x; b.py = b.y; b.pa = b.a; b.dx = b.dy = b.da = 0; b.dc = 1; b.ds = 0; b.sx = b.vx; b.sy = b.vy; b.sw = b.w; }
     for (const j of this.joints) this.ready(j);
     for (let k = 0; k < this.SUB; k++) {
       for (const b of L) { if (!b.im) continue; const top = b.top || this.VMAX, spin = b.spin || 30; b.vx += (gx + b.ax) * h; b.vy += (gy + b.ay) * h; b.w += b.aw * h; const v = Math.hypot(b.vx, b.vy); if (v > top) { b.vx *= top / v; b.vy *= top / v; } b.w = clamp(b.w * (1 - .12 * h), -spin, spin); }
       for (const j of this.joints) this.warm(j); for (const q of this.cons) { const { a, b } = q, x = q.nx * q.pn - q.ny * q.pt, y = q.ny * q.pn + q.nx * q.pt; a.vx -= x * a.im; a.vy -= y * a.im; a.w -= (q.rax * y - q.ray * x) * a.ii; b.vx += x * b.im; b.vy += y * b.im; b.w += (q.rbx * y - q.rby * x) * b.ii; }
-      for (const j of this.joints) this.tie(j, j.kind === 'hand' ? hand : tie, h, true); for (const q of this.cons) this.press(q, q.a.im ? soft : firm, h, true);
+      for (const j of this.joints) this.tie(j, j.own || (j.kind === 'hand' ? hand : tie), h, true); for (const q of this.cons) this.press(q, q.a.im ? soft : firm, h, true);
       for (const b of L) { b.x += b.vx * h; b.y += b.vy * h; b.a += b.w * h; b.dx += b.vx * h; b.dy += b.vy * h; b.da += b.w * h; b.dc = Math.cos(b.da); b.ds = Math.sin(b.da); }
-      for (const j of this.joints) this.tie(j, j.kind === 'hand' ? hand : tie, h, false); for (const q of this.cons) this.press(q, soft, h, false);
+      for (const j of this.joints) this.tie(j, j.own || (j.kind === 'hand' ? hand : tie), h, false); for (const q of this.cons) this.press(q, soft, h, false);
     }
     for (const q of this.cons) if (q.hop && q.was < -70 && q.top > 0) {      // zurückspringen, erst ganz zum Schluss
       const { a, b, nx, ny, rax, ray, rbx, rby } = q, v = (b.vx - b.w * rby - a.vx + a.w * ray) * nx + (b.vy + b.w * rbx - a.vy - a.w * rax) * ny, p = Math.max(-q.pn, -q.mn * (v + q.hop * q.was)); q.pn += p; a.vx -= nx * p * a.im; a.vy -= ny * p * a.im; a.w -= (rax * ny - ray * nx) * p * a.ii; b.vx += nx * p * b.im; b.vy += ny * p * b.im; b.w += (rbx * ny - rby * nx) * p * b.ii;

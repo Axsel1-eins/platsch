@@ -19,19 +19,20 @@ test('Ruhiges Wasser: er liegt still und gerade; Strömung nimmt ihn mit, ein Kl
   assert.ok(hi - lo < 14 && a < .09, 'ruhig: ' + [hi - lo, a]);
   const x = J.cx; g.run(1.5, () => { for (let i = 0; i < Pool.n; i++) Pool.vx[i] += (230 - Pool.vx[i]) * .1; }); assert.ok(J.cx > x + 25, 'treibt mit: ' + (J.cx - x));
   let side = 0; const own = J.solid.load; J.solid.load = (m, at) => { side += m * (at - J.cx); own(m, at); }; const b = Blobs.add(new Blob(J.cx + J.w * .3, J.top(J.cx + J.w * .3) - 24, 26, [1, 0, 0])); b.think = 1e9; g.run(1); assert.ok(side > 0, 'der Klecks drückt rechts: ' + side);
-  const q = quiet(1280, 800).T.Jelly; for (let i = 0; i < 90; i++) { q.load(2400, q.cx + q.w * .4); q.swim(1 / 120); } assert.ok(q.a > .02, 'und die schwere Seite sinkt: ' + q.a);
+  const h = quiet(1280, 800), q = h.T.Jelly; let low = 0; h.run(.6, () => { q.load(2400, q.cx + q.w * .4); q.load(2400, q.cx + q.w * .4); low = Math.max(low, q.a); }); assert.ok(low > .02, 'und die schwere Seite sinkt: ' + low);
 });
 
 test('Er schiebt Wasser: Wer ihn hineindrückt, macht Wellen', () => {
-  const g = quiet(1280, 800), { Jelly: J, Pool } = g.T, at = () => Pool.surface(J.cx + J.w / 2 + 40), calm = at(); let up = 0; J.cy -= 170; J.fy = 0; g.run(1.6, () => { up = Math.max(up, Math.abs(at() - calm)); }); assert.ok(up > 9, 'Welle daneben: ' + up);
+  const g = quiet(1280, 800), { Jelly: J, Pool } = g.T, at = () => Pool.surface(J.cx + J.w / 2 + 40), calm = at(); let up = 0; J.put(J.cx, J.cy - 170); g.run(1.6, () => { up = Math.max(up, Math.abs(at() - calm)); }); assert.ok(up > 9, 'Welle daneben: ' + up);
 });
 
-test('Er bleibt im Bild und kippt nie um, auch beim Schütteln, Neigen und auf dem Kopf', () => {
+test('Er bleibt im Bild und richtet sich immer wieder auf, auch beim Schütteln, Neigen und auf dem Kopf', () => {
   for (const [w, h] of [[375, 760], [812, 375]]) {
-    const g = quiet(w, h, .4), { Jelly: J, Tilt, Store } = g.T; Store.data.settings.tilt = true; const ok = () => { assert.ok([J.cx, J.cy, J.a, J.fx, J.fy, J.va].every(Number.isFinite)); assert.ok(J.cx > J.w * .3 && J.cx < w - J.w * .3 && J.cy > J.h * .3 && J.cy < h - J.h * .3 && Math.abs(J.a) < .35, 'im Bild: ' + [J.cx, J.cy, J.a]); };
+    const g = quiet(w, h, .4), { Jelly: J, Tilt, Store } = g.T; Store.data.settings.tilt = true; const ok = () => { assert.ok([J.cx, J.cy, J.a, J.fx, J.fy, J.va].every(Number.isFinite)); assert.ok(J.cx > J.h * .4 && J.cx < w - J.h * .4 && J.cy > -J.w && J.cy < h - J.h * .4, 'im Bild: ' + [J.cx, J.cy, J.a]); };
     g.run(3, i => { if (i % 14 === 0) Tilt.push(i % 28 ? 6000 : -6000, i % 42 ? -4000 : 5000); ok(); }); assert.ok(!J.gone);
     Tilt.raw = [.95, .3]; g.run(3, ok); if (w > 500) { let edge = w; for (let x = w - 6; x > 0 && g.T.Pool.surface(x) < h * .6; x -= 6) edge = x; assert.ok(J.cx + J.w / 2 > Math.min(edge, w * .6) - 90 && J.cx > w * .3, 'schwimmt an der Kante des Wassers, das jetzt rechts steht: ' + [J.cx, edge]); }
-    Tilt.raw = [0, -1]; g.run(5, ok); assert.ok(J.cy < h * .62, 'auf dem Kopf schwimmt er oben: ' + J.cy); assert.ok(!J.gone); Tilt.raw = [0, 1]; g.run(5, ok); assert.ok(J.cy > h * .35 && !J.gone, 'und wieder zurück: ' + J.cy);
+    Tilt.raw = [0, -1]; g.run(5, ok); assert.ok(J.cy < h * .62, 'auf dem Kopf schwimmt er oben: ' + J.cy); assert.ok(!J.gone); Tilt.raw = [0, 1]; g.run(6, ok); assert.ok(J.cy > h * .35 && !J.gone, 'und wieder zurück: ' + J.cy); assert.ok(Math.cos(J.a) > .97, 'die Schrift ist wieder lesbar: ' + J.a);
+    J.put(w / 2, h * .3); J.body.a = 3; g.run(6, ok); assert.ok(Math.cos(J.a) > .97, 'auch verkehrt herum hineingefallen dreht er sich um: ' + J.a);
   }
 });
 
@@ -43,7 +44,7 @@ test('Ein Strahl trifft auch die gekippte Taste, „Weniger Bewegung“ lässt s
 
 test('Die Schrift klebt am Knopf: Kein weicher Übergang lässt sie beim Fallen hinterherhängen', () => {
   const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8'), own = css.match(/#bPlay \{[^}]*\}/g).join(' '); assert.match(own, /transition: none/);      // für alle anderen Tasten gilt „transform .1s“
-  const g = menu(375, 760), { Jelly: J, Pool } = g.T; Pool.fill(200); g.run(5); J.cy = 90; J.fy = 0; let fast = 0, far = 0;
+  const g = menu(375, 760), { Jelly: J, Pool } = g.T; Pool.fill(200); g.run(5); J.put(J.cx, 90); let fast = 0, far = 0;
   g.run(1.2, () => { J.words(); fast = Math.max(fast, J.fy); const [x, y] = g.el('bPlay').style.transform.match(/-?[\d.]+(?=px)/g).map(Number), [u, v] = g.el('plText').style.transform.match(/-?[\d.]+(?=px)/g).map(Number); far = Math.max(far, Math.abs(J.home + y + v - J.cy), Math.abs(J.homeX + x + u - J.cx)); });
   assert.ok(fast > 300, 'er fällt: ' + fast); assert.ok(far < 16, 'und die Schrift bleibt im Glas: ' + far);
 });

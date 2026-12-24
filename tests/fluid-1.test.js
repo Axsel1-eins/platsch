@@ -23,7 +23,7 @@ test('Teilchen: nie in der Taste oder außerhalb, Strahl endet auf der Taste, al
 });
 
 test('Auf der Taste bleibt nur ein dünner Film, kein Klumpen', () => {
-  const g = menu(), { Fluid, Acts } = g.T, b = g.button, film = [], high = []; g.T.Jelly.swim = () => {};      // hier zählt nur der Film, die Taste bleibt liegen
+  const g = menu(), { Fluid, Acts } = g.T, b = g.button, film = [], high = []; g.T.Jelly.rest = 1e9;      // hier zählt nur der Film, die Taste bleibt liegen
   for (const [x, c] of [[110, 1], [187, 2], [262, 3]]) Acts.run(Acts.front, x, -14, 13, c);
   g.run(12, i => {
     if (i < 240) return; const top = b.y - b.h - b.r;
@@ -34,7 +34,7 @@ test('Auf der Taste bleibt nur ein dünner Film, kein Klumpen', () => {
 });
 
 test('Am Aufprall bleiben die Farben getrennt: im Strahl nur die eigene, im Film kaum Mischfarben', () => {
-  const g = menu(), { Fluid, Acts, paintOf } = g.T, b = g.button, ids = [0, 3, 2], cols = ids.map(paintOf); let pure = 0, all = 0, core = 0, wrong = 0; g.T.Jelly.swim = () => {};
+  const g = menu(), { Fluid, Acts, paintOf } = g.T, b = g.button, ids = [0, 3, 2], cols = ids.map(paintOf); let pure = 0, all = 0, core = 0, wrong = 0; g.T.Jelly.rest = 1e9;
   [[110, ids[0]], [187, ids[1]], [262, ids[2]]].forEach(([x, c]) => Acts.run(Acts.front, x, -14, 12, c));
   const own = k => cols.findIndex(c => Math.abs(Fluid.r[k] - c[0]) + Math.abs(Fluid.ye[k] - c[1]) + Math.abs(Fluid.b[k] - c[2]) < .3);
   g.run(10, i => {

@@ -7,12 +7,12 @@
    viel ist, läuft ab, und im Startmenü steht es wieder so hoch wie vorher.
    ===================================================================== */
 class Basin extends Tank {
-  constructor() { super(); Object.assign(this, { whole: true, TICK: 1 / 60, START: .13, wait: 0, cw: 0, ch: 0, pace: -1, key: '', depot: [], wallAt: '', drag: .35, vmax: 1700, kinds: true, blend: .0012, vivid: .6, part: .15, SOAK: .006, flip: .9, thick: .15, warm: 1, tint: .5, fuse: .25, smear: .012, pure: .8, lone: .08, quick: .14, relief: .2, heal: 1, sink: .45, push: .16, dent: 40, crumb: 1.2 }); }
+  constructor() { super(); Object.assign(this, { whole: true, TICK: 1 / 60, START: .13, wait: 0, cw: 0, ch: 0, pace: -1, key: '', depot: [], drag: .35, vmax: 1700, kinds: true, blend: .0012, vivid: .6, part: .15, SOAK: .006, flip: .9, thick: .15, warm: 1, tint: .5, fuse: .25, smear: .012, pure: .8, lone: .08, quick: .14, relief: .2, heal: 1, sink: .45, push: .16, dent: 40, crumb: 1.2 }); }
   get high() { return Screens.seen === 'menu' ? view.ch : view.ch * .17; }      // so hoch darf es stehen
 
   fit() {
     if (this.cw === view.cw && this.ch === view.ch && this.pace === Pace.grain) return;
-    this.cw = view.cw; this.ch = view.ch; this.pace = Pace.grain; this.wallAt = '';
+    this.cw = view.cw; this.ch = view.ch; this.pace = Pace.grain;
     const all = view.cw * view.ch, most = clamp(4200 * Math.sqrt(all / 3e5), 3400, 6600) * Pace.grain, s = Math.sqrt(all / most / .95), was = this.area;
     super.fit(0, 0, view.cw, view.ch, s, Math.floor(most), Math.min(1.5, Math.sqrt((Pace.level ? 5e5 : 1.1e6) / all)));
     if (!was) this.fill(this.START * view.ch, null);      // am Anfang ist es klares Wasser
@@ -55,15 +55,13 @@ class Basin extends Tank {
     const at = Touch.finger;
     this.finger = at && !Prefs.calm ? { x: at.x, y: at.y, vx: at.vx, vy: at.vy, r: Math.max(34, 26 + Math.hypot(at.vx, at.vy) * .03) } : null;
     this.movers = Screens.seen === 'menu' && !Prefs.calm ? Blobs.movers : null;
-    const menu = Screens.seen === 'menu', b = Jelly.solid, seat = menu && b && !Jelly.gone ? Math.round(b.x) + ' ' + Math.round(b.y) + ' ' + Math.round((b.a || 0) * 120) : ''; const room = menu && b && !Jelly.gone ? Jelly.sunk * clamp((Jelly.cy + Jelly.h / 2) / Jelly.h, 0, 1) : 0;
+    const menu = Screens.seen === 'menu', crew = this.crew = menu && !Prefs.calm && Prefs.effects ? Jelly.bodies : null, room = menu && !Jelly.gone ? Jelly.sunk * clamp((Jelly.cy + Jelly.h / 2) / Jelly.h, 0, 1) : 0;      // im Startmenü schwimmt der Knopf darin
     this.most = Math.min(this.cap, Math.floor((this.high * view.cw - (this.high > view.ch * .4 ? room : 0)) / this.area));
-    if (seat !== this.wallAt) { this.wallAt = seat; this.solids = seat ? [{ x: b.x, y: b.y, w: b.w, h: b.h, r: b.r - this.s * .8, a: b.a || 0, vx: 0, vy: 0, va: 0 }] : []; this.wall(); this.calm = 0; }      // im Startmenü schwimmt der Knopf darin
-    if (seat) { const k = v => clamp(v * .4, -90, 90); Object.assign(this.solids[0], { vx: k(b.vx), vy: k(b.vy), va: clamp(b.va * .4, -.5, .5) }); }      // nur ein Teil seines Schwungs geht ins Wasser, sonst schaukeln sich beide auf
     while (this.wait >= this.TICK) {
       this.wait -= this.TICK; this.tide(menu);
       const m = Math.hypot(Tilt.px, Tilt.py) / 1000; this.whirl(Tilt.shake);
-      super.step(this.TICK, Tilt.ax, Tilt.ay, Math.min(.01, Tilt.shake * .008 + m * .001));
-    }
+      if (crew) Jelly.before(this.TICK); if (!super.step(this.TICK, Tilt.ax, Tilt.ay, Math.min(.01, Tilt.shake * .008 + m * .001)) && crew) Jelly.move(Tilt.ax, Tilt.ay, this.TICK); if (crew) Jelly.after(this.TICK);
+    } this.ahead = this.wait - this.TICK; if (crew) Jelly.follow(this.wait / this.TICK);      // gezeigt wird immer genau das, was zwischen zwei Schritten liegt
   }
   whirl(k) {                                              // beim Schütteln entstehen überall Wirbel, sie falten die Farben ineinander
     if (k < .04 || !this.n) { this.eddies = null; return; }

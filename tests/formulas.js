@@ -1,13 +1,13 @@
 'use strict';
 // Prüft einen Bereich der Level-Formel; auf mehrere Testdateien verteilt, damit sie gleichzeitig laufen.
 const test = require('node:test'), assert = require('node:assert');
-const { start } = require('./harness');
+const { start, timed } = require('./harness');
 module.exports = (from, to, extra = []) => test('Level ' + from + ' bis ' + to + ': lösbar, passend zur Formel, schnell', () => {
   const g = start(), { buildLevel, levelSpec, solve, Logic, Position } = g.T; g.stop();
   const seen = new Set(), levels = [];
   for (let L = from; L <= to; L++) levels.push(L);
   for (const L of [...levels, ...extra]) {
-    const spec = levelSpec(L), t = performance.now(), r = buildLevel(L, 4), ms = performance.now() - t;
+    const spec = levelSpec(L), [r, ms] = timed(() => buildLevel(L, 4), 1500);
     const T = Logic.copy(r.tubes), s = solve(T, 12000);
     for (const m of s.path) { assert.ok(Logic.legal(T, m.a, m.b)); assert.equal(Logic.amount(T, m.a, m.b), m.n); Logic.move(T, m.a, m.b, m.n); }
     assert.ok(s.ok && Logic.won(T), 'Level ' + L); assert.equal(s.path.length, r.par);

@@ -113,7 +113,10 @@ const Fluid = {
   },
   // Abstand eines Punktes von einem festen Körper (negativ = innen) und die Richtung nach außen
   gap(o, x, y, out) {
-    let dx, dy, R = o.r; if (o.a) { const c = Math.cos(o.a), s = Math.sin(o.a), px = x - o.x, py = y - o.y; const q = this.gap(Object.assign(this.flat || (this.flat = {}), { x: 0, y: 0, w: o.w, h: o.h, r: R }), px * c + py * s, py * c - px * s, out), nx = out[0]; out[0] = nx * c - out[1] * s; out[1] = nx * s + out[1] * c; return q; }      // gekippt: in seiner eigenen Lage rechnen
+    let dx, dy; const R = o.r; if (o.a) {                 // gekippt: in seiner eigenen Lage rechnen
+      const c = Math.cos(o.a), s = Math.sin(o.a), px = x - o.x, py = y - o.y, u = px * c + py * s, v = py * c - px * s, a = u - clamp(u, -o.w, o.w), b = v - clamp(v, -o.h, o.h), l = Math.sqrt(a * a + b * b);
+      if (l < 1e-4) { out[0] = s; out[1] = -c; return -R - Math.min(v + o.h, R); } out[0] = (a * c - b * s) / l; out[1] = (a * s + b * c) / l; return l - R;
+    }
     if (o.bx !== undefined) { const ux = o.bx - o.ax, uy = o.by - o.ay, t = clamp(((x - o.ax) * ux + (y - o.ay) * uy) / (ux * ux + uy * uy || 1), 0, 1); dx = x - o.ax - ux * t; dy = y - o.ay - uy * t; }       // Rampe: Strecke mit runden Enden
     else if (o.w === undefined) { dx = x - o.x; dy = y - o.y; } else { dx = x - clamp(x, o.x - o.w, o.x + o.w); dy = y - clamp(y, o.y - o.h, o.y + o.h); }        // Rechteck mit runden Ecken: Kern und Radius
     const d = Math.hypot(dx, dy);
@@ -125,7 +128,7 @@ const Fluid = {
     const n = this.n, { x, y, px, py } = this, s = this.SIZE * .5, all = this.finger ? [...this.solids, this.finger] : this.solids, o = [0, 0], slip = Math.exp(-1.1 * dt);
     for (let i = 0; i < n; i++) {
       for (const b of all) {
-        const d = this.gap(b, x[i], y[i], o) - s;
+        if (b.w !== undefined) { const m = b.w + b.h + b.r + s, u = x[i] - b.x, v = y[i] - b.y; if (u > m || u < -m || v > m || v < -m) continue; } const d = this.gap(b, x[i], y[i], o) - s;
         if (b.dome && d < 30 && o[1] < 0) { const q = x[i] - b.x; x[i] += b.dome * dt * dt * (Math.sign(q) * .4 + .6 * q / (b.w + b.r)); }      // fließt ab wie auf einer leichten Wölbung
         if (b.dome && d < 24 && o[1] < -.3) { const v = x[i] - px[i], most = this.FAST * dt; if (v > most) px[i] += (v - most) * .07; else if (v < -most) px[i] += (v + most) * .07; }      // auf der Taste bremst die Reibung, sonst schießt die Farbe seitlich davon
         if (d > 5) continue;

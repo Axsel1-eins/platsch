@@ -112,7 +112,7 @@ function bottomY(x) {                                     // tiefste Stelle im G
 /* =====================================================================
    PHYSIK  –  stellt den Spielstand dar, entscheidet nichts
    ===================================================================== */
-const DT = 1 / 120, GRAV = 1600;
+let DT = 1 / 120; const GRAV = 1600;                       // Zeitschritt; auf den Bildschirmen mit viel Wasser passt ihn beat (main.js) an den Monitor an
 const COLS = 24, WAVE_K = Math.pow(130 / (2 * R / COLS), 2);
 const SLOSH_Z = .1, FILM = 24;                            // Dämpfung des Schwappens; Abschnitte des Films an jeder Wand
 const QMAX = 2900, WEIR = 150, Q_MIN = 130;              // Durchfluss in Fläche/s
