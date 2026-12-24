@@ -44,3 +44,15 @@ test('Ein Seil hält in beide Richtungen: vom Körper zur Wand und von der Wand 
     assert.equal(c.joints.filter(j => j.nodes).length, 1); g.run(2); assert.ok(b.y < R.h * .55, 'hängt: ' + b.y / R.h); g.T.render(1); g.stop();
   }
 });
+
+test('Licht im Labor: Rückwand und Schattenkarte nur in der Farbansicht, einmal gebacken, neu bei neuer Größe', () => {
+  const g = bench(), { Rig: R, T, t } = g, { Stoff } = T, seen = [], show = t.show; t.show = function (c, a, look, tone) { seen.push(look.sun); return show.call(this, c, a, look, tone); };
+  R.load('gut'); T.render(1); const a = seen.pop(); assert.ok(a.wall && a.shade); assert.equal(a.shade.width, Math.ceil(R.w * .2)); T.render(1); const b = seen.pop(); assert.ok(b.wall === a.wall, 'die Wand wird nicht jedes Mal neu gemalt'); assert.ok(b.shade === a.shade);
+  R.view = 'tempo'; T.render(1); assert.equal(seen.length, 0, 'der Röntgenblick bleibt dunkel und ohne Licht'); R.view = 'farbe'; assert.ok(Stoff.tiles(R.w + 40, R.h) !== a.wall); assert.equal([...Stoff.kept.keys()].filter(k => k.startsWith('wand')).length, 1, 'alte Wände werden weggeworfen');
+});
+
+test('Stoffe: Holz, Stein und Kugeln sind jedes Mal gleich, liegen in ihren Grenzen und werden nur einmal gerechnet', () => {
+  const g = start({ width: 400, height: 700 }), { Stoff } = g.T, h = Stoff.grain(); g.stop(); assert.equal(h.length, 512 * 256); assert.ok(h.every(v => v >= 0 && v <= 1)); const mid = h.reduce((a, v) => a + v, 0) / h.length; assert.ok(mid > .15 && mid < .75, 'weder glatt noch schwarz: ' + mid); assert.ok(Stoff.grain() === h);
+  assert.ok(Stoff.wood('#efbf7f', '#a9682f') === Stoff.wood('#efbf7f', '#a9682f')); assert.ok(Stoff.crate(40, 40, 1, 2) === Stoff.crate(40, 40, 1, 2)); assert.ok(Stoff.crate(40, 40, 1, 2) !== Stoff.crate(40, 40, 2, 2)); for (const f of ['shine', 'iron', 'rust', 'stone']) assert.ok(Stoff[f]() === Stoff[f](), f); assert.ok(Stoff.beach(0) === Stoff.beach(0));
+  for (let i = 0; i < 60; i++) { const v = Stoff.noise(i * 3.7 - 90, i * 1.3); assert.ok(v >= 0 && v <= 1); } for (let i = 0; i < 400; i++) Stoff.crate(20 + i, 30, 0, 0); assert.ok(Stoff.kept.size <= 162, 'der Vorrat wächst nicht endlos');
+});

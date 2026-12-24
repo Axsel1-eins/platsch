@@ -120,7 +120,7 @@ class Bench {
     }
     this.size(Math.round((W - side - w) / 2 + (short ? 2 : 0)), top, w, h);
   }
-  start() { this.open = true; this.last = 0; this.layout(); if (!this.scene) this.load('damm'); this.show(); }
+  start() { this.open = true; this.last = 0; this.layout(); if (!this.scene) this.load(this.want || 'damm'); this.show(); }
   leave() { if (!this.open) return; this.open = false; this.let(); this.hand.on = false; this.cur = null; }
   load(id) {
     if (this.z !== 1) { this.scene = ''; this.layout(); }
@@ -257,9 +257,9 @@ class Bench {
   stage(c) {
     const { w, h } = this, spin = this.spin ? (1 - Math.cos(Math.PI * this.spin)) / 2 * Math.PI : 0; c.save(); c.lineCap = c.lineJoin = 'round';
     if (spin) { c.translate(w / 2, h / 2); c.rotate(spin); c.translate(-w / 2, -h / 2); }
-    const T = this.tank, warm = T.heats && this.view === 'farbe'; T.crag(c); for (const q of this.plates) Bench.stove(c, q.u0 * w, q.u1 * w, q.v * h, q.on);
-    if (this.view === 'farbe') T.show(c, .98, { shade: .3, gx: Tilt.gx, gy: Tilt.gy, fine: 2 }, null); else if (this.view === 'gitter') this.mesh(c); else this.dots(c, view);
-    if (warm) T.glow(c); if (this.view === 'farbe') T.jelly(c); if (this.view === 'farbe') Wood.draw(c, this.crew); else Wood.xray(c, this.crew, this.view === 'druck');
+    const T = this.tank, own = this.view === 'farbe', sun = own ? this.back(c) : null, warm = T.heats && own; T.crag(c); for (const q of this.plates) Bench.stove(c, q.u0 * w, q.u1 * w, q.v * h, q.on);
+    if (own) T.show(c, 1, { shade: .3, gx: Tilt.gx, gy: Tilt.gy, fine: 2, sun }, null); else if (this.view === 'gitter') this.mesh(c); else this.dots(c, view);
+    if (warm) T.glow(c, .5); if (own) T.jelly(c); if (own) { Wood.draw(c, this.crew); if (T.n && this.crew.list.length) T.stamp(c, .2); } else Wood.xray(c, this.crew, this.view === 'druck');
     if (T.heats) T.haze(c); for (const q of this.vents) { const x = q.u * w, y = q.v * h; c.fillStyle = '#6d59b8'; c.beginPath(); c.roundRect(x - 13, y - 1, 26, 9, 4); c.fill(); c.fillStyle = '#d9d0ff'; for (const e of [-7, 0, 7]) { c.beginPath(); c.arc(x + e, y + 2, 1.7, 0, 7); c.fill(); } }
     for (const q of this.wheels) { const x = q.u * w, y = q.v * h, r = q.r * h; for (const e of [0, 1]) { const a = q.a + e * Math.PI, u = x + Math.cos(a) * r, v = y + Math.sin(a) * r; River.tube(c, [[x, y], [u, v]], 4, '#f4f0ff', '#a99be0'); const n = [-Math.sin(a) * r * .3, Math.cos(a) * r * .3]; River.tube(c, [[u - n[0], v - n[1]], [u + n[0], v + n[1]]], 5, '#fff3c4', '#ffb52b'); } c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); c.fillStyle = '#6d59b8'; c.beginPath(); c.arc(x, y, 3.4, 0, 7); c.fill(); }
     for (const q of this.walls) if (q.px && q.px.length > 1) River.tube(c, q.px, this.R, '#f4f0ff', q.own ? '#8fd0ff' : '#a99be0');
@@ -273,7 +273,9 @@ class Bench {
     if (!['tempo', 'druck', 'waerme'].includes(this.view)) { c.restore(); return; } const [lo, hi] = { tempo: ['langsam', 'schnell'], druck: ['wenig', 'viel'], waerme: ['kalt', 'heiß'] }[this.view]; const l = 92, x = W - l - 14, y = 14, g = c.createLinearGradient(x, 0, x + l, 0); for (let i = 0; i <= 5; i++) g.addColorStop(i / 5, 'rgb(' + this.heat(i / 5).join() + ')'); c.fillStyle = 'rgba(12, 5, 38, .6)'; c.beginPath(); c.roundRect(x - 8, y - 7, l + 16, 36, 11); c.fill(); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, l, 8, 4); c.fill();
     c.fillStyle = '#efe8ff'; c.font = '700 12px system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillText(lo, x, y + 22); c.textAlign = 'right'; c.fillText(hi, x + l, y + 22); c.restore();
   }
-  glass(c, f) { c.save(); c.beginPath(); c.roundRect(-2, -2, this.w + 4, this.h + 4, 16); c.clip(); c.fillStyle = 'rgba(10, 6, 40, .55)'; c.fillRect(-2, -2, this.w + 4, this.h + 4); f(); c.restore(); c.lineWidth = 2; c.strokeStyle = 'rgba(255, 255, 255, .34)'; c.beginPath(); c.roundRect(-2, -2, this.w + 4, this.h + 4, 16); c.stroke(); }
+  /* Rückwand mit Schatten; aus derselben Karte malt dye.js Strahlen, Lichtnetz und Schatten ins Wasser */
+  back(c) { const { w, h } = this, line = this.walls.filter(q => q.px && q.px.length > 1).map(q => [q.px, this.R * 2]); for (const g of this.gates) { const e = this.end(g); if (e > g.from * h + 2) line.push([[[g.u * w, g.from * h], [g.u * w, e]], 12]); } return Stoff.back(c, this, w, h, this.crew, line); }
+  glass(c, f) { c.save(); c.beginPath(); c.roundRect(-2, -2, this.w + 4, this.h + 4, 16); c.clip(); c.fillStyle = this.view === 'farbe' ? '#3d4f88' : 'rgba(10, 6, 40, .55)'; c.fillRect(-2, -2, this.w + 4, this.h + 4); f(); c.restore(); c.lineWidth = 2; c.strokeStyle = 'rgba(255, 255, 255, .34)'; c.beginPath(); c.roundRect(-2, -2, this.w + 4, this.h + 4, 16); c.stroke(); }
   draw(c) {
     if (Screens.seen !== 'rig' || !this.tank.cap) return; River.sky(c, 226); const d = view.dpr, z = d * this.z; c.setTransform(z, 0, 0, z, this.x * d, this.y * d);
     const k = this.still ? 1 : clamp(this.wait / this.TICK, 0, 1); this.tank.ahead = (k - 1) * this.TICK * (this.slow ? .25 : 1); this.crew.show(k); this.glass(c, () => { this.stage(c); this.legend(c); }); this.crew.hide(); c.setTransform(d, 0, 0, d, 0, 0); this.count();

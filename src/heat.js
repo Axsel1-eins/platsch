@@ -110,9 +110,9 @@ Object.assign(Tank.prototype, {
     }
     c.drawImage(v, this.X, this.Y, this.w, this.h); c.save(); c.globalCompositeOperation = 'lighter'; for (const p of l) if (p.T > 130) { const k = clamp((p.T - 130) / 480, 0, 1); c.fillStyle = 'rgba(255, ' + (40 + 80 * k | 0) + ', 10, ' + (k * k * .85).toFixed(2) + ')'; c.beginPath(); c.arc(p.x, p.y, s * .8, 0, 7); c.fill(); } c.restore();
   },
-  glow(c) {                                               // Schein um die Lava
+  glow(c, f = 1) {                                               // Schein um die Lava
     const { hT, hB, W, H, C, gx0, gy0 } = this; if (!hT || !this.gooey || !this.heats) return; const v = this.soft1 = this.soft1 || Tank.sprite([[0, 'rgba(255, 120, 20, 1)'], [.4, 'rgba(255, 70, 10, .35)'], [1, 'rgba(255, 40, 0, 0)']]), m = 4; c.save(); c.globalCompositeOperation = 'lighter';
-    for (let j = 0; j < H; j += m) for (let i = 0; i < W; i += m) { let a = 0; for (let q = j; q < Math.min(H, j + m); q++) for (let p = i; p < Math.min(W, i + m); p++) { const z = q * W + p; if (hB[z] > .5 && hT[z] > 500) a += hT[z] - 500; } if (a < 200) continue; c.globalAlpha = Math.min(.3, a / m / m / 1500); const r = C * m * 2.6; c.drawImage(v, gx0 + (i + m / 2) * C - r, gy0 + (j + m / 2) * C - r, r * 2, r * 2); } c.restore();
+    for (let j = 0; j < H; j += m) for (let i = 0; i < W; i += m) { let a = 0; for (let q = j; q < Math.min(H, j + m); q++) for (let p = i; p < Math.min(W, i + m); p++) { const z = q * W + p; if (hB[z] > .5 && hT[z] > 500) a += hT[z] - 500; } if (a < 200) continue; c.globalAlpha = f * Math.min(.3, a / m / m / 1500); const r = C * m * 2.6; c.drawImage(v, gx0 + (i + m / 2) * C - r, gy0 + (j + m / 2) * C - r, r * 2, r * 2); } c.restore();
   },
   haze(c) {
     for (const b of this.airs) { const r = b.r, sq = clamp(Math.abs(b.vy) / 900, 0, .16); c.save(); c.translate(b.x, b.y); c.scale(1 + sq, 1 - sq); c.fillStyle = 'rgba(190, 225, 255, .16)'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.lineWidth = Math.max(1, r * .09); c.strokeStyle = 'rgba(225, 243, 255, .6)'; c.stroke(); c.strokeStyle = 'rgba(255, 255, 255, .95)'; c.lineCap = 'round'; c.lineWidth = Math.max(1.1, r * .14); c.beginPath(); c.arc(0, 0, r * .68, 3.5, 4.6); c.stroke(); c.restore(); }

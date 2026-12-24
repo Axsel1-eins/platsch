@@ -57,11 +57,11 @@ const Coach = {
       rig: { once: true, on: () => Screens.seen === 'rig' && Rig.open, steps: [
         { say: 'Willkommen im Labor! Halt den Finger ins Becken, dann läuft Farbe hinein.', hand: () => ({ tap: [Rig.x + Rig.w * Rig.z * .68, Rig.y + Rig.h * Rig.z * .3] }), done: () => Rig.poured > .6 },
         { say: 'Und so rechnet die Physik: Tipp auf „Röntgen“ und dann auf „Tempo“.', hand: () => { if (Rig.panel !== 'view') return { tap: mid('rg-view') }; const b = $('rgPick').children[2], z = b && b.getBoundingClientRect && b.getBoundingClientRect(); return z ? { tap: [(z.left + z.right) / 2, (z.top + z.bottom) / 2] } : null; }, done: () => Rig.view !== 'farbe' },
-        { say: 'Oben hältst du die Zeit an oder machst sie langsam. Unter „Szenen“ warten Versuche, mit „3D“ geht es auf den 3D-Spielplatz.' }] },      // wer selbst eine Szene öffnet, kennt sich schon aus: Rig und Yard rufen dann know()
+        { say: 'Oben hältst du die Zeit an oder machst sie langsam. Unter „Szenen“ warten Versuche, und der Schalter oben zeigt alles in 3D.' }] },      // wer selbst eine Szene öffnet, kennt sich schon aus: Rig und Yard rufen dann know()
       yard: { once: true, on: () => Screens.seen === 'yard' && Yard.open, steps: [
         { say: 'Willkommen in 3D! Zieh irgendwo neben dem Becken, dann drehst du deinen Blick.', hand: () => ({ drag: (view.cw < view.ch ? [[.85, .66], [.45, .66]] : [[.96, .5], [.82, .5]]).map(([u, v]) => [view.cw * u, view.ch * v]) }), done: () => Yard.seen > .35 },
         { get say() { return Touch.kind === 'mouse' ? 'Mit W A S D fliegst du herum, mit Q und E hinunter und hinauf. Das Mausrad holt dich näher.' : 'Mit dem Kreis links unten fliegst du herum. Zwei Finger holen dich näher.'; }, hand: () => Touch.kind === 'mouse' || $('ydPad').hidden ? null : { drag: [mid('ydPad'), [mid('ydPad')[0], mid('ydPad')[1] - 40]] }, done: () => Yard.flown > 9 },
-        { say: 'Jetzt pack etwas und zieh es hoch! Unten warten Rohr, Strahl, neue Dinge und Szenen.' }] },
+        { say: 'Jetzt pack etwas und zieh es hoch! Unten warten Rohr, Strahl, neue Dinge und Szenen, oben geht es zurück zu 2D.' }] },
       duel: { once: true, on: () => Screens.seen === 'duel', steps: [{ say: 'Hier trittst du gegen andere an. Alle bekommen genau dasselbe Rätsel.' }, { say: 'Löse es, schick den Link weiter und schau, wer besser ist. Zum Üben gibt es jeden Tag das Tagesrätsel.' }] },
       mixer: { once: true, on: () => Screens.seen === 'mixer' && !!Mixer.glass, steps: [
         { say: 'Such dir oben eine Farbe für das Rohr aus.', hand: () => ({ tap: mid('mxBase1') }), done: () => Mixer.base !== this.was || Mixer.units > .05 },

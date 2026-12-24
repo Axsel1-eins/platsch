@@ -5,6 +5,7 @@
    Maus: links benutzen, rechts umsehen, Rad vor und zurück. Tasten: W A S D,
    Q und E. Handy: ein Finger sieht sich um oder greift, zwei Finger zoomen,
    links unten ist das Steuerkreuz. Direkter Link: …/platsch/#3d
+   Der Schalter „2D | 3D“ (Dims, ganz unten) führt ins Labor und zurück.
    ===================================================================== */
 const World3 = worldModule(seaModule, crewModule);
 const YARD_THINGS = { kiste: 'Kiste', ball: 'Ball', ente: 'Ente', boot: 'Boot', fass: 'Fass', ring: 'Ring', brett: 'Brett', stein: 'Stein' };
@@ -36,10 +37,9 @@ const Yard = {
   /* ---- Kommen und Gehen ---- */
   start() {
     const cv = $('space'); if (!Look3.init(cv)) { toast('Dein Gerät kann den 3D-Spielplatz leider nicht zeigen.'); Screens.back(); return; }
-    if (!this.link) { const t = Pace.told || 1.5; this.h = Pace.level || t > 2.1 ? 1.5 : t > 1.05 ? 1.2 : 1; this.wire(); if (typeof Worker !== 'undefined') this.link({ a: 'new', h: this.h }); Look3.lost = () => { if (this.open) { toast('Die Grafikkarte ist ausgestiegen. Komm gleich noch einmal her.'); Screens.back(); } }; }
+    if (!this.link) { const t = Pace.told || 1.5; this.h = Pace.level || t > 2.1 ? 1.5 : t > 1.05 ? 1.2 : 1; this.wire(); if (typeof Worker !== 'undefined') this.link({ a: 'new', h: this.h }); Look3.lost = () => { if (this.open) { Dims.to('rig'); toast('Die Grafikkarte ist ausgestiegen. In 2D geht es weiter.'); } }; }
     this.open = true; this.last = 0; cv.hidden = false; if (!this.scene) { this.load(this.want || 'damm'); this.stand('ecke', true); this.tour = !Prefs.calm; } requestAnimationFrame(() => cv.classList.add('on')); if (Pad.kind || window.matchMedia && window.matchMedia('(pointer: coarse)').matches) $('ydPad').hidden = false; this.show();
   },
-  visit(id) { if (this.link && World3.SCENES[id]) this.load(id); else if (World3.SCENES[id]) this.want = id; Sound.pick(); Screens.go('yard'); },      // aus dem Labor: dieselbe Szene, falls es sie hier gibt
   leave() { if (!this.open) return; this.open = false; this.drop(); this.keys.clear(); this.stick = [0, 0]; const cv = $('space'); cv.classList.remove('on'); setTimeout(() => { if (!this.open) cv.hidden = true; }, 420); },
   load(id) { this.scene = id; this.drop(); this.poked = false; if (this.next) { this.h = this.next; this.next = this.heavy = 0; this.tell('size', this.h); } this.tell('load', id); this.still = false; this.due = 1; },
   drop() { for (const f of this.fingers.values()) this.release(f); this.fingers.clear(); },
@@ -47,7 +47,7 @@ const Yard = {
   /* ---- Kamera ---- */
   aspect() { return view.cw / Math.max(1, view.ch); },
   stand(k, now) {                                         // an einen festen Platz fliegen
-    const [, p, t] = YARD_SPOTS[k], far = k === 'tief' ? 1 : Math.max(1, 1.02 / Math.max(.45, this.aspect())) ** .4, q = p.map((v, i) => t[i] + (v - t[i]) * far), d = t.map((v, i) => v - q[i]), l = Math.hypot(...d), to = { x: q[0], y: q[1], z: q[2], yaw: Math.atan2(d[0], -d[2]), pitch: Math.asin(d[1] / l) }, c = this.cam; this.tour = false; c.v = [0, 0, 0];
+    const [, p, t] = YARD_SPOTS[k], far = k === 'tief' ? 1 : Math.max(1, 1.02 / Math.max(.45, this.aspect())) ** .4, q = p.map((v, i) => t[i] + (v - t[i]) * far), d = t.map((v, i) => v - q[i]), l = Math.hypot(...d), to = { x: q[0], y: q[1], z: q[2], yaw: Math.atan2(d[0], -d[2]) + (k !== 'tief' && view.ch < 480 && view.cw > view.ch ? .24 : 0), pitch: Math.asin(d[1] / l) }, c = this.cam; this.tour = false; c.v = [0, 0, 0];
     if (now) { Object.assign(c, to); return; } const turn = Math.atan2(Math.sin(to.yaw - c.yaw), Math.cos(to.yaw - c.yaw)); this.trip = { t: 0, from: { ...c }, to: { ...to, yaw: c.yaw + turn } };
   },
   look(dx, dy) { this.trip = null; this.tour = false; const c = this.cam, k = .0042 * Math.min(1.5, 800 / Math.min(view.cw, view.ch)); this.seen += Math.abs(dx * k); c.yaw += dx * k; c.pitch = clamp(c.pitch - dy * k, -1.54, 1.54); },
@@ -122,4 +122,18 @@ const Yard = {
     const [bx, by] = P(.35, .55, .25), r = 44; for (const [k, col] of [[1, '#ff4061'], [.45, '#fbfaff']]) { c.fillStyle = col; c.beginPath(); c.ellipse(bx, by, r * k, r, .3, 0, 7); c.fill(); } c.fillStyle = 'rgba(255, 255, 255, .8)'; c.beginPath(); c.ellipse(bx - 15, by - 19, 11, 7, -.6, 0, 7); c.fill(); poly('rgba(96, 200, 250, .5)', ...rim(12, t => [.1 + (t + .7) * .4, h(.4, .5) + .02 * Math.sin(t * 9), .55]), [.66, .3, .66], [.1, .3, .66]);
     c.strokeStyle = 'rgba(230, 222, 255, .9)'; c.lineWidth = 4; const L = (...p) => { c.beginPath(); p.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](...P(...q))); c.stroke(); }; L([-.7, 1.05, -.7], [.7, 1.05, -.7], [.7, 1.05, .7], [-.7, 1.05, .7], [-.7, 1.05, -.7]); for (const [x, z] of [[.7, .7], [-.7, .7], [.7, -.7]]) L([x, 0, z], [x, 1.05, z]); L([-.7, 0, .7], [.7, 0, .7], [.7, 0, -.7]);
   }
+};
+
+/* ---- 2D und 3D ---- Labor und Spielplatz sind zwei Blicke auf dieselbe Engine. Der Schalter oben nimmt die Szene mit.
+   Gibt es sie drüben nicht, kommt die ähnlichste. Wer nur kurz hinüberschaut, findet beim Zurückschalten alles so vor, wie er es verlassen hat */
+const Dims = {
+  yard: { honig: 'oel', strand: 'damm', lava: 'hafen', kochen: 'baelle', eis: 'hafen', blasen: 'baelle', tinte: 'regen', gut: 'hafen', bruecke: 'rampe', wippe: 'rad', fall: 'rampe', wirbel: 'regen', uhr: 'rampe', tor: 'damm', pudding: 'baelle', stress: 'damm' },
+  rig: { hafen: 'gut', rampe: 'fall', baelle: 'blasen' }, last: null,
+  twin(to, id) { return (to === 'yard' ? World3.SCENES : RIG_SCENES)[id] ? id : this[to][id] || 'leer'; },
+  to(name) {
+    const from = Screens.now; if (from === name || Screens.timer || !['rig', 'yard'].includes(from)) return; Sound.pick(); if (name === 'yard' && !Look3.init($('space'))) { toast('Dein Gerät kann kein 3D zeigen. In 2D geht alles.'); return; }
+    const here = from === 'rig' ? Rig : Yard, there = name === 'rig' ? Rig : Yard, id = here.scene || 'damm', l = this.last, want = there.scene && (l && l[from] === id && l[name] === there.scene || this.twin(name, id) === there.scene) ? '' : this.twin(name, id);
+    there.slow = here.slow; const first = !there.scene; if (first) there.want = want; Screens.swap(name); if (want && !first) { there.load(want); there.show(); } this.last = { [from]: id, [name]: there.scene };
+  },
+  show(s) { for (const [id, name] of [['dim2', 'rig'], ['dim3', 'yard']]) $(id).setAttribute('aria-pressed', String(s === name)); }
 };

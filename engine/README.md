@@ -32,6 +32,7 @@ Die Physik aus [Platsch](https://axsel1-eins.github.io/platsch/) in einer einzig
 | `liquid` | `false` rechnet nur feste Körper. Das ist viel schneller, und die Welt darf beliebig lang sein |
 | `breakable` | `true` lässt Kisten, Bretter, Steine und Eis zerbrechen, wenn der Stoß stark genug ist |
 | `sky` | `true` nimmt die Decke weg, Körper dürfen oben hinausfliegen |
+| `light` | `true` zeigt dahinter eine geflieste Wand, dazu Schatten, Sonnenstrahlen und ein Lichtnetz im Wasser. Ohne `light` bleibt der Hintergrund durchsichtig |
 
 ## Flüssigkeiten
 

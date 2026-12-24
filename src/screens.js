@@ -20,11 +20,14 @@ const Screens = {
     this.show(true);
   },
   record(how, url) { try { window.history[how]({ screens: this.stack.slice() }, '', url); this.native = true; } catch (e) { this.native = false; } },
+  link(name) { return name === 'rig' ? '#labor' : name === 'yard' ? '#3d' : undefined; },      // Labor und Spielplatz haben einen eigenen Link
+  /* Zwischen 2D und 3D wechseln: derselbe Ort, nur anders gezeigt. Das ist kein neuer Schritt, darum führt „Zurück“ dorthin, wo man vorher war */
+  swap(name) { if (this.now === name || this.timer) return; this.stack[this.stack.length - 1] = name; this.record('replaceState', this.link(name)); this.up = false; this.show(true); },
   go(name) {
     if (this.now === name) return;
     if (this.stack[this.stack.length - 2] === name) { this.back(); return; }
     this.stack.push(name);
-    this.record('pushState', name === 'rig' ? '#labor' : name === 'yard' ? '#3d' : undefined); this.up = false;      // Labor und Spielplatz haben einen eigenen Link
+    this.record('pushState', this.link(name)); this.up = false;
     this.show();
   },
   back(steps) {
@@ -74,6 +77,7 @@ const Screens = {
     if (s === 'isle') Isle.start();
     if (s === 'rig') Rig.start();
     if (s === 'yard') Yard.start();
+    Dims.show(s);
     if (s === 'shop') Wallet.skins = '';
     Wallet.show();
     Curtain.open();

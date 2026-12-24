@@ -936,10 +936,12 @@ Prompt: „Die Physik vom Spielen-Knopf ist fragwürdig. Er soll glaubwürdig fa
 
 Prompt: „Mach einen Modus, in dem man sich die Engine in 2D und in 3D anschauen kann. Die Grafik soll bei allem besser werden, vor allem hier: 2D und 3D sollen super aussehen.“
 
-- Ein Umschalter **2D | 3D** oben in der Mitte wechselt zwischen Labor und 3D-Spielplatz. Die Szene geht mit: Was in 2D der Dammbruch ist, ist in 3D auch der Dammbruch.
-- **3D:** echtes Licht mit weichen Schatten, Wasser mit Spiegelung, Brechung, Tiefe und Lichtnetz am Boden, Holz, Metall und Gummi mit eigener Oberfläche, Himmel und Umgebung.
-- **2D:** Körper mit Material statt flacher Farbe, Schatten im und unter Wasser, Licht durch das Wasser, sauberer Glanz.
-- Danach dieselbe Sorgfalt für die anderen Spiele.
+- Ein Umschalter **2D | 3D** sitzt in Labor und 3D-Spielplatz an derselben Stelle oben in der Mitte, auf dem iPad in voller Fingergröße. Die Szene geht mit: Dammbruch bleibt Dammbruch. Gibt es eine Szene drüben nicht, kommt die ähnlichste (Treibgut wird Hafen).
+- Wechseln ist kein neuer Schritt. „Zurück“ führt darum immer ins Menü. Die Links #labor und #3d gehen weiter. Spielauswahl, Startseiten und Engine-Seite nennen beides.
+- **3D:** Sonne mit weichen Schatten, Himmel und Meer, die sich spiegeln, Wasser mit Brechung, Tiefenfarbe, Schaum und Lichtnetz am Boden. Holz, Lack, Metall, Gummi und Stein haben eigene Oberflächen. An der Scheibe ist das Wasser klar bis in die Ecken, Farbe und Öl haben scharfe Grenzen.
+- **2D:** Holz mit Maserung, Eisen, Stein und Gummi mit Glanz (stoffe.js), geflieste Rückwand, Schatten, Sonnenstrahlen und Lichtnetz im Wasser. Der Röntgenblick bleibt ohne Licht. Die Engine kann das mit `light: true` auch.
+- **Sparstufen:** Wird es zu langsam, werden zuerst Wasser, Kantenglättung und Spiegelungen einfacher, während Körper und Becken scharf bleiben. Erst in den letzten beiden Stufen wird das ganze Bild kleiner. Wenn Luft ist, geht es wieder hinauf. Ohne WebGL2 malt weiter der einfache Ersatz.
+- Noch offen: dieselbe Sorgfalt für die anderen Spiele.
 
 ## 70. Klecks wird nicht mehr langweilig
 
@@ -1031,7 +1033,7 @@ Gemessen haben Bots: einer spielt blind, einer nimmt den nächstbesten Zug, eine
 | Gleichmäßige Bewegung auf jedem Monitor, auch bei 144 Bildern je Sekunde | fertig |
 | Knopf „Spielen“ als echter Körper: fällt, taucht, pendelt an der Hand | fertig |
 | Klecks mit Ketten, Räumen, Perlen, Kunststücken und Geschenken | fertig |
-| Engine anschauen: 2D und 3D, schönere Grafik | in Arbeit |
+| Engine anschauen: 2D und 3D, schönere Grafik | fertig |
 | Farbsprung beim Mischen behoben, ruhigere Güte-Regelung | fertig |
 | Prüfung in Firefox und Safari-Kern (WebKit) | fertig, auf einem echten iPhone noch offen |
 | Duelle per Link, Tagesrätsel | fertig |

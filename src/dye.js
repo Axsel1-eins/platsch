@@ -14,6 +14,13 @@ const Gpu = {
   ok: null, gl: null, cv: null, gen: 0,
   HEAD: '#version 300 es\nprecision highp float; precision highp sampler2D;\n',
   QUAD: 'out vec2 uv; void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; uv = q; gl_Position = vec4(q * 2. - 1., 0, 1); }',
+  /* Lichtnetz: Wellen biegen das Licht. Ein feines Gitter wird so verschoben, wie sie es ablenken; je enger es zusammenrückt, desto heller wird es dort. Das Bild lässt sich nahtlos kacheln */
+  NET: 512,
+  NETV: `uniform float time, power; uniform int N; out vec2 a;
+    void main() { int c = gl_VertexID / 6, k = gl_VertexID % 6; vec2 g = vec2(c % N, c / N) + vec2(k == 1 || k == 2 || k == 4, k == 2 || k == 4 || k == 5), p = g / float(N) * 1.5 - .25, d = vec2(0); a = p;
+      vec2 w[10] = vec2[10](vec2(1, 2), vec2(2, -1), vec2(-2, 2), vec2(3, 1), vec2(-1, 3), vec2(3, -2), vec2(1, -4), vec2(4, 2), vec2(-3, -3), vec2(0, 5));
+      for (int i = 0; i < 10; i++) { float f = float(i), l = length(w[i]); d += w[i] / (l * l) * cos(6.2831853 * dot(w[i], p) + time * (.55 + .28 * l) * (i % 2 > 0 ? 1. : -1.) + f * 2.1); } gl_Position = vec4((p + d * power) * 2. - 1., 0, 1); }`,
+  NETF: `in vec2 a; uniform float dim; out vec4 o; void main() { vec2 x = dFdx(a), y = dFdy(a); o = vec4(min(abs(x.x * y.y - x.y * y.x) * dim * dim, 14.) * .25); }`,
   // Gemeinsames Licht für alles Flüssige: light macht aus Malfarbe Licht, lively hält sie leuchtend, wet gibt ihr Rundung und Glanz (n zeigt aus der Haut heraus, flach = 0, 0, 1)
   LIGHT: `vec3 light(vec4 c) {
       float lo = min(c.x, min(c.y, c.z)), hi = max(c.x, max(c.y, c.z)), up = hi - lo < 1e-4 ? 1. : max(1., (c.w - lo) / (hi - lo)); vec3 q = (c.xyz - lo) * up;
@@ -161,7 +168,8 @@ const Gpu = {
   WEB: `float web(vec2 p, float t) {                       // Lichtnetz, das die Wellen ins Wasser werfen
       vec2 q = p * .017; float s = 0.; for (int i = 0; i < 3; i++) { q = mat2(.8, .6, -.6, .8) * q * 1.22 + vec2(t * .19, -t * .15); q += .6 * vec2(sin(q.y * 1.3 + t * .5), sin(q.x * 1.2 - t * .4)); s += abs(sin(q.x) + sin(q.y)); } return pow(clamp(1. - s * .3, 0., 1.), 2.6); }
   `,
-  BODY: `uniform sampler2D S, D, E, A, B, K; uniform vec2 dim; uniform vec4 box; uniform float size, vivid, time, relief; in vec2 uv; out vec4 o;
+  BODY: `vec4 lake = vec4(0); uniform sampler2D S, D, E, A, B, K;      // lake: was man durch klares Wasser sieht, falls die Rückwand bekannt ist
+    uniform vec2 dim; uniform vec4 box; uniform float size, vivid, time, relief; in vec2 uv; out vec4 o;
     vec2 B1(vec2 p) { return texture(B, (p - box.xy) / box.zw).xz; }
     vec2 F(vec2 p) { vec2 b = B1(p); float w = b.x, r = 2.2 * size;
       if (p.x < r) w += B1(vec2(-p.x, p.y)).x; if (p.x > dim.x - r) w += B1(vec2(2. * dim.x - p.x, p.y)).x; if (p.y < r) w += B1(vec2(p.x, -p.y)).x; if (p.y > dim.y - r) w += B1(vec2(p.x, 2. * dim.y - p.y)).x; return vec2(w, b.y); }
@@ -175,7 +183,7 @@ const Gpu = {
       vec4 d = texture(D, p / dim), b = texture(B, at), a = texture(A, at) / max(b.w, 1e-5), x = texture(E, p / dim); float have = step(1e-4, b.w); bool ok = d.w > .97 && x.w > .97; float ink = ok ? x.x : have * (1. - clamp(texture(K, at).y / max(b.w, 1e-5), 0., 1.)); d = ok ? vec4(d.xyz, d.w - 1.) : a;
       vec3 hue = lively(light(min(d / max(ink, .02), 1.)), vivid), sea = mix(vec3(.36, .68, .96), vec3(.07, .2, .5), z); float net = web(p, time) * (1. - .75 * z), clear = mix(.3, .58, z);
       full = 1. - exp(-4.6 * ink); vec2 h = vec2(3.5, 0); vec2 gi = vec2(dense(p + h) - dense(p - h), dense(p + h.yx) - dense(p - h.yx)); float lit = clamp(dot(gi, vec2(.5, .86)) * 1.1, -.3, .3) * relief;      // Schleier haben eine helle und eine dunkle Seite
-      vec3 c = mix(sea * (.92 + .5 * net), hue * (1. + lit), full); float cover = mix(clear + .22 * net, 1., full);
+      vec3 c = mix(lake.a > 0. ? lake.rgb : sea * (.92 + .5 * net), hue * (1. + lit), full); float cover = lake.a > 0. ? 1. : mix(clear + .22 * net, 1., full);
       if (base.w > 0.) { c = mix(c, base.xyz + amp.xyz * sin(p.x / dim.x * 9. + amp.w), base.w); cover = mix(cover, 1., base.w); }
       // Öl
       #ifdef WATERY
@@ -203,12 +211,22 @@ const Gpu = {
       return vec4(c, cover);
     }
 `,
-  STUFF: `uniform vec2 down; uniform vec4 base, amp; uniform vec3 deep; uniform float cut, soft;
+  /* Licht im Becken: sun = an, Richtung, in die es fällt, sparsam. wall: Rückwand, shade: was Schatten wirft, net: Lichtnetz */
+  STUFF: `uniform vec2 down; uniform vec4 base, amp, sun; uniform vec3 deep; uniform float cut, soft; uniform sampler2D wall, shade, net; float bright = 1., shaft = 0.;
+    vec3 look(vec2 p, vec3 n) {
+      float d = max(0., dot(p - dim * .5, down) - deep.x); vec2 L = sun.yz, side = vec2(-L.y, L.x), wave = vec2(sin(p.y * .043 + time * 1.4) + .5 * sin(p.y * .11 - time * 2.1), sin(p.x * .037 - time * 1.1) + .5 * sin(p.x * .09 + time * 1.7)) * 1.3 * smoothstep(0., 60., d), q = clamp(p + wave - n.xy * size * 2.4 * (1. - n.z), vec2(1), dim - 1.);
+      vec3 back = pow(texture(wall, q / dim).rgb, vec3(2.2)); float near = textureLod(shade, (q - vec2(9., 15.)) / dim, 1.).a, far = clamp(d / 190., 0., 3.); vec2 m = q + side * d * .1 + 46. * vec2(sin(q.y * .0113 + .6 * sin(q.x * .0041)), sin(q.x * .0091 + 1.7 + .8 * sin(q.y * .0057)));      // verbogen, damit sich das Netz nicht sichtbar wiederholt
+      float ca = textureLod(net, m / 270., far).x * 2.7 + textureLod(net, vec2(m.x * .62 - m.y * .78, m.x * .78 + m.y * .62) / 410. + .31, far).x * 1.5, u = dot(p, side) / 460., fade = exp(-d * .0021);
+      float ray = textureLod(net, vec2(u + time * .008, time * .012), 3.).x * 2.5 + textureLod(net, vec2(u * 2.3 - time * .014, .37 + time * .019), 2.6).x * 1.5, open = 1., s = 6., k = sun.w > 0. ? 1.6 : 1.3;
+      for (int i = 0; i < 17; i++) { vec2 r = p - L * s; if (s > 420.) break; open *= 1. - (sun.w > 0. ? .62 : .42) * textureLod(shade, r / dim, clamp(log2(s * .2 * (k - 1.) * 1.3), 0., 5.)).a * (1. - s / 430.); s *= k; }      // zur Sonne hin tasten: Steht etwas im Weg? Je weiter weg, desto weicher
+      bright = mix(.2, 1., open); ray = smoothstep(.7, 1.9, ray); shaft = .13 * ray * bright * fade * smoothstep(0., 60., d); back *= (1. - .5 * near) * mix(.42, 1., bright) * (.62 + .5 * min(ca, 5.) * fade * bright); vec3 c = back * exp(-(.30 + d * .0021) * vec3(1.5, .34, .13)) * 1.35;
+      c += mix(vec3(.02, .24, .38), vec3(.006, .06, .19), smoothstep(0., 420., d)) * (1. - exp(-.30 - d * .0024)) * (.4 + .6 * bright) + vec3(.13, .38, .50) * ray * bright * fade * smoothstep(0., 40., d) * .30; return pow(c, vec3(1. / 2.2));
+    }
     void main() {
       vec2 p = glide(vec2(uv.x, 1. - uv.y) * dim, dim), w = F(p), at = (p - box.xy) / box.zw; float s = texture(S, at).x, f = max((mix(w.x, s, soft) - cut) / 1.4, max((w.y - .42) * .9 * (1. - .7 * smoothstep(.6, 1.6, s)), (s - 1.15) * .8)), al = clamp(f / max(fwidth(f), 1e-5) + .5, 0., 1.); if (al <= 0.) { o = vec4(0); return; }
       float z = smoothstep(deep.x, deep.y, dot(p - dim * .5, down)), t = high(p), e = size * .5, full, glint; vec3 n = vec3(0, 0, 1);
       if (t < 1.) { vec2 g = vec2(high(p + vec2(e, 0)) - high(p - vec2(e, 0)), high(p + vec2(0, e)) - high(p - vec2(0, e))) / (2. * e); n = normalize(vec3(-g * size * 2.4 * (1. - t), sqrt(1. - (1. - t) * (1. - t)) + .05)); }
-      vec4 m = stuff(p, z, base, amp, full, glint); vec3 c = m.rgb; float cover = m.a; c = mix(c, vec3(.06, .015, .17), deep.z * z * max(full, base.w));
+      if (sun.x > .5) lake = vec4(look(p, n), 1); vec4 m = stuff(p, z, base, amp, full, glint); vec3 c = m.rgb; float cover = m.a; if (sun.x > .5) c *= mix(1., mix(.72, 1., bright) * (1.05 - .3 * smoothstep(0., 460., dot(p - dim * .5, down) - deep.x) + shaft), full); c = mix(c, vec3(.06, .015, .17), deep.z * z * max(full, base.w));
       // Haut: deckende Farbe glänzt wie Lack, klares Wasser spiegelt am Rand
       float rim = 1. - n.z, fres = (.04 + .8 * pow(rim, 2.6)) * smoothstep(.01, .2, rim), sh = shine(n); vec3 r = vec3(2. * n.z * n.xy, 0.), room = mix(vec3(.16, .16, .42), vec3(.9, .96, 1.), smoothstep(.4, -.9, r.y));
       vec3 glass = mix(c * (.82 + .3 * dot(n, vec3(-.395, -.677, .621))), room, fres) + c * .5 * smoothstep(.2, .85, rim) * smoothstep(.25, .95, dot(n.xy, vec2(.5, .866))); glass = mix(glass, vec3(1), .85 * sh); float ga = clamp(max(cover, fres) + .85 * sh, 0., 1.);
@@ -260,6 +278,13 @@ const Gpu = {
     return t;
   },
   frame(list) { const gl = this.gl, f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); list.forEach((t, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0)); gl.drawBuffers(list.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); return f; },
+  pyramid(wrap) { const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; },      // mit kleineren Fassungen für weiche Schatten
+  /* das Lichtnetz dieses Augenblicks, höchstens einmal je Bild */
+  netting(time) {
+    const gl = this.gl; if (!this.netT || this.netGen !== this.gen) { this.netGen = this.gen; this.webs = this.make(this.NETV, this.NETF); this.netT = this.pyramid(gl.REPEAT); gl.texStorage2D(gl.TEXTURE_2D, 8, gl.RGBA16F, this.NET, this.NET); this.netF = this.frame([this.netT]); this.netAt = -1; } if (this.netAt === time) return this.netT; this.netAt = time;
+    const N = typeof Pace === 'object' && Pace.level ? 90 : 140, { p, at } = this.webs; gl.bindFramebuffer(gl.FRAMEBUFFER, this.netF); gl.viewport(0, 0, this.NET, this.NET); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(p); gl.uniform1f(at.time, time * .9); gl.uniform1f(at.power, .052); gl.uniform1i(at.N, N); gl.uniform1f(at.dim, this.NET); gl.bindVertexArray(this.none); gl.drawArrays(gl.TRIANGLES, 0, N * N * 6); gl.disable(gl.BLEND);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.netT); gl.generateMipmap(gl.TEXTURE_2D); return this.netT;
+  },
   /* Bildpunkte je Einheit: möglichst wie auf dem Schirm (z), aber nur so viele, wie das Gerät flüssig schafft; least darf es immer sein */
   zoom(z, w, h, least = 2) { const most = [2.6e6, 1.3e6, 7e5][typeof Pace === 'object' ? Pace.level : 0] * (view.dpr > 2 ? .6 : 1); return Math.min(z, Math.max(Math.min(view.dpr, least), Math.sqrt(most / (w * h)))); },
   rim(x, y, w, h) {                                      // leerer Rand um das fertige Bild, sonst schimmern beim Verkleinern Reste vom Bild davor herein
@@ -293,7 +318,7 @@ class Dye {
     }
   }
   refresh() {                                             // Dichte, Strömung und Farbe auf den neuesten Stand bringen
-    const t = this.t, gl = Gpu.gl, dt = Math.min(.05, t.time - this.at), n = t.n && t.n + t.mirror; this.fit();
+    const t = this.t, gl = Gpu.gl, dt = Math.min(.05, t.time - this.at), n = t.n && Math.min(t.cap, t.n + t.mirror); this.fit();
     const box = this.box = [-this.M, -this.M, t.w + 2 * this.M, t.h + 2 * this.M], dim = [t.w, t.h]; gl.disable(gl.DEPTH_TEST);
     if (dt > 0 || t.fresh) {
       this.at = t.time; t.fresh = false; gl.bindVertexArray(this.vao);
@@ -309,15 +334,20 @@ class Dye {
       this.d.reverse(); this.e.reverse(); this.fd.reverse();
     }
   }
+  /* Rückwand und Schattenkarte auf die Grafikkarte bringen; ohne sie zeichnet das Wasser wie immer */
+  sun(s) {
+    if (!s || !this.kinds) return { sun: [0, 0, 1, 0] }; const gl = Gpu.gl, put = (t, cv) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.generateMipmap(gl.TEXTURE_2D); };
+    if (!this.wallT || this.lit !== Gpu.gen) { this.lit = Gpu.gen; this.wallT = Gpu.pyramid(gl.CLAMP_TO_EDGE); this.shadeT = Gpu.pyramid(gl.CLAMP_TO_EDGE); this.wallOf = null; } gl.activeTexture(gl.TEXTURE0); if (this.wallOf !== s.wall) { put(this.wallT, s.wall); this.wallOf = s.wall; } put(this.shadeT, s.shade); return { sun: [1, .35, .937, typeof Pace === 'object' && Pace.level ? 1 : 0], wall: this.wallT, shade: this.shadeT, net: Gpu.netting(this.t.time) };
+  }
   /* c: Zeichenfläche in Bildpunkten. look: shade 0–1 Tiefe, gx und gy Richtung nach unten, base Grundfarbe eines Skins */
   draw(c, alpha, look) {
-    this.refresh(); const t = this.t, gl = Gpu.gl, box = this.box, dim = [t.w, t.h];
+    this.refresh(); const t = this.t, gl = Gpu.gl, box = this.box, dim = [t.w, t.h], sun = this.sun(look.sun);
     /* Bildpunkt auf Bildpunkt: Das Becken wird genau so fein gerechnet, wie es auf dem Schirm steht, auch wenn das Spielfeld vergrößert ist. Sonst wird es beim Vergrößern weich. */
     const M = c.getTransform(), z = Math.hypot(M.a, M.b) || 1, flat = M.a > 0 && Math.abs(M.b) < 1e-6, q = Gpu.zoom(z, t.w, t.h, look.fine), px = Math.round(M.a * t.X + M.e), py = Math.round(M.d * t.Y + M.f), pw = Math.max(1, (t.whole ? c.canvas.width : Math.round(M.a * (t.X + t.w) + M.e)) - px), ph = Math.max(1, (t.whole ? c.canvas.height : Math.round(M.d * (t.Y + t.h) + M.f)) - py);
     const w = Math.max(1, Math.round(flat ? pw * q / z : t.w * q)), h = Math.max(1, Math.round(flat ? ph * q / z : t.h * q)), l = Math.hypot(look.gx, look.gy) || 1, ux = look.gx / l, uy = look.gy / l, far = (Math.abs(ux) * t.w + Math.abs(uy) * t.h) / 2, span = Math.max(20, t.n * t.area / (Math.abs(uy) * t.w + Math.abs(ux) * t.h + 1));
     const [bx, by, bw, bh] = Gpu.slow ? this.wet(w, h) : [0, 0, w, h]; if (bw < 1 || bh < 1) { t.copy = null; return; } const to = Gpu.area(w, h, bx, by, bw, bh); gl.bindVertexArray(Gpu.none);
     const base = look.base || [0, 0, 0], amp = look.amp || [0, 0, 0, 0], r = t.core;
-    Gpu.use(this.kinds ? Gpu.look2 : Gpu.look, { E: this.e[0], K: this.mixed, V: this.v, grid: [t.gx0 - t.X, t.gy0 - t.Y, t.W * t.C, t.H * t.C], ahead: t.calm > 40 ? 0 : clamp(t.ahead || 0, -.025, .025), time: t.time + (t.ahead || 0), relief: t.relief, S: this.s[1], soft: look.soft === undefined ? .55 : look.soft, D: this.d[0], A: this.a, B: this.b, dim, down: [ux, uy], box, core: r ? [r.x - t.X, r.y - t.Y, r.w, r.r] : [0, 0, 0, 0], base: [...base.map(v => v / 255), look.base ? look.tint || .62 : 0], amp: [amp[0] / 255, amp[1] / 255, amp[2] / 255, amp[3]], deep: [far - span, far, look.shade || 0], size: t.s, cut: look.cut || 1.9, vivid: look.base ? 0 : t.vivid }); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    Gpu.use(this.kinds ? Gpu.look2 : Gpu.look, { E: this.e[0], K: this.mixed, V: this.v, grid: [t.gx0 - t.X, t.gy0 - t.Y, t.W * t.C, t.H * t.C], ahead: t.calm > 40 ? 0 : clamp(t.ahead || 0, -.025, .025), time: t.time + (t.ahead || 0), relief: t.relief, S: this.s[1], soft: look.soft === undefined ? .55 : look.soft, D: this.d[0], A: this.a, B: this.b, dim, down: [ux, uy], box, core: r ? [r.x - t.X, r.y - t.Y, r.w, r.r] : [0, 0, 0, 0], base: [...base.map(v => v / 255), look.base ? look.tint || .62 : 0], amp: [amp[0] / 255, amp[1] / 255, amp[2] / 255, amp[3]], deep: [far - span, far, look.shade || 0], size: t.s, cut: look.cut || 1.9, vivid: look.base ? 0 : t.vivid, ...sun }); gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (this.kinds && t.sandy && t.n) { gl.bindVertexArray(this.vao); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for (const layer of [0, 1]) { Gpu.use(Gpu.sandy, { S: this.s[1], box, dim, shift: [t.X, t.Y], size: t.s, zoom: q, layer }); gl.drawArrays(gl.POINTS, 0, t.n); } gl.disable(gl.BLEND); gl.bindVertexArray(Gpu.none); }
     Gpu.rim(...to.at); t.copy = to.from;
     if (Gpu.slow) { const v = this.keep || (this.keep = document.createElement('canvas')), g = v.getContext('2d'); if (v.width < bw || v.height < bh) { v.width = Math.max(v.width, bw); v.height = Math.max(v.height, bh); } g.clearRect(0, 0, bw, bh); g.drawImage(...to.from, 0, 0, bw, bh); t.copy = [v, 0, 0, bw, bh]; }
