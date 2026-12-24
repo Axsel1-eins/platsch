@@ -11,7 +11,7 @@ for (const [from, to] of [[1, 6], [6, 9], [10, 12], [26, 28], [61, 62], [500, 50
   const g = game(from, {}, from > 1 ? { e: 900 } : {}), { K } = g, { Wallet, OPENS } = g.T, coins = Wallet.data.coins; g.run(1);
   for (let n = from; n < to; n++) {
     const gift = K.gift(n), fed = K.data.fed, e = K.data.e, q = play(g, () => K.n > n); assert.ok(q.ok, n + ' hängt: ' + K.guests.map(o => o.wish && o.wish.c + o.wish.s) + ' / ' + K.list.map(b => b.hue + b.stage) + ' / Energie ' + K.data.e); assert.ok(q.idle < 20, n + ': ' + q.idle + ' Mal nichts zu tun'); assert.ok(K.data.fed > fed); console.log('# Balken ' + n + ': ' + (e + 15 - K.data.e) + ' Energie, übrig ' + K.data.e);
-    assert.ok(K.pipes.some(p => p.c === gift.c && p.s === K.power(gift.c, n + 1)), 'der neue Strahl ist da'); assert.equal(K.pipes.length, Math.min(OPENS.length, n + 1)); assert.ok(K.list.every(b => b.stage >= K.map.low), 'nichts bleibt zu klein zurück'); for (const o of K.guests) if (o.home && o.wish && o.off < 0) assert.ok(o.wish.s > K.map.low); g.T.render(1);
+    assert.ok(K.pipes.some(p => p.c === gift.c && p.s === K.power(gift.c, n + 1)), 'der neue Strahl ist da'); assert.equal(K.pipes.length, Math.min(OPENS.length, n + 1)); assert.ok(K.list.every(b => b.hue === 'stern' || b.stage >= K.map.low), 'nichts bleibt zu klein zurück'); for (const o of K.guests) if (o.home && o.wish && o.off < 0) assert.ok(o.wish.s > K.map.low); g.T.render(1);
   }
   if (from === 1) assert.ok(K.data.e > 20, 'die ersten Strahlen gehen ohne Warten auf: ' + K.data.e); assert.ok(Wallet.data.coins >= coins + 25 * (to - from)); assert.ok(Object.keys(K.data.best).length > 0);
 });

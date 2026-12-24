@@ -214,7 +214,7 @@
 
 <main class="screen" id="sKlecks" hidden>
   <div class="bar"><button class="back" id="klBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="grow"><div id="klTop"><h2 id="klTitle"></h2><button id="klPow" type="button" aria-label="Energie: mehr dazu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 2 5 13.500h5.500L9 22l9-12h-5.800z"/></svg><b id="klE"></b><small id="klWait"></small></button></div><div id="klBar"><i id="klInk"></i></div><div id="klInfo"><span id="klLeft" aria-live="polite"></span><span id="klNext"><span id="klGift"></span><i class="drip" id="klNextDrop"></i></span></div></div><button class="back" id="klShelf" type="button" aria-label="Sammlung"><svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500V19"/></svg></button></div>
-  <div id="klTools"><p id="klSay"></p><button class="tool" id="klTip" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.600 10.800c.6.5.9 1.200.9 2V16h5.400v-.2c0-.8.3-1.500.9-2A6 6 0 0 0 12 3z"/></svg>Tipp</button></div>
+  <div id="klTools"><div id="klWords"><button id="klFeat" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5H4.500c0 3 1 4.500 3.700 4.800M16 5h3.500c0 3-1 4.500-3.700 4.800M12 13v4M8.500 20h7l-1-3h-5z"/></svg><span id="klFeatT"></span><b id="klFeatN"></b></button><p id="klSay"></p></div><button class="tool" id="klTip" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.600 10.800c.6.5.9 1.200.9 2V16h5.400v-.2c0-.8.3-1.500.9-2A6 6 0 0 0 12 3z"/></svg>Tipp</button></div>
 </main>
 
 <main class="screen" id="sIsle" hidden>
@@ -283,9 +283,18 @@
   <div class="card">
     <h2 id="kcTitle">Sammlung</h2>
     <p id="kcCount"></p>
-    <div id="kcList"></div>
+    <div id="kcBox"><div id="kcList"></div><h3 id="kcPerlN"></h3><div id="kcPerls" class="kcRow"></div><h3 id="kcRoomN"></h3><div id="kcRooms" class="kcRow"></div></div>
     <p class="note" id="kcSay" role="status"></p>
     <div class="row"><button class="main" id="kcDone" type="button">Fertig</button></div>
+  </div>
+</div>
+
+<div class="veil" id="vPerl" role="dialog" aria-modal="true" aria-labelledby="peTitle">
+  <div class="card">
+    <h2 id="peTitle"></h2>
+    <div id="peRules"></div>
+    <p id="peText">Nimm eine Perle mit. Sie wirkt für immer.</p>
+    <div id="pePick"><button id="pe0" type="button"></button><button id="pe1" type="button"></button></div>
   </div>
 </div>
 

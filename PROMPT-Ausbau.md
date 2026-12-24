@@ -941,6 +941,17 @@ Prompt: „Mach einen Modus, in dem man sich die Engine in 2D und in 3D anschaue
 - **2D:** Körper mit Material statt flacher Farbe, Schatten im und unter Wasser, Licht durch das Wasser, sauberer Glanz.
 - Danach dieselbe Sorgfalt für die anderen Spiele.
 
+## 70. Klecks wird nicht mehr langweilig
+
+Prompt: „Das Klecks Spiel wird sehr schnell langweilig.“
+
+- **Ketten:** Was man zusammenführt, rollt von allein weiter, solange daneben der nächste Gleiche liegt. Beim Ziehen sieht man, wohin die Kette rollt und wie lang sie wird. Lange Ketten bringen Energie.
+- **Räume:** Sind alle fünf Strahlen offen, führt jeder volle Balken in einen neuen Raum mit eigener Regel: Steine, Nest, Eis, Wolke, Strömung oder Tiefe. Erst jede Regel für sich, dann alle 15 Paare, danach auch drei Regeln zugleich.
+- **Perlen:** Nach jedem Raum nimmt man eine von zwei Verbesserungen mit, zum Beispiel Glückstropfen, Sparhahn oder Kettenblitz. Jede wirkt für immer und hat mehrere Stufen.
+- **Kunststücke:** Jeder Raum stellt eine Aufgabe. Dafür gibt es Münzen, einen Stern und einen Pokal in der Sammlung, erst Bronze, dann Silber und Gold. Ein Tipp auf die Aufgabe erklärt sie.
+- **Großer Hunger:** Manche Gäste haben ein Geschenk dabei. Tippt man sie an, wollen sie ihren Klecks eine Nummer größer und geben es her.
+- **Energie:** Den Finger auf dem Rohr halten lässt weiter tropfen, auch wenn die Energie leer ist. Mehr als das Doppelte passt nicht in den Speicher, der Rest wird zu Münzen.
+
 ## 71. Die Farbe springt nicht mehr
 
 Prompt: „Ab und an, wenn man die Farben vermischt, lädt die Farbe neu und ist dann einfach vermischt. Von Bild 1 zu Bild 2 in einem Sprung.“
@@ -993,6 +1004,7 @@ Prompt: „Ab und an, wenn man die Farben vermischt, lädt die Farbe neu und ist
 | Zweite, dritte und vierte Fehlersuche auf allen Seiten | fertig |
 | Gleichmäßige Bewegung auf jedem Monitor, auch bei 144 Bildern je Sekunde | fertig |
 | Knopf „Spielen“ als echter Körper: fällt, taucht, pendelt an der Hand | fertig |
+| Klecks mit Ketten, Räumen, Perlen, Kunststücken und Geschenken | fertig |
 | Engine anschauen: 2D und 3D, schönere Grafik | in Arbeit |
 | Farbsprung beim Mischen behoben, ruhigere Güte-Regelung | fertig |
 | Prüfung in Firefox und Safari-Kern (WebKit) | fertig, auf einem echten iPhone noch offen |

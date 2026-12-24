@@ -10,8 +10,9 @@ const pull = (g, a, to, frames = 26) => {                  // greifen, hinziehen
   const { K } = g, [x, y] = at(K, to); let [u, v] = mid(K, a.cell); hand(g, u, v, true); K.down(px(K, u, v)); if (K.grip !== a) { K.up(px(K, u, v)); return false; } for (let i = 0; i < frames; i++) { u += (x - u) * .2; v += (y - v) * .2; hand(g, u, v, true); K.step(); } hand(g, x, y, false); K.up(px(K, x, y)); g.T.Touch.on = false; return true;
 };
 const tap = (g, p) => { const { K } = g; hand(g, p.x, 30, true); K.down(px(K, p.x, 30)); hand(g, p.x, 30, false); K.up(px(K, p.x, 30)); g.T.Touch.on = false; };
-const play = (g, done, turns = 1500) => {                  // jemand, der immer den vorgeschlagenen Zug macht und sonst auf das richtige Rohr tippt
-  const { K } = g; let idle = 0, most = 0; for (let t = 0; t < turns && !done(); t++) { const q = K.useful(); if (q) { idle = 0; pull(g, q.a, q.b || q.g || [K.gap(q.a.x), K.SEA + 20], 12); g.run(.3); continue; } const p = K.pipe(); if (p && K.data.e > 0 && K.spare > 0) { idle = 0; tap(g, p); g.run(.45); continue; } g.run(.4); most = Math.max(most, ++idle); } return { ok: done(), idle: most };
+const pearl = (g, i = 0) => { if (!g.el('vPerl').classList.contains('on')) return false; g.el('pe' + i).onclick(); return true; };      // nimmt eine der beiden Perlen, wenn das Fenster offen ist
+const play = (g, done, turns = 1500) => {                  // jemand, der immer den vorgeschlagenen Zug macht, sonst auf das richtige Rohr tippt und eine Perle nimmt, wenn es eine gibt
+  const { K } = g; let idle = 0, most = 0; for (let t = 0; t < turns && !done(); t++) { if (pearl(g)) continue; const q = K.useful(); if (q) { idle = 0; pull(g, q.a, q.b || q.g || [K.gap(q.a.x), K.SEA + 20], 12); g.run(.3); continue; } const p = K.pipe(); if (p && K.spare > 0) { idle = 0; tap(g, p); g.run(.45); continue; } g.run(.4); most = Math.max(most, ++idle); } return { ok: done(), idle: most };
 };
 
-module.exports = { game, plain, put, px, hand, pull, tap, play, mid };
+module.exports = { game, plain, put, px, hand, pull, tap, play, pearl, mid };

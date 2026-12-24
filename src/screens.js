@@ -37,7 +37,7 @@ const Screens = {
 
   show(first) {                                           // Spielzustand sofort, das Bild wechselt hinter dem Farbvorhang
     const s = this.now;
-    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass', 'vRace', 'vRiver', 'vMap', 'vBook', 'vShelf']) $(id).classList.remove('on');
+    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass', 'vRace', 'vRiver', 'vMap', 'vBook', 'vShelf', 'vPerl']) $(id).classList.remove('on');
     if (Ask.cancel) Ask.cancel();
     if (s !== 'isle') Isle.leave(); if (s !== 'rig') Rig.leave(); if (s !== 'yard') Yard.leave(); if (s !== 'klecks') Klecks.leave();
     if (s !== 'mixer' && Mixer.data) { Mixer.stop(); Mixer.held = false; }

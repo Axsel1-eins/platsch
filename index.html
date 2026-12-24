@@ -391,6 +391,26 @@
   }
   @media (max-width: 340px) { #mxBar h2 { font-size: 18px; } #mxJobs { flex: none; padding: 0 9px; font-size: 13.5px; } #rg-view { letter-spacing: -.04em; } #mxBases button { font-size: 12px; } #gzShapes small { font-size: 9.5px; } #rvInfo { gap: 7px; } #rvBar { --st: 27px; } #rvLeft { font-size: 12.5px; white-space: nowrap; } #rgRow .tool { font-size: 10.5px; } .moves { white-space: nowrap; } }
   @media (prefers-reduced-motion: reduce) { .card, #toast, .veil, button { transition: none; } .tool:hover svg, #bGift.ready, .loot, .st3 *, .big3 *, .big3::before { animation: none; } }
+
+  /* Klecks: Kunststück unten, Perlen zur Auswahl, Pokale in der Sammlung */
+  :is(#klFeat, #peRules, .kcRow) svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #klWords { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; } #klWords #klSay { flex: none; font-size: 14px; line-height: 1.28; }
+  #klFeat { margin: 0; align-self: flex-start; max-width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 7px; padding: 4px 11px 4px 7px; border-radius: 14px; border: 1px solid rgba(255, 210, 62, .55); background: rgba(24, 10, 62, .72); font-size: 14px; line-height: 1.2; font-weight: 750; color: #fff; font-family: inherit; text-align: left; position: relative; } #klFeat::after { content: ''; position: absolute; inset: -9px -4px -5px; } #klFeat span { white-space: nowrap; } #klFeat[hidden] { display: none; }
+  #klFeat svg { flex: none; width: 19px; height: 19px; color: var(--accent); } #klFeat b { white-space: nowrap; color: var(--accent); } #klFeat[data-done="true"] { border-color: rgba(120, 240, 170, .6); } #klFeat[data-done="true"] :is(b, svg) { color: #7ff0ae; }
+  #vPerl .card { width: min(100%, 400px); padding: 20px 18px 18px; box-sizing: border-box; max-height: calc(100vh - 20px); overflow-y: auto; } #vPerl h2 { font-size: 27px; } #peRules:empty { display: none; } #vPerl #peRules p { display: flex; align-items: center; gap: 11px; margin: 0 0 8px; padding: 9px 12px; border-radius: 14px; background: rgba(255, 255, 255, .09); text-align: left; font-size: 15px; line-height: 1.35; color: #fff; text-wrap: pretty; } #peRules svg { flex: none; width: 32px; height: 32px; color: var(--accent); } #vPerl #peText { margin: 13px 0 9px; font-size: 15px; }
+  #pePick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } #pePick button { min-width: 0; min-height: 156px; padding: 13px 9px 11px; display: flex; flex-direction: column; align-items: center; gap: 4px; border-radius: 18px; border: 1.5px solid rgba(255, 210, 62, .6); background: linear-gradient(rgba(84, 52, 168, .95), rgba(44, 22, 104, .95)); } #pePick button:active { transform: scale(.97); }
+  #pePick svg { width: 38px; height: 38px; color: var(--accent); } #pePick b { font-size: 16px; line-height: 1.15; } #pePick small { font-size: 13.5px; line-height: 1.3; color: #ded4ff; text-wrap: balance; } #pePick i { margin-top: auto; padding-top: 4px; display: flex; gap: 4px; } #pePick u { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .22); } #pePick u.on { background: var(--accent); } #pePick u.now { background: #fff; box-shadow: 0 0 0 2px rgba(255, 210, 62, .7); }
+  #sKlecks .bar > .back { flex: none; } #sKlecks .grow { min-width: 0; } #klTitle { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 385px) and (min-width: 341px) and (orientation: portrait) { #sKlecks .bar { padding-left: 10px; padding-right: 10px; gap: 8px; } #sKlecks .back { width: 42px; } #klInfo { font-size: 13px; gap: 6px; } #klNext { gap: 5px; } #sKlecks h2 { font-size: 17px; letter-spacing: -.01em; } #klTop { gap: 5px; } #klPow { gap: 3px; padding: 0 8px 0 4px; } #klPow b { font-size: 15px; } #klWait { font-size: 11px; letter-spacing: -.02em; } }
+  #kcBox { max-height: min(54vh, 100vh - 300px); overflow-y: auto; margin-bottom: 10px; } #kcBox #kcList { max-height: none; overflow: visible; margin-bottom: 0; } #kcBox h3 { margin: 15px 0 8px; font-size: 16px; font-weight: 800; text-align: left; text-wrap: balance; }
+  .kcRow { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 7px; } .kcRow div { padding: 9px 4px; border-radius: 15px; background: rgba(255, 255, 255, .05); color: #b7a9e0; display: flex; flex-direction: column; align-items: center; text-align: center; border: 1.5px solid transparent; } .kcRow .got { background: rgba(255, 255, 255, .13); color: #fff; } .kcRow svg { width: 34px; height: 34px; margin-bottom: 3px; } .kcRow .got svg { color: var(--accent); } .kcRow b { font-size: 13px; line-height: 1.2; overflow-wrap: anywhere; } .kcRow small { font-size: 12px; line-height: 1.25; }
+  .kcRow .c1 { border-color: #d08a55; } .kcRow .c1 :is(svg, small) { color: #f0b083; } .kcRow .c2 { border-color: #cfd8ea; } .kcRow .c2 :is(svg, small) { color: #e8eefb; } .kcRow .c3 { border-color: #ffd23e; } .kcRow .c3 :is(svg, small) { color: #ffe07a; }
+  @media (max-height: 480px) and (orientation: landscape) { #klTitle { overflow: visible; flex: none; } #klWords { align-items: flex-end; } #klFeat { align-self: flex-end; } #vPerl .card { width: min(100%, 640px); padding: 12px 16px; } #vPerl h2 { font-size: 21px; margin-bottom: 4px; } #vPerl #peRules p { margin-bottom: 5px; padding: 5px 10px; font-size: 14px; } #vPerl #peText { margin: 6px 0; } #pePick button { min-height: 108px; padding: 8px; } #pePick svg { width: 28px; height: 28px; } #vShelf .card { width: min(100%, 640px); padding: 12px 16px; } #vShelf h2 { font-size: 21px; margin-bottom: 0; } #vShelf #kcCount { margin: 0 0 6px; } #kcBox { max-height: calc(100vh - 148px); } #kcSay { display: none; } }
+  @media (max-height: 480px) and (orientation: portrait) {      /* sehr kleine Handys hochkant: wie am großen Handy, nur ohne den Satz unten */
+    #sKlecks .bar { padding-top: 6px; } #sKlecks .grow { flex: 1; width: auto; } #klTop { flex-wrap: nowrap; } #klInfo { flex-direction: row; align-items: center; } #klTools { align-self: auto; flex-direction: row; align-items: center; width: 100%; max-width: 620px; margin-right: auto; text-align: left; padding-bottom: 6px; } #klWords #klSay { display: none; } #klTools .tool { min-height: 44px; }
+  }
+  @media (max-width: 340px) { #sKlecks .bar { padding-left: 8px; padding-right: 8px; gap: 8px; } #sKlecks .back { flex: none; width: 40px; } #sKlecks .grow { min-width: 0; } #sKlecks h2 { font-size: 16.5px; } #klPow { gap: 3px; padding: 0 7px 0 3px; } #klWait { font-size: 11px; } #klInfo { font-size: 12px; } #klInfo .drip { transform: scale(.8); } }
+  @media (max-width: 600px) and (max-height: 620px) { #klWords #klSay { font-size: 13px; line-height: 1.2; } #klFeat { font-size: 13px; padding: 3px 9px 3px 6px; } }
 </style>
 </head>
 <body>
@@ -595,7 +615,7 @@
 
 <main class="screen" id="sKlecks" hidden>
   <div class="bar"><button class="back" id="klBack" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="grow"><div id="klTop"><h2 id="klTitle"></h2><button id="klPow" type="button" aria-label="Energie: mehr dazu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 2 5 13.500h5.500L9 22l9-12h-5.800z"/></svg><b id="klE"></b><small id="klWait"></small></button></div><div id="klBar"><i id="klInk"></i></div><div id="klInfo"><span id="klLeft" aria-live="polite"></span><span id="klNext"><span id="klGift"></span><i class="drip" id="klNextDrop"></i></span></div></div><button class="back" id="klShelf" type="button" aria-label="Sammlung"><svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500V19"/></svg></button></div>
-  <div id="klTools"><p id="klSay"></p><button class="tool" id="klTip" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.600 10.800c.6.5.9 1.200.9 2V16h5.400v-.2c0-.8.3-1.500.9-2A6 6 0 0 0 12 3z"/></svg>Tipp</button></div>
+  <div id="klTools"><div id="klWords"><button id="klFeat" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5H4.500c0 3 1 4.500 3.700 4.800M16 5h3.500c0 3-1 4.500-3.700 4.800M12 13v4M8.500 20h7l-1-3h-5z"/></svg><span id="klFeatT"></span><b id="klFeatN"></b></button><p id="klSay"></p></div><button class="tool" id="klTip" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.600 10.800c.6.5.9 1.200.9 2V16h5.400v-.2c0-.8.3-1.500.9-2A6 6 0 0 0 12 3z"/></svg>Tipp</button></div>
 </main>
 
 <main class="screen" id="sIsle" hidden>
@@ -664,9 +684,18 @@
   <div class="card">
     <h2 id="kcTitle">Sammlung</h2>
     <p id="kcCount"></p>
-    <div id="kcList"></div>
+    <div id="kcBox"><div id="kcList"></div><h3 id="kcPerlN"></h3><div id="kcPerls" class="kcRow"></div><h3 id="kcRoomN"></h3><div id="kcRooms" class="kcRow"></div></div>
     <p class="note" id="kcSay" role="status"></p>
     <div class="row"><button class="main" id="kcDone" type="button">Fertig</button></div>
+  </div>
+</div>
+
+<div class="veil" id="vPerl" role="dialog" aria-modal="true" aria-labelledby="peTitle">
+  <div class="card">
+    <h2 id="peTitle"></h2>
+    <div id="peRules"></div>
+    <p id="peText">Nimm eine Perle mit. Sie wirkt für immer.</p>
+    <div id="pePick"><button id="pe0" type="button"></button><button id="pe1" type="button"></button></div>
   </div>
 </div>
 
@@ -8485,11 +8514,13 @@ const Atlas = {                                          // zehn Level je Welt, 
    Grundfarben mischen sich. Unten warten Oktopusse, jeder will einen
    bestimmten Klecks. Satte Gäste füllen den Balken: Ist er voll, geht ein
    neuer Strahl auf oder einer wird stärker, dazu kommen neue Felder und
-   Energie. Energie lädt sich mit der Zeit von selbst auf, auch wenn das
-   Spiel zu ist. Von selbst verschmilzt nichts, das macht immer der Finger.
+   Energie. Energie gibt es für Ketten, Geschenke und mit der Zeit. Ist sie
+   leer, pumpt man von Hand, niemand muss warten. Ohne den Finger
+   verschmilzt nichts, aber was er anstößt, rollt als Kette weiter.
+   Ketten, Räume, Perlen und Kunststücke stehen in raum.js.
    ===================================================================== */
 const HUES = {                                            // jede Farbe als Mischung aus Grundfarben
-  gelb: ['gelb'], blau: ['blau'], rot: ['rot'], weiß: ['weiß'], bunt: ['gelb', 'rot', 'blau'], grün: ['blau', 'gelb'], orange: ['gelb', 'rot'], lila: ['blau', 'rot'], rosa: ['rot', 'weiß'], himmelblau: ['blau', 'weiß'], vanille: ['gelb', 'weiß']
+  gelb: ['gelb'], blau: ['blau'], rot: ['rot'], weiß: ['weiß'], bunt: ['gelb', 'rot', 'blau'], grün: ['blau', 'gelb'], orange: ['gelb', 'rot'], lila: ['blau', 'rot'], rosa: ['rot', 'weiß'], himmelblau: ['blau', 'weiß'], vanille: ['gelb', 'weiß'], stern: ['gelb']
 };
 const OPENS = ['gelb', 'blau', 'rot', 'weiß', 'bunt'];      // in dieser Reihenfolge gehen die Strahlen auf
 const KINDS = ['gelb', 'blau', 'rot', 'weiß', 'grün', 'orange', 'lila', 'rosa', 'himmelblau', 'vanille'];      // alle Farben für die Sammlung
@@ -8499,17 +8530,14 @@ const SEAS = [[['blau'], ['blau', 'weiß', 'weiß']], [['blau', 'blau', 'gelb'],
 const RAINBOW = ['#ff4d6d', '#ff9f2e', '#ffe14d', '#4be38a', '#3fb6ff', '#a76bff'];
 const big = s => s[0].toUpperCase() + s.slice(1);
 const GRID = { cols: 7, rows: 6, size: 47, x: 15.5, y: 58 };         // das Raster im Feld
-const POWER = { max: 100, every: 30, pack: 50, price: 100, gift: 15, royal: 10 };      // Energie: höchstens, Sekunden je Stück, Nachschub für Münzen, Geschenk für einen vollen Balken und vom königlichen Gast
-const TIMES = {                                           // ab dem siebten Balken gilt oft eine besondere Zeit, bis der nächste voll ist
-  '': '', zwei: 'Doppelzeit: Jeder dritte Tipp bringt gleich zwei Kleckse.', luck: 'Glückszeit: Oft kommt gleich ein größerer Klecks.', spar: 'Sparzeit: Jeder dritte Klecks kostet keine Energie.', gold: 'Goldzeit: Die Gäste zahlen doppelt.', fast: 'Ladezeit: Energie kommt doppelt so schnell.'
-};
+const POWER = { max: 100, every: 30, pack: 50, price: 100, gift: 30, royal: 10, hand: 2 };      // Energie: höchstens, Sekunden je Stück, Nachschub für Münzen, Geschenk für einen vollen Balken und vom königlichen Gast; hand: so oft pumpt man, wenn sie leer ist
 const NAMES = [['Frau', 'Herr', 'Oma', 'Opa', 'Kapitän', 'Doktor', 'Prinzessin', 'Koch', 'Tante', 'Onkel', 'Baby'], ['Blubb', 'Tinto', 'Schwapp', 'Glitsch', 'Plansch', 'Koralla', 'Saugnapf', 'Muschel', 'Wabbel', 'Perle', 'Schlürf', 'Kringel', 'Achtarm']];
 const SKINS = ['#9b5cff', '#ff7ab8', '#2ec4b6', '#ff8c42', '#5b8cff', '#e0559b', '#58c76b', '#b07cff', '#ff6b6b', '#3fa7d6'];
 
 /* ---- Ein Klecks mit Farbe und Zahl ---- */
 class Piece extends Blob {
   constructor(den, x, y, hue, stage) {
-    const m = den.paint(hue); super(x, y, den.size(stage), m.want); this.den = den; this.hue = hue; this.stage = stage; this.top = m.top; this.cell = -1; this.fly = null; this.gulp = null; this.sunk = false; this.gel = new Gel(Piece.SHAPE, this.r); this.age = 2; this.tone();
+    const m = den.paint(hue); super(x, y, den.size(stage), m.want); this.den = den; this.hue = hue; this.stage = stage; this.top = m.top; this.cell = -1; this.ice = 0; this.fly = null; this.gulp = null; this.sunk = false; this.gel = new Gel(hue === 'stern' ? Piece.STAR : Piece.SHAPE, this.r); this.age = 2; this.tone();
   }
   get loose() { return !this.fly && !this.gulp && !this.sunk; }
   tone() { if (this.hue !== 'bunt') { super.tone(); return; } const c = channels(RAINBOW[(this.time * 1.2 | 0) % RAINBOW.length]); this.rgb = c; this.c = c.slice(); }
@@ -8539,9 +8567,9 @@ class Piece extends Blob {
     if (this === g) { this.edges(l); for (const b of D.list) if (b !== this && b.loose && !D.both(this, b)) near(b, .8); return l; }
     const home = D.homes[this.cell]; if (home) { const y0 = home[1] - 4 - this.y; l.push((G, i) => G.y[i] > y0 && (G.y[i] = y0, true)); } if (g && g.loose && !D.both(g, this)) near(g, .9); return l;
   }
-  skin(c, r) { if (this.hue !== 'bunt') return super.skin(c, r); const g = c.createLinearGradient(-r, -r, r, r); RAINBOW.forEach((q, i) => g.addColorStop((i + .5) / RAINBOW.length, q)); return g; }
+  skin(c, r) { if (this.hue === 'stern') { const g = c.createLinearGradient(-r * .4, -r, r * .4, r); g.addColorStop(0, '#fff6c2'); g.addColorStop(.45, '#ffd23e'); g.addColorStop(1, '#ff9d1f'); return g; } if (this.hue !== 'bunt') return super.skin(c, r); const g = c.createLinearGradient(-r, -r, r, r); RAINBOW.forEach((q, i) => g.addColorStop((i + .5) / RAINBOW.length, q)); return g; }
   wear(c, r) {                                            // jede Stufe trägt etwas anderes auf dem Kopf
-    const k = (this.stage - 1) % 8, y = -r * 1.02, s = r / 20 * (k > 4 ? .8 : .92); if (!k) return; c.save(); c.translate(0, y); c.scale(s, s); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = 'rgba(30,12,70,.75)'; c.lineWidth = 1.5; const fill = q => { c.fillStyle = q; c.fill(); c.stroke(); };
+    const k = (this.stage - 1) % 8, y = -r * 1.02, s = r / 20 * (k > 4 ? .8 : .92); if (k < 1) return; c.save(); c.translate(0, y); c.scale(s, s); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = 'rgba(30,12,70,.75)'; c.lineWidth = 1.5; const fill = q => { c.fillStyle = q; c.fill(); c.stroke(); };
     if (k === 1) { c.beginPath(); c.moveTo(0, 3); c.quadraticCurveTo(-1, -3, 0, -6); c.stroke(); for (const d of [-1, 1]) { c.beginPath(); c.moveTo(0, -5); c.quadraticCurveTo(d * 4, -13, d * 11, -9); c.quadraticCurveTo(d * 8, -2, 0, -5); fill(d < 0 ? '#5fd46a' : '#8cf07f'); } }
     if (k === 2) { for (const d of [-1, 1]) { c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(d * 9, -10, d * 13, -2); c.quadraticCurveTo(d * 9, 7, 0, 0); fill('#ff5f9e'); } c.beginPath(); c.arc(0, 0, 3, 0, 7); fill('#ffd1e4'); }
     if (k === 3) for (const d of [-1, 1]) { c.beginPath(); c.moveTo(d * 4, 3); c.quadraticCurveTo(d * 8, -5, d * 14, -9); c.quadraticCurveTo(d * 15, 1, d * 11, 6); c.closePath(); fill('#fff3d6'); }
@@ -8552,12 +8580,12 @@ class Piece extends Blob {
     c.restore();
   }
   badge(c) {                                              // seine Zahl
-    const t = String(this.stage), r = Math.max(7.6, this.r * .27), w = Math.max(r * 2, t.length * r * 1.15 + r * .7), x = this.x + this.r * .74, y = this.y - this.r * .6 + this.r * .1 * this.sit; c.fillStyle = '#fff'; c.beginPath(); c.roundRect(x - w / 2, y - r, w, r * 2, r); c.fill(); c.lineWidth = 1.3; c.strokeStyle = 'rgba(30,12,70,.3)'; c.stroke();
+    const star = this.hue === 'stern', t = star ? '+1' : String(this.stage), r = Math.max(7.6, this.r * .27), w = Math.max(r * 2, t.length * r * 1.15 + r * .7), x = this.x + this.r * .74, y = this.y - this.r * .6 + this.r * .1 * this.sit; c.fillStyle = star ? '#ffe27a' : '#fff'; c.beginPath(); c.roundRect(x - w / 2, y - r, w, r * 2, r); c.fill(); c.lineWidth = 1.3; c.strokeStyle = 'rgba(30,12,70,.3)'; c.stroke();
     c.font = '900 ' + (r * 1.5).toFixed(1) + 'px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#24134f'; c.fillText(t, x, y + r * .08);
   }
 }
 
-Piece.SHAPE = Gel.drop(.16);
+Piece.SHAPE = Gel.drop(.16); Piece.STAR = Array.from({ length: 30 }, (_, i) => { const t = i / 30 * Math.PI * 2, k = .98 + .2 * Math.cos(5 * t); return [Math.sin(t) * k, -Math.cos(t) * k]; });
 
 /* ---- Ein Oktopus mit einem Wunsch ---- */
 class Guest extends Octo {
@@ -8598,7 +8626,7 @@ class Guest extends Octo {
 
 const Klecks = new (class extends Flock {
   constructor() {
-    super(); Object.assign(this, { exact: true, tank: new Tank(), W: 360, H: 545, SEA: 449, pipes: [], jetsOn: [], notes: [], clouds: [], guests: [], lids: [], time: 0, wait: 0, open: false, k: 1, ox: 0, oy: 0, runs: 0, from: null, aim: null, short: 0, paints: {}, icons: {} });
+    super(); Object.assign(this, { exact: true, tank: new Tank(), W: 360, H: 545, SEA: 449, pipes: [], jetsOn: [], notes: [], clouds: [], guests: [], lids: [], time: 0, wait: 0, open: false, k: 1, ox: 0, oy: 0, runs: 0, from: null, flowing: null, aim: null, rocks: [], sparks: [], run: null, lesson: false, quake: 0, deal: 0, from0: null, paints: {}, icons: {} });
     this.hand = { on: false, x: 0, y: 0, vx: 0, vy: 0, down: false, still: 1, finger: null }; const { cols, rows, x, y, size } = GRID;
     this.homes = Array.from({ length: cols * rows }, (_, i) => [x + (i % cols + .5) * size, y + ((i / cols | 0) + 1) * size]);      // je Feld: Mitte und unterer Rand
     this.order = this.homes.map((_, i) => { const u = i % cols - 3, v = (i / cols | 0) - 2.5; return [i, Math.max(Math.abs(u), Math.abs(v) * 1.25) * 100 + Math.abs(u) + Math.abs(v)]; }).sort((a, b) => a[1] - b[1] || a[0] - b[0]).map(q => q[0]);      // in dieser Reihenfolge gehen die Felder auf, von der Mitte nach außen
@@ -8614,34 +8642,38 @@ const Klecks = new (class extends Flock {
   get n() { return this.data.n; }                         // so oft ist schon etwas aufgegangen
   get movers() { return this.guests.flatMap(g => g.home ? g.movers : []); }
   get base() { return GRID.y + GRID.rows * GRID.size; }      // Unterkante des Rasters
+  mid(i) { return [this.homes[i][0], this.homes[i][1] - GRID.size / 2]; }
 
   /* ---- Spielstand ---- */
-  fresh() { return { v: 4, n: 1, hearts: 0, fed: 0, merged: 0, drips: 0, turn: 0, e: POWER.max, at: 0, best: {}, wishes: [], board: [] }; }
-  clean(s) {                                              // v: 4 ist das Raster, ein Klecks steht darin als [Feld, Farbe, Zahl]. v: 3 war das freie Feld ohne Level, v: 2 die Fassung mit Leveln
+  fresh() { return { v: 5, n: 1, hearts: 0, fed: 0, merged: 0, drips: 0, turn: 0, e: POWER.max, at: 0, best: {}, wishes: [], board: [], ...Raum.fresh() }; }
+  clean(s) {                                              // v: 5 kennt Räume und Perlen, v: 4 ist das Raster davor. Ein Klecks steht darin als [Feld, Farbe, Zahl], gefroren mit einer 1 dahinter. v: 3 war das freie Feld ohne Level, v: 2 die Fassung mit Leveln
     const d = this.fresh(), int = (v, a, b, c) => Number.isInteger(v) ? clamp(v, a, b) : c; if (s && s.v === 2) { d.n = clamp(int(s.max, 1, 5, 1), 1, 5); d.fed = Math.min(999, Object.keys(s.stars || {}).length * 3); return d; }
-    if (!s || s.v !== 3 && s.v !== 4) return d; d.n = int(s.n, 1, 1e6, 1); d.hearts = int(s.hearts, 0, this.need(d.n) - 1, 0); for (const k of ['fed', 'merged', 'turn', 'drips']) d[k] = int(s[k], 0, 1e9, 0);
-    if (s.v === 4) { d.e = int(s.e, 0, 999, POWER.max); d.at = Number.isFinite(s.at) && s.at > 0 ? s.at : 0; }
+    if (!s || ![3, 4, 5].includes(s.v)) return d; d.n = int(s.n, 1, 1e6, 1); d.hearts = int(s.hearts, 0, this.need(d.n) - 1, 0); for (const k of ['fed', 'merged', 'turn', 'drips']) d[k] = int(s[k], 0, 1e9, 0);
+    if (s.v > 3) { d.e = int(s.e, 0, 999, POWER.max); d.at = Number.isFinite(s.at) && s.at > 0 ? s.at : 0; }
     const low = this.low(d.n), top = low + PIECES.length - 1, fits = q => q && KINDS.includes(q.c) && Number.isInteger(q.s) && q.s >= low && q.s <= top, real = q => fits(q) && q.s > low + (d.n > OPENS.length ? 1 : 0) && HUES[q.c].every(c => OPENS.indexOf(c) < d.n); for (const c of KINDS) if (s.best && Number.isInteger(s.best[c]) && s.best[c] > 0) d.best[c] = Math.min(s.best[c], 1e6);
-    if (Array.isArray(s.wishes)) d.wishes = s.wishes.slice(0, 3).map(q => real(q) ? { c: q.c, s: q.s, n: int(q.n, 1, 3, 1), got: int(q.got, 0, int(q.n, 1, 3, 1) - 1, 0), who: int(q.who, 0, 9999, 0), vip: q.vip === true } : null);
-    if (!Array.isArray(s.board)) return d; const free = this.order.slice(0, this.cells(d.n)), old = s.v === 3; let l = s.board.filter(q => Array.isArray(q)).map(q => old ? [-1, q[0], q[1]] : q.slice(0, 3)).filter(q => Object.keys(HUES).includes(q[1]) && Number.isInteger(q[2]) && q[2] >= low && q[2] <= top); if (old) l.sort((a, b) => b[2] - a[2]);      // passt nicht alles hinein, bleiben die größten
-    const used = new Set(l.map(q => q[0])); for (const q of l) { let i = free.indexOf(q[0]); if (i < 0) i = free.findIndex(k => !used.has(k)); if (i < 0) continue; d.board.push([free[i], q[1], q[2]]); free.splice(i, 1); } return d;
+    if (Array.isArray(s.wishes)) d.wishes = s.wishes.slice(0, 3).map(q => real(q) ? { c: q.c, s: q.s, n: int(q.n, 1, 3, 1), got: int(q.got, 0, int(q.n, 1, 3, 1) - 1, 0), who: int(q.who, 0, 9999, 0), vip: q.vip === true, gift: Object.keys(GIFTS).includes(q.gift) ? q.gift : '', big: q.big === true && Object.keys(GIFTS).includes(q.gift) } : null);
+    const cells = this.order.slice(0, this.cells(d.n)); if (!Array.isArray(s.board)) { Raum.clean(d, s, int, cells); return d; } const free = cells.slice(), old = s.v === 3; let l = s.board.filter(q => Array.isArray(q)).map(q => old ? [-1, q[0], q[1]] : q.slice(0, q[3] === 1 ? 4 : 3)).filter(q => Object.keys(HUES).includes(q[1]) && Number.isInteger(q[2]) && (q[1] === 'stern' ? q[2] === 0 : q[2] >= low && q[2] <= top)); if (old) l.sort((a, b) => b[2] - a[2]);      // passt nicht alles hinein, bleiben die größten
+    const used = new Set(l.map(q => q[0])); for (const q of l) { let i = free.indexOf(q[0]); if (i < 0) i = free.findIndex(k => !used.has(k)); if (i < 0) continue; d.board.push([free[i], ...q.slice(1)]); free.splice(i, 1); } Raum.clean(d, s, int, cells); return d;
   }
   save() {
-    if (!this.open) return; const d = this.data; d.board = this.list.filter(b => b.cell >= 0).map(b => [b.cell, b.hue, b.stage]); d.wishes = this.guests.map(g => { const w = g.home && g.off < 0 && g.wish; return w ? { c: w.c, s: w.s, n: w.n, got: w.got, who: w.who, vip: w.vip } : null; }); if (!this.trial) Store.flush();
+    if (!this.open) return; const d = this.data; d.board = this.list.filter(b => b.cell >= 0).map(b => b.ice ? [b.cell, b.hue, b.stage, 1] : [b.cell, b.hue, b.stage]); Raum.save(); d.wishes = this.guests.map(g => { const w = g.home && g.off < 0 && g.wish; return w ? { c: w.c, s: w.s, n: w.n, got: w.got, who: w.who, vip: w.vip, gift: w.gift || '', big: !!w.big } : null; }); if (!this.trial) Store.flush();
   }
   leave() { if (!this.open) return; this.grip = null; this.save(); this.open = false; this.trial = null; }
 
   /* ---- Energie ---- */
   clock() { return Date.now(); }
-  get beat() { return POWER.every * 1000 / (this.map && this.map.time === 'fast' ? 2 : 1); }
+  get beat() { return POWER.every * 1000; }
   pump() {                                                // rechnet nach, was seit dem letzten Mal dazugekommen ist, auch über Nacht
-    const d = this.data, now = this.clock(); if (!d.at || d.at > now || d.e >= POWER.max) d.at = now; const k = Math.floor((now - d.at) / this.beat); if (k > 0) { d.e = Math.min(POWER.max, d.e + k); d.at = d.e >= POWER.max ? now : d.at + k * this.beat; }
-    const left = d.e >= POWER.max ? 0 : Math.ceil((this.beat - (now - d.at)) / 1000), key = d.e + '|' + left; if (key === this.said) return; this.said = key; $('klE').textContent = num(d.e); $('klWait').textContent = left ? '+1 in ' + (left / 60 | 0) + ':' + String(left % 60).padStart(2, '0') : d.e > POWER.max ? 'Extra' : 'Voll'; $('klPow').dataset.low = String(d.e < 6); $('klPow').style.setProperty('--f', (100 * Math.min(1, d.e / POWER.max)).toFixed(0) + '%');
+    const d = this.data, now = this.clock(), max = Raum.max; if (!d.at || d.at > now || d.e >= max) d.at = now; const k = Math.floor((now - d.at) / this.beat); if (k > 0) { d.e = Math.min(max, d.e + k); d.at = d.e >= max ? now : d.at + k * this.beat; }
+    const left = d.e >= max ? 0 : Math.ceil((this.beat - (now - d.at)) / 1000), key = d.e + '|' + left; if (key === this.said) return; this.said = key; $('klE').textContent = num(d.e); $('klWait').textContent = left ? '+1 in ' + (left / 60 | 0) + ':' + String(left % 60).padStart(2, '0') : d.e >= this.brim ? 'Randvoll' : d.e > max ? 'Extra' : 'Voll'; $('klPow').dataset.low = String(d.e < 6); $('klPow').style.setProperty('--f', (100 * Math.min(1, d.e / max)).toFixed(0) + '%');
   }
   energy() { const d = this.data; if (!this.map) this.map = this.plan(d.n); this.pump(); return d.e; }
-  charge(k) { this.data.e = Math.min(999, this.data.e + k); this.pump(); }
+  get brim() { return 2 * Raum.max; }                     // mehr als das Doppelte passt nicht in den Speicher
+  charge(k) {                                             // geschenkte Energie. Was nicht mehr hineinpasst, wird zu Münzen
+    const d = this.data, more = clamp(this.brim - d.e, 0, k), coins = Math.ceil((k - more) / 4); d.e += more; this.pump(); if (!coins || this.trial) return; Wallet.earn(coins); this.say('Speicher randvoll: +' + coins + ' ●', this.W / 2, 92, false, 1.5, 'voll');
+  }
   async refill() {                                        // mehr Energie für Münzen
-    Sound.pick(); this.pump(); const d = this.data, have = Wallet.data.coins, q = POWER, wait = Math.max(1, Math.round((q.max - d.e) * this.beat / 6e4)), text = 'Jeder Klecks aus dem Rohr kostet eine Energie. ' + (d.e >= q.max ? 'Gerade ist alles voll.' : 'Alle ' + this.beat / 1000 + ' Sekunden kommt eine dazu, auch wenn das Spiel zu ist. Voll ist sie in ' + (wait === 1 ? 'einer Minute.' : wait + ' Minuten.'));
+    Sound.pick(); this.pump(); const d = this.data, have = Wallet.data.coins, q = POWER, text = 'Jeder Klecks aus dem Rohr kostet eine Energie. Du bekommst sie für Ketten, für Geschenke der Gäste, für alles, was du ins Wasser wirfst, und alle ' + this.beat / 1000 + ' Sekunden von selbst. Ist sie leer, pumpst du von Hand: Halt einfach das Rohr gedrückt. Ist der Speicher randvoll, werden aus geschenkter Energie Münzen.';
     if (this.trial || have < q.price) { await Ask.open('Energie', text + (this.trial ? '' : ' ' + q.pack + ' Energie kosten ' + coinText(q.price) + ', du hast ' + num(have) + '.'), 'Alles klar', null); return; }
     if (!await Ask.open('Energie', text + ' Du hast ' + coinText(have) + '.', q.pack + ' Energie für ' + q.price + ' Münzen', 'Abbrechen') || !Wallet.pay(q.price)) return; d.e = Math.min(999, d.e + q.pack); this.pump(); Sound.cling(); Store.flush();
   }
@@ -8650,57 +8682,58 @@ const Klecks = new (class extends Flock {
   title(q) { return BLENDS[q.slice().sort().join('+')] || big(q[0]); }
   recipe(q) { const c = {}; q.mix.forEach(k => { c[k] = (c[k] || 0) + 1; }); const l = Object.keys(c).sort((a, b) => c[b] - c[a]); return l.length < 2 ? 'nur ' + big(l[0]) : l.map(k => (c[k] > 1 ? c[k] + ' × ' : '') + big(k)).join(' + '); }
   world(w) { const a = ['Tropfen', 'Blubber', 'Klecks', 'Glibber', 'Schmatz', 'Quatsch', 'Wabbel', 'Prust', 'Schlürf', 'Kicher', 'Gluck'], b = ['tal', 'bucht', 'heim', 'grund', 'riff', 'quelle', 'hafen', 'teich', 'grotte', 'lagune']; return { name: a[w * 3 % a.length] + b[(w * 7 + (w / 110 | 0)) % b.length], hue: (250 + w * 47) % 360 }; }
-  need(n) { return Math.min(14, n + 1); }                 // so viele Herzen, bis wieder etwas aufgeht
+  need(n) { return Math.min(10, n > OPENS.length ? 7 + (n - OPENS.length >> 1) : n + 1); }                 // so viele Herzen, bis wieder etwas aufgeht
   low(n) { return 1 + Math.floor(Math.max(0, n - OPENS.length) / OPENS.length); }      // sind alle Strahlen offen, wird reihum einer stärker
   power(c, n) { return this.low(n) + (n > OPENS.length && OPENS.indexOf(c) < (n - OPENS.length) % OPENS.length ? 1 : 0); }      // mit dieser Zahl tropft es aus dem Rohr
   gift(n) { return n < OPENS.length ? { c: OPENS[n], fresh: true } : { c: OPENS[(n - OPENS.length) % OPENS.length], fresh: false }; }      // was als Nächstes aufgeht
   cells(n) { return Math.min(this.order.length, 18 + 2 * n); }      // so viele Felder sind offen
   both(a, b) {                                            // was wird aus zweien? Leer, wenn sie nicht zusammenpassen
-    if (a.stage !== b.stage || a.stage >= this.map.low + PIECES.length - 1) return ''; if (a.hue === b.hue) return a.hue; if (a.hue === 'bunt') return b.hue; if (b.hue === 'bunt') return a.hue; return PAIRS[[a.hue, b.hue].sort().join('+')] || '';
+    if ((a.hue === 'stern') !== (b.hue === 'stern')) { const q = a.hue === 'stern' ? b : a; return q.stage < this.map.low + PIECES.length - 1 ? q.hue : ''; }      // ein Stern macht jeden größer
+    if (a.hue === 'stern' || a.stage !== b.stage || a.stage >= this.map.low + PIECES.length - 1) return ''; if (a.hue === b.hue) return a.hue; if (a.hue === 'bunt') return b.hue; if (b.hue === 'bunt') return a.hue; return PAIRS[[a.hue, b.hue].sort().join('+')] || '';
   }
-  plan(n) {                                               // Rohre, Felder und besondere Zeit, bis der Balken wieder voll ist
+  plan(n) {                                               // Rohre, Felder und Raum, bis der Balken wieder voll ist
     const on = OPENS.slice(0, n), prime = on.filter(c => c !== 'bunt'), reach = prime.slice(); for (const a of prime) for (const b of prime) if (a < b) { const c = PAIRS[[a, b].sort().join('+')]; if (c) reach.push(c); }
-    const keys = Object.keys(TIMES), time = n < 7 ? '' : keys[(n * 5 + (n / 6 | 0)) % keys.length], room = this.W / on.length, open = this.homes.map(() => false); for (const i of this.order.slice(0, this.cells(n))) open[i] = true;
-    return { n, low: this.low(n), on, reach, time, open, pipes: on.map((c, i) => [Math.round((i + .5) * room), c]), slots: n === 1 ? [180] : n < 4 ? [100, 260] : [62, 180, 298], say: this.words(n, time) };
+    const room = this.W / on.length, more = Raum.plan(n, this.order), open = this.homes.map(() => false); for (const i of this.order.slice(0, this.cells(n))) open[i] = true;
+    return { n, low: this.low(n), on, reach, ...more, open, pipes: on.map((c, i) => [Math.round((i + .5) * room), c]), slots: n === 1 ? [180] : n < 4 ? [100, 260] : [62, 180, 298], say: this.words(n, more) };
   }
   wish(i, n, others = []) {                               // was der nächste Gast haben will; je mehr schon offen ist, desto mehr verlangt er
-    const R = rng(i * 7919 + n * 131 + 7), m = this.map && this.map.n === n ? this.map : this.plan(n), pick = a => a[R() * a.length | 0], who = R() * 9999 | 0; if (n === 1) return { c: 'gelb', s: 2 + i % 2, n: 1, got: 0, who, vip: false };
-    const vip = i % 10 === 9, mixed = m.reach.filter(c => HUES[c].length > 1), free = m.reach.filter(c => !others.some(w => w.c === c)), most = 1 + (n > 1) + (n > 3) + (n > 6) + (n > 14), least = n > OPENS.length ? 2 : 1; let c = R() < .5 ? pick(mixed) : pick(free.length ? free : m.reach); if (others.some(w => w.c === c)) c = pick(free.length ? free : m.reach);
-    const k = clamp(least + Math.floor(R() * (most - least + 1)) + (vip ? 1 : 0), HUES[c].length > 1 ? Math.max(least, 1) : least, 5), many = !vip && k < 3 && n > 3 ? R() : 1; return { c, s: m.low + k, n: many < .08 ? 3 : many < .35 ? 2 : 1, got: 0, who, vip };
+    const R = rng(i * 7919 + n * 131 + 7), m = this.map && this.map.n === n ? this.map : this.plan(n), pick = a => a[R() * a.length | 0], who = R() * 9999 | 0; if (n === 1) return { c: 'gelb', s: 2 + i % 2, n: 1, got: 0, who, vip: false, gift: '', big: false };
+    const each = Raum.perl('krone', 10), vip = i % each === each - 1, mixed = m.reach.filter(c => HUES[c].length > 1), free = m.reach.filter(c => !others.some(w => w.c === c)), most = 1 + (n > 1) + (n > 3) + (n > 6) + (n > 14), least = n > OPENS.length ? 2 : 1; let c = R() < .5 ? pick(mixed) : pick(free.length ? free : m.reach); if (others.some(w => w.c === c)) c = pick(free.length ? free : m.reach);
+    const k = clamp(least + Math.floor(R() * (most - least + 1)) + (vip ? 1 : 0), HUES[c].length > 1 ? Math.max(least, 1) : least, 5), many = !vip && k < 3 && n > 3 ? R() : 1; return { c, s: m.low + k, n: many < .08 ? 3 : many < .35 ? 2 : 1, got: 0, who, vip, gift: n < 4 ? '' : Raum.bait(R, { s: m.low + k, vip }, m.low), big: false };
   }
-  words(n, time) {
+  words(n, more) {
     const say = ['Gleiche Kleckse werden zusammen größer.', 'Neu: Blau! Gleich großes Blau und Gelb ergeben zusammen Grün.', 'Neu: Rot! Mit Gelb wird es Orange, mit Blau Lila.', 'Neu: Weiß! Es macht Farben zart. Rot und Weiß ergeben Rosa.', 'Neu: der Regenbogen-Klecks. Er passt zu jeder Farbe.'][n - 1]; if (say) return say;
-    return n === 6 ? 'Alle Strahlen sind offen! Ab jetzt wird jedes Mal einer stärker.' : TIMES[time] || 'Was du nicht brauchst, ziehst du zwischen den Oktopussen ins Wasser.';
+    return Raum.words(more);
   }
   paint(hue) { return this.paints[hue] || (this.paints[hue] = mixture(HUES[hue])); }
-  size(stage) { return PIECES[clamp(stage - (this.map ? this.map.low : 1), 0, PIECES.length - 1)]; }
+  size(stage) { return !stage ? 16 : PIECES[clamp(stage - (this.map ? this.map.low : 1), 0, PIECES.length - 1)]; }
   hex(q) { return q === 'bunt' ? '#ffffff' : 'rgb(' + this.paint(q).rgb.join() + ')'; }
 
   /* ---- Raster ---- */
   rest(b) { const [x, y] = this.homes[b.cell] || [b.x, b.y]; return [x, y - 4 - this.size(b.stage) * .9]; }      // hier steht ein Klecks auf seinem Feld
   cellAt(x, y) { const c = Math.floor((x - GRID.x) / GRID.size), r = Math.floor((y - GRID.y) / GRID.size); return c < 0 || r < 0 || c >= GRID.cols || r >= GRID.rows ? -1 : r * GRID.cols + c; }
   on(i) { return this.list.find(b => b.cell === i); }
-  get spare() { const n = this.map.open.filter(Boolean).length; return n - this.list.filter(b => b.cell >= 0).length; }      // so viele Felder sind noch frei
-  room(x, y) { let best = -1, near = 1e9; this.homes.forEach((h, i) => { if (!this.map.open[i] || this.on(i)) return; const d = Math.hypot(h[0] - x, h[1] - y); if (d < near) { near = d; best = i; } }); return best; }
+  get spare() { const n = this.map.open.filter(Boolean).length; return n - this.rocks.length - this.list.filter(b => b.cell >= 0).length; }      // so viele Felder sind noch frei
+  room(x, y) { let best = -1, near = 1e9; this.homes.forEach((h, i) => { if (!this.map.open[i] || this.on(i) || Raum.rock(i)) return; const d = Math.hypot(h[0] - x, h[1] - y); if (d < near) { near = d; best = i; } }); return best; }
   put(hue, stage, cell) { const b = new Piece(this, 0, 0, hue, stage); b.cell = cell; [b.x, b.y] = this.rest(b); b.sit = 1; b.think = rand(2, 12); return this.add(b); }
 
   start() {
     this.runs++; const d = this.data, m = this.map = this.plan(d.n), t = this.tank; if (!t.cap) { t.fit(0, 0, this.W, this.H, 4.6, 2300, 2); Object.assign(t, { drag: .9, blend: .00004, vivid: .6, part: .07, smear: .02 }); } t.ground(); this.icons = {};
     this.pipes = m.pipes.map(([x, c]) => ({ x, to: x, c, s: this.power(c, d.n), hex: this.hex(c), p: this.paint(c).want, idle: 9, slide: 0, press: 0, glow: 0 })); this.flood(94, SEAS[this.zone(d.n) % SEAS.length].map(q => mixture(q).want));
-    Object.assign(this, { list: [], grip: null, splats: [], ring: null, jetsOn: [], notes: [], clouds: [], lids: [], time: 0, wait: 0, saved: 0, tock: 0, said: '', short: 0, from: null, aim: null, open: true, mood: this.tint(d.n) });
-    if (!d.board.length && !d.merged && !d.drips) d.board = [[16, 'gelb', 1], [25, 'gelb', 1]]; for (const [i, hue, stage] of d.board) this.put(hue, stage, i);
-    for (const g of this.guests) { g.leave(); g.wish = null; } this.seat(true); this.layout(); this.show();
+    Object.assign(this, { list: [], grip: null, splats: [], ring: null, jetsOn: [], notes: [], clouds: [], lids: [], time: 0, wait: 0, saved: 0, tock: 0, said: '', rocks: [], run: null, from: null, flowing: null, aim: null, open: true, mood: this.tint(d.n) });
+    if (!d.board.length && !d.merged && !d.drips) d.board = [16, 25].map(i => [i, 'gelb', this.power('gelb', d.n)]); for (const [i, hue, stage, ice] of d.board) this.put(hue, stage, i).ice = ice || 0;
+    Raum.load(); for (const g of this.guests) { g.leave(); g.wish = null; } this.seat(true); this.layout(); this.show();
   }
   practice() { this.trial = this.fresh(); }               // Tutorial noch einmal, ohne das eigene Feld anzurühren
   zone(n) { return Math.floor((n - 1) / 4); }
-  tint(n) { return this.world(this.zone(n)).hue + (n - 1) % 4 * 11; }
-  /* Der Balken ist voll: neuer Strahl oder stärkerer Strahl, dazu neue Felder, Energie und oft eine besondere Zeit. Was auf dem Raster liegt, bleibt */
+  tint(n) { return n > OPENS.length ? Raum.hue(n) : this.world(this.zone(n)).hue + (n - 1) % 4 * 11; }
+  /* Der Balken ist voll: neuer Strahl oder stärkerer Strahl, dazu neue Felder, Energie und danach ein neuer Raum. Was auf dem Raster liegt, bleibt */
   advance() {
     const d = this.data, low = this.low(d.n), q = this.gift(d.n), was = this.map.open; d.n++; d.hearts = 0; if (this.trial) { this.trial = null; Object.assign(this, { list: [], open: false }); this.start(); this.say('Das war’s schon! Weiter auf deinem Feld.', this.W / 2, 150, true, 3); Sound.win(); return; }
     this.pump(); const m = this.map = this.plan(d.n), up = this.low(d.n) > low; for (const [x, c] of m.pipes) { const p = this.pipes.find(p => p.c === c), s = this.power(c, d.n); if (p) { p.to = x; if (s > p.s) p.glow = 2.5; p.s = s; } else this.pipes.push({ x, to: x, c, s, hex: this.hex(c), p: this.paint(c).want, idle: 9, slide: 1, press: 0, glow: 2.5 }); }
-    for (const b of this.list) { const least = HUES[b.hue].length > 1 && b.hue !== 'bunt' ? m.low + (up ? 1 : 0) : this.power(b.hue, d.n); if (!b.gulp && b.stage < least) { b.stage = least; b.joy = 1.5; b.ov += 4; } }      // was zu klein würde, wächst mit
+    for (const b of this.list) { if (b.hue === 'stern') continue; const least = HUES[b.hue].length > 1 && b.hue !== 'bunt' ? m.low + (up ? 1 : 0) : this.power(b.hue, d.n); if (!b.gulp && b.stage < least) { b.stage = least; b.joy = 1.5; b.ov += 4; } }      // was zu klein würde, wächst mit
     for (const g of this.guests) { const w = g.wish; if (w && g.off < 0) w.s = Math.max(w.s, m.low + 1 + (d.n > OPENS.length ? 1 : 0)); }
-    this.lids = m.open.map((v, i) => v && !was[i] ? { i, t: 0 } : null).filter(Boolean); this.icons = {}; m.slots.forEach((x, i) => { this.guests[i].home0 = x; this.guests[i].gx = x; }); this.wake = -1; const name = q.c === 'bunt' ? 'Regenbogen' : big(q.c); this.say(q.fresh ? 'Neuer Strahl: ' + name + '!' : name + ' tropft jetzt als ' + this.power(q.c, d.n) + '!', this.W / 2, 150, true, 3); this.say('+' + POWER.gift + ' Energie' + (this.lids.length ? ', ' + this.lids.length + ' neue Felder' : ''), this.W / 2, 184, false, 3); Sound.win(); if (!Prefs.calm) burstConfetti();
+    this.lids = m.open.map((v, i) => v && !was[i] ? { i, t: 0 } : null).filter(Boolean); this.icons = {}; m.slots.forEach((x, i) => { this.guests[i].home0 = x; this.guests[i].gx = x; }); this.wake = -1; Raum.enter(); this.lesson = d.n === 2; if (d.n > OPENS.length) { d.owed++; this.deal = 0; } const name = q.c === 'bunt' ? 'Regenbogen' : big(q.c); this.say(q.fresh ? 'Neuer Strahl: ' + name + '!' : name + ' tropft jetzt als ' + this.power(q.c, d.n) + '!', this.W / 2, 150, true, 3); this.say('+' + POWER.gift + ' Energie' + (this.lids.length ? ', ' + this.lids.length + ' neue Felder' : ''), this.W / 2, 184, false, 3); Sound.win(); if (!Prefs.calm) burstConfetti();
     this.charge(POWER.gift); Wallet.earn(20 + 5 * Math.min(16, d.n)); this.show(); this.save();
   }
   seat(quick) {                                           // wer satt ist, macht einem neuen Gast Platz
@@ -8711,16 +8744,16 @@ const Klecks = new (class extends Flock {
     for (let i = 0; i < m; i++) { const u = (i % row + .5) / row, k = clamp(i / m * 1.3 - .15 + .12 * Math.sin(u * 9), 0, 1); t.add(s * .5 + u * (t.w - s), t.h - s * .5 - Math.floor(i / row) * s * .97, 0, 0, ps[0].map((v, q) => lerp(v, ps[1][q], k))); } t.most = t.cap; this.full = m; t.tops.fill(t.h - level);
   }
   layout() {                                              // quer stehen Text und Knöpfe neben dem Feld
-    const short = view.ch < 480, top = short ? 12 : 124, h = view.ch - top - (short ? 8 : 84); this.k = Math.min((view.cw - 12) / this.W, h / this.H); this.ox = (view.cw - this.W * this.k) / 2; this.oy = top + (h - this.H * this.k) / 2;
+    const short = view.ch < 480 && view.cw > view.ch, low = view.ch <= 480 && !short, top = short ? 12 : low ? 104 : 124, h = view.ch - top - (short ? 8 : low ? 58 : 84); this.k = Math.min((view.cw - 12) / this.W, h / this.H); this.ox = (view.cw - this.W * this.k) / 2; this.oy = top + (h - this.H * this.k) / 2;
   }
 
   /* ---- Ablauf ---- */
   step() {
-    if ($('vShelf').classList.contains('on') || !this.open) return;
+    if (!this.open || $('vShelf').classList.contains('on') || $('vPerl').classList.contains('on')) return;
     this.time += DT; const t = Touch, h = this.hand, k = this.k; Object.assign(h, { on: t.on, down: t.down, still: t.still, x: (t.x - this.ox) / k, y: (t.y - this.oy) / k, vx: t.vx / k, vy: t.vy / k }); if (this.grip && !t.down) this.grip = null;
-    if ((this.tock += DT) > .2) { this.tock = 0; this.pump(); } this.short = Math.max(0, this.short - DT); this.mood += (this.tint(this.n) - this.mood) * Math.min(1, DT * 1.2);
-    for (const q of this.jetsOn) { q.step(DT); if ((q.time0 = (q.time0 || 0) + DT) > .16) q.on = false; } this.jetsOn = this.jetsOn.filter(q => !q.gone); for (const p of this.pipes) { p.idle += DT; p.x += (p.to - p.x) * Math.min(1, DT * 4); p.glow = Math.max(0, p.glow - DT); p.slide = Math.max(0, p.slide - DT * 1.3); p.press = Math.max(0, p.press - DT * 5); }
-    for (const b of this.list.slice()) { b.live(DT); b.flex(DT); } this.fade(DT); for (const q of this.lids) q.t += DT * 1.4; if (this.lids.length) this.lids = this.lids.filter(q => q.t < 1);
+    if ((this.tock += DT) > .2) { this.tock = 0; this.pump(); Raum.serve(); } this.mood += (this.tint(this.n) - this.mood) * Math.min(1, DT * 1.2);
+    for (const q of this.jetsOn) { q.step(DT); if ((q.time0 = (q.time0 || 0) + DT) > .16) q.on = false; } this.jetsOn = this.jetsOn.filter(q => !q.gone); this.hold(); for (const p of this.pipes) { p.idle += DT; p.x += (p.to - p.x) * Math.min(1, DT * 4); p.glow = Math.max(0, p.glow - DT); p.slide = Math.max(0, p.slide - DT * 1.3); p.press = Math.max(0, p.press - DT * 5); }
+    for (const b of this.list.slice()) { b.live(DT); b.flex(DT); } this.fade(DT); Raum.step(DT); for (const q of this.lids) q.t += DT * 1.4; if (this.lids.length) this.lids = this.lids.filter(q => q.t < 1);
     for (const g of this.guests) g.live(DT); if ((this.wake += DT) > .8) this.seat();
     for (const q of this.notes) { q.t += DT; q.y -= (q.life > 2 ? 6 : 26) * DT; } if (this.notes.length) this.notes = this.notes.filter(q => q.t < q.life);
     if (this.aim && ((this.aim.t -= DT) <= 0 || !this.list.includes(this.aim.a) || this.aim.b && !this.list.includes(this.aim.b) || this.grip)) this.aim = null;
@@ -8731,7 +8764,7 @@ const Klecks = new (class extends Flock {
   /* Teilt jedem Wunsch die Kleckse zu, aus denen er entstehen kann: wer am wenigsten will zuerst.
      Gerechnet wird in kleinsten Klecksen, lack sagt, was dafür je Strahl noch fehlt. Alles Übrige braucht gerade niemand. */
   share() {
-    const m = this.map, u = b => 2 ** (b.stage - m.low), free = this.list.filter(b => !b.gulp && b.hue !== 'bunt').sort((a, b) => b.stage - a.stage), jobs = [];
+    const m = this.map, u = b => 2 ** (b.stage - m.low), free = this.list.filter(b => !b.gulp && !b.ice && b.hue !== 'bunt' && b.hue !== 'stern').sort((a, b) => b.stage - a.stage), jobs = [];
     const take = (hue, left, set) => { for (const b of free.slice()) if (b.hue === hue && u(b) <= left) { left -= u(b); set.push(b); free.splice(free.indexOf(b), 1); } return left; };
     const open = this.guests.filter(g => g.home && g.wish && g.off < 0).map(g => ({ g, w: g.wish, n: g.wish.n - g.wish.got - this.list.filter(b => b.gulp && b.gulp.to === g).length })).filter(q => q.n > 0).sort((a, b) => a.w.s - b.w.s);
     for (const q of open) for (let k = 0; k < q.n; k++) { const mine = [], lack = {}, left = take(q.w.c, 2 ** (q.w.s - m.low), mine); if (left && m.on.includes(q.w.c)) lack[q.w.c] = left; else if (left) for (const c of HUES[q.w.c]) { const l = take(c, left / 2, mine); if (l) lack[c] = l; } jobs.push({ w: q.w, g: q.g, mine, lack }); }
@@ -8740,92 +8773,103 @@ const Klecks = new (class extends Flock {
   pipe() {                                                // aus diesem Rohr fehlt den Gästen gerade am meisten
     const need = {}; for (const j of this.share().jobs) for (const c in j.lack) need[c] = (need[c] || 0) + j.lack[c]; return this.pipes.filter(p => need[p.c] > 0).sort((a, b) => need[b.c] / 2 ** b.s - need[a.c] / 2 ** a.s)[0] || null;
   }
-  drip(p) {                                               // ein Tipp auf das Rohr: eine Energie, ein Klecks
-    if (p.idle < .1) return false; const d = this.data, m = this.map, free = m.time === 'spar' && d.drips % 3 === 2, cell = this.room(p.x, GRID.y); this.pump();
-    if (cell < 0) { this.say('Kein Platz! Führ erst etwas zusammen.', this.W / 2, 110); Sound.bad(); return false; }
-    if (!free && d.e < 1) { this.short = 1; this.say('Keine Energie! Sie lädt sich von selbst auf.', this.W / 2, 110, false, 2.2); Sound.bad(); return false; }
-    p.idle = 0; d.drips++; if (free) this.say('Gratis!', p.x, 78); else { if (d.e >= POWER.max) d.at = this.clock(); d.e--; } const b = this.spit(p, cell, 0), more = m.time === 'zwei' && d.drips % 3 === 0 ? this.room(p.x, GRID.y) : -1; if (more >= 0) this.spit(p, more, .3); this.pump(); return b;
+  drip(p) {                                               // ein Tipp auf das Rohr: eine Energie, ein Klecks. Ohne Energie pumpt man von Hand
+    if (p.idle < .1) return false; const d = this.data, free = Raum.nth('spar'), two = Raum.nth('zwei'), at = () => this.room(p.x, GRID.y); this.pump();
+    if (at() < 0) { this.say('Kein Platz! Führ erst etwas zusammen.', this.W / 2, 110); Sound.bad(); return false; }
+    const hand = !free && d.e < 1; if (hand && (p.hand = (p.hand || 0) + 1) < POWER.hand) { p.idle = 0; if (p.hand < 2 && !this.flowing) this.say('Von Hand: Rohr gedrückt halten', p.x, 78, false, 1.6, 'hand'); Sound.tone(170 + p.hand * 50, 260 + p.hand * 70, .12, .16); return false; }
+    p.idle = 0; p.hand = 0; d.drips++; if (free) this.say('Gratis!', p.x, 78); else if (!hand) { if (d.e >= Raum.max) d.at = this.clock(); d.e--; }
+    Raum.tact(); const b = this.spit(p, at(), 0); if (two && at() >= 0) { this.spit(p, at(), .3); this.say('Doppelt!', p.x, 78); } Raum.settle(); this.pump(); return b;
   }
   spit(p, cell, late) {
-    const luck = this.n > 1 && Math.random() < (this.map.time === 'luck' ? .3 : .06), b = this.put(p.c, p.s + (luck ? 1 : 0), cell), q = new Stream(p.x, 33, 60, 9, p.hex, 420); b.fly = { x: p.x, y: 44, t: -late }; b.x = p.x; b.y = 44; b.r = 1; b.age = 0; this.jetsOn.push(q); if (luck) this.say('Glück! Gleich ein ' + b.stage + 'er', p.x, 84); return b;
+    const luck = this.n > 1 && Math.random() < .06 + Raum.perl('luck'), ice = !late && Raum.frozen(this.data.room.tact), b = this.put(p.c, p.s + (luck ? 1 : 0), cell), q = new Stream(p.x, 33, 60, 9, p.hex, 420); b.ice = ice ? 1 : 0; b.fly = { x: p.x, y: 44, t: -late }; b.x = p.x; b.y = 44; b.r = 1; b.age = 0; this.jetsOn.push(q); if (luck) this.say('Glück! Gleich ein ' + b.stage + 'er', p.x, 84); return b;
   }
 
+  hold() {                                                // bleibt der Finger auf dem Rohr, tropft es weiter
+    const q = this.flowing, h = this.hand; if (!q) return; if (!h.down || h.y > GRID.y + 4 || Math.abs(h.x - q.p.x) > 42 || this.run) { if (!this.run || !h.down) this.flowing = null; return; } if ((q.t += DT) < .16) return; q.t = 0; q.p.press = 1; if (this.drip(q.p)) Sound.pick(); else if (this.room(q.p.x, GRID.y) < 0) this.flowing = null;
+  }
   gap(x) { const l = [6].concat(this.map.slots, this.W - 6), at = l.slice(1).map((v, i) => (v + l[i]) / 2).filter(v => !this.map.slots.some(s => Math.abs(s - v) < 47)); return (at.length ? at : [18]).reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a); }      // wo man zwischen den Oktopussen ins Wasser wirft
   loved(b) { return this.guests.some(g => g.home && g.off < 0 && g.wish && g.wish.c === b.hue && g.wish.s === b.stage); }
   fuse(a, b) {                                            // a bleibt auf seinem Feld, schluckt b und bekommt die nächste Zahl
-    const hue = this.both(a, b); if (!hue) return false; const m = this.paint(hue), chain = this.time - (this.last || -9) < 1.6; this.last = this.time; this.links = chain ? (this.links || 1) + 1 : 1;
+    const hue = this.both(a, b); if (!hue) return false; const m = this.paint(hue), links = this.run ? this.links : 1, base = a.hue === 'stern' ? b : a; if (a.hue === 'stern' || b.hue === 'stern') { this.data.used++; if (a.hue === 'stern') { a.gel = new Gel(Piece.SHAPE, a.R); } }
     const kb = b.r * b.r / (a.r * a.r + b.r * b.r), dx = b.x - a.x, dy = b.y - a.y; a.gel.r = a.R; a.gel.join(dx, dy, b.R, dx * kb, dy * kb, a.vx, a.vy); a.x += dx * kb; a.y += dy * kb;      // die Haut umschließt beide und zieht sich dann rund
-    a.meals.push({ x: dx * (1 - kb), y: dy * (1 - kb), r: b.r, c: b.c.slice(), t: 0 }, { x: -dx * kb, y: -dy * kb, r: a.r, c: a.c.slice(), t: 0 }); a.hue = hue; a.stage++; a.p = m.want.slice(); a.top = m.top; a.tone(); a.vy -= 170; a.ov += 4.5; a.tv += 2; a.joy = 1.4; a.awake = 0; this.remove(b); this.data.merged++; this.aim = null; this.record(a);
-    if (!Prefs.calm) { this.ring = { x: a.x, y: a.y, r: a.r * .7, c: a.c.slice(), t: .12 }; } const f = 260 * 1.12 ** Math.min(14, a.stage - this.map.low + this.links); Sound.tone(f, f * 1.9, .17, .12); Sound.glug(clamp(.7 - a.r / 90, .1, 1)); if (chain && this.links > 2) this.say('Kette × ' + this.links, a.x, a.y - a.r - 16); return a;
+    a.meals.push({ x: dx * (1 - kb), y: dy * (1 - kb), r: b.r, c: b.c.slice(), t: 0 }, { x: -dx * kb, y: -dy * kb, r: a.r, c: a.c.slice(), t: 0 }); a.hue = hue; a.stage = base.stage + 1; a.ice = 0; a.p = m.want.slice(); a.top = m.top; a.tone(); a.vy -= 170; a.ov += 4.5; a.tv += 2; a.joy = 1.4; a.awake = 0; this.remove(b); this.data.merged++; this.aim = null; this.record(a);
+    if (!Prefs.calm) { this.ring = { x: a.x, y: a.y, r: a.r * .7, c: a.c.slice(), t: .12 }; } const f = 262 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21][Math.min(9, links - 1)] / 12) * 1.04 ** Math.min(8, a.stage - this.map.low); Sound.tone(f, f * 1.9, .17, .12); if (links > 1) Sound.tone(f * 2, f * 2, .3, .07, 'triangle', .03); Sound.glug(clamp(.7 - a.r / 90, .1, 1)); return a;
   }
 
   /* ---- Füttern ---- */
-  wants(g, b) { return !!g.wish && g.off < 0 && g.wish.c === b.hue && g.wish.s === b.stage || !!g.wish && g.off < 0 && b.hue === 'bunt' && g.wish.s === b.stage; }
+  wants(g, b) { return !b.ice && ( !!g.wish && g.off < 0 && g.wish.c === b.hue && g.wish.s === b.stage || !!g.wish && g.off < 0 && b.hue === 'bunt' && g.wish.s === b.stage); }
   give(g, b) {
     b.joy = 1; if (!g.wish || g.off >= 0) return; const w = g.wish;
-    if (!this.wants(g, b) || w.got + this.list.filter(q => q.gulp && q.gulp.to === g).length >= w.n) { g.no = .55; g.fear = .5; this.say(b.hue !== w.c && b.hue !== 'bunt' ? 'Ich mag ' + big(w.c) + '!' : b.stage < w.s ? 'Zu klein!' : 'Zu groß!', g.x, g.y - 88); Sound.bad(); return; }
+    if (b.hue === 'stern') { this.say('Der Stern gehört auf einen Klecks!', g.x, g.y - 118); g.no = .3; return; }
+    if (!this.wants(g, b) || w.got + this.list.filter(q => q.gulp && q.gulp.to === g).length >= w.n) { g.no = .55; g.fear = .5; this.say(b.hue !== w.c && b.hue !== 'bunt' ? 'Ich mag ' + big(w.c) + '!' : b.stage < w.s ? 'Zu klein!' : 'Zu groß!', g.x, g.y - 118, false, 1.5, 'gast'); Sound.bad(); return; }
     b.gulp = { to: g, x: b.x, y: b.y, t: 0 }; Sound.pick();
   }
   eaten(b, g) {
-    this.remove(b); const w = g.wish, d = this.data; if (!w) return; w.got++; g.chew = .7; g.joy = 1.6; g.vy += 90; Sound.glug(.1); Sound.cling(); this.tank.splash(g.x, 150, 26); this.clouds.push({ x: g.x, y: g.y + 12, r: 26 + b.r * .8, p: b.hue === 'bunt' ? OPENS.slice(0, 3).map(q => this.paint(q).want) : [b.p], t: 0 });
-    if (w.got < w.n) { this.say('Mehr davon!', g.x, g.y - 88); this.save(); return; }
-    const coins = (w.s - this.map.low + w.n) * (w.vip ? 5 : 1) * (this.map.time === 'gold' ? 2 : 1); Wallet.earn(coins); this.say((w.vip ? 'Königlich! +' : 'Mjam! +') + coins + ' ●', g.x, g.y - 62, w.vip); if (w.vip) { this.charge(POWER.royal); this.say('+' + POWER.royal + ' Energie', g.x, g.y - 34); } g.bye(); this.wake = -.5; d.fed++; d.hearts += w.vip ? 3 : 1; if (d.hearts >= this.need(d.n)) this.advance(); else { this.show(); this.save(); }
+    this.remove(b); Raum.settle(); const w = g.wish, d = this.data; if (!w) return; w.got++; g.chew = .7; g.joy = 1.6; g.vy += 90; Sound.glug(.1); Sound.cling(); this.tank.splash(g.x, 150, 26); this.clouds.push({ x: g.x, y: g.y + 12, r: 26 + b.r * .8, p: b.hue === 'bunt' ? OPENS.slice(0, 3).map(q => this.paint(q).want) : [b.p], t: 0 });
+    if (w.got < w.n) { this.say('Mehr davon!', g.x, g.y - 118); this.save(); return; }
+    const coins = Math.round((w.s - this.map.low + w.n) * (w.vip || w.big && w.gift === 'münzen' ? 5 : 1) * (1 + Raum.perl('gold'))), hearts = Raum.thanks(g, w) + (w.vip ? 2 : 0); Wallet.earn(coins); this.say((w.vip ? 'Königlich! +' : 'Mjam! +') + coins + ' ●', g.x, g.y - 62, w.vip); if (w.vip) { this.charge(POWER.royal); this.say('+' + POWER.royal + ' Energie', g.x, g.y - 34); } g.bye(); this.wake = -.5; d.fed++; d.hearts += hearts; if (d.hearts >= this.need(d.n)) this.advance(); else { this.show(); this.save(); }
   }
   record(b) {                                             // so groß war diese Farbe noch nie
-    const d = this.data, old = d.best[b.hue] || 0; if (b.hue === 'bunt' || b.stage <= old) return; d.best[b.hue] = b.stage; if (b.stage < this.map.low + 3) return; const all = Math.max(...Object.values(d.best)) === b.stage && Object.values(d.best).filter(v => v === b.stage).length < 2; Wallet.earn(2 * (b.stage - this.map.low)); this.say(all ? 'Dein Größter: ' + big(b.hue) + ' ' + b.stage + '!' : 'Rekord für ' + big(b.hue) + '!', b.x, b.y - b.r - 20, all, 1.9);
+    const d = this.data, old = d.best[b.hue] || 0; if (!KINDS.includes(b.hue) || b.stage <= old) return; d.best[b.hue] = b.stage; if (b.stage < this.map.low + 3) return; const all = Math.max(...Object.values(d.best)) === b.stage && Object.values(d.best).filter(v => v === b.stage).length < 2; Wallet.earn(2 * (b.stage - this.map.low)); const text = all ? 'Dein Größter: ' + big(b.hue) + ' ' + b.stage + '!' : 'Rekord für ' + big(b.hue) + '!'; if (this.run) this.run.pride = text; else this.say(text, b.x, b.y - b.r - 20, all, 1.9, 'stolz');      // rollt gerade eine Kette, wird es erst am Ende gesagt
   }
   stain(dt) {                                             // die Farbe breitet sich als Wolke im Wasser aus
     const w = this.tank; for (const q of this.clouds) { q.t += dt * 2.4; const R = q.r * Math.min(1, q.t); for (let i = 0; i < w.n; i++) { const dx = w.x[i] - q.x, dy = (w.y[i] - q.y) * 1.25, a = Math.atan2(dy, dx), l = R * (1 + .16 * Math.sin(a * 3 + q.x) + .1 * Math.sin(a * 5 - q.r)); if (dx * dx + dy * dy > l * l) continue; const p = q.p[Math.floor((a + 3.15) * 3 / 6.3) % q.p.length]; w.r[i] = p[0]; w.ye[i] = p[1]; w.b[i] = p[2]; w.top[i] = Math.max(...p); w.age[i] = w.time; } } this.clouds = this.clouds.filter(q => q.t < 1);
   }
   dissolve(b) {
-    const t = this.tank, n = Math.min(90, Math.round(b.area * Math.PI / t.area)); t.splash(b.x, Math.min(380, 120 + b.r * 5), b.r); for (let i = 0; i < n; i++) t.add1(b.x + rand(-1, 1) * b.r, b.y + rand(-.4, 1) * b.r, rand(-120, 120), rand(-120, 60), b.hue === 'bunt' ? this.paint(OPENS[i % 3]).want : b.p); this.remove(b); Sound.glug(.2);
+    const t = this.tank, n = Math.min(90, Math.round(b.area * Math.PI / t.area)); t.splash(b.x, Math.min(380, 120 + b.r * 5), b.r); for (let i = 0; i < n; i++) t.add1(b.x + rand(-1, 1) * b.r, b.y + rand(-.4, 1) * b.r, rand(-120, 120), rand(-120, 60), b.hue === 'bunt' ? this.paint(OPENS[i % 3]).want : b.p); const e = Raum.back(b); if (e > 0) { this.charge(e); this.say('+' + e + ' Energie', b.x, this.SEA - 6); } this.remove(b); Sound.glug(.2);
   }
 
   /* ---- Finger ---- */
   spot(e) { return [(e.clientX - this.ox) / this.k, (e.clientY - this.oy) / this.k]; }
   down(e) {
     if (!this.open) return; const [x, y] = this.spot(e), i = this.cellAt(x, y), b = i < 0 ? null : this.on(i), p = i < 0 && this.pipes.find(p => y < GRID.y + 4 && Math.abs(p.x - x) < Math.min(42, this.W / this.pipes.length / 2)); this.from = [x, y, Touch.now()];
-    if (p) { p.press = 1; if (this.drip(p)) Sound.pick(); return; }
-    if (b && b.loose) { this.grip = b; b.awake = 0; Sound.pick(); return; } if (i >= 0) { if (!this.map.open[i]) this.locked(i); return; }
-    const g = this.guests.find(g => g.over(x, y) || g.home && g.wish && Math.abs(x - g.x) < 36 && y > g.y - 98 && y < g.y); if (g) { g.vy -= 60; g.joy = .6; Sound.glug(.3); if (g.wish) this.say(g.name + ': ' + big(g.wish.c) + ' ' + g.wish.s + (g.wish.n - g.wish.got > 1 ? ', ' + (g.wish.n - g.wish.got) + ' Stück' : ''), g.x, g.y - 98); }
+    if (p) { p.press = 1; if (this.drip(p)) Sound.pick(); this.flowing = { p, t: -.25 }; return; }
+    if (b && b.ice) { this.say('Gefroren! Führ daneben etwas zusammen.', b.x, b.y - b.r - 16); b.tv += 2; Sound.bad(); return; } if (b && b.loose) { this.grip = b; b.awake = 0; Sound.pick(); return; } if (i >= 0) { if (!this.map.open[i] || Raum.rock(i)) this.locked(i); return; }
+    const g = this.guests.find(g => g.over(x, y) || g.home && g.wish && Math.abs(x - g.x) < 36 && y > g.y - 98 && y < g.y); if (g) { if (Raum.raise(g)) return; g.vy -= 60; g.joy = .6; Sound.glug(.3); if (g.wish) this.say(g.name + ': ' + big(g.wish.c) + ' ' + g.wish.s + (g.wish.n - g.wish.got > 1 ? ', ' + (g.wish.n - g.wish.got) + ' Stück' : ''), g.x, g.y - 118, false, 1.5, 'gast'); }
   }
-  locked(i) { this.say('Dieses Feld geht später auf.', this.W / 2, this.homes[i][1] - 30); Sound.bad(); }
+  locked(i) { const r = Raum.rock(i); if (r) r.shake = .3; this.say(r ? 'Führ daneben etwas zusammen, dann zerbricht er.' : 'Dieses Feld geht später auf.', this.W / 2, this.homes[i][1] - 30); Sound.bad(); }
   up(e) {
-    const f = this.from, b = this.grip; this.from = null; if (!b) return; if (!e || e.type === 'pointercancel' || !f) { this.grip = null; return; } const [x, y] = this.spot(e);
-    if (Math.hypot(x - f[0], y - f[1]) < 9 && Touch.now() - f[2] < 350) { this.grip = null; b.joy = 1; b.vy = -170; b.ov = 3; const h = HUES[b.hue]; this.say(b.hue === 'bunt' ? 'Regenbogen ' + b.stage + ': passt zu jeder Farbe' : big(b.hue) + ' ' + b.stage + (h.length > 1 ? ' = ' + h.map(big).join(' + ') : ''), b.x, b.y - b.r - 14); return; } this.drop(b, x, y);
+    this.flowing = null; const f = this.from, b = this.grip; this.from = null; if (!b) return; if (!e || e.type === 'pointercancel' || !f) { this.grip = null; return; } const [x, y] = this.spot(e);
+    if (Math.hypot(x - f[0], y - f[1]) < 9 && Touch.now() - f[2] < 350) { this.grip = null; b.joy = 1; b.vy = -170; b.ov = 3; const h = HUES[b.hue]; this.say(b.hue === 'stern' ? 'Stern: macht einen Klecks eine Nummer größer' : b.hue === 'bunt' ? 'Regenbogen ' + b.stage + ': passt zu jeder Farbe' : big(b.hue) + ' ' + b.stage + (h.length > 1 ? ' = ' + h.map(big).join(' + ') : ''), b.x, b.y - b.r - 14); return; } this.drop(b, x, y);
   }
   drop(b, x, y) {                                         // losgelassen: auf einem Feld, beim Oktopus oder im Wasser. Sonst federt er dorthin zurück, wo er war
     this.grip = null; b.vx = clamp(b.vx, -420, 420); b.vy = clamp(b.vy, -420, 420); const i = this.cellAt(x, y);
-    if (i >= 0) { if (!this.map.open[i]) { this.locked(i); return; } const to = this.on(i); if (to === b) return; if (!to) b.cell = i; else if (!to.loose) return; else if (this.both(b, to)) { this.fuse(to, b); this.save(); return; } else { to.cell = b.cell; to.ov += 2; b.cell = i; } Sound.pick(); return; }
+    if (i >= 0) {
+      if (!this.map.open[i] || Raum.rock(i)) { this.locked(i); return; } const to = this.on(i); if (to === b) return; if (!to) b.cell = i; else if (!to.loose) return; else if (this.both(b, to)) { if (this.run) { this.run = null; Raum.finish(to, 1); } this.fuse(to, b); Raum.begin(to); this.save(); return; } else if (to.ice) { this.say('Gefroren! Führ daneben etwas zusammen.', to.x, to.y - to.r - 16); Sound.bad(); return; } else { to.cell = b.cell; to.ov += 2; b.cell = i; }
+      Raum.settle(); Sound.pick(); return;
+    }
     if (y < this.base) return; const g = this.guests.find(g => g.home && g.wish && Math.abs(x - g.x) < 46 && y > g.y - 104); if (g) { this.give(g, b); return; }
-    if (y > this.SEA - 18) { b.sunk = true; b.cell = -1; b.vy = Math.max(b.vy, 40); }
+    if (y > this.SEA - 18) { b.sunk = true; b.cell = -1; b.vy = Math.max(b.vy, 40); Raum.settle(); }
   }
 
   /* ---- Hilfe ---- */
   useful() {                                              // der nächste gute Zug
-    const L = this.list.filter(b => b.loose && b !== this.grip && b.age > .2), G = this.guests.filter(g => g.home && g.wish && g.off < 0), m = this.map; for (const g of G) { const a = L.find(b => b.hue !== 'bunt' && this.wants(g, b)); if (a) return { a, g }; }
-    const { jobs, free } = this.share(), J = L.filter(b => b.hue === 'bunt'), far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), pairs = l => { let q = null, d = 1e9; for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) if (L.includes(l[i]) && L.includes(l[j]) && this.both(l[i], l[j]) && far(l[i], l[j]) < d) { d = far(l[i], l[j]); q = { a: l[i], b: l[j] }; } return q; };
-    for (const q of jobs) { const p = pairs(q.mine); if (p) return p; for (const b of q.mine) if (L.includes(b) && b.stage < q.w.s) { const j = J.find(j => j.stage === b.stage); if (j && (q.lack[b.hue] || 0) >= 2 ** (b.stage - m.low)) return { a: j, b }; } }
+    if (this.run) return null; const L = this.list.filter(b => b.loose && !b.ice && b !== this.grip && b.age > .2), G = this.guests.filter(g => g.home && g.wish && g.off < 0), m = this.map; for (const g of G) { const a = L.find(b => b.hue !== 'bunt' && this.wants(g, b)); if (a) return { a, g }; }
+    const { jobs, free } = this.share(), J = L.filter(b => b.hue === 'bunt'), S = L.find(b => b.hue === 'stern'), far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), pairs = l => { let q = null, d = 1e9; for (const a of l) for (const b of l) if (a !== b && L.includes(a) && L.includes(b) && this.both(a, b)) { const w = far(a, b) - 400 * Raum.preview(a, b).way.length; if (w < d) { d = w; q = { a, b }; } } return q; };      // am liebsten eine lange Kette, sonst die nächsten beiden
+    for (const q of jobs) { const p = pairs(q.mine); if (p) return p; for (const b of q.mine) if (L.includes(b) && b.stage < q.w.s) { const j = J.find(j => j.stage === b.stage) || S && b.stage > m.low + 1 && S; if (j && (q.lack[b.hue] || 0) >= 2 ** (b.stage - m.low)) return { a: j, b }; } }
     if (this.spare > 4) return null; const same = {}; for (const b of free.concat(J)) (same[b.hue] = same[b.hue] || []).push(b); for (const c in same) { const p = pairs(same[c]); if (p) return p; }      // Platz schaffen
     const x = this.spare < 1 && free.filter(b => L.includes(b)).pop(); return x ? { a: x, sea: true } : null;
   }
   tip() {
     Sound.pick(); const q = this.useful(); if (q) { this.aim = Object.assign(q, { t: 4 }); if (q.sea) this.say('Den braucht niemand: ab ins Wasser!', this.W / 2, 120, false, 2.4); return; }
-    const p = this.pipe(); if (p) { this.say(this.data.e < 1 ? 'Warte kurz auf neue Energie.' : 'Tipp auf das Rohr!', clamp(p.x, 80, this.W - 80), 96, false, 2.4); p.press = 1; p.glow = 1.6; }
+    const p = this.pipe(); if (p) { this.say(this.data.e < 1 ? 'Halt das Rohr gedrückt!' : 'Tipp auf das Rohr!', clamp(p.x, 80, this.W - 80), 96, false, 2.4); p.press = 1; p.glow = 1.6; }
   }
-  say(text, x, y, large, life = 1.5) { this.notes.push({ x: clamp(x, 70, this.W - 70), y, text, t: 0, big: !!large, life }); }
+  say(text, x, y, large, life = 1.5, tag = '') {          // eine große Zeile verdrängt, was darunter läge, eine kleine rückt tiefer; gleiches Zeichen (tag) ersetzt sich
+    x = clamp(x, 70, this.W - 70); this.notes = this.notes.filter(q => !(tag && q.tag === tag) && !(large && Math.abs(q.y - y) < (q.big ? 32 : 24))).slice(-9);
+    const under = q => Math.abs(q.y - y) < (q.big ? 25 : 18) && Math.abs(q.x - x) < q.text.length * (q.big ? 7.4 : 4.4) + text.length * 4.4; for (let i = 0; i < 4 && !large && this.notes.some(under); i++) y += 9; this.notes.push({ x, y, text, t: 0, big: !!large, life, tag });
+  }
   show() {
-    const d = this.data, need = this.need(d.n), left = need - d.hearts, q = this.gift(d.n); $('klTitle').textContent = this.trial ? 'Probefeld' : this.world(this.zone(d.n)).name; $('klInk').style.width = (100 * d.hearts / need).toFixed(1) + '%'; $('klLeft').textContent = left === 1 ? 'Noch ein Gast' : 'Noch ' + left + ' Gäste';
-    $('klGift').textContent = q.fresh ? 'Neuer Strahl' : 'Stärkerer Strahl'; $('klNextDrop').style.background = q.c === 'bunt' ? 'conic-gradient(' + RAINBOW.concat(RAINBOW[0]).join() + ')' : this.hex(q.c); $('klSay').textContent = this.map.say; this.said = ''; this.pump();
+    const d = this.data, need = this.need(d.n), left = need - d.hearts, q = this.gift(d.n); $('klTitle').textContent = this.trial ? 'Probefeld' : this.map.name || this.world(this.zone(d.n)).name; $('klInk').style.width = (100 * d.hearts / need).toFixed(1) + '%'; $('klLeft').textContent = left === 1 ? 'Noch ein Gast' : 'Noch ' + left + ' Gäste';
+    $('klGift').textContent = q.fresh ? 'Neuer Strahl' : 'Dann: ' + Raum.at(d.n + 1).name; $('klNextDrop').style.background = q.c === 'bunt' ? 'conic-gradient(' + RAINBOW.concat(RAINBOW[0]).join() + ')' : this.hex(q.c); $('klSay').textContent = this.map.say; const f = !this.trial && Raum.feat(d.n), z = d.room; $('klFeat').hidden = !f; if (f) { $('klFeat').dataset.done = String(z.done); $('klFeatT').textContent = Raum.task(f); $('klFeatN').textContent = z.done ? 'Geschafft' : z.feat + ' / ' + f.n; } this.said = ''; this.pump();
   }
   shelf() {                                               // die Sammlung: der größte Klecks jeder Farbe
     const d = this.data, box = $('kcList'); box.textContent = ''; let got = 0; if (!this.map) this.map = this.plan(d.n); for (const k of KINDS) {
       const s = d.best[k] || 0, e = document.createElement('div'), cv = document.createElement('canvas'), n = document.createElement('b'), t = document.createElement('small'), c = cv.getContext && cv.getContext('2d'); cv.width = cv.height = 132; e.className = s ? 'got' : ''; n.textContent = s ? big(k) + ' ' + num(s) : 'Geheim'; t.textContent = HUES[k].length > 1 ? HUES[k].map(big).join(' + ') : 'Aus dem Rohr'; got += !!s;
       if (c) { c.setTransform(2, 0, 0, 2, 0, 0); const b = new Piece(this, 33, 42, k, s || 1); b.r = 20; b.blink = 1; b.look = [0, 0]; b.joy = s ? 1 : 0; b.sit = 0; b.show(c); if (!s) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = 'rgba(0, 0, 0, .35)'; c.fillRect(0, 0, 132, 132); } } e.append(cv, n, t); box.append(e);
     }
-    const most = Math.max(0, ...Object.values(d.best)); $('kcCount').textContent = got + ' von ' + KINDS.length + ' Farben'; $('kcSay').textContent = most ? 'Größte Zahl: ' + num(most) + '. Schon ' + num(d.merged) + ' Mal zusammengeführt.' : 'Führ zwei gleiche Kleckse zusammen, dann landet der erste hier.'; $('vShelf').classList.add('on'); $('kcDone').focus({ preventScroll: true });
+    const most = Math.max(0, ...Object.values(d.best)); $('kcCount').textContent = got + ' von ' + KINDS.length + ' Farben'; $('kcSay').textContent = most ? 'Größte Zahl: ' + num(most) + '. Schon ' + num(d.merged) + ' Mal zusammengeführt.' : 'Führ zwei gleiche Kleckse zusammen, dann landet der erste hier.'; Raum.album(); $('vShelf').classList.add('on'); $('kcDone').focus({ preventScroll: true });
   }
-  async wipe() { if (!await Ask.open('Klecks neu anfangen?', 'Dein Feld, die offenen Strahlen und die Sammlung verschwinden. Münzen bleiben.', 'Neu anfangen', 'Abbrechen')) return; Store.data.klecks = this.fresh(); Store.flush(); if (Screens.seen === 'hub') Hub.show(); }
+  async wipe() { if (!await Ask.open('Klecks neu anfangen?', 'Dein Feld, die offenen Strahlen, Perlen, Pokale und die Sammlung verschwinden. Münzen bleiben.', 'Neu anfangen', 'Abbrechen')) return; Store.data.klecks = this.fresh(); Store.flush(); if (Screens.seen === 'hub') Hub.show(); }
 
   /* ---- Bild ---- */
   icon(hue, stage, r) { const k = hue + stage, b = this.icons[k] || (this.icons[k] = new Piece(this, 0, 0, hue, stage)); b.r = r; b.blink = 1; b.look = [0, 0]; b.time = this.time; b.sit = 0; if (hue === 'bunt') b.tone(); return b; }
@@ -8840,20 +8884,20 @@ const Klecks = new (class extends Flock {
       const l = x - s / 2 + 1.5, t = y - s + 1.5, w = s - 3, b = this.on(i), dark = (i % cols + (i / cols | 0)) % 2; c.beginPath(); c.roundRect(l, t, w, w, 10);
       if (!m.open[i]) { c.fillStyle = 'rgba(255,255,255,.045)'; c.fill(); this.lock(c, x, y - s / 2, .32); return; }
       c.fillStyle = dark ? 'rgba(255,255,255,.17)' : 'rgba(255,255,255,.23)'; c.fill(); if (b && b !== g && b.loose && this.loved(b)) { c.fillStyle = 'rgba(56,210,122,.5)'; c.fill(); }
-      if (i === at && g.cell !== i) { c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke(); }
+      if (i === at && g.cell !== i && !Raum.rock(i)) { c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke(); }
     });
-    for (const q of this.lids) { const [x, y] = this.homes[q.i], k = 1 + q.t * .7; c.save(); c.globalAlpha = 1 - q.t; c.translate(x, y - s / 2); c.scale(k, k); c.fillStyle = 'rgba(255,224,138,.75)'; c.beginPath(); c.roundRect(-s / 2, -s / 2, s, s, 10); c.fill(); this.lock(c, 0, 0, 1); c.restore(); }
+    Raum.under(c); for (const q of this.lids) { const [x, y] = this.homes[q.i], k = 1 + q.t * .7; c.save(); c.globalAlpha = 1 - q.t; c.translate(x, y - s / 2); c.scale(k, k); c.fillStyle = 'rgba(255,224,138,.75)'; c.beginPath(); c.roundRect(-s / 2, -s / 2, s, s, 10); c.fill(); this.lock(c, 0, 0, 1); c.restore(); }
   }
   lock(c, x, y, k) { c.strokeStyle = c.fillStyle = 'rgba(255,255,255,' + k + ')'; c.lineWidth = 2.6; c.beginPath(); c.arc(x, y - 3, 4.6, Math.PI, 0); c.lineTo(x + 4.6, y); c.moveTo(x - 4.6, y - 3); c.lineTo(x - 4.6, y); c.stroke(); c.beginPath(); c.roundRect(x - 7.5, y - 1, 15, 11, 3); c.fill(); }
   bubble(c, g) {                                          // was er haben will
-    const w = g.wish; if (!w || g.off >= 0 || g.y > this.SEA + 44) return; const left = w.n - w.got, hot = this.grip && this.wants(g, this.grip), have = this.list.some(b => b.loose && b.hue !== 'bunt' && this.wants(g, b)), mix = !this.map.on.includes(w.c), W = left > 1 ? 78 : 56, H = 46, x = clamp(g.x, W / 2 + 5, this.W - W / 2 - 5), y = g.y - g.r * 1.4 - (g.hat === 2 ? 48 : g.hat ? 43 : 36) + Math.sin(this.time * 2 + g.home0) * 1.5, s = hot ? 1.12 : 1;
+    const w = g.wish; if (!w || g.off >= 0 || g.y > this.SEA + 44) return; const left = w.n - w.got, hot = this.grip && this.wants(g, this.grip), have = this.list.some(b => b.loose && b.hue !== 'bunt' && this.wants(g, b)), mix = !this.map.on.includes(w.c), gift = w.gift ? 8 : 0, W = (left > 1 ? 78 : 56) + gift, H = 46, x = clamp(g.x, W / 2 + 5, this.W - W / 2 - 5), y = g.y - g.r * 1.4 - (g.hat === 2 ? 48 : g.hat ? 43 : 36) + Math.sin(this.time * 2 + g.home0) * 1.5, s = hot ? 1.12 : 1;
     c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = w.vip ? '#ffe9a3' : '#fff'; c.beginPath(); c.arc(0, H / 2 + 5, 4.5, 0, 7); c.fill(); c.beginPath(); c.roundRect(-W / 2, -H / 2, W, H, 16); c.fill(); if (w.vip) { c.lineWidth = 3; c.strokeStyle = '#ffb21f'; c.stroke(); } if (hot || have) { c.lineWidth = 3; c.strokeStyle = '#38d27a'; c.stroke(); }
-    const q = this.icon(w.c, w.s, 13.5), at = left > 1 ? -13 : -2; q.x = at; q.y = mix ? -2 : 3; q.show(c); q.badge(c); c.textAlign = 'center'; c.textBaseline = 'middle'; if (left > 1) { c.fillStyle = '#24134f'; c.font = '900 16px system-ui, sans-serif'; c.fillText('× ' + left, 22, 1); }
-    if (mix) HUES[w.c].forEach((k, i) => { c.fillStyle = 'rgb(' + this.paint(k).rgb.join() + ')'; c.beginPath(); c.arc(at + (i ? 6 : -6), H / 2 - 7, 4, 0, 7); c.fill(); c.lineWidth = .8; c.strokeStyle = 'rgba(30,12,70,.35)'; c.stroke(); }); c.restore();
+    const q = this.icon(w.c, w.s, 13.5), at = (left > 1 ? -13 : -2) + gift / 2 + (gift ? 1 : 0); q.x = at; q.y = mix ? -2 : 3; q.show(c); q.badge(c); c.textAlign = 'center'; c.textBaseline = 'middle'; if (left > 1) { c.fillStyle = '#24134f'; c.font = '900 16px system-ui, sans-serif'; c.fillText('× ' + left, 22 + gift / 2, 1); }
+    if (mix) HUES[w.c].forEach((k, i) => { c.fillStyle = 'rgb(' + this.paint(k).rgb.join() + ')'; c.beginPath(); c.arc(at + (i ? 6 : -6), H / 2 - 7, 4, 0, 7); c.fill(); c.lineWidth = .8; c.strokeStyle = 'rgba(30,12,70,.35)'; c.stroke(); }); Raum.chip(c, g, W, H); c.restore();
   }
   hints(c) {
     const g = this.grip, ring = (b, col, dash) => { c.save(); c.lineWidth = 3; c.strokeStyle = col; if (dash) { c.setLineDash([7, 6]); c.lineDashOffset = -this.time * 26; } c.beginPath(); c.arc(b.x, b.y, b.r * 1.1 + 5 + Math.sin(this.time * 7), 0, 7); c.stroke(); c.restore(); };
-    if (g) for (const b of this.list) if (b !== g && b.loose) { const hue = this.both(g, b); if (hue) ring(b, hue === 'bunt' ? '#fff' : 'rgb(' + this.paint(hue).rgb.join() + ')', hue !== g.hue); }
+    if (g) for (const b of this.list) if (b !== g && b.loose) { const hue = this.both(g, b); if (hue && b.hue !== 'stern' && g.hue !== 'stern') ring(b, hue === 'bunt' ? '#fff' : 'rgb(' + this.paint(hue).rgb.join() + ')', hue !== g.hue); else if (hue) ring(b, '#ffe04a'); } if (g) Raum.trail(c, g);
     if (this.aim) { const a = this.aim.a, t = this.aim.b || (this.aim.g ? { x: this.aim.g.x, y: this.aim.g.y - 10, r: 26 } : { x: this.gap(a.x), y: this.SEA + 20, r: 20 }); ring(a, '#fff'); ring(t, '#fff'); const mx = (a.x + t.x) / 2, my = Math.min(a.y, t.y) - 62, n = 9, f = this.time * 1.4 % 1; for (let i = 0; i < n; i++) { const k = (i + f) / n, u = 1 - k; c.fillStyle = 'rgba(255,255,255,' + (.35 + .6 * k).toFixed(2) + ')'; c.beginPath(); c.arc(u * u * a.x + 2 * u * k * mx + k * k * t.x, u * u * a.y + 2 * u * k * my + k * k * t.y, 2.4 + 2 * k, 0, 7); c.fill(); } }
   }
   words2(c) {
@@ -8861,20 +8905,287 @@ const Klecks = new (class extends Flock {
   }
   scene(c) {
     c.save(); c.lineCap = c.lineJoin = 'round'; this.back(c); this.tank.ahead = Math.min(0, this.wait - 1 / 60); this.tank.show(c, .97, { shade: .4, gx: Tilt.gx, gy: Tilt.gy, fine: 2 }, null); for (const g of this.guests) g.show(c); this.tank.veil(c, .3, this.guests.filter(g => g.home));
-    this.board(c); Wet.batch(c, () => { for (const q of this.jetsOn) q.draw(c, this.time); }); const g = this.grip, L = this.list.filter(b => b !== g && !b.gulp).sort((a, b) => a.cell - b.cell); for (const b of L) if (!b.fly) { b.show(c); if (!b.sunk) b.badge(c); } for (const b of L) if (b.fly && b.fly.t >= 0) b.show(c);
-    for (const p of this.pipes) { c.save(); c.translate(0, -70 * p.slide * p.slide + p.press * 3); River.taps(c, [p]); if (p.glow) { c.globalAlpha = Math.min(1, p.glow); c.lineWidth = 3; c.strokeStyle = '#ffe04a'; c.beginPath(); c.roundRect(p.x - 17, -2, 34, 40, 9); c.stroke(); c.globalAlpha = 1; } if (p.c === 'bunt') { RAINBOW.forEach((q, i) => { c.fillStyle = q; c.fillRect(p.x - 10 + i * 20 / 6, 12, 20 / 6 + .3, 7); }); } if (p.s > 1) { c.font = '900 13px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#24134f'; c.fillText(p.s, p.x, 28); } c.restore(); }
+    this.board(c); Raum.over(c); Wet.batch(c, () => { for (const q of this.jetsOn) q.draw(c, this.time); }); const g = this.grip, L = this.list.filter(b => b !== g && !b.gulp).sort((a, b) => a.cell - b.cell); for (const b of L) if (!b.fly) { b.show(c); if (b.ice) Raum.frost(c, b); if (!b.sunk) b.badge(c); } for (const b of L) if (b.fly && b.fly.t >= 0) { b.show(c); if (b.ice) Raum.frost(c, b); }
+    for (const p of this.pipes) { c.save(); c.translate(0, -70 * p.slide * p.slide + p.press * 3); River.taps(c, [p]); if (p.glow) { c.globalAlpha = Math.min(1, p.glow); c.lineWidth = 3; c.strokeStyle = '#ffe04a'; c.beginPath(); c.roundRect(p.x - 17, -2, 34, 40, 9); c.stroke(); c.globalAlpha = 1; } if (p.c === 'bunt') { RAINBOW.forEach((q, i) => { c.fillStyle = q; c.fillRect(p.x - 10 + i * 20 / 6, 12, 20 / 6 + .3, 7); }); } if (p.s > 1) { c.font = '900 13px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#24134f'; c.fillText(p.s, p.x, 28); } if (this.data.e < 1) for (let i = 0; i < POWER.hand; i++) { c.fillStyle = i < (p.hand || 0) ? '#ffe04a' : 'rgba(255,255,255,.35)'; c.beginPath(); c.arc(p.x + (i - (POWER.hand - 1) / 2) * 9, 43, 3, 0, 7); c.fill(); } c.restore(); }
     for (const q of this.guests) this.bubble(c, q); this.hints(c); for (const b of this.list) if (b.gulp) b.show(c); if (g) { g.show(c); g.badge(c); } this.mess(c); this.words2(c); c.restore();
   }
   draw(c) {
     if (Screens.seen !== 'klecks' || !this.tank.cap || !this.map) return; River.sky(c, this.mood); const d = view.dpr * this.k; c.setTransform(d, 0, 0, d, Math.round(this.ox * view.dpr), Math.round(this.oy * view.dpr));
-    c.save(); c.beginPath(); c.roundRect(0, -14, this.W, this.H + 14, 20); c.clip(); this.scene(c); c.restore(); c.lineWidth = 2.5; c.strokeStyle = 'rgb(150,140,190)'; c.beginPath(); c.roundRect(-1, -15, this.W + 2, this.H + 16, 21); c.stroke(); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+    c.save(); c.beginPath(); c.roundRect(0, -14, this.W, this.H + 14, 20); c.clip(); if (this.quake > .1 && !Prefs.calm) c.translate(Math.sin(this.time * 71) * this.quake, Math.cos(this.time * 83) * this.quake); this.scene(c); c.restore(); c.lineWidth = 2.5; c.strokeStyle = 'rgb(150,140,190)'; c.beginPath(); c.roundRect(-1, -15, this.W + 2, this.H + 16, 21); c.stroke(); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   }
   poster(cv) {                                            // Bild für die Spielauswahl, einmal gezeichnet
-    if (cv.width === 440 || !cv.getContext || this.open) return; const c = cv.getContext('2d'), keep = Sound.on; cv.width = 440; cv.height = 500; Sound.on = false; this.trial = Object.assign(this.fresh(), { n: 12, board: [[23, 'gelb', 3], [24, 'rot', 4], [29, 'blau', 5], [30, 'grün', 7], [32, 'grün', 7], [33, 'gelb', 2], [36, 'rosa', 6], [38, 'blau', 3], [39, 'orange', 5]] }); this.start(); this.mood = 262; this.notes = []; this.guests.forEach(g => { g.leave(); g.wish = null; });
-    const o = this.guests[0]; o.come(180, { c: 'grün', s: 8, n: 1, got: 0, who: 1, vip: false }); o.y = this.SEA; for (let i = 0; i < 220; i++) { for (const b of this.list) { b.think = 9; b.live(DT); b.flex(DT); } if (i % 2) this.tank.step(1 / 60, 0, 1000); o.live(DT); } o.blink = 1; o.look = [.1, -.6]; for (const b of this.list) { b.blink = 1; b.look = [.1, .2]; b.joy = b.stage > 4 ? 1 : 0; }
+    if (cv.width === 440 || !cv.getContext || this.open) return; const c = cv.getContext('2d'), keep = Sound.on; cv.width = 440; cv.height = 500; Sound.on = false; this.trial = Object.assign(this.fresh(), { n: 12, board: [[23, 'gelb', 3], [24, 'rot', 4], [29, 'blau', 5], [30, 'grün', 7], [32, 'grün', 7], [33, 'gelb', 2], [36, 'rosa', 6], [38, 'blau', 3], [39, 'orange', 5]] }); this.start(); this.map.rules = []; this.map.nests = []; this.map.rows = []; this.rocks = []; this.mood = 262; this.notes = []; this.guests.forEach(g => { g.leave(); g.wish = null; });
+    const o = this.guests[0]; o.come(180, { c: 'grün', s: 8, n: 1, got: 0, who: 1, vip: false, gift: 'stern', big: false }); o.y = this.SEA; for (let i = 0; i < 220; i++) { for (const b of this.list) { b.think = 9; b.live(DT); b.flex(DT); } if (i % 2) this.tank.step(1 / 60, 0, 1000); o.live(DT); } o.blink = 1; o.look = [.1, -.6]; for (const b of this.list) { b.blink = 1; b.look = [.1, .2]; b.joy = b.stage > 4 ? 1 : 0; }
     c.setTransform(1.8, 0, 0, 1.8, 220 - 180 * 1.8, 500 - 528 * 1.8); this.pipes = []; this.scene(c); c.setTransform(1, 0, 0, 1, 0, 0); this.list = []; this.tank.n = 0; this.tank.fresh = true; o.leave(); o.wish = null; this.map = null; this.trial = null; this.open = false; Sound.on = keep;
   }
 })();
+
+/* =====================================================================
+   KLECKS: KETTEN, RÄUME, PERLEN  –  was das Feld spannend hält
+   Kette:  Was der Finger zusammenführt, rollt weiter, solange auf einem
+           Nachbarfeld ein Gleicher liegt. Lange Ketten bringen Energie.
+   Raum:   Sind alle Strahlen offen, führt jeder volle Balken in einen
+           Raum mit eigener Regel, später gelten zwei und dann drei zugleich.
+   Perle:  Nach jedem Balken nimmt man eine von zwei Verbesserungen mit.
+   Kunststück: Jeder Raum stellt eine Aufgabe, dafür gibt es einen Stern
+           und einen Pokal in der Sammlung.
+   Alles folgt aus der Nummer des Balkens (n), gerechnet wird auf einem
+   kleinen Abbild des Rasters (snap). Vorschau und Spiel sind so dasselbe.
+   ===================================================================== */
+const RULES = {
+  stein: { hue: 282, pre: 'Stein', place: 'bruch', word: 'Steine', say: 'Steine versperren Felder. Führ zweimal direkt daneben etwas zusammen, dann zerbricht der Stein.', tip: 'Steine zerbrechen, wenn daneben zweimal etwas verschmilzt.', icon: '<path d="M4 17 6 9l5-4 6 2 3 6-2 6H7zM11 5l1 5-3 3M12 10l4 2"/>' },
+  nest: { hue: 14, pre: 'Nest', place: 'bucht', word: 'Nest', say: 'Was im warmen Nest liegt, wächst von allein, alle neun Tropfen um eine Nummer.', tip: 'Im Nest wächst jeder Klecks von allein.', icon: '<path d="M3 13h18c-.5 4-4 6.500-9 6.500S3.500 17 3 13zM6 16.500l5-2M13 17l5-2"/><path d="M12 4c2 2.500 3 3.800 3 5.500a3 3 0 0 1-6 0C9 7.800 10 6.500 12 4z"/>' },
+  eis: { hue: 196, pre: 'Eis', place: 'grotte', word: 'Eis', say: 'Manche Tropfen kommen gefroren an. Führ direkt daneben etwas zusammen, dann tauen sie auf.', tip: 'Eis taut, wenn daneben etwas verschmilzt.', icon: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>' },
+  regen: { hue: 138, pre: 'Wolken', place: 'wald', word: 'Wolke', say: 'Ist die Wolke voll, regnet es. Alles unter ihr nimmt dann ihre Farbe an, die Zahl bleibt.', tip: 'Unter der Wolke wird alles umgefärbt.', icon: '<path d="M7 14.500a4 4 0 0 1 .600-7.900A5 5 0 0 1 17 7.500a3.500 3.500 0 0 1 0 7zM8 17.500l-1 2.500M12.500 17.500l-1 2.500M17 17.500l-1 2.500"/>' },
+  strom: { hue: 214, pre: 'Strudel', place: 'bach', word: 'Strömung', say: 'Jeder Tropfen aus dem Rohr schiebt die Reihe mit den Pfeilen ein Feld weiter.', tip: 'Die Pfeilreihe wandert mit jedem Tropfen.', icon: '<path d="M3 8.500c3-2.500 5 2.500 9 0h7M16 5l3.500 3.500L16 12M3 16c3-2.500 5 2.500 9 0h3"/>' },
+  tief: { hue: 238, pre: 'Tief', place: 'see', word: 'Tiefe', say: 'Hier sinkt alles nach unten. Wer geschickt stapelt, bekommt lange Ketten.', tip: 'Hier sinkt alles nach unten.', icon: '<path d="M12 3v12M7.500 11l4.500 4.500 4.500-4.500M4 20c2.700-1.500 5.300 1.500 8 0s5.300-1.500 8 0"/>' }
+};
+const ROOMS = 'stein nest eis regen strom tief eis+regen nest+strom stein+tief regen+strom stein+eis nest+tief stein+strom nest+regen eis+tief stein+nest eis+strom regen+tief eis+nest regen+stein strom+tief'.split(' ').map(q => q.split('+'));      // erst jede Regel für sich, dann alle Paare, nie zweimal hintereinander dieselbe
+const TRIOS = { stein: ['stein', 'eis', 'regen'], nest: ['nest', 'strom', 'tief'], eis: ['eis', 'stein', 'tief'], regen: ['regen', 'nest', 'stein'], strom: ['strom', 'eis', 'tief'], tief: ['tief', 'stein', 'nest'] };      // sind alle 21 Räume geschafft, bringt jeder einfache Raum noch zwei Regeln mit
+const PACE = { nest: 9, eis: 4, regen: 6, stein: 16 };      // alle so viele Tropfen geschieht etwas
+const LINKS = [0, 0, 1, 4, 8, 13, 19, 26, 34, 43];         // Energie für eine Kette aus so vielen Verschmelzungen
+const PERLS = {                                           // die Verbesserungen: Name, Stufen, was sie auf dieser Stufe tut
+  luck: { name: 'Glückstropfen', of: [.07, .14, .2, .26], say: () => 'Öfter kommt gleich ein größerer Klecks.', icon: '<path d="M12 3c4 5 6.500 7.500 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 10.500 8 8 12 3zM12 11v6M9 14h6"/>' },
+  spar: { name: 'Sparhahn', of: [6, 5, 4, 3], say: v => 'Jeder ' + v + '. Klecks kostet keine Energie.', icon: '<path d="M4 9h9a4 4 0 0 1 4 4v2h-4v-2H4zM9 9V5M6 5h6M15 18v.1M15 21v.1"/>' },
+  zwei: { name: 'Doppeltropfen', of: [9, 7, 5], say: v => 'Jeder ' + v + '. Tipp bringt gleich zwei Kleckse.', icon: '<path d="M8 5c2.600 3.300 4 5 4 7.500a4 4 0 0 1-8 0C4 10 5.400 8.300 8 5zM16 9c2.600 3.300 4 5 4 7.500a4 4 0 0 1-8 0c0-2.500 1.400-4.200 4-7.500z"/>' },
+  blitz: { name: 'Kettenblitz', of: [1, 2, 3], say: v => 'Ab einer Kette × 3 gibt jeder Klecks darin ' + v + ' Energie mehr.', icon: '<path d="M13.500 2 5 13.500h5.500L9 22l9-12h-5.800z"/>' },
+  wucht: { name: 'Wuchtwelle', of: [5, 4, 3], say: v => 'Ab einer Kette × ' + v + ' wächst auch der kleinste Klecks.', icon: '<path d="M12 9a3 3 0 1 0 .1 0M6 6a8.500 8.500 0 0 0 0 12M18 6a8.500 8.500 0 0 1 0 12"/>' },
+  misch: { name: 'Mischkette', of: [1], say: () => 'Ketten mischen auch Grundfarben, wenn ein Gast die Farbe will.', icon: '<path d="M9 8a5.500 5.500 0 1 0 .1 0M15 5a5.500 5.500 0 1 0 .1 0"/>' },
+  meer: { name: 'Meeresgabe', of: [.65, .8], say: () => 'Was du ins Wasser wirfst, gibt mehr Energie zurück.', icon: '<path d="M12 3v8M8.500 7.500 12 11l3.500-3.500M3 15c3-2 6 2 9 0s6-2 9 0M3 20c3-2 6 2 9 0s6-2 9 0"/>' },
+  gold: { name: 'Goldzahn', of: [.5, 1, 1.5, 2], say: v => 'Gäste zahlen ' + v * 100 + '\u00A0% mehr Münzen.', icon: '<path d="M12 4a8 8 0 1 0 .1 0M12 8v8M9.500 10h3.700a1.700 1.700 0 0 1 0 3.500H11"/>' },
+  krone: { name: 'Hoher Besuch', of: [8, 6], say: v => 'Jeder ' + v + '. Gast ist königlich.', icon: '<path d="M4 18 3 7l5 4 4-7 4 7 5-4-1 11z"/>' },
+  tank: { name: 'Großer Tank', of: [25, 50, 75, 100, 125, 150, 175, 200], say: () => 'Der Speicher fasst 25 Energie mehr und wird gleich aufgefüllt.', icon: '<path d="M6 7h12v13H6zM9 4h6v3H9zM6 13h12"/>' }
+};
+const EXTRA = {                                           // gibt es immer, wenn alle Perlen gesammelt sind
+  schatz: { name: 'Schatztruhe', say: () => '200 Münzen', icon: '<path d="M4 11h16v8H4zM5 11a4 4 0 0 1 4-5h6a4 4 0 0 1 4 5M12 11v4"/>' },
+  sterne: { name: 'Sternenpaar', say: () => 'Zwei Sterne für dein Feld', icon: '<path d="m12 4 2.400 5 5.500.7-4 3.800 1 5.500-4.900-2.700L7.100 19l1-5.500-4-3.800 5.500-.7z"/>' }
+};
+const GIFTS = { münzen: 'Dafür gibt es fünfmal so viele Münzen', energie: 'Dafür gibt es % Energie', herz: 'Dafür zählt er wie drei Gäste', stern: 'Dafür gibt es einen Stern' };      // was ein Gast für großen Hunger dabeihat
+
+const Raum = {
+  /* ---- Welcher Raum gehört zu diesem Balken? ---- */
+  at(n) {
+    if (n <= OPENS.length) return { rules: [], lvl: 0, key: '', name: '' }; const k = n - OPENS.length - 1, lvl = k / ROOMS.length | 0, own = ROOMS[k % ROOMS.length];
+    return { rules: lvl && own.length < 2 ? TRIOS[own[0]] : own, lvl, key: own.join('+'), name: this.title(own) + (lvl ? ' ' + (lvl + 1) : '') };
+  },
+  hue(n) { const q = this.at(n).rules, a = RULES[q[0]].hue; return q.length > 1 ? a + (RULES[q[1]].hue - a) * .35 : a; },      // jeder Raum hat sein eigenes Licht
+  title(q) { return RULES[q[0]].pre + RULES[q[q.length - 1]].place; },
+  plan(n, order) {                                        // Nest, Strömung und Mengen: Teil des Plans in Klecks.plan
+    const q = this.at(n), has = k => q.rules.includes(k), row = 1 + n % 4, dir = n % 2 ? 1 : -1, spots = has('tief') ? order.filter(i => i >= GRID.cols * (GRID.rows - 2)) : order;      // in der Tiefe liegt das Nest unten, wo auch etwas liegen bleibt
+    return { ...q, nests: has('nest') ? spots.slice(2 + n * 5 % 7).slice(0, q.lvl > 1 ? 2 : 1) : [], rows: has('strom') ? [[row, dir], [(row + 2) % 6, -dir]].slice(0, q.lvl ? 2 : 1) : [], rocks: has('stein') ? Math.min(9, 5 + q.lvl) : 0, frost: has('eis') ? Math.min(7, 4 + q.lvl) : 0 };
+  },
+  words(m) { const l = m.rules.map(k => RULES[k].word), z = l.pop(); return l.length ? l.join(', ') + ' und ' + z + ' zugleich!' : RULES[m.rules[0]].tip; },
+  has(k) { return Klecks.map.rules.includes(k); },
+  cloud(n, k) { const R = rng(n * 911 + k * 7717 + 5); return { col: 1 + (R() * (GRID.cols - 2) | 0), hue: OPENS[R() * 4 | 0] }; },      // wo und in welcher Farbe es beim k-ten Mal regnet
+
+  /* ---- Perlen ---- */
+  level(k) { return Klecks.data.perls[k] || 0; },
+  perl(k, none = 0) { const l = this.level(k); return l ? PERLS[k].of[l - 1] : none; },      // Wirkung auf der jetzigen Stufe
+  nth(k) { const v = this.perl(k); return !!v && Klecks.data.drips % v === v - 1; },
+  get max() { return POWER.max + this.perl('tank'); },
+
+  /* ---- Spielstand ---- */
+  fresh() { return { perls: {}, owed: 0, cups: {}, sterne: 0, chains: 0, longest: 0, raised: 0, used: 0, room: { n: 0, tact: 0, feat: 0, done: false, rocks: [] } }; },
+  clean(d, s, int, open) {                                // vor v: 5 gab es das alles nicht: Wer schon weit ist, darf ein paar Perlen nachholen
+    const obj = q => q && typeof q === 'object' ? q : {}, P = obj(s.perls), C = obj(s.cups), q = obj(s.room); if (s.v < 5) { d.owed = clamp(d.n - OPENS.length, 0, 4); return; }
+    for (const k in PERLS) { const v = int(P[k], 0, PERLS[k].of.length, 0); if (v) d.perls[k] = v; } for (const l of ROOMS) { const k = l.join('+'), v = int(C[k], 0, 3, 0); if (v) d.cups[k] = v; }
+    for (const k of ['chains', 'longest', 'raised', 'used']) d[k] = int(s[k], 0, 1e9, 0); d.sterne = int(s.sterne, 0, 99, 0); d.owed = d.n > OPENS.length ? int(s.owed, 0, 99, 0) : 0; if (q.n !== d.n) return;
+    const used = new Set(d.board.map(b => b[0])), rocks = this.at(d.n).rules.includes('stein') && Array.isArray(q.rocks) ? q.rocks : []; d.room = { n: d.n, tact: int(q.tact, 0, 1e9, 0), feat: int(q.feat, 0, 999, 0), done: q.done === true, rocks: [] };
+    for (const r of rocks.slice(0, 12)) if (Array.isArray(r) && open.includes(r[0]) && !used.has(r[0])) { used.add(r[0]); d.room.rocks.push([r[0], int(r[1], 1, 2, 2), r[2] === 1 ? 1 : 0]); }
+  },
+  save() { const K = Klecks; K.data.room.rocks = K.rocks.map(r => [r.i, r.hp, r.star ? 1 : 0]); },
+  load() { const K = Klecks, d = K.data; Object.assign(K, { rocks: [], run: null, lesson: false, sparks: [], quake: 0, deal: 0, from0: null }); if (d.room.n !== d.n) this.enter(); else K.rocks = d.room.rocks.map(([i, hp, star]) => ({ i, hp, star: !!star, shake: 0, t: 1 })); },
+  enter() {                                               // ein neuer Raum: Altes zerfällt, die neue Regel gilt
+    const K = Klecks, d = K.data; for (const r of K.rocks) this.puff(...K.mid(r.i), '#a79fc4', 7); for (const b of K.list) if (b.ice) this.thaw(b, true); K.rocks = []; d.room = { n: d.n, tact: 0, feat: 0, done: false, rocks: [] };
+    for (let k = 0; k < K.map.rocks; k++) this.boulder(k === 2, k * .09); this.settle();
+  },
+  school() {                                              // beim zweiten Strahl liegt eine kleine Leiter bereit, damit man die erste Kette gleich ausprobieren kann. Was gerade ein Gast will, würde sie anhalten
+    const K = Klecks, low = K.loved({ hue: 'gelb', stage: 2 }) ? 2 : 1, free = i => K.map.open[i] && !K.on(i) && !this.rock(i); for (const i of K.order) if (i % GRID.cols < GRID.cols - 2 && free(i) && free(i + 1) && free(i + 2)) { [low, low, low + 1].forEach((s, k) => { const b = K.put('gelb', s, i + k); b.fly = { x: b.x, y: 44, t: -.25 * k }; }); K.save(); return; }
+  },
+
+  /* ---- Abbild des Rasters: null frei, 1 fest, sonst h Farbe, s Zahl ---- */
+  near(i, wide) { const { cols, rows } = GRID, x = i % cols, y = i / cols | 0, l = []; for (const [u, v] of wide ? [[1, 0], [-1, 0], [0, -1], [0, 1], [1, 1], [-1, 1], [1, -1], [-1, -1]] : [[1, 0], [-1, 0], [0, -1], [0, 1]]) if (x + u >= 0 && x + u < cols && y + v >= 0 && y + v < rows) l.push(i + u + v * cols); return l; },
+  rock(i) { return Klecks.rocks.find(r => r.i === i); },
+  snap() {
+    const K = Klecks, bd = K.map.open.map(v => v ? null : 1); for (const r of K.rocks) bd[r.i] = 1;
+    for (const b of K.list) if (b.cell >= 0) bd[b.cell] = { h: b.hue, s: b.stage, ref: b, still: b === K.grip, busy: !b.loose || b === K.grip }; return bd;
+  },
+  sink(bd, at) {                                          // Tiefsee: Jeder rutscht hinunter, auch ein Gefrorener, bis etwas unter ihm ist. Liefert, wo der von Feld at landet
+    if (!this.has('tief')) return at; const w = GRID.cols; for (let i = bd.length - w - 1; i >= 0; i--) { const q = bd[i]; if (!q || q === 1 || q.still) continue; let j = i; while (j + w < bd.length && bd[j + w] === null) j += w; if (j !== i) { bd[j] = q; bd[i] = null; if (i === at) at = j; } } return at;
+  },
+  settle() { const K = Klecks; if (!this.has('tief')) return; const bd = this.snap(); this.sink(bd, -1); bd.forEach((q, i) => { if (q && q !== 1) q.ref.cell = i; }); },
+  link(me, q) {                                           // rollt die Kette in diesen Nachbarn weiter?
+    if (!q || q === 1 || q.busy || q.s !== me.s || me.h === 'stern' || q.h === 'stern' || me.s >= Klecks.map.low + PIECES.length - 1) return ''; if (me.h === q.h) return me.h; if (me.h === 'bunt') return q.h; if (q.h === 'bunt') return me.h;
+    const hue = this.level('misch') && PAIRS[[me.h, q.h].sort().join('+')]; return hue && Klecks.guests.some(g => g.home && g.off < 0 && g.wish && g.wish.c === hue && g.wish.s > me.s) ? hue : '';
+  },
+  walk(bd, at, deep = 0) {                                // der längste Weg der Kette ab Feld at: [Feld des Nachbarn, wo er danach liegt, neue Farbe]. Was ein Gast genau so haben will, bleibt liegen
+    const me = bd[at]; if (deep > 9 || Klecks.loved({ hue: me.h, stage: me.s })) return []; let best = [];
+    for (const j of this.near(at)) { const hue = this.link(me, bd[j]); if (!hue) continue; const nb = bd.slice(); nb[at] = null; nb[j] = { ...me, h: hue, s: me.s + 1 }; const to = this.sink(nb, j), way = this.walk(nb, to, deep + 1); if (way.length + 1 > best.length) best = [[j, to, hue], ...way]; } return best;
+  },
+  preview(b, to) {                                        // was geschieht, wenn b auf to losgelassen wird
+    const hue = Klecks.both(b, to); if (!hue) return null; const bd = this.snap(); bd[b.cell] = null; bd[to.cell] = { h: hue, s: (b.hue === 'stern' ? to : b).stage + 1, ref: to }; const at = this.sink(bd, to.cell); return { at, hue, way: this.walk(bd, at) };
+  },
+  chance() {                                              // liegt gerade irgendwo eine Kette bereit? Nur alle Viertelsekunde nachgesehen
+    const K = Klecks, now = K.time; if (this.last && this.last[0] === K.runs && now - this.last[1] < .25 && now >= this.last[1]) { const q = this.last[2]; return q && K.list.includes(q.a) && K.list.includes(q.b) && K.both(q.a, q.b) ? q : null; }
+    let best = null, most = 0; const L = K.list.filter(b => b.loose && b !== K.grip && b.cell >= 0 && b.hue !== 'stern'); for (const a of L) if (!a.ice) for (const b of L) if (a !== b && a.stage === b.stage && a.hue === b.hue) { const q = this.preview(a, b); if (q && q.way.length > most) { most = q.way.length; best = { a, b }; } } this.last = [K.runs, now, best]; return best;
+  },
+
+  /* ---- Die Kette ---- */
+  begin(b) { const K = Klecks; K.run = { b, n: 1, t: .22 }; this.settle(); this.hit(b.cell); this.count('gross', b.stage); },
+  roll(dt) {
+    const K = Klecks, q = K.run, b = q.b; if ((q.t -= dt) > 0) return; const way = K.list.includes(b) && b.loose && K.grip !== b ? this.walk(this.snap(), b.cell) : []; if (!way.length) { K.run = null; this.finish(b, q.n, q.pride); return; }
+    if (q.n < 2) K.notes = K.notes.filter(z => z.tag !== 'stolz'); const cell = way[0][0], to = K.on(cell); q.n++; K.links = q.n; K.fuse(b, to); b.cell = cell; this.settle(); this.hit(b.cell, q.n > 3); this.count('gross', b.stage); this.shock(b, q.n); K.say('× ' + q.n, b.x, b.y - b.r - 14, q.n > 2, .7, 'kette'); q.t = Math.max(.13, .25 - q.n * .02);
+  },
+  finish(b, n, pride) {
+    const K = Klecks, d = K.data; if (n < 2) { K.save(); return; } const e = LINKS[Math.min(n, LINKS.length - 1)] + (n > 2 ? this.perl('blitz') * n : 0); if (d.n > 1) d.chains++; const top = n > d.longest; if (top) d.longest = n; K.charge(e);
+    if (n > 2) { K.say('Kette × ' + n + (top ? ', Rekord!' : ''), K.W / 2, 122, true, 1.6); K.say('+' + e + ' Energie', K.W / 2, 150, false, 1.6); Sound.cling(); } if (pride) K.say(pride, K.W / 2, n > 2 ? 174 : 150, false, 1.9, 'stolz'); if (n > 3) Sound.boom(); this.count('kette', n); const from = this.perl('wucht', 99); if (n >= from) this.wave(b); K.save();
+  },
+  wave(b) { const K = Klecks, l = K.list.filter(q => q !== b && q.loose && q !== K.grip && !q.ice && KINDS.includes(q.hue) && q.stage < K.map.low + 4).sort((a, b) => a.stage - b.stage); if (l[0]) { this.grow(l[0]); K.say('Wuchtwelle!', l[0].x, l[0].y - 26); } },
+  grow(b) { const K = Klecks; b.stage++; b.ov += 5; b.joy = 1.5; b.vy -= 150; this.puff(b.x, b.y, K.hex(b.hue), 6); Sound.tone(400, 900, .25, .12); K.record(b); this.count('gross', b.stage); },
+  shock(b, n) {                                           // Wucht: Alle ringsum machen einen Satz, das Bild wackelt
+    const K = Klecks; this.puff(b.x, b.y, K.hex(b.hue), 5 + n * 3); if (Prefs.calm) return; K.quake = Math.max(K.quake, (n - 1) * 1.1);
+    for (const q of K.list) if (q !== b && q.loose && q !== K.grip && !q.ice) { const dx = q.x - b.x, dy = q.y - b.y, l = Math.hypot(dx, dy) || 1, k = (60 + 55 * n) * Math.exp(-l / (45 + 22 * n)); q.vx += dx / l * k; q.vy += dy / l * k - k * .5; q.ov += k * .012; }
+  },
+  puff(x, y, hex, n) { const K = Klecks; if (Prefs.calm) return; for (let i = 0; i < n && K.sparks.length < 90; i++) { const a = rand(0, 6.3), v = rand(60, 230); K.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 70, r: rand(1.8, 4.6), c: hex, t: 0 }); } },
+  hit(cell, wide) {                                       // ein Verschmelzen erschüttert die Nachbarfelder: Steine springen, Eis taut
+    const K = Klecks; if (cell < 0) return; for (const i of this.near(cell, wide)) { const r = this.rock(i), b = K.on(i); if (r) { r.shake = .35; if (--r.hp > 0) Sound.knock(.6); else this.crack(r); } if (b && b.ice) this.thaw(b); }
+  },
+  crack(r) {
+    const K = Klecks, [x, y] = K.mid(r.i); K.rocks = K.rocks.filter(q => q !== r); this.puff(x, y, '#b9b1d6', 12); Sound.knock(1); Sound.tone(300, 90, .2, .2, 'triangle'); K.charge(2); K.say('+2 Energie', x, y - 20); if (r.star) this.gift(x, y); this.settle(); this.count('stein');
+  },
+  thaw(b, quiet) { b.ice = 0; b.ov += 4; b.joy = 1.2; this.puff(b.x, b.y, '#d9f4ff', 9); if (quiet) return; Sound.tone(1900, 2900, .1, .07); Sound.tone(2500, 3500, .12, .05, 'sine', .06); this.count('eis'); this.settle(); },
+
+  /* ---- Was mit jedem Tropfen geschieht ---- */
+  tact() {
+    const K = Klecks, q = K.data.room; q.tact++; if (this.has('strom')) this.flow(); if (this.has('nest') && q.tact % PACE.nest === 0) this.hatch(); if (this.has('regen') && q.tact % PACE.regen === 0) this.rain(q.tact / PACE.regen - 1);
+    if (this.has('stein') && q.tact % PACE.stein === 0 && K.rocks.length < K.map.rocks) { this.boulder(!K.rocks.some(r => r.star), 0); this.settle(); }
+  },
+  boulder(star, late) {                                   // ein Stein fällt auf ein freies Feld, nie neben einen anderen und nie aufs Nest
+    const K = Klecks, d = K.data, R = rng(d.n * 4099 + d.room.tact * 31 + K.rocks.length * 7 + 11), l = K.order.filter(i => K.map.open[i] && !K.on(i) && !this.rock(i) && !K.map.nests.includes(i) && !this.near(i).some(j => this.rock(j))); if (!l.length || K.spare < 10) return;
+    const low = this.has('tief') ? l.filter(i => i >= GRID.cols * 3) : l, i = (low.length ? low : l)[R() * (low.length || l.length) | 0]; K.rocks.push({ i, hp: 2, star, shake: 0, t: -late }); Sound.knock(.5);
+  },
+  frozen(tact) { const K = Klecks; return this.has('eis') && tact % PACE.eis === 2 && K.list.filter(b => b.ice).length < K.map.frost && K.spare > 6; },
+  flow() {                                                // die Reihe mit den Pfeilen rückt ein Feld weiter, am Rand geht es auf der anderen Seite wieder hinein
+    const K = Klecks, w = GRID.cols; for (const [row, dir] of K.map.rows) {
+      const l = Array.from({ length: w }, (_, x) => row * w + x).filter(i => { const b = K.on(i); return K.map.open[i] && !this.rock(i) && !(b && (b.ice || b === K.grip)); }); if (l.length < 2) continue; if (dir < 0) l.reverse(); const old = l.map(i => K.on(i));
+      l.forEach((i, k) => { const b = old[(k + l.length - 1) % l.length]; if (!b) return; b.cell = i; if (!k && !b.fly) { b.x = K.homes[i][0] - dir * 40; b.r = 3; b.vx = 0; } else b.vx += dir * 90; });
+    }
+  },
+  hatch() { const K = Klecks; for (const i of K.map.nests) { const b = K.on(i); if (!b || !b.loose || b === K.grip || !KINDS.includes(b.hue) || b.ice || b.stage >= K.map.low + 5) continue; this.grow(b); K.say('Gewachsen!', b.x, b.y - 28); this.count('nest'); } },
+  rain(k) {
+    const K = Klecks, q = this.cloud(K.data.n, k), x = GRID.x + (q.col + .5) * GRID.size; for (const d of [-13, 0, 13]) K.jetsOn.push(new Stream(x + d, GRID.y - 2, K.base - 2, 6, K.hex(q.hue), 620)); Sound.glug(.9); Sound.glug(.4); let n = 0;
+    for (let i = q.col; i < K.homes.length; i += GRID.cols) { const b = K.on(i); if (!b || !b.loose || b === K.grip || b.ice || !KINDS.includes(b.hue) || b.hue === q.hue) continue; this.dye(b, q.hue); n++; } if (n) this.count('regen', n);
+  },
+  dye(b, hue) { const m = Klecks.paint(hue), old = b.c.slice(); b.hue = hue; b.p = m.want.slice(); b.top = m.top; b.tone(); b.meals.push({ x: 0, y: b.r * .5, r: b.r, c: old, t: 0 }); b.joy = 1.2; b.ov += 3; Klecks.record(b); },
+
+  /* ---- Sterne: machen jeden Klecks um eine Nummer größer ---- */
+  gift(x, y, n = 1) { const K = Klecks; K.data.sterne += n; K.from0 = [x, y]; },
+  serve() { const K = Klecks, d = K.data; if (!d.sterne || K.run || K.spare < 1) return; const [x, y] = K.from0 || [K.W / 2, K.SEA], b = K.put('stern', 0, K.room(K.W / 2, 200)); b.x = x; b.y = y; b.r = 2; b.age = 0; b.fly = { x, y, t: -.1 }; d.sterne--; this.settle(); Sound.cling(); K.save(); },
+  back(b) { return b.hue === 'stern' ? 8 : Math.floor(2 ** (b.stage - Math.min(...HUES[b.hue].map(c => b.hue === 'bunt' ? Klecks.power('bunt', Klecks.n) : Klecks.power(c, Klecks.n)))) * this.perl('meer', .5)); },      // so viel Energie gibt das Meer für ihn zurück
+
+  /* ---- Kunststück: eine Aufgabe je Raum ---- */
+  feat(n) {
+    const early = [null, null, ['kette', 2, 1], ['kette', 2, 3], ['kette', 3, 1], ['hunger', 0, 1]], pack = q => q && { kind: q[0], v: q[1], n: q[2] }; if (n < early.length) return pack(early[n]); const { key, lvl } = this.at(n), rules = key.split('+'), L = Math.min(6, 3 + lvl), j = (n - OPENS.length - 1) % ROOMS.length;
+    const own = k => ({ stein: ['stein', 0, Math.min(10, 6 + 2 * lvl)], nest: ['nest', 0, Math.min(6, 3 + lvl)], eis: ['eis', 0, Math.min(14, 6 + 2 * lvl)], regen: ['regen', 0, Math.min(14, 6 + 2 * lvl)], strom: ['kette', L, 3], tief: ['kette', L + 1, 2] })[k]; if (rules.length < 2) return pack(own(rules[0]));
+    return pack([own(rules[0]), ['kette', Math.min(6, L + 1), 1], own(rules[1]), ['hunger', 0, 3], ['gross', Klecks.low(n) + 5, 1]][j % 5]);
+  },
+  task(f) { return { kette: (f.n > 1 ? f.n + '-mal ' : '') + 'Kette × ' + f.v, stein: 'Zerbrich ' + f.n + ' Steine', nest: 'Lass ' + f.n + ' im Nest wachsen', eis: 'Tau ' + f.n + ' Kleckse auf', regen: 'Färb ' + f.n + ' Kleckse um', hunger: (f.n > 1 ? f.n + '-mal' : 'Ein') + ' großer Hunger', gross: 'Mach einen ' + f.v + 'er' }[f.kind]; },
+  explain() {                                             // wer das Kunststück antippt, erfährt, wie es geht und was es bringt
+    const d = Klecks.data, f = this.feat(d.n); if (!f) return; Sound.pick(); const how = { kette: 'Führ zwei Gleiche so zusammen, dass daneben schon der nächste Gleiche liegt. Dann rollt es von allein weiter. × ' + f.v + ' heißt: ' + f.v + '-mal verschmolzen mit nur einem Zug.', stein: 'Ein Stein zerbricht, wenn direkt neben ihm zweimal etwas verschmilzt.', nest: 'Leg einen Klecks ins Nest. Der gelbe Rand zeigt, wie bald er wächst.', eis: 'Gefrorene Kleckse tauen auf, wenn direkt daneben etwas verschmilzt.', regen: 'Leg Kleckse anderer Farbe unter die Wolke. Sind alle Punkte in der Wolke dunkel, regnet es.', hunger: 'Tipp einen Gast mit Geschenk an, dann hat er großen Hunger. Gib ihm, was in seiner Blase steht.', gross: 'Führ so lange zusammen, bis ein Klecks die ' + f.v + ' trägt.' }[f.kind];
+    return Ask.open(this.task(f), how + (d.room.done ? ' Das hast du hier schon geschafft!' : ' Dafür gibt es 30 Münzen' + (this.at(d.n).key ? ', einen Stern und einen Pokal für deine Sammlung.' : ' und einen Stern.')), 'Alles klar', null);
+  },
+  count(kind, v = 1) {
+    const K = Klecks, d = K.data, f = this.feat(d.n), q = d.room; if (!f || q.done || f.kind !== kind || K.trial) return; if (f.v) { if (v < f.v) return; v = 1; } q.feat = Math.min(f.n, q.feat + v); if (q.feat < f.n) { K.show(); return; }
+    q.done = true; const { key, lvl } = this.at(d.n); if (key) d.cups[key] = Math.max(d.cups[key] || 0, Math.min(3, lvl + 1)); Wallet.earn(30); K.say('Kunststück geschafft!', K.W / 2, 176, true, 2.2); K.say('+30 ●', K.W / 2, 204, false, 2.2); this.gift(K.W / 2, 190); Sound.win(); if (!Prefs.calm) burstConfetti(); K.show(); K.save();
+  },
+
+  /* ---- Großer Hunger: ein Gast mit Geschenk will es eine Nummer größer ---- */
+  bait(R, w, low) { const k = w.s - low; if (w.vip || R() > .6) return ''; const l = k > 2 ? ['stern', 'stern', 'herz', 'energie'] : k > 1 ? ['energie', 'herz', 'münzen'] : ['münzen', 'energie']; return l[R() * l.length | 0]; },
+  eager() { return Klecks.guests.find(g => g.home && g.off < 0 && g.wish && g.wish.gift && !g.wish.big && !g.wish.got && g.y < Klecks.SEA + 40); },      // ein Gast, der gerade ein Geschenk anbietet
+  worth(w) { return Math.max(4, Math.round(1.2 * w.n * 2 ** (w.s - 1 - Klecks.map.low))); },      // so viel Energie hat er dabei: etwas mehr, als die größere Nummer kostet
+  raise(g) {
+    const K = Klecks, w = g.wish; if (!w || !w.gift || g.off >= 0 || w.got || K.list.some(b => b.gulp && b.gulp.to === g)) return false; w.big = !w.big; w.s += w.big ? 1 : -1; K.data.raised += w.big ? 1 : 0; g.joy = 1; g.vy -= 90; Sound.tone(w.big ? 420 : 620, w.big ? 840 : 420, .14, .12);
+    K.notes = K.notes.filter(q => q.tag !== 'gast'); if (w.big) K.say('Großer Hunger!', g.x, g.y - 142, false, 2.2, 'hunger'); K.say(w.big ? GIFTS[w.gift].replace('%', this.worth(w)) : 'Doch lieber kleiner', g.x, g.y - 120, false, 2.2, w.big ? 'gast' : 'hunger'); K.save(); return true;
+  },
+  thanks(g, w) {                                          // sein Geschenk, wenn der große Hunger gestillt ist
+    const K = Klecks; if (!w.big) return 1; if (w.gift === 'energie') { K.charge(this.worth(w)); K.say('+' + this.worth(w) + ' Energie', g.x, g.y - 34); } if (w.gift === 'stern') this.gift(g.x, g.y - 30); this.count('hunger'); return w.gift === 'herz' ? 3 : 1;
+  },
+
+  /* ---- Der nächste Raum: Regel lesen, eine von zwei Perlen nehmen ---- */
+  offer() {
+    const d = Klecks.data, all = Object.values(d.perls).reduce((a, b) => a + b, 0), R = rng(d.n * 131 + all * 977 + 3), pool = Object.keys(PERLS).filter(k => this.level(k) < PERLS[k].of.length), out = []; while (out.length < 2 && pool.length) out.push(pool.splice(R() * pool.length | 0, 1)[0]);
+    for (const k in EXTRA) if (out.length < 2) out.push(k); return out;
+  },
+  ask() {
+    const K = Klecks, m = K.map; $('peTitle').textContent = m.name || 'Eine Perle für dich'; const box = $('peRules'); box.textContent = ''; for (const k of m.rules) { const e = document.createElement('p'); e.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + RULES[k].icon + '</svg><span>' + (m.lvl ? RULES[k].tip : RULES[k].say) + '</span>'; box.append(e); }
+    this.offer().forEach((k, i) => { const b = $('pe' + i), q = PERLS[k] || EXTRA[k], l = PERLS[k] ? this.level(k) : 0; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + q.icon + '</svg><b>' + q.name + '</b><small>' + q.say(PERLS[k] ? q.of[l] : 0) + '</small>' + (PERLS[k] && q.of.length > 1 ? '<i>' + q.of.map((_, j) => '<u' + (j < l ? ' class="on"' : j === l ? ' class="now"' : '') + '></u>').join('') + '</i>' : ''); b.onclick = () => this.take(k); b.disabled = true; });
+    $('vPerl').classList.add('on'); Sound.cling(); setTimeout(() => { $('pe0').disabled = $('pe1').disabled = false; $('pe0').focus({ preventScroll: true }); }, 450);      // wer gerade schnell tippt, wählt nicht aus Versehen
+  },
+  take(k) {
+    const K = Klecks, d = K.data; if (!d.owed || !$('vPerl').classList.contains('on')) return; d.owed--; K.notes = []; if (PERLS[k]) { d.perls[k] = this.level(k) + 1; if (k === 'tank') d.e = Math.max(d.e, this.max); } else if (k === 'schatz') Wallet.earn(200); else this.gift(K.W / 2, 120, 2);
+    $('vPerl').classList.remove('on'); K.deal = 1.1; Sound.win(); K.pump(); K.show(); K.save(); if (!d.owed) K.say((PERLS[k] || EXTRA[k]).name + '!', K.W / 2, 150, true, 1.8);
+  },
+  album() {                                               // Perlen und Pokale in der Sammlung
+    const d = Klecks.data, tile = (cls, icon, name, small) => { const e = document.createElement('div'); e.className = cls; e.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icon + '</svg><b>' + name.replace(/(.)(tropfen|blitz|welle|kette|gabe|zahn|hahn|bucht|grotte|wald|bruch|bach)/, '$1\u00AD$2') + '</b><small>' + small + '</small>'; return e; }, p = $('kcPerls'), r = $('kcRooms'), have = Object.keys(PERLS).filter(k => d.perls[k]); p.textContent = r.textContent = '';
+    for (const k of have) p.append(tile('got', PERLS[k].icon, PERLS[k].name, 'Stufe ' + d.perls[k] + ' von ' + PERLS[k].of.length)); $('kcPerlN').textContent = have.length ? 'Perlen' : 'Perlen: die erste gibt es, wenn alle Strahlen offen sind';
+    ROOMS.forEach((q, i) => { const c = d.cups[q.join('+')] || 0, seen = d.n > OPENS.length + i; r.append(tile((seen ? 'got' : '') + (c ? ' cup c' + c : ''), seen ? q.map((k, j) => q.length > 1 ? '<g transform="translate(' + (j * 11 - 1) + ' ' + (j * 9 - .5) + ') scale(.6)">' + RULES[k].icon + '</g>' : RULES[k].icon).join('') : '<path d="M8 11V8a4 4 0 0 1 8 0v3M6 11h12v9H6z"/>', seen ? this.title(q) : 'Geheim', c ? ['', 'Bronze', 'Silber', 'Gold'][c] : seen ? 'Noch kein Pokal' : 'Balken ' + (OPENS.length + i))); }); $('kcRoomN').textContent = 'Pokale: ' + Object.keys(d.cups).length + ' von ' + ROOMS.length;
+  },
+
+  /* ---- Bild ---- */
+  step(dt) {
+    const K = Klecks; K.quake = Math.max(0, K.quake - dt * (3 + K.quake * 4)); for (const r of K.rocks) { r.t += dt; r.shake = Math.max(0, r.shake - dt); } for (const s of K.sparks) { s.t += dt; s.vy += 620 * dt; s.x += s.vx * dt; s.y += s.vy * dt; } if (K.sparks.length) K.sparks = K.sparks.filter(s => s.t < .6);
+    if (K.run) this.roll(dt); if (K.lesson && K.map.slots.every((x, i) => K.guests[i].home && K.guests[i].wish)) { K.lesson = false; if (!K.data.chains) this.school(); } if (K.data.owed && !K.trial && !K.run && !K.grip && !Ask.cancel && (K.deal += dt) > 1.5) { K.deal = 0; this.ask(); }
+  },
+  under(c) {                                              // unter den Klecksen: Leitern gleicher Farbe, Pfeile, Nest, Wolkenspalte, Steine
+    const K = Klecks, { cols, rows, size: s, x: X, y: Y } = GRID, m = K.map, on = K.homes.map(() => null); for (const b of K.list) if (b.cell >= 0 && b.loose && !b.ice && b !== K.grip) on[b.cell] = b;
+    if (this.has('tief')) { const g = c.createLinearGradient(0, Y, 0, K.base); g.addColorStop(0, 'rgba(120,220,255,.12)'); g.addColorStop(1, 'rgba(4,10,60,.5)'); c.fillStyle = g; c.beginPath(); c.roundRect(X - 3, Y - 2, cols * s + 6, rows * s + 6, 13); c.fill(); c.strokeStyle = 'rgba(255,255,255,.24)'; c.lineWidth = 2.5; K.homes.forEach(([x, y], i) => { if (!m.open[i] || on[i] || (i % cols + (i / cols | 0)) % 2) return; const t = y - s / 2 - 3 + (K.time * 9 + i * 5) % 12 - 6; c.beginPath(); c.moveTo(x - 6, t); c.lineTo(x, t + 6); c.lineTo(x + 6, t); c.stroke(); }); }
+    for (const [row, dir] of m.rows) { const y = Y + (row + .5) * s, f = K.time * 26 % s; c.save(); c.beginPath(); c.roundRect(X, y - s / 2 + 2, cols * s, s - 4, 12); c.clip(); c.fillStyle = 'rgba(88,208,255,.2)'; c.fillRect(X, y - s / 2, cols * s, s); c.strokeStyle = 'rgba(160,232,255,.55)'; c.lineWidth = 4; for (let i = -1; i <= cols * 2; i++) { const x = X + i * s / 2 + dir * f / 2; c.beginPath(); c.moveTo(x - dir * 5, y - 9); c.lineTo(x + dir * 5, y); c.lineTo(x - dir * 5, y + 9); c.stroke(); } c.restore(); }
+    if (this.has('regen')) { const q = this.cloud(m.n, K.data.room.tact / PACE.regen | 0), x = X + q.col * s; c.fillStyle = veil(K.hex(q.hue), .2); c.fillRect(x + 1, Y, s - 2, rows * s); c.setLineDash([5, 6]); c.lineDashOffset = -K.time * 12; c.strokeStyle = veil(K.hex(q.hue), .85); c.lineWidth = 2; c.beginPath(); c.moveTo(x, Y + 2); c.lineTo(x, K.base - 2); c.moveTo(x + s, Y + 2); c.lineTo(x + s, K.base - 2); c.stroke(); c.setLineDash([]); }
+    for (const i of m.nests) this.nest(c, ...K.mid(i), K.data.room.tact % PACE.nest / PACE.nest);
+    on.forEach((a, i) => { if (a && KINDS.concat('bunt').includes(a.hue)) for (const j of [i % cols < cols - 1 ? i + 1 : -1, i + cols]) { const b = on[j]; if (!b || Math.abs(a.stage - b.stage) > 1 || a.hue !== b.hue && a.hue !== 'bunt' && b.hue !== 'bunt' || b.hue === 'stern') continue; c.strokeStyle = veil(K.hex(a.hue === 'bunt' ? b.hue : a.hue), a.stage === b.stage ? .9 : .5); c.lineWidth = a.stage === b.stage ? 13 : 8; c.beginPath(); c.moveTo(a.x, a.y + 3); c.lineTo(b.x, b.y + 3); c.stroke(); } });      // so sieht man, wo eine Kette entlangrollen könnte
+    for (const r of K.rocks) if (r.t > 0) this.stone(c, r);
+  },
+  nest(c, x, y, f) {                                      // warmes Feld mit einer Mulde aus Zweigen, der Rand füllt sich bis zum nächsten Wachsen
+    const K = Klecks, h = GRID.size / 2 - 3, g = c.createRadialGradient(x, y + 6, 2, x, y + 6, 32), glow = .75 + .2 * Math.sin(K.time * 3), edge = w => { c.beginPath(); c.moveTo(x, y - h); c.arcTo(x + h, y - h, x + h, y + h, 9); c.arcTo(x + h, y + h, x - h, y + h, 9); c.arcTo(x - h, y + h, x - h, y - h, 9); c.arcTo(x - h, y - h, x + h, y - h, 9); c.lineTo(x, y - h); c.lineWidth = w; };
+    g.addColorStop(0, 'rgba(255,196,84,' + (glow * .6).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,110,40,' + (glow * .22).toFixed(3) + ')'); edge(1); c.fillStyle = g; c.fill(); c.fillStyle = '#3d210d'; c.strokeStyle = '#8a5427'; c.lineWidth = 3; c.beginPath(); c.ellipse(x, y + 9, 18, 7, 0, 0, 7); c.fill(); c.stroke(); this.twigs(c, x, y + 9, Math.PI, 2 * Math.PI);
+    c.strokeStyle = 'rgba(60,20,40,.55)'; edge(4.5); c.stroke(); if (f > 0) { const all = 8 * h - 15; c.save(); c.setLineDash([all * f, all]); c.strokeStyle = '#ffe27a'; edge(4.5); c.stroke(); c.restore(); }
+  },
+  twigs(c, x, y, a, b) { ['#6b3d1a', '#b87a3c', '#8a5427', '#d9a15c'].forEach((q, k) => { c.strokeStyle = q; c.lineWidth = 2.2; c.beginPath(); for (let i = k; i < 16; i += 4) { const t = lerp(a, b, (i + .5) / 16), u = t + (i % 2 ? .34 : -.34), r = 1 + (i % 3 - 1) * .1; c.moveTo(x + Math.cos(t) * 18 * r, y + Math.sin(t) * 7.5 * r); c.lineTo(x + Math.cos(u) * 20, y + Math.sin(u) * 7 + (i % 2 ? 2.6 : -2.6)); } c.stroke(); }); },
+  brim(c, x, y) {                                         // der vordere Rand des Nests: Wer darin sitzt, schaut heraus
+    c.beginPath(); c.moveTo(x - 20, y + 7); c.quadraticCurveTo(x, y + 21, x + 20, y + 7); c.quadraticCurveTo(x + 17, y + 20, x + 8, y + 20.5); c.lineTo(x - 8, y + 20.5); c.quadraticCurveTo(x - 17, y + 20, x - 20, y + 7); c.closePath(); c.fillStyle = '#7a4820'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(45,20,10,.8)'; c.stroke(); this.twigs(c, x, y + 11, Math.PI * .94, Math.PI * .06);
+  },
+  stone(c, r) {
+    const K = Klecks, [x, y] = K.mid(r.i), k = Math.min(1, r.t * 4), h = (1 - k) * (1 - k) * -70, sh = r.shake ? Math.sin(r.shake * 60) * 3 * r.shake * 3 : 0; c.save(); c.translate(x + sh, y + 1 + h); c.rotate(r.i * 1.7 % .5 - .25); c.fillStyle = 'rgba(12,4,36,.35)'; c.beginPath(); c.ellipse(0, 16, 18, 5, 0, 0, 7); c.fill();
+    const P = [[-18, 6], [-13, -9], [-3, -17], [10, -13], [18, -1], [14, 13], [-11, 15]], g = c.createLinearGradient(-10, -16, 10, 16), way = l => { c.beginPath(); l.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); }; g.addColorStop(0, '#cbc4e2'); g.addColorStop(.5, '#8f86b3'); g.addColorStop(1, '#5d5487'); c.lineJoin = 'round'; way(P); c.lineWidth = 5; c.strokeStyle = 'rgb(38,20,78)'; c.stroke(); c.fillStyle = g; c.strokeStyle = g; c.lineWidth = 2; c.fill(); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.3)'; way([[-13, -9], [-3, -17], [4, -8], [-6, -2]]); c.fill(); c.fillStyle = 'rgba(30,12,70,.2)'; way([[4, -8], [18, -1], [14, 13], [2, 6]]); c.fill();
+    if (r.hp < 2) { c.lineWidth = 2.2; c.strokeStyle = 'rgba(30,12,70,.85)'; c.beginPath(); c.moveTo(-3, -15); c.lineTo(1, -5); c.lineTo(-5, 2); c.lineTo(2, 14); c.moveTo(1, -5); c.lineTo(11, -1); c.stroke(); } if (r.star) { c.rotate(-(r.i * 1.7 % .5 - .25)); Stars.draw(c, 1, 2, 9 + Math.sin(K.time * 4), 1); } c.restore();
+  },
+  frost(c, b) {
+    const s = b.R + 7, y = b.y - b.r * .1; c.save(); c.translate(b.x, y); c.fillStyle = 'rgba(178,232,255,.3)'; c.beginPath(); c.roundRect(-s, -s, s * 2, s * 2, 8); c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(240,252,255,.95)'; c.stroke(); c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.moveTo(-s + 5, -s * .1); c.lineTo(-s * .1, -s + 5); c.moveTo(-s + 6, s * .45); c.lineTo(-s * .5, s * .02); c.stroke(); c.restore();
+  },
+  over(c) {                                               // über den Klecksen: Wolke und Funken
+    const K = Klecks, m = K.map; for (const i of m.nests) this.brim(c, ...K.mid(i)); if (this.has('regen')) {
+      const t = K.data.room.tact, q = this.cloud(m.n, t / PACE.regen | 0), f = t % PACE.regen, x = GRID.x + (q.col + .5) * GRID.size + Math.sin(K.time * 1.3) * 2, y = GRID.y - 6, k = .82 + f * .05, hex = K.hex(q.hue); c.save(); c.translate(x, y); c.scale(k, k); c.beginPath(); c.moveTo(-20, 9); c.bezierCurveTo(-33, 8, -30, -8, -18, -6); c.bezierCurveTo(-15, -19, 4, -20, 7, -9); c.bezierCurveTo(17, -15, 27, -6, 21, 0); c.bezierCurveTo(31, 2, 28, 10, 19, 9); c.closePath(); c.fillStyle = mix(this.rgb(hex), '#ffffff', .22); c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(30,12,70,.65)'; c.stroke();
+      for (let i = 0; i < PACE.regen; i++) { c.beginPath(); c.arc(-15 + i * 6, 2, 2.1, 0, 7); c.fillStyle = i < f ? '#24134f' : 'rgba(36,19,79,.25)'; c.fill(); } c.restore();
+    }
+    for (const s of K.sparks) { c.globalAlpha = 1 - s.t / .6; c.fillStyle = s.c; c.beginPath(); c.arc(s.x, s.y, s.r * (1 - s.t), 0, 7); c.fill(); } c.globalAlpha = 1;
+  },
+  rgb(css) { return css[0] === '#' ? css : '#' + css.match(/\d+/g).map(v => (+v).toString(16).padStart(2, '0')).join(''); },
+  trail(c, g) {                                           // zeigt beim Ziehen, wohin die Kette rollt
+    const K = Klecks, to = K.on(K.cellAt(K.hand.x, K.hand.y)); if (!to || to === g || !to.loose) return; const q = this.preview(g, to); if (!q || !q.way.length) return; const P = [K.mid(q.at), ...q.way.map(w => K.mid(w[0]))], n = q.way.length + 1, col = K.hex(q.way[q.way.length - 1][2]);
+    c.save(); for (const [w, s] of [[11, 'rgba(24,8,58,.6)'], [6, col]]) { c.lineWidth = w; c.strokeStyle = s; c.beginPath(); P.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); } c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.setLineDash([4, 9]); c.lineDashOffset = -K.time * 40; c.beginPath(); P.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); c.setLineDash([]);
+    const x = P[P.length - 1][0], y = P[P.length - 1][1] - 27; c.fillStyle = '#ffd23e'; c.strokeStyle = 'rgba(30,12,70,.8)'; c.lineWidth = 2; c.beginPath(); c.roundRect(x - 19, y - 13, 38, 26, 13); c.fill(); c.stroke(); c.fillStyle = '#24134f'; c.font = '900 16px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('× ' + n, x, y + 1); c.restore();
+  },
+  token(c, kind, x, y, r) {                               // kleines Bild eines Geschenks
+    c.save(); c.translate(x, y); c.lineJoin = c.lineCap = 'round'; if (kind === 'stern') Stars.draw(c, 0, 0, r * 1.15, 1); else {
+      c.scale(r / 10, r / 10); c.lineWidth = 1.8; c.strokeStyle = 'rgba(70,38,8,.9)'; c.beginPath(); if (kind === 'energie') { c.moveTo(2, -11); c.lineTo(-7, 2); c.lineTo(-1, 2); c.lineTo(-3, 11); c.lineTo(7, -3); c.lineTo(1, -3); c.closePath(); c.fillStyle = '#ffb21f'; } else if (kind === 'herz') { c.moveTo(0, 9); c.bezierCurveTo(-15, -1, -8, -12, 0, -5); c.bezierCurveTo(8, -12, 15, -1, 0, 9); c.closePath(); c.fillStyle = '#ff5f7e'; } else { c.arc(0, 0, 8.5, 0, 7); c.fillStyle = '#ffc62e'; } c.fill(); c.stroke(); if (kind === 'münzen') { c.fillStyle = '#fff3b0'; c.beginPath(); c.arc(-2.5, -2.500, 2.8, 0, 7); c.fill(); }
+    } c.restore();
+  },
+  chip(c, g, W, H) {                                      // an der Blase: Hier wartet ein Geschenk, wenn man den Gast antippt
+    const w = g.wish, K = Klecks; if (!w.gift) return; const x = -W / 2 + 5, y = -H / 2 + 3, s = w.big ? 1 : 1 + .07 * Math.sin(K.time * 4 + g.home0); c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = w.big ? '#38d27a' : '#fff6d8'; c.strokeStyle = w.big ? '#fff' : '#ffb21f'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 12.5, 0, 7); c.fill(); c.stroke(); this.token(c, w.gift, 0, 0, 7.5);
+    if (!w.big) { c.fillStyle = '#7a2fd0'; c.beginPath(); c.arc(-1, 13, 6, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-3.7, 13); c.lineTo(1.7, 13); c.moveTo(-1, 10.3); c.lineTo(-1, 15.7); c.stroke(); } c.restore();
+  }
+};
 
 /* =====================================================================
    FARBINSEL  –  die eigene Insel zum Gießen
@@ -10236,7 +10547,7 @@ const Yard = {
    ===================================================================== */
 const Coach = {
   id: '', i: 0, t: 0, wait: 0, off: '', text: null, plan: { key: '', n: 0, way: [] },
-  VEILS: ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass', 'vRace', 'vRiver', 'vMap', 'vBook', 'vShelf'],
+  VEILS: ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass', 'vRace', 'vRiver', 'vMap', 'vBook', 'vShelf', 'vPerl'],
 
   /* ---- Hilfen für die Klassiker: der nächste gute Zug ---- */
   at(i) { const g = glasses[i]; return g ? [g.hx * view.s, (g.hy + DEPTH * .5) * view.s] : null; },
@@ -10271,6 +10582,12 @@ const Coach = {
         { say: 'Zieh einen Klecks auf einen gleichen. Aus zwei Einsern wird ein Zweier!', hand: () => { const q = Klecks.grip ? null : Klecks.useful(); return q && q.b ? pull(q) : null; }, done: () => Klecks.data.merged > 0 },
         { say: 'Der Oktopus zeigt in seiner Blase, was er will. Zieh ihm den passenden Klecks hinunter.', hand: () => Klecks.grip ? null : pull(Klecks.useful()), done: () => Klecks.data.fed > 0 },
         { say: 'Lecker! Für mehr Kleckse tippst du auf das Rohr. Jeder kostet eine Energie, und die lädt sich von selbst auf.', hand: () => { if (Klecks.grip) return null; const q = Klecks.useful(); if (q) return pull(q); const p = Klecks.pipes[0]; return p && Klecks.list.every(b => !b.fly) ? { tap: K({ x: p.x, y: 30 }) } : null; }, done: () => Klecks.n > 1 }] },
+      kette: { once: true, on: () => Screens.seen === 'klecks' && Klecks.open && Klecks.n > 1 && (!!Klecks.run || !!Raum.chance()), steps: [
+        { say: 'Neu: Ketten! Führ diese beiden zusammen. Liegt daneben der nächste Gleiche, rollt es von allein weiter.', hand: () => Klecks.grip ? null : pull(Raum.chance()), done: () => Klecks.data.chains > 0 }] },
+      hunger: { once: true, on: () => Screens.seen === 'klecks' && Klecks.open && !Klecks.grip && Klecks.data.chains > 0 && Raum.eager(), steps: [
+        { say: 'Dieser Gast hat ein Geschenk! Tipp ihn an: Dann will er seinen Klecks größer und gibt es dir.', hand: () => { const g = Raum.eager(); return g ? { tap: K({ x: g.x, y: g.y - 6 }) } : null; }, done: () => Klecks.data.raised > 0 }] },
+      stern: { once: true, on: () => Screens.seen === 'klecks' && Klecks.open && Klecks.n > 1 && Klecks.list.some(b => b.hue === 'stern' && b.loose), steps: [
+        { say: 'Ein Stern! Zieh ihn auf irgendeinen Klecks, dann wird der eine Nummer größer.', done: () => Klecks.data.used > 0 }] },
       isle: { once: true, on: () => Screens.seen === 'isle' && Isle.open, steps: [
         { say: 'Das ist deine Insel! Halt den Finger über das Pflänzchen, dann regnet es Farbe.', hand: () => { const q = Isle.plants[0]; return { tap: [Isle.ox + (q ? q.x : 118) * Isle.k, Isle.oy + 250 * Isle.k] }; }, done: () => Isle.plants.some(q => q.n > 24) },
         { say: 'Es trinkt und wächst. Nimm jetzt unten eine andere Farbe und gieß weiter, dann mischt es sie.', hand: () => { const b = $('isPick').children[Isle.color === 1 ? 0 : 1]; if (!b || !b.getBoundingClientRect || Isle.rain) return null; const z = b.getBoundingClientRect(); return { tap: [(z.left + z.right) / 2, (z.top + z.bottom) / 2] }; }, done: () => Isle.plants.some(q => q.n >= PLANTS[q.k][1]) },
@@ -10373,7 +10690,7 @@ const Screens = {
 
   show(first) {                                           // Spielzustand sofort, das Bild wechselt hinter dem Farbvorhang
     const s = this.now;
-    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass', 'vRace', 'vRiver', 'vMap', 'vBook', 'vShelf']) $(id).classList.remove('on');
+    for (const id of ['vPause', 'vWin', 'vStuck', 'vCode', 'vRecipes', 'vDaily', 'vLook', 'vDuel', 'vGlass', 'vRace', 'vRiver', 'vMap', 'vBook', 'vShelf', 'vPerl']) $(id).classList.remove('on');
     if (Ask.cancel) Ask.cancel();
     if (s !== 'isle') Isle.leave(); if (s !== 'rig') Rig.leave(); if (s !== 'yard') Yard.leave(); if (s !== 'klecks') Klecks.leave();
     if (s !== 'mixer' && Mixer.data) { Mixer.stop(); Mixer.held = false; }
@@ -10518,7 +10835,7 @@ const HUB_ICONS = {
 const HUBS = {
   classic: { name: 'Sortieren', tone: ['#3a2c9c', '#6a45d6'], text: 'Gieß um, bis in jedem Glas nur noch eine Farbe ist.', lesson: 'sort', start: () => Screens.play(), at: () => { const c = Store.data.current; return 'Level ' + num(c.level) + (c.moves.length ? ', angefangen' : ''); }, more: [['shop', 'Shop', 'Boni und Looks', () => Screens.go('shop')]] },
   river: { name: 'Farbfluss', tone: ['#6a2f9c', '#c2457f'], text: 'Mal Rampen und lenk die Farben zu den durstigen Klecksen.', lesson: 'river', start: () => Series.of('river').play(River.data.max), at: () => 'Level ' + num(River.data.max) + ', ' + Worlds.realm(Worlds.of(River.data.max)).name, more: [] },
-  klecks: { name: 'Klecks', tone: ['#0d5f6e', '#4c9a3f'], text: 'Ein Raster voller Kleckse: gleiche zusammenführen, Oktopusse füttern.', lesson: 'klecks', start: () => Screens.go('klecks'), at: () => { const d = Klecks.data, l = Klecks.need(d.n) - d.hearts; return d.fed || d.merged ? (l === 1 ? 'Noch ein Gast' : 'Noch ' + l + ' Gäste') + ' bis zum nächsten Strahl' : 'Ein Feld ohne Ende'; }, stats: () => { const d = Klecks.data, l = Object.values(d.best); return [[num(d.fed), d.fed === 1 ? 'Gast satt' : 'Gäste satt'], [l.length ? num(Math.max(...l)) : '–', 'größte Zahl'], [num(Klecks.energy()), 'Energie']]; }, more: [['book', 'Sammlung', () => Object.keys(Klecks.data.best).length + ' von ' + KINDS.length + ' Farben', () => { Sound.pick(); Klecks.shelf(); }], ['wipe', 'Neu anfangen', 'Leeres Feld', () => Klecks.wipe()]] },
+  klecks: { name: 'Klecks', tone: ['#0d5f6e', '#4c9a3f'], text: 'Ein Raster voller Kleckse: gleiche zusammenführen, Oktopusse füttern.', lesson: 'klecks', start: () => Screens.go('klecks'), at: () => { const d = Klecks.data, l = Klecks.need(d.n) - d.hearts; return d.fed || d.merged ? (l === 1 ? 'Noch ein Gast' : 'Noch ' + l + ' Gäste') + (d.n < OPENS.length ? ' bis zum nächsten Strahl' : ' bis zum nächsten Raum') : 'Ein Feld ohne Ende'; }, stats: () => { const d = Klecks.data, l = Object.values(d.best); return [[num(d.fed), d.fed === 1 ? 'Gast satt' : 'Gäste satt'], [l.length ? num(Math.max(...l)) : '–', 'größte Zahl'], [num(Klecks.energy()), 'Energie']]; }, more: [['book', 'Sammlung', () => { const d = Klecks.data, c = Object.keys(d.cups).length; return Object.keys(d.best).length + ' von ' + KINDS.length + ' Farben' + (c ? ', ' + c + (c === 1 ? ' Pokal' : ' Pokale') : ''); }, () => { Sound.pick(); Klecks.shelf(); }], ['wipe', 'Neu anfangen', 'Leeres Feld', () => Klecks.wipe()]] },
   isle: { name: 'Farbinsel', tone: ['#15347f', '#a35ccf'], text: 'Deine eigene Insel. Hier gibt es kein Ziel, nur Farbe.', lesson: 'isle', start: () => Screens.go('isle'), at: () => 'Zur Insel', stats: () => { const d = Isle.data; return [[d.book.length + ' / ' + PAGES.length, 'Farben'], [String(d.plants.length), d.plants.length === 1 ? 'Pflanze' : 'Pflanzen'], [String(d.blobs.length), d.blobs.length === 1 ? 'Klecks' : 'Kleckse']]; }, more: [['book', 'Farbbuch', 'Was du entdeckt hast', () => { Sound.pick(); Isle.book(); }]] },
   race: { name: 'Zeitrennen', tone: ['#8a2348', '#d8583f'], text: 'Löse Rätsel um die Wette mit der Uhr. Jedes bringt neue Sekunden.', lesson: 'race', start: () => Race.start(), at: () => '60 Sekunden, und los', stats: () => { const r = Store.data.modes.race; return [[r.best ? num(r.best) : '–', 'Rekord'], [(r.day === Wallet.today() ? r.coins : 0) + ' / ' + Race.DAY, 'Münzen heute']]; }, more: [['calm', 'Ohne Uhr', 'Endlos und in Ruhe', () => Race.start(true)]] },
   blind: { name: 'Blindmodus', tone: ['#23264f', '#5a4f9e'], text: 'Du siehst nur die oberste Farbe. Was liegt wohl darunter?', lesson: 'blind', more: [] },
@@ -10549,7 +10866,7 @@ const Hub = {
   levels() { Overview.open(this.mode); },
   luck() { const s = Series.of(this.mode); s.play(1 + Math.floor(Math.random() * s.max)); },
   teach() {                                               // Tutorial noch einmal, immer im ersten Level
-    const m = this.mode, id = this.cur.lesson; Store.data.taught = Store.data.taught.filter(q => q !== id && !(m === 'mix' && q === 'mixer')); Store.flush(); Coach.off = ''; Coach.id = '';
+    const m = this.mode, id = this.cur.lesson; Store.data.taught = Store.data.taught.filter(q => q !== id && !(m === 'mix' && q === 'mixer') && !(m === 'klecks' && ['kette', 'hunger', 'stern'].includes(q))); Store.flush(); Coach.off = ''; Coach.id = '';
     if (m === 'klecks') { if (Klecks.n > 1) Klecks.practice(); Screens.go('klecks'); } else if (m === 'mix') Screens.go('mixer'); else if (Series.has(m)) { Series.of(m).play(1); if (Game.hist.length && m !== 'river') Game.restart(); } else this.start();
   }
 };
@@ -11412,7 +11729,7 @@ for (const k of ['hand', 'thing', 'pour', 'hose', 'rub', 'scene', 'cam', 'clear'
   const p = $('ydPad'); p.addEventListener('pointerdown', e => { e.preventDefault(); hold(p, e); Yard.pad(e, true); p.held = true; }); p.addEventListener('pointermove', e => { if (p.held) Yard.pad(e, true); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) p.addEventListener(ev, e => { p.held = false; Yard.pad(e, false); }); window.addEventListener('keydown', e => Yard.key(e, true)); window.addEventListener('keyup', e => Yard.key(e, false)); window.addEventListener('blur', () => Yard.keys.clear()); }
 $('gaRig').onclick = () => Screens.go('rig'); $('rgBack').onclick = () => Screens.back(); $('rgPause').onclick = () => Rig.pause(); $('rgDeep').onclick = () => Yard.visit(Rig.scene); $('rgStep').onclick = () => Rig.once(); $('rgSlow').onclick = () => { Rig.slow = !Rig.slow; Sound.pick(); Rig.show(); };
 for (const k of ['pour', 'wall', 'body', 'stir', 'scene', 'view', 'clear']) $('rg-' + k).onclick = () => Rig.use(k);
-$('klBack').onclick = () => Screens.back(); $('klTip').onclick = () => Klecks.tip(); $('klPow').onclick = () => Klecks.refill(); $('klShelf').onclick = () => { Sound.pick(); Klecks.shelf(); }; $('kcDone').onclick = () => $('vShelf').classList.remove('on');
+$('klBack').onclick = () => Screens.back(); $('klTip').onclick = () => Klecks.tip(); $('klPow').onclick = () => Klecks.refill(); $('klFeat').onclick = () => Raum.explain(); $('klShelf').onclick = () => { Sound.pick(); Klecks.shelf(); }; $('kcDone').onclick = () => $('vShelf').classList.remove('on');
 $('rvBack').onclick = () => Screens.back(); $('rvUndo').onclick = () => River.undo(); $('rvWipe').onclick = () => River.wipe(); $('rvNext').onclick = () => Finish.press('next'); $('rvAgain').onclick = () => Finish.press('again'); $('rvHome').onclick = () => Screens.back();
 $('rvTip').onclick = () => River.tip(); $('rvMap').onclick = () => { Sound.pick(); Atlas.show(River); }; $('rvPrev').onclick = () => Atlas.show(null, Atlas.page - 1); $('rvMore').onclick = () => Atlas.show(null, Atlas.page + 1); $('rvShut').onclick = () => $('vMap').classList.remove('on');
 for (const id of Object.keys(Settings.rows)) $(id).onclick = () => Settings.toggle(Settings.rows[id]);

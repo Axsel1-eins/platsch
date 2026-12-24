@@ -11,7 +11,7 @@ Spiele aus flüssiger Farbe im Browser. Die Farbe schwappt, fließt und tropft n
 - **Farbfluss**: Zeichne Rampen und lenke Farbe zu den durstigen Klecksen. Der Oktopus gibt Tipps. Unendlich viele Level, die immer schwerer werden, in neuen Welten mit Wind, Trampolinen, Sternentoren, Nebel, Magneten und Schwämmen.
 - **Klassiker**: Gieße gleiche Farben zusammen, bis jedes Glas nur noch eine Farbe enthält.
 - Startmenü zum Spielen: Die Farbe steigt, der Knopf schwimmt darauf wie Holz, bis er oben hinaustreibt. Neu laden bringt ihn zurück.
-- **Klecks**: Tipp auf die Rohre, führ gleiche Kleckse auf dem Raster zusammen und fütter damit die Oktopusse. Jeder Klecks kostet Energie, die sich von selbst auflädt. Kein Level, kein Ende: Satte Gäste schalten neue Strahlen und Felder frei, und jede Farbe kommt in die Sammlung.
+- **Klecks**: Tipp auf die Rohre, führ gleiche Kleckse auf dem Raster zusammen und fütter damit die Oktopusse. Liegt daneben der nächste Gleiche, rollt eine Kette los. Kein Level, kein Ende: Satte Gäste schalten neue Strahlen, Felder und Räume mit eigenen Regeln frei, dazu gibt es Perlen, Kunststücke und Pokale.
 - **Farbinsel**: deine eigene Insel. Lass Farbe regnen, zieh Pflanzen groß, setz Kleckse aus und entdecke 24 Farben für dein Farbbuch.
 - Tutorial: Im ersten Level jedes Spiels zeigt eine Hand, wie es geht.
 - Kleckse und Oktopus: Aus den Strahlen kommen lebendige Farbtropfen. Sie verschmelzen, bis der Riese platzt. Im Becken wohnt ein Oktopus.
