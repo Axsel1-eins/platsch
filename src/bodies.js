@@ -333,6 +333,7 @@ const Wood = {                                            // zeichnet Körper; x
   },
   body(c, b) {                                            // Maserung und Rundungen kommen aus stoffe.js, das Licht steht fest im Raum
     if (this.special && this.special(c, b)) return; c.save(); c.translate(b.x, b.y); c.rotate(b.a); c.lineJoin = 'round'; const n = b.id % 3, W = b.bw, H = b.bh, S = Stoff, line = (w, col) => { c.lineWidth = w; c.strokeStyle = col; c.stroke(); }, inside = fill => { c.save(); c.clip(); fill(); c.restore(); };
+    if (!S.able && b.kind !== 'eis') { this.path(c, b); c.fillStyle = { stein: '#969db6', kugel: '#4a5068', ball: ['#f5304f', '#1f6cf0', '#ff9f12'][n], boot: ['#ea3640', '#2272ea', '#12a273'][n] }[b.kind] || '#d09a58'; c.fill(); S.light(c, b.a, Math.max(W || 0, H || 0, b.r || 0, b.rad || 0, b.len || 0) * .6 || 20); line(1.2, 'rgba(40, 18, 20, .75)'); c.restore(); return; }
     if (b.kind === 'kiste') {
       c.drawImage(S.crate(W, H, n, b.id % 4), -W / 2 - 1, -H / 2 - 1, W + 2, H + 2); this.path(c, b); S.light(c, b.a, Math.max(W, H) * .6); S.relief(c, b.parts[0].L || [[-W / 2, -H / 2], [W / 2, -H / 2], [W / 2, H / 2], [-W / 2, H / 2]], b.a, Math.max(1.6, W * .035), .75);
     } else if (b.kind === 'stein') {

@@ -38,3 +38,10 @@ test('Jeder Körper lässt sich zerschneiden und sprengen, auch die Stücke noch
     for (const k of ['box', 'stone', 'ball', 'iron', 'plank', 'boat', 'ice', 'glass', 'barrel', 'can', 'post', 'bomb']) for (const wie of ['cut', 'blast']) { const w = dry(); w.add(k, 450, 400, k === 'boat' ? 240 : 80, { tough: 5 }); let mehr = 0; const vor = w.crew.count; for (let r = 0; r < 3; r++) { if (wie === 'cut') w.cut(300, 380 + r * 30, 600, 470 - r * 30); else w.blast(430, 470, { r: 200, power: 2 }); for (let i = 0; i < 25; i++) { w.step(1 / 60); w.draw(ctx); mehr = Math.max(mehr, w.crew.count); } } if (k === 'boat') assert.ok(mehr > vor, 'das Boot zerbricht: ' + wie); }
   } finally { global.Path2D = had; }
 });
+
+test('Oberflächen ohne Webseite: im Worker aus OffscreenCanvas, sonst schlichte Körper; beides ohne Fehler', () => {
+  const kinds = ['box', 'stone', 'ball', 'iron', 'plank', 'boat', 'ice'], had = [global.Path2D, global.OffscreenCanvas], fake = calls => new Proxy({}, { get: (o, k) => k in o ? o[k] : (...a) => { calls[k] = (calls[k] || 0) + 1; return /Gradient|Pattern/.test(k) ? { addColorStop() {} } : k === 'createImageData' ? { data: new Uint8ClampedArray(a[0] * a[1] * 4) } : undefined; }, set: (o, k, v) => (o[k] = v, true) }); global.Path2D = class { moveTo() {} lineTo() {} closePath() {} arc() {} }; try {
+    const draw = () => { const calls = {}, w = dry(); kinds.forEach((k, i) => w.add(k, 100 + i * 110, 300, k === 'boat' ? 120 : 50)); w.step(1 / 60); w.draw(fake(calls)); return calls; };
+    assert.equal(typeof document, 'undefined'); global.OffscreenCanvas = undefined; const plain = draw(); assert.ok(!plain.drawImage && plain.fill > kinds.length, 'schlicht, aber alle da'); let made = 0; global.OffscreenCanvas = class { constructor(w, h) { made++; this.width = w; this.height = h; } getContext() { return fake({}); } }; const full = draw(); assert.ok(made > 4 && full.drawImage > kinds.length - 2, 'mit Maserung: ' + made + ' / ' + full.drawImage);
+  } finally { [global.Path2D, global.OffscreenCanvas] = had; }
+});
