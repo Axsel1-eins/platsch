@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert');
 const { start } = require('./harness');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const KEY = 'reagenz-sortierer-v2', save = d => ({ [KEY]: JSON.stringify({ v: 2, current: { level: 1 }, ...d }) });
-const play = async g => { const { Game } = g.T; for (const m of g.T.solve(Game.tubes, 60000).path) { if (m.a === m.b) Game.spin(m.a); else { Game.tap(m.a); Game.tap(m.b); } while (g.T.pours.length || g.T.transfers.length) await wait(1); } assert.ok(Game.won); };
+const play = async g => { const { Game } = g.T; for (const m of (r => r.ok ? r : g.T.solve(Game.tubes, 60000))(g.T.shortest(Game.tubes, 40000)).path) { if (m.a === m.b) Game.spin(m.a); else { Game.tap(m.a); Game.tap(m.b); } while (g.T.pours.length || g.T.transfers.length) await wait(1); } assert.ok(Game.won); };
 
 test('Münzen: erster Sieg, Serie, Wiederholung mit Tagesgrenze, Engine, Nachzahlung', async t => {
   const g = start(), { Wallet, Game, Store, Screens } = g.T; t.after(() => g.stop()); g.WS.speed(10);

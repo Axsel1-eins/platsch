@@ -237,7 +237,7 @@ function buildLevel(L, formula) {
   const spec = levelSpec(L, formula), palette = Array.from({ length: Math.max(10, spec.colors) }, (_, i) => i);
   for (let empty = spec.empty; ; empty++) {
     let best = null, found = 0;
-    for (let attempt = 0; attempt < 60 && found < spec.picks; attempt++) {
+    for (let attempt = 0; (attempt < 60 || spec.neu && !best && attempt < 600) && found < spec.picks; attempt++) {      // knappe Level sind selten lösbar: dann länger suchen statt ein Glas dazustellen
       const rnd = rng(Math.imul(L, 0x9E3779B1) ^ Math.imul(attempt + 1 + 100 * empty, 0x85EBCA6B));
       const shuffle = a => {
         for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; }
