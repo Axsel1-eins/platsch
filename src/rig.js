@@ -108,9 +108,9 @@ class Bench {
     const a = this.auto; if (!a || now - a.at < 1700) return; a.at = now; if (this.fps > 52 && this.ms < 13 && this.many < 60000) { a.best = this.many; const s = this.scene; this.crowd(this.many * 1.25); this.reset(); RIG_SCENES[s].build(this); this.lay(); this.tank.most = this.most; this.auto = a; } else { if (a.best) this.crowd(a.best); this.auto = null; toast('Dein Gerät schafft ' + num(a.best || this.many) + ' Teilchen mit 60 Bildern je Sekunde.'); } this.show();
   }
   size(x, y, w, h, few = 1) {
-    this.x = x; this.y = y; this.pace = Pace.grain; if (w === this.w && h === this.h && this.tank.cap && this.level === Pace.grain) return; this.w = w; this.h = h; this.level = Pace.grain;
-    const crew = this.crew, back = crew.list.some(b => b.fixed) || crew.joints.some(j => j.kind === 'pin') || this.tank.jells.length; crew.fit(w, h); crew.MOST = [48, 32, 20][Pace.level];
-    const cap = this.many ? Math.ceil(this.many * 1.3) : Math.floor(clamp(5400 * Math.sqrt(w * h / 3e5), 3600, 7600) * Pace.grain * few), s = Math.sqrt(w * h * .62 / cap / .95); this.R = clamp(s * .9, 5, 8); this.tank.fit(0, 0, w, h, s, cap, Math.min(1.6, Math.sqrt((Pace.level ? 5e5 : 1.1e6) / (w * h)))); if (back && this.scene) this.load(this.scene); else this.lay();      // Räder und Brücken passen nur neu gebaut
+    this.x = x; this.y = y; this.pace = Pace.grain; if (w === this.w && h === this.h && this.tank.cap && this.level === Pace.grain) return; const soft = w === this.w && h === this.h && this.level > 0 && !!this.tank.cap; this.w = w; this.h = h; this.level = Pace.grain;
+    const crew = this.crew, back = !soft && (crew.list.some(b => b.fixed) || crew.joints.some(j => j.kind === 'pin')) || this.tank.jells.length; crew.fit(w, h); crew.MOST = [48, 32, 20][Pace.level];
+    const cap = this.many ? Math.ceil(this.many * 1.3) : Math.floor(clamp(5400 * Math.sqrt(w * h / 3e5), 3600, 7600) * Pace.grain * few), s = Math.sqrt(w * h * .62 / cap / .95); this.R = clamp(s * .9, 5, 8); this.tank.fit(0, 0, w, h, s, cap, Math.min(1.6, Math.sqrt((Pace.level ? 5e5 : 1.1e6) / (w * h)))); if (back && this.scene) this.load(this.scene); else { this.lay(); if (soft) this.tank.most = this.most; }      // Räder und Brücken passen nur neu gebaut. Wird es bloß sparsamer (soft), bleibt alles stehen, wie es ist
   }
   layout() {
     const short = view.ch < 480, W = view.cw, H = view.ch, side = short ? Math.min(300, W * .36) + 12 : 0, top = short ? 58 : 66, low = short ? 10 : 158, h = Math.round(H - top - low), w = Math.round(Math.min(W - 20 - side, h * 2.1));

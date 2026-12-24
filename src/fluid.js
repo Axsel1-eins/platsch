@@ -9,16 +9,19 @@
 
 /* Ist ein Gerät zu langsam, wird die Flüssigkeit sparsamer, damit das Bild flüssig bleibt. */
 const Pace = {
-  ms: 3, time: 0, level: 0, rich: 1,                      // Rechenzeit je Bild im Mittel; 0 volle Güte, 2 am sparsamsten; rich: so viel mal mehr Teilchen schafft ein schnelles Gerät
+  ms: 3, time: 0, level: 0, rich: 1, best: 1, slow: 0, wait: 12, rise: 1e9,      // ms: Rechenzeit je Bild im Mittel; level: 0 volle Güte, 2 am sparsamsten; rich: so viel mal mehr Teilchen schafft ein schnelles Gerät
   get grain() { return this.level ? [1, .62, .4][this.level] : this.rich; },
   note(ms, dt) {
-    this.ms += (Math.min(ms, 40) - this.ms) * .03; this.time += dt;
-    if (this.time > 3 && this.ms > (this.rich > 1 ? 11 : 9) && (this.level < 2 || this.rich > 1)) { if (this.rich > 1) this.rich = 1; else this.level++; this.time = 0; this.ms = 5; }
+    this.ms += (Math.min(ms, 40) - this.ms) * (1 - Math.exp(-dt / 1.2)); this.time += dt; this.rise += dt; const top = this.rich > 1 ? 11 : 9; this.slow = this.ms > top ? this.slow + dt : 0;      // ein kurzer Aussetzer zählt nicht, erst wenn es länger zu langsam ist
+    if (this.time > 3 && this.slow > 1.2) { if (this.level > 1) return; if (this.rich > 1) this.rich = 1; else this.level++; if (this.rise < 30) this.wait *= 4; this.time = this.slow = 0; this.ms = 5; return; }
+    if (this.time < this.wait || !this.level && this.rich >= this.best) return;
+    const more = this.level ? [1, .62, .4][this.level - 1] / this.grain : this.best; if (this.ms * (1 + (more - 1) * .5) < top * .75) {      // gemessen: Nur etwa die Hälfte der Zeit hängt an den Teilchen
+      if (this.level) this.level--; else this.rich = this.best; this.time = this.rise = 0; }      // wieder Luft: eine Stufe schöner. War das zu viel, wird vor dem nächsten Versuch viel länger gewartet
   },
   /* einmal beim Start: ein kleines Becken schwappen lassen und die Zeit nehmen */
   test() {
     const t = new Tank(); Object.assign(t, { kinds: true, vmax: 1600, twice: true, swift: 9 }); t.fit(0, 0, 420, 300, 6.3, 2200); t.ground(); for (let y = 297; y > 110; y -= 6.1) for (let x = 3; x < 418; x += 6.2) if (t.n < 2200) t.add(x, y, 0, 0, y > 220 ? OIL : WATER);
-    let best = 1e9; for (let k = 0; k < 7; k++) { const at = performance.now(); for (let i = 0; i < 6; i++) t.step(1 / 60, 400, GRAVITY); best = Math.min(best, (performance.now() - at) / 6); if (k > 2 && best > 2) break; } this.told = best; this.rich = clamp(1.55 / Math.max(.2, best), 1, 1.9); if (this.rich < 1.15) this.rich = 1;
+    let best = 1e9; for (let k = 0; k < 7; k++) { const at = performance.now(); for (let i = 0; i < 6; i++) t.step(1 / 60, 400, GRAVITY); best = Math.min(best, (performance.now() - at) / 6); if (k > 2 && best > 2) break; } this.told = best; this.rich = clamp(1.55 / Math.max(.2, best), 1, 1.9); if (this.rich < 1.15) this.rich = 1; this.best = this.rich;
   }
 };
 

@@ -50,3 +50,15 @@ test('Zusammengequetscht: Auch in einer viel zu vollen Ecke wird kein Teilchen s
   const { T, stop } = start(); stop(); const t = new T.Tank(); t.fit(0, 0, 200, 200, 5, 900); for (let i = 0; i < 900; i++) t.add(3 + Math.random() * 22, 175 + Math.random() * 22, 0, 0, [1, 0, 0]);      // zwanzigmal so dicht wie Wasser
   let most = 0; for (let k = 0; k < 120; k++) { t.step(1 / 60, 0, 1000); for (let i = 0; i < t.n; i++) { most = Math.max(most, Math.hypot(t.vx[i], t.vy[i])); assert.ok(t.x[i] >= 0 && t.x[i] <= 200 && t.y[i] >= 0 && t.y[i] <= 200); } } assert.ok(most > 300 && most <= t.vmax + 1, 'schnellstes Teilchen: ' + most);
 });
+
+test('Güte: Ein kurzer Aussetzer ändert nichts, dauerhaft langsam schaltet zurück, danach erholt es sich, ohne hin und her zu springen', () => {
+  const g = start(), { Pace } = g.T; g.stop(); const los = (ms, s) => { for (let i = 0; i < s * 60; i++) Pace.feel(ms, 1 / 60); }, neu = (best = 1.6) => Object.assign(Pace, { ms: 3, time: 10, level: 0, rich: best, best, slow: 0, wait: 12, rise: 1e9 }), wo = () => [Pace.rich, Pace.level];
+  neu(); for (let k = 0; k < 8; k++) { los(40, .4); los(4.8, 4); } assert.deepEqual(wo(), [1.6, 0], 'acht Aussetzer von 0,4 Sekunden'); los(20, 40); assert.deepEqual(wo(), [1, 2], 'dauerhaft langsam');
+  los(3, 5); assert.ok(Pace.level === 1, 'eine Stufe nach der anderen: ' + wo()); los(3, 30); assert.deepEqual(wo(), [1.6, 0], 'wieder volle Güte');
+  neu(1); Pace.level = 1; let wechsel = 0, alt = 1; for (let i = 0; i < 300 * 60; i++) { Pace.feel(Pace.level ? 3.4 : 12, 1 / 60); if (Pace.level !== alt) { wechsel++; alt = Pace.level; } } assert.ok(wechsel <= 7, 'in fünf Minuten höchstens ein paar Versuche: ' + wechsel);
+});
+
+test('Umstellen der Güte: Das Becken strömt weiter, die Farbe zieht mit um, das Labor bleibt stehen', () => {
+  const g = menu(1280, 800), { Pool, Pace } = g.T; Pace.rich = 1.6; Pool.fit(); Pool.fill(400, ['#ff0000', '#0000ff']); for (let i = 0; i < Pool.n; i++) { Pool.vx[i] = 120; Pool.vy[i] = -30; } const n = Pool.n; Pool.carry = false; Pace.rich = 1; Pool.fit(); assert.ok(Pool.n < n * .8 && Pool.n > n * .4); assert.ok(Pool.carry, 'das Farbbild darf mit'); let v = 0; for (let i = 0; i < Pool.n; i++) v += Pool.vx[i] / Pool.n; assert.ok(Math.abs(v - 120) < 1, 'strömt weiter: ' + v);
+  const b = require('./rig')(1280, 800), { Rig } = b, P = b.T.Pace; P.rich = 1.6; Rig.step(); Rig.load('damm'); b.run(2.5); const zeit = Rig.time, kisten = Rig.crew.list.map(q => [q.x, q.y]); P.rich = 1; b.run(1 / 60); assert.ok(Rig.time >= zeit, 'beginnt nicht von vorn: ' + [zeit, Rig.time]); Rig.crew.list.forEach((q, i) => assert.ok(Math.hypot(q.x - kisten[i][0], q.y - kisten[i][1]) < 12)); assert.ok(b.t.n <= b.t.cap && b.t.n > 500); b.run(1); assert.ok(b.t.n > 500);
+});

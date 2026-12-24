@@ -45,3 +45,7 @@ node tools/farbfluss.js            # rechnet neue Level für den Farbfluss, sieh
 ```
 
 `index.html`, `engine/platsch-engine.js`, `rennen/index.html` und `waffen/index.html` werden gebaut. Änderungen gehören in `src/`, für die eigenen Seiten in `src/seiten/`.
+
+## Rechte
+
+Die Spiele und die Website darfst du spielen und teilen, aber nicht kopieren, selbst veröffentlichen oder in eigene Projekte einbauen. Nur die [Engine](engine/README.md) dürfen andere verwenden, solange sie damit kein Geld verdienen. Genau steht es in [LICENSE.md](LICENSE.md).

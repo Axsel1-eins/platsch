@@ -941,6 +941,15 @@ Prompt: „Mach einen Modus, in dem man sich die Engine in 2D und in 3D anschaue
 - **2D:** Körper mit Material statt flacher Farbe, Schatten im und unter Wasser, Licht durch das Wasser, sauberer Glanz.
 - Danach dieselbe Sorgfalt für die anderen Spiele.
 
+## 71. Die Farbe springt nicht mehr
+
+Prompt: „Ab und an, wenn man die Farben vermischt, lädt die Farbe neu und ist dann einfach vermischt. Von Bild 1 zu Bild 2 in einem Sprung.“
+
+- **Ursache:** War das Spiel kurz zu langsam, stellte es auf gröbere Teilchen um. Dabei wurde das feine Farbbild weggeworfen und aus den Teilchen neu gemalt, die viel gröber gemischt sind.
+- **Das Farbbild zieht mit um:** beim Umstellen der Güte und wenn sich das Fenster ändert, zum Beispiel weil am Handy die Adressleiste verschwindet. Auch die Strömung läuft weiter.
+- **Ruhigere Regelung:** Ein kurzer Aussetzer ändert nichts mehr. Erst wenn es länger zu langsam ist, wird es sparsamer, und sobald wieder Luft ist, wird es wieder schöner. Vorher blieb es für immer grob.
+- **Labor:** Wird es dort sparsamer, bleibt alles stehen, statt die Szene neu aufzubauen.
+
 ## Stand
 
 | Etappe | Stand |
@@ -985,6 +994,7 @@ Prompt: „Mach einen Modus, in dem man sich die Engine in 2D und in 3D anschaue
 | Gleichmäßige Bewegung auf jedem Monitor, auch bei 144 Bildern je Sekunde | fertig |
 | Knopf „Spielen“ als echter Körper: fällt, taucht, pendelt an der Hand | fertig |
 | Engine anschauen: 2D und 3D, schönere Grafik | in Arbeit |
+| Farbsprung beim Mischen behoben, ruhigere Güte-Regelung | fertig |
 | Prüfung in Firefox und Safari-Kern (WebKit) | fertig, auf einem echten iPhone noch offen |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |

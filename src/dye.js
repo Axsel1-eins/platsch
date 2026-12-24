@@ -102,6 +102,16 @@ const Gpu = {
       if (k.x + k.z > .72 * all) { o = vec4(0); o2 = vec4(0); }                                     // unter Öl und Honig ist keine Farbe
       #endif
     }`,
+  // Neues Raster, gleiches Bild: Stellt das Spiel auf gröbere oder feinere Teilchen um, zieht das feine Farbbild mit um. Sonst müssten die Teilchen es neu malen, und alle Schlieren wären auf einen Schlag vermischt.
+  MOVE: `uniform sampler2D D; in vec2 uv; layout(location=0) out vec4 o;
+    #ifdef STUFF
+    uniform sampler2D E; layout(location=1) out vec4 o2;
+    #endif
+    void main() { vec4 d = texture(D, uv); bool ok = d.w > .99; ivec2 m = textureSize(D, 0), i = min(ivec2(uv * vec2(m)), m - 1); o = ok ? d : texelFetch(D, i, 0);
+      #ifdef STUFF
+      o2 = ok ? texture(E, uv) : texelFetch(E, i, 0);
+      #endif
+    }`,
   // glättet die Dichte: Aus ihr kommt die Rundung, sonst glitzert jedes Teilchen einzeln
   /* Die Oberfläche entlang der Strömung glätten: Ein Strahl aus einzelnen Reihen bekommt so einen glatten Rand, ruhendes Wasser bleibt, wie es ist */
   COMB: `uniform sampler2D S, V; uniform vec2 dim; uniform vec4 box, grid; uniform float size; in vec2 uv; out vec4 o;
@@ -227,7 +237,7 @@ const Gpu = {
         gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
         const at = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i).name; at[u] = gl.getUniformLocation(p, u); } return { p, at };
       };
-      this.dots = make(this.DOTS, this.DOTF); this.flow = make(this.QUAD, this.FLOW); this.calm = make(this.QUAD, this.CALM); this.comb = make(this.QUAD, this.COMB); this.look = make(this.QUAD, this.LIGHT + this.GLIDE + this.LOOK); this.make = make; const K = '#define STUFF\n'; this.dots2 = make(this.DOTS, this.DOTF, K); this.flow2 = make(this.QUAD, this.FLOW, K); this.calm2 = make(this.QUAD, this.CALM, K); this.look2 = make(this.QUAD, this.LIGHT + this.GLIDE + this.WEB + this.BODY + this.STUFF); this.sandy = make(this.GRITV, this.GRITF);
+      this.dots = make(this.DOTS, this.DOTF); this.flow = make(this.QUAD, this.FLOW); this.calm = make(this.QUAD, this.CALM); this.comb = make(this.QUAD, this.COMB); this.look = make(this.QUAD, this.LIGHT + this.GLIDE + this.LOOK); this.make = make; const K = '#define STUFF\n'; this.dots2 = make(this.DOTS, this.DOTF, K); this.flow2 = make(this.QUAD, this.FLOW, K); this.move = make(this.QUAD, this.MOVE); this.move2 = make(this.QUAD, this.MOVE, K); this.calm2 = make(this.QUAD, this.CALM, K); this.look2 = make(this.QUAD, this.LIGHT + this.GLIDE + this.WEB + this.BODY + this.STUFF); this.sandy = make(this.GRITV, this.GRITF);
       this.none = gl.createVertexArray(); this.ok = gl.getError() === gl.NO_ERROR;
       const t = this.texture(8, 8), f = this.frame([t]); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) this.ok = false; gl.deleteFramebuffer(f); gl.deleteTexture(t);
       this.slow = this.ok && this.probe();
@@ -263,15 +273,16 @@ class Dye {
   constructor(tank) { this.t = tank; this.key = ''; this.at = 0; }
   fit() {
     const t = this.t, gl = Gpu.gl, key = [t.w, t.h, t.s, t.cap, t.W, t.H, t.sharp, t.kinds, Gpu.gen].join(); const K = this.kinds = t.kinds;
-    if (key === this.key) return; this.key = key; if (this.gen === Gpu.gen) this.free(); this.gen = Gpu.gen;
+    if (key === this.key) return; this.key = key; const alive = this.gen === Gpu.gen && this.d, was = alive && t.carry && !!this.e[0] === !!K ? [this.d[0], this.e[0]] : null; if (alive) this.free(was); this.gen = Gpu.gen; t.carry = false;
     this.M = t.s * 2.4; this.k = Math.min(1, 3.4 / t.s); this.CW = Math.ceil((t.w + 2 * this.M) * this.k); this.CH = Math.ceil((t.h + 2 * this.M) * this.k);
     this.FW = Math.ceil(t.w * t.sharp); this.FH = Math.ceil(t.h * t.sharp);
     this.a = Gpu.texture(this.CW, this.CH); this.b = Gpu.texture(this.CW, this.CH); this.mixed = K ? Gpu.texture(this.CW, this.CH) : null; this.coat = Gpu.frame(K ? [this.a, this.b, this.mixed] : [this.a, this.b]); this.s = [0, 1].map(() => Gpu.texture(this.CW, this.CH, !K)); this.fs = this.s.map(q => Gpu.frame([q])); this.v = Gpu.texture(t.W, t.H, true); this.vel = new Float32Array(t.W * t.H * 2);
     this.d = [0, 1].map(() => Gpu.texture(this.FW, this.FH)); this.e = K ? [0, 1].map(() => Gpu.texture(this.FW, this.FH)) : []; this.fd = this.d.map((q, i) => { const f = Gpu.frame(K ? [q, this.e[i]] : [q]); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return f; });
     this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); this.buf = ['x', 'y', 'r', 'ye', 'b', 'top', 'age', 'vx', 'vy', ...K ? ['wat', 'oil', 'gum', 'sand', 'heat'] : [], 'seed', ...K ? ['gel'] : []].map((name, k) => { const i = name === 'seed' ? 14 : name === 'gel' ? 15 : k, b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, t.cap * 4, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 1, gl.FLOAT, false, 0, 0); return [name, b]; });
-    gl.bindVertexArray(null);
+    gl.bindVertexArray(null); if (!was) return;
+    gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(Gpu.none); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fd[0]); gl.viewport(0, 0, this.FW, this.FH); Gpu.use(K ? Gpu.move2 : Gpu.move, K ? { D: was[0], E: was[1] } : { D: was[0] }); gl.drawArrays(gl.TRIANGLES, 0, 3); for (const q of was) if (q) gl.deleteTexture(q);
   }
-  free() { const gl = Gpu.gl; if (!this.d) return; for (const q of [this.a, this.b, this.v, ...this.mixed ? [this.mixed] : [], ...this.s, ...this.d, ...this.e]) gl.deleteTexture(q); for (const q of [this.coat, ...this.fs, ...this.fd]) gl.deleteFramebuffer(q); for (const q of this.buf) gl.deleteBuffer(q[1]); gl.deleteVertexArray(this.vao); this.d = null; }
+  free(save) { const gl = Gpu.gl; if (!this.d) return; for (const q of [this.a, this.b, this.v, ...this.mixed ? [this.mixed] : [], ...this.s, ...this.d, ...this.e]) if (!save || !save.includes(q)) gl.deleteTexture(q); for (const q of [this.coat, ...this.fs, ...this.fd]) gl.deleteFramebuffer(q); for (const q of this.buf) gl.deleteBuffer(q[1]); gl.deleteVertexArray(this.vao); this.d = null; }
   clear() { if (!this.d) return; const gl = Gpu.gl; for (const f of this.fd) { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } }
   stream() {                                              // Geschwindigkeit je Zelle, über den Rand des Wassers hinaus fortgesetzt
     const { W, H, u, v, wu, wv } = this.t, o = this.vel, N = W * H, ok = this.ok && this.ok.length === N ? this.ok : (this.ok = new Uint8Array(N)); ok.fill(0);

@@ -34,10 +34,12 @@ class Tank {
     this.IW = Math.ceil(w * q); this.IH = Math.ceil(h * q); this.cv = null; this.box = null; this.fresh = true; this.most = cap;
     this.n = 0; if (old && this.rocks.length) for (const q of this.rocks) { q.x = x + (q.x - old.X) / old.w * w; q.y = y + (q.y - old.Y) / old.h * h; } if (old && this.heats) { this.airs = []; this.mist = []; }
     const m = old ? Math.min(cap, Math.round(old.n * old.area / (old.w * old.h) * w * h / this.area)) : 0;      // nach einer Größenänderung ist der Raum gleich voll, auch mit gröberen Teilchen
+    const same = old && old.w === w && old.h === h;      // gleicher Raum, nur andere Teilchen: Dann strömt es auch weiter
     for (let j = 0; j < m; j++) {
       const i = Math.floor(j * old.n / m), k = this.n++, e = m > old.n ? s : 0; this.x[k] = clamp(x + (old.x[i] - old.X) / old.w * w + rand(-e, e), x + 1, x + w - 1); this.y[k] = clamp(y + h - Math.max(0, old.Y + old.h - old.y[i]) / old.h * h + rand(-e, e), y + 1, y + h - 1);
-      for (const a of GRAINS) if (a[0] !== 'v' && a !== 'x' && a !== 'y') this[a][k] = old[a][i];
+      for (const a of GRAINS) if ((same || a[0] !== 'v') && a !== 'x' && a !== 'y') this[a][k] = old[a][i];
     }
+    this.carry = m > 0;      // das Farbbild zieht mit um (dye.js)
   }
   wall() {                                                // feste Zellen: außen herum, in Hindernissen und außerhalb der Form
     const { W, H, C, open } = this, o = [0, 0]; open.fill(1); if (!this.skin || this.skin.length !== W * H) this.skin = new Uint8Array(W * H); else this.skin.fill(0);      // skin: Zellen eines Körpers, der sich bewegt

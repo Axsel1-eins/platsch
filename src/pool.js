@@ -14,7 +14,7 @@ class Basin extends Tank {
     if (this.cw === view.cw && this.ch === view.ch && this.pace === Pace.grain) return;
     this.cw = view.cw; this.ch = view.ch; this.pace = Pace.grain;
     const all = view.cw * view.ch, most = clamp(4200 * Math.sqrt(all / 3e5), 3400, 6600) * Pace.grain, s = Math.sqrt(all / most / .95), was = this.area;
-    super.fit(0, 0, view.cw, view.ch, s, Math.floor(most), Math.min(1.5, Math.sqrt((Pace.level ? 5e5 : 1.1e6) / all)));
+    super.fit(0, 0, view.cw, view.ch, s, Math.floor(most), Math.min(1.5, Math.sqrt([1.1e6, 8e5, 5e5][Pace.level] / all)));
     if (!was) this.fill(this.START * view.ch, null);      // am Anfang ist es klares Wasser
     if (was && was < this.area) this.depot.length = Math.floor(this.depot.length * was / this.area);
   }
