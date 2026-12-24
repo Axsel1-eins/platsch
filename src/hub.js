@@ -11,7 +11,7 @@ const Series = {
     const box = mode === 'classic' ? Store.data : Store.track(mode), l = Object.values(box.results);
     return { max: box.max, now: box.current.level, sum: l.reduce((a, r) => a + (r.engine ? 0 : r.stars), 0), done: l.length, find: n => { const r = box.results[n]; return r ? { stars: r.stars, engine: r.engine, note: r.engine ? 'Engine' : r.moves + ' Züge' } : null; }, zone: null, play: n => mode === 'classic' ? Screens.playLevel(n) : this.track(mode, n) };
   },
-  track(mode, n) { const box = Store.track(mode); if (n > box.max) return; if (box.current.level !== n) { box.current = Store.beginMix(n); Store.flush(); Game.loadTrack(mode); } else if (Game.won || Game.free !== mode) Game.loadTrack(mode); Screens.go('game'); },
+  track(mode, n) { const box = Store.track(mode); if (n > box.max) return; if (box.current.level !== n) { box.current = Store.beginMix(n, mode); Store.flush(); Game.loadTrack(mode); } else if (Game.won || Game.free !== mode) Game.loadTrack(mode); Screens.go('game'); },
   has(mode) { return ['classic', 'river', ...TRACKS].includes(mode); }
 };
 

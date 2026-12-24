@@ -91,8 +91,8 @@ test('Zeitrennen: Uhr, Pause, neue Sekunden, Sperre, Rekord und Tagesgrenze', as
   const g = start(), { Race, Game, Store, Screens, solve, Prefs } = g.T, at = async s => { for (let i = 0; i < s * 60; i++) g.T.advance(1 / 60); }; g.stop();
   Screens.go('modes'); Screens.reveal(); g.el('mo-race').onclick(); Screens.reveal(); g.el('huStart').onclick(); Screens.reveal();
   assert.ok(Race.on); assert.throws(() => g.WS.state(), { code: 'locked-online' }); await assert.rejects(g.WS.solve(), { code: 'locked-online' });
-  assert.ok(g.el('bHint').disabled && g.el('bExtra').disabled); assert.match(g.el('tMoves').textContent, /1:00/);
-  await at(3); assert.equal(Race.left, 60, 'steht bis zum ersten Zug');
+  assert.ok(g.el('bHint').disabled && g.el('bExtra').disabled); assert.match(g.el('tMoves').textContent, /1:30/);
+  await at(3); assert.equal(Race.left, 90, 'steht bis zum ersten Zug'); assert.equal(g.T.Api ? g.T.Api.speed : 1.6, 1.6, 'gießt im Rennen schneller');
   const coins = Store.data.wallet.coins, own = JSON.stringify(Store.data.current); let score = 0;
   for (; score < 2; score++) {
     const path = solve(Game.tubes, 12000).path, first = Game.tubes;

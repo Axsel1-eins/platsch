@@ -6,41 +6,6 @@
    ===================================================================== */
 const TRACKS = ['mix', 'blind', 'few'];                   // Modi mit eigener Levelreihe
 
-/* Kürzeste Lösung per A*. Ein Zug vereint höchstens zwei Farbblöcke, also braucht man mindestens
-   so viele Züge, wie es Blöcke mehr als Farben gibt. Nur für normale Gläser ohne Mischen. */
-function shortest(start, limit) {
-  const S = start.map(t => t.map(c => String.fromCharCode(65 + c)).join('')), seen = new Map(), open = [];
-  const blocks = s => { let n = 0; for (let i = 0; i < s.length; i++) if (s[i] !== s[i - 1]) n++; return n; };
-  const push = q => { (open[q.g + q.h] = open[q.g + q.h] || []).push(q); };
-  let nodes = 0;
-  const end = (status, path) => ({ ok: status === 'solvable', over: status === 'unknown', status, path, nodes });
-  push({ s: S, g: 0, h: S.reduce((n, s) => n + blocks(s), 0) - new Set(S.join('')).size, p: null, m: null });
-  for (let f = 0; f < open.length; f++) while (open[f] && open[f].length) {
-    const q = open[f].pop();
-    if (!q.h) { const path = []; for (let x = q; x.p; x = x.p) path.unshift(x.m); return end('solvable', path); }
-    const k = q.s.slice().sort().join('|');
-    if (seen.get(k) <= q.g) continue;
-    seen.set(k, q.g);
-    if (++nodes > limit) return end('unknown', []);
-    for (let a = 0; a < q.s.length; a++) {
-      const A = q.s[a], c = A[A.length - 1];
-      let n = 1, empty = false;
-      while (n < A.length && A[A.length - 1 - n] === c) n++;
-      if (!A || n === CAP) continue;
-      for (let b = 0; b < q.s.length; b++) {
-        const B = q.s[b];
-        if (a === b || B.length >= CAP) continue;
-        if (B ? B[B.length - 1] !== c : empty || n === A.length) continue;         // von mehreren leeren Gläsern genügt eines
-        if (!B) empty = true;
-        const u = Math.min(n, CAP - B.length), s = q.s.slice();
-        s[a] = A.slice(0, -u); s[b] = B + c.repeat(u);
-        push({ s, g: q.g + 1, h: q.h - (B && u === n ? 1 : 0), p: q, m: { a, b, n: u } });
-      }
-    }
-  }
-  return end('unsolvable', []);
-}
-
 const MODES = {
   race: { name: 'Zeitrennen' }, blind: { name: 'Blindmodus' }, few: { name: 'Wenige Züge' }, mix: { name: 'Mischlabor' }
 };
@@ -56,10 +21,10 @@ const Modes = {
     R.demo = null; R.tank.n = 0; R.tank.fresh = true; R.strokes = []; R.level = keep[0];
   },
   fresh() { return { blind: this.track(null), few: this.track(null), race: { best: 0, day: '', coins: 0 } }; },
-  track(m) {                                              // gespeicherte Levelreihe prüfen
-    const d = { current: Store.beginMix(1), max: 1, results: {} }, c = m && m.current; if (c) d.current.level = Store.level(c.level);
+  track(m, mode) {                                        // gespeicherte Levelreihe prüfen
+    const d = { current: Store.beginMix(1, mode), max: 1, results: {} }, c = m && m.current; if (c) d.current.level = Store.level(c.level);
     if (!c || typeof c !== 'object') return d;
-    d.current = Object.assign(Store.beginMix(Store.level(c.level)), { extra: !!c.extra, engine: !!c.engine, moves: d.current.level > this.OLD && c.form !== this.FORM ? [] : Store.moves(c.moves) });
+    d.current = Object.assign(Store.beginMix(Store.level(c.level), mode), { extra: !!c.extra, engine: !!c.engine, moves: d.current.level > (mode === 'mix' ? 9 : this.OLD) && c.form !== this.form(mode) ? [] : Store.moves(c.moves) });
     d.max = Math.max(Store.level(m.max), d.current.level); d.results = Store.results(m.results, d.max);
     return d;
   },
@@ -76,6 +41,7 @@ const Modes = {
 
   colors(mode, n) { return mode === 'race' ? Math.min(8, 3 + Math.floor(n / 2)) : mode === 'few' ? Math.min(8, 3 + Math.floor((n - 1) / 4)) : Math.min(10, 3 + Math.floor((n - 1) / 3)); },
   slack(n) { return n <= 5 ? 5 : n <= 12 ? 4 : n <= 25 ? 3 : n % 10 ? 2 : 1; },      // Züge mehr als die kürzeste Lösung, jedes zehnte Level ist eine Meisterprüfung
+  form(mode) { return mode === 'mix' ? 3 : this.FORM; },  // im Mischlabor sind die Level ab 10 neu gemischt
   FORM: 2, OLD: 22,                                       // bis Level 22 steigt nur die Zahl der Farben, danach hat jedes Level seine eigene Form
   shape(mode, n) {                                        // calm: Zeitrennen ohne Uhr, n zählt dort die gelösten Rätsel
     if (n <= (mode === 'calm' ? 8 : this.OLD)) return { colors: this.colors(mode === 'calm' ? 'race' : mode, n), empty: 2, specials: [] };

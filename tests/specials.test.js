@@ -87,8 +87,8 @@ test('Vorrat: immer 100 Level voraus, übersteht Neuladen, Kaputtes wird neu ber
   saved.levels[5] = ['4:0101/1010', 3]; saved.levels[6] = ['quatsch', 3]; g.storage[Levels.KEY] = JSON.stringify(saved);
   g = start({ storage: g.storage }); t.after(() => g.stop());
   assert.ok(g.T.Levels.stock.size >= 97);
-  for (const l of [5, 6, 7, 36, 104]) assert.deepEqual(g.T.Levels.get(l), (({ tubes, par, boss }) => ({ tubes, par, boss }))(g.T.buildLevel(l, 4)));
-  const old = start({ storage: { [Levels.KEY]: JSON.stringify({ formula: 3, levels: { 5: ['4:0011/1100/', 2] } }) } }); old.stop(); assert.equal(old.T.Levels.stock.size, 0);
+  for (const l of [5, 6, 7, 36, 104]) assert.deepEqual(g.T.Levels.get(l), (({ tubes, par, boss }) => ({ tubes, par, boss }))(g.T.buildLevel(l, 5)));
+  const old = start({ storage: { [Levels.KEY]: JSON.stringify({ formula: 4, levels: { 5: ['4:0011/1100/', 2] } }) } }); old.stop(); assert.equal(old.T.Levels.stock.size, 0);
 });
 
 test('Erklärung beim Darüberfahren und langem Drücken passt zum Zustand', async t => {

@@ -1175,8 +1175,10 @@ function makeLevel(level) {
    Fassung 1 (makeLevel) und 2 (höchstens 10 Farben) bleiben nur für
    angefangene alte Level. Fassung 3 geht nach Level 40 weiter bis 24 Farben,
    Fassung 4 bringt ab Level 15 Spezialgläser dazu.
+   Fassung 5 mischt die ersten Level mehr durch, wird mit vielen Farben nicht mehr leichter
+   und misst die Sterne an der kürzesten Lösung.
    --------------------------------------------------------------------- */
-const LEVEL_FORMULA = 4, LEVEL_MAX = 2000000000;
+const LEVEL_FORMULA = 5, LEVEL_MAX = 2000000000;
 
 const SPECIAL_START = [[15, 'L'], [22, 'F'], [29, 'V'], [36, 'Z']];
 
@@ -1196,15 +1198,15 @@ function levelSpecials(L) {
 
 function levelSpec(L, formula) {
   const late = formula === 2 ? 0 : Math.max(0, L - 40);
-  const tight = L >= 9 && L % 9 === 0;                    // seltene Level mit nur einem leeren Glas
+  const neu = formula === undefined || formula >= 5, tight = L >= 9 && L % 9 === 0 || neu && L === 6;                    // seltene Level mit nur einem leeren Glas
   const wave = (1.2 * Math.min(1, L / 10) + 3 * Math.min(1, late / 300)) * Math.sin(2 * Math.PI * (L % 10) / 10);
-  let colors = Math.min(formula === 2 ? 10 : 24, Math.max(3, Math.round(3 + 7 * (1 - Math.exp(-(L - 1) / 18)) + 14 * (1 - Math.exp(-late / 250)) + wave)));
+  let colors = Math.min(formula === 2 ? 10 : 24, Math.max(3, Math.round(3 + 7 * (1 - Math.exp(-(L - 1) / (neu ? 14 : 18))) + 14 * (1 - Math.exp(-late / 250)) + wave)));
   const specials = formula === undefined || formula >= 4 ? levelSpecials(L) : [];
-  if (tight || SPECIAL_START.some(x => x[0] === L) && specials.length) colors = Math.min(colors, 5);
+  if (tight || SPECIAL_START.some(x => x[0] === L) && specials.length) colors = Math.min(colors, !neu ? 5 : L < 9 ? 4 : tight && L >= 100 ? 7 : tight && L >= 40 ? 6 : 5);
   return {
     colors, specials, empty: tight ? 1 : colors <= 13 ? 2 : colors <= 18 ? 3 : 4, boss: L % 10 === 0,
     picks: Math.min(12, 32 - Math.clz32(L)),              // 1 + floor(log2 L)
-    target: 1 - 1 / (1 + L / 40)
+    target: neu ? .4 + .55 * (1 - Math.exp(-L / 25)) : 1 - 1 / (1 + L / 40), hard: neu && colors > 13, neu
   };
 }
 
@@ -1261,6 +1263,47 @@ function mixUp(spec, attempt) {
   return tubes;
 }
 
+/* Kürzeste Lösung per A*. Ein Zug vereint höchstens zwei Farbblöcke, also braucht man mindestens
+   so viele Züge, wie es Blöcke mehr als Farben gibt. Nur für normale Gläser ohne Mischen. */
+function shortest(start, limit) {
+  const S = start.map(t => t.map(c => String.fromCharCode(65 + c)).join('')), seen = new Map(), open = [];
+  const blocks = s => { let n = 0; for (let i = 0; i < s.length; i++) if (s[i] !== s[i - 1]) n++; return n; };
+  const push = q => { (open[q.g + q.h] = open[q.g + q.h] || []).push(q); };
+  let nodes = 0;
+  const end = (status, path) => ({ ok: status === 'solvable', over: status === 'unknown', status, path, nodes });
+  push({ s: S, g: 0, h: S.reduce((n, s) => n + blocks(s), 0) - new Set(S.join('')).size, p: null, m: null });
+  for (let f = 0; f < open.length; f++) while (open[f] && open[f].length) {
+    const q = open[f].pop();
+    if (!q.h) { const path = []; for (let x = q; x.p; x = x.p) path.unshift(x.m); return end('solvable', path); }
+    const k = q.s.slice().sort().join('|');
+    if (seen.get(k) <= q.g) continue;
+    seen.set(k, q.g);
+    if (++nodes > limit) return end('unknown', []);
+    for (let a = 0; a < q.s.length; a++) {
+      const A = q.s[a], c = A[A.length - 1];
+      let n = 1, empty = false;
+      while (n < A.length && A[A.length - 1 - n] === c) n++;
+      if (!A || n === CAP) continue;
+      for (let b = 0; b < q.s.length; b++) {
+        const B = q.s[b];
+        if (a === b || B.length >= CAP) continue;
+        if (B ? B[B.length - 1] !== c : empty || n === A.length) continue;         // von mehreren leeren Gläsern genügt eines
+        if (!B) empty = true;
+        const u = Math.min(n, CAP - B.length), s = q.s.slice();
+        s[a] = A.slice(0, -u); s[b] = B + c.repeat(u);
+        push({ s, g: q.g + 1, h: q.h - (B && u === n ? 1 : 0), p: q, m: { a, b, n: u } });
+      }
+    }
+  }
+  return end('unsolvable', []);
+}
+
+// Für Tipps: die kürzeste Lösung, wo sie schnell zu finden ist, sonst irgendeine gute
+function bestWay(tubes, limit) {
+  if (!tubes.mix && !(tubes.kinds || []).some(Boolean) && new Set(tubes.flat()).size <= 12) { const r = shortest(tubes, 40000); if (r.ok) return r; }
+  return solve(tubes, limit);
+}
+
 function buildLevel(L, formula) {
   if (formula === 1) { const tubes = makeLevel(L); return { tubes, par: solve(tubes, 40000).path.length, boss: false, score: 0 }; }
   const spec = levelSpec(L, formula), palette = Array.from({ length: Math.max(10, spec.colors) }, (_, i) => i);
@@ -1282,10 +1325,13 @@ function buildLevel(L, formula) {
       const r = solve(tubes, 12000);
       if (!r.ok) continue;
       found++;
-      const score = difficulty(tubes, r.path.length, rnd), miss = spec.boss ? -score : Math.abs(score - spec.target);
+      const score = difficulty(tubes, r.path.length, rnd), miss = spec.boss || spec.hard ? -score : Math.abs(score - spec.target);
       if (!best || miss < best.miss) best = { tubes, par: r.path.length, boss: spec.boss, score, miss };
     }
-    if (best) { delete best.miss; return best; }
+    if (best) {
+      delete best.miss; if (spec.neu && spec.colors <= 12 && !spec.specials.length) { const r = shortest(best.tubes, 40000); if (r.ok) best.par = r.path.length; }
+      return best;
+    }
   }
 }
 
@@ -1311,7 +1357,12 @@ function pigments(colors, each) {
 
 function mixSpec(L) {
   const open = [[1, 0], [3, 1], [6, 2], [12, 3], [18, 4]].filter(x => L >= x[0]).map(x => RECIPES[x[1]]);
-  return { open, orders: Math.min(10, 1 + Math.floor(1.5 * Math.log2(L + 1))) - (L > 22 ? [0, 3, 1, 4, 0, 2, 5, 1][Math.floor(rng(L * 101 + 9)() * 8)] : 0), share: L > 22 ? [.35, .62, .8, 1][Math.floor(rng(L * 57 + 3)() * 4)] : .62, same: L > 22 && L % 3 === 0 ? 3 : 2, fresh: [3, 6, 12, 18].includes(L) ? open[open.length - 1] : null, picks: L < 8 ? 2 : 3 };
+  return { open, orders: Math.min(10, 1 + Math.floor(1.5 * Math.log2(L + 1))) - (L > 22 ? [0, 3, 1, 4, 0, 2, 5, 1][Math.floor(rng(L * 101 + 9)() * 8)] : 0), share: L > 22 ? [.35, .62, .8, 1][Math.floor(rng(L * 57 + 3)() * 4)] : .62, same: L > 22 && L % 3 === 0 ? 3 : 2, fresh: [3, 6, 12, 18].includes(L) ? open[open.length - 1] : null, picks: L < 8 ? 2 : L < 10 ? 3 : 6 };
+}
+
+// Wie oft gewinnt, wer einfach irgendetwas gießt? 0 = nie, 1 = immer
+function luck(tubes, rnd, runs = 16) {
+  let won = 0; for (let r = 0; r < runs; r++) { const T = Logic.copy(tubes); for (let n = 0; n < 160; n++) { if (Logic.won(T)) { won++; break; } const m = candidateMoves(T); if (!m.length) break; const x = m[Math.floor(rnd() * m.length)]; Logic.move(T, x.a, x.b, x.n); } } return won / runs;
 }
 
 function mixLevel(L) {
@@ -1336,14 +1387,15 @@ function mixLevel(L) {
       const r = solve(tubes, 3000);
       if (!r.ok) continue;
       found++;
-      if (!best || r.path.length > best.par) best = { tubes, par: r.path.length, boss: false };
+      const lucky = L < 10 ? 0 : Math.max(0, luck(tubes, rng(L * 131 + attempt)) - .25), worth = r.path.length - 60 * lucky;      // ab Level 10 zählt Glück gegen eine Mischung
+      if (!best || worth > best.worth) best = { tubes, par: r.path.length, boss: false, worth };
     }
-    if (best) return best;
+    if (best) { delete best.worth; return best; }
   }
 }
-return { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, mixUp, decorate, difficulty, LEVEL_FORMULA, LEVEL_MAX };
+return { CAP, Logic, Position, solve, solveSteps, shortest, bestWay, rng, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, mixUp, decorate, difficulty, LEVEL_FORMULA, LEVEL_MAX };
 }
-const { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, mixUp, decorate, difficulty, LEVEL_FORMULA, LEVEL_MAX } = coreModule();
+const { CAP, Logic, Position, solve, solveSteps, shortest, bestWay, rng, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, mixUp, decorate, difficulty, LEVEL_FORMULA, LEVEL_MAX } = coreModule();
 
 /* =====================================================================
    HINTERGRUND-RECHNER  –  Web Worker, damit das Bild nie stockt.
@@ -1356,7 +1408,7 @@ const Solver = {
     if (this.worker || this.broken) return;
     try {
       const code = coreModule.toString() + '\nconst core = coreModule();\n' +
-        'onmessage = e => { const d = e.data; postMessage({ id: d.id, result: d.level ? core.packLevel(d.level, d.formula) : core.solve(core.Position.read(d.text), d.limit) }); };';
+        'onmessage = e => { const d = e.data; postMessage({ id: d.id, result: d.level ? core.packLevel(d.level, d.formula) : core[d.tip ? "bestWay" : "solve"](core.Position.read(d.text), d.limit) }); };';
       // window.Blob, denn Blob allein ist hier die Klecks-Figur
       const url = URL.createObjectURL(new window.Blob([code], { type: 'text/javascript' }));
       this.worker = new Worker(url);
@@ -1373,7 +1425,7 @@ const Solver = {
     this.worker = null;
     const open = [...this.jobs.values()];
     this.jobs.clear();
-    for (const j of open) if (j.level) j.done(null); else this.slices(j.tubes, j.limit).then(j.done);
+    for (const j of open) if (j.level) j.done(null); else if (j.tip) j.done(bestWay(j.tubes, j.limit)); else this.slices(j.tubes, j.limit).then(j.done);
   },
   slices(tubes, limit) {
     return new Promise(done => {
@@ -1393,13 +1445,13 @@ const Solver = {
     return new Promise(done => {
       const id = ++this.id;
       this.jobs.set(id, Object.assign({ done }, job));
-      this.worker.postMessage({ id, text: job.text, limit: job.limit, level: job.level, formula: job.formula });
+      this.worker.postMessage({ id, text: job.text, limit: job.limit, level: job.level, formula: job.formula, tip: job.tip });
     });
   },
-  solve(tubes, limit) {
+  solve(tubes, limit, tip) {                              // tip: möglichst die kürzeste Lösung, daran messen sich die Sterne
     const copy = Logic.copy(tubes);
     this.start();
-    return this.worker ? this.post({ text: Position.write(copy), tubes: copy, limit }) : this.slices(copy, limit);
+    return this.worker ? this.post({ text: Position.write(copy), tubes: copy, limit, tip }) : tip && !tubes.mix ? Promise.resolve(bestWay(copy, limit)) : this.slices(copy, limit);
   }
 };
 
@@ -1427,7 +1479,7 @@ const Levels = {
   open(q) {
     try {
       const tubes = Position.read(q.text);
-      return !Logic.won(tubes) && solve(tubes, 12000).path.length === q.par ? tubes : null;
+      if (Logic.won(tubes)) return null; const r = solve(tubes, 12000); return r.ok && q.par > 0 && q.par <= r.path.length ? tubes : null;
     } catch (e) { return null; }
   },
   get(level, formula) {
@@ -1479,12 +1531,12 @@ const Store = {
   fresh() {
     return {
       v: 2, sound: true, settings: { effects: true, calm: null, tilt: null, labels: 'auto' },
-      current: this.begin(1), max: 1, known: [], taught: [], results: {}, mix: Modes.track(null), modes: Modes.fresh(), river: River.fresh(), klecks: Klecks.fresh(), isle: Isle.fresh(),
+      current: this.begin(1), max: 1, known: [], taught: [], results: {}, mix: Modes.track(null, 'mix'), modes: Modes.fresh(), river: River.fresh(), klecks: Klecks.fresh(), isle: Isle.fresh(),
       wallet: Wallet.fresh(), own: [], look: Look.fresh(), looks: Look.cleanSaved(null, []), wild: false, lab: Mixer.clean(null), mine: [], duel: Duel.clean(null)
     };
   },
   begin(level) { return { level: Math.min(level, LEVEL_MAX), formula: LEVEL_FORMULA, extra: false, moves: [], engine: false }; },
-  beginMix(level) { return { level: Math.min(level, LEVEL_MAX), extra: false, moves: [], engine: false, form: Modes.FORM }; },
+  beginMix(level, mode) { return { level: Math.min(level, LEVEL_MAX), extra: false, moves: [], engine: false, form: Modes.form(mode) }; },
   moves(list) { return (Array.isArray(list) ? list : []).filter(m => Array.isArray(m) && Number.isInteger(m[0]) && Number.isInteger(m[1])).map(m => [m[0], m[1]]); },
   results(list, max) {
     const out = {};
@@ -1522,7 +1574,7 @@ const Store = {
     d.known = Array.isArray(s.known) ? ['L', 'F', 'V', 'Z', 'M'].filter(k => s.known.includes(k)) : [];
     d.max = Math.max(this.level(s.max), d.current.level);
     d.results = this.results(s.results, d.max);
-    d.mix = Modes.track(s.mix); d.modes = Modes.clean(s.modes); d.river = River.clean(s.river); d.klecks = Klecks.clean(s.klecks); d.isle = Isle.clean(s.isle);
+    d.mix = Modes.track(s.mix, 'mix'); d.modes = Modes.clean(s.modes); d.river = River.clean(s.river); d.klecks = Klecks.clean(s.klecks); d.isle = Isle.clean(s.isle);
     d.wallet = Wallet.clean(s.wallet, d.results);
     d.own = Look.cleanOwn(s.own); d.look = Look.clean(s.look, d.own); d.looks = Look.cleanSaved(s.looks, d.own); d.wild = s.wild === true; d.lab = Mixer.clean(s.lab); d.wallet.coins = Math.min(MAX_COINS, d.wallet.coins + Look.refund(s.own)); d.mine = Mine.clean(s.mine); d.duel = Duel.clean(s.duel);
     return d;
@@ -4330,7 +4382,7 @@ const Duel = {
     return '';
   },
   dailySpec(day) {
-    const week = new Date(day + 'T12:00:00Z').getUTCDay(), colors = [10, 5, 6, 7, 8, 9, 10][week];                 // montags leicht, am Wochenende mit Spezialgläsern
+    const week = new Date(day + 'T12:00:00Z').getUTCDay(), colors = [10, 6, 7, 8, 8, 9, 10][week];                 // montags leicht, am Wochenende mit Spezialgläsern
     return { colors, glasses: colors + 2, extras: week === 0 || week === 6, seed: +day.replace(/-/g, '') };
   },
   dayName(day) { return day.split('-').reverse().join('.'); },
@@ -4457,41 +4509,6 @@ const Duel = {
    ===================================================================== */
 const TRACKS = ['mix', 'blind', 'few'];                   // Modi mit eigener Levelreihe
 
-/* Kürzeste Lösung per A*. Ein Zug vereint höchstens zwei Farbblöcke, also braucht man mindestens
-   so viele Züge, wie es Blöcke mehr als Farben gibt. Nur für normale Gläser ohne Mischen. */
-function shortest(start, limit) {
-  const S = start.map(t => t.map(c => String.fromCharCode(65 + c)).join('')), seen = new Map(), open = [];
-  const blocks = s => { let n = 0; for (let i = 0; i < s.length; i++) if (s[i] !== s[i - 1]) n++; return n; };
-  const push = q => { (open[q.g + q.h] = open[q.g + q.h] || []).push(q); };
-  let nodes = 0;
-  const end = (status, path) => ({ ok: status === 'solvable', over: status === 'unknown', status, path, nodes });
-  push({ s: S, g: 0, h: S.reduce((n, s) => n + blocks(s), 0) - new Set(S.join('')).size, p: null, m: null });
-  for (let f = 0; f < open.length; f++) while (open[f] && open[f].length) {
-    const q = open[f].pop();
-    if (!q.h) { const path = []; for (let x = q; x.p; x = x.p) path.unshift(x.m); return end('solvable', path); }
-    const k = q.s.slice().sort().join('|');
-    if (seen.get(k) <= q.g) continue;
-    seen.set(k, q.g);
-    if (++nodes > limit) return end('unknown', []);
-    for (let a = 0; a < q.s.length; a++) {
-      const A = q.s[a], c = A[A.length - 1];
-      let n = 1, empty = false;
-      while (n < A.length && A[A.length - 1 - n] === c) n++;
-      if (!A || n === CAP) continue;
-      for (let b = 0; b < q.s.length; b++) {
-        const B = q.s[b];
-        if (a === b || B.length >= CAP) continue;
-        if (B ? B[B.length - 1] !== c : empty || n === A.length) continue;         // von mehreren leeren Gläsern genügt eines
-        if (!B) empty = true;
-        const u = Math.min(n, CAP - B.length), s = q.s.slice();
-        s[a] = A.slice(0, -u); s[b] = B + c.repeat(u);
-        push({ s, g: q.g + 1, h: q.h - (B && u === n ? 1 : 0), p: q, m: { a, b, n: u } });
-      }
-    }
-  }
-  return end('unsolvable', []);
-}
-
 const MODES = {
   race: { name: 'Zeitrennen' }, blind: { name: 'Blindmodus' }, few: { name: 'Wenige Züge' }, mix: { name: 'Mischlabor' }
 };
@@ -4507,10 +4524,10 @@ const Modes = {
     R.demo = null; R.tank.n = 0; R.tank.fresh = true; R.strokes = []; R.level = keep[0];
   },
   fresh() { return { blind: this.track(null), few: this.track(null), race: { best: 0, day: '', coins: 0 } }; },
-  track(m) {                                              // gespeicherte Levelreihe prüfen
-    const d = { current: Store.beginMix(1), max: 1, results: {} }, c = m && m.current; if (c) d.current.level = Store.level(c.level);
+  track(m, mode) {                                        // gespeicherte Levelreihe prüfen
+    const d = { current: Store.beginMix(1, mode), max: 1, results: {} }, c = m && m.current; if (c) d.current.level = Store.level(c.level);
     if (!c || typeof c !== 'object') return d;
-    d.current = Object.assign(Store.beginMix(Store.level(c.level)), { extra: !!c.extra, engine: !!c.engine, moves: d.current.level > this.OLD && c.form !== this.FORM ? [] : Store.moves(c.moves) });
+    d.current = Object.assign(Store.beginMix(Store.level(c.level), mode), { extra: !!c.extra, engine: !!c.engine, moves: d.current.level > (mode === 'mix' ? 9 : this.OLD) && c.form !== this.form(mode) ? [] : Store.moves(c.moves) });
     d.max = Math.max(Store.level(m.max), d.current.level); d.results = Store.results(m.results, d.max);
     return d;
   },
@@ -4527,6 +4544,7 @@ const Modes = {
 
   colors(mode, n) { return mode === 'race' ? Math.min(8, 3 + Math.floor(n / 2)) : mode === 'few' ? Math.min(8, 3 + Math.floor((n - 1) / 4)) : Math.min(10, 3 + Math.floor((n - 1) / 3)); },
   slack(n) { return n <= 5 ? 5 : n <= 12 ? 4 : n <= 25 ? 3 : n % 10 ? 2 : 1; },      // Züge mehr als die kürzeste Lösung, jedes zehnte Level ist eine Meisterprüfung
+  form(mode) { return mode === 'mix' ? 3 : this.FORM; },  // im Mischlabor sind die Level ab 10 neu gemischt
   FORM: 2, OLD: 22,                                       // bis Level 22 steigt nur die Zahl der Farben, danach hat jedes Level seine eigene Form
   shape(mode, n) {                                        // calm: Zeitrennen ohne Uhr, n zählt dort die gelösten Rätsel
     if (n <= (mode === 'calm' ? 8 : this.OLD)) return { colors: this.colors(mode === 'calm' ? 'race' : mode, n), empty: 2, specials: [] };
@@ -10742,7 +10760,7 @@ const Coach = {
   move() {                                                // wer der Hand folgt, bleibt auf demselben Weg; sonst wird neu gerechnet
     const key = Game.key(), q = this.plan, n = Game.hist.length, l = Game.hist[n - 1]; if (q.key === key) return q.way[0] || null;
     const m = q.way[0], same = m && l && n === q.n + 1 && l.a === m.a && l.b === m.b && key.startsWith(Game.session + '/') && q.key.startsWith(Game.session + '/');
-    this.plan = { key, n, way: same ? q.way.slice(1) : Logic.won(Game.tubes) ? [] : solve(Game.tubes, 20000).path || [] }; return this.plan.way[0] || null;
+    this.plan = { key, n, way: same ? q.way.slice(1) : Logic.won(Game.tubes) ? [] : bestWay(Game.tubes, 20000).path || [] }; return this.plan.way[0] || null;
   },
   show(kind) {                                            // Hand auf dem Glas, das als nächstes dran ist
     if (pours.length || Game.won) return null; const m = this.move(), a = Game.sel; if (!m) return null;
@@ -11009,7 +11027,7 @@ const Series = {
     const box = mode === 'classic' ? Store.data : Store.track(mode), l = Object.values(box.results);
     return { max: box.max, now: box.current.level, sum: l.reduce((a, r) => a + (r.engine ? 0 : r.stars), 0), done: l.length, find: n => { const r = box.results[n]; return r ? { stars: r.stars, engine: r.engine, note: r.engine ? 'Engine' : r.moves + ' Züge' } : null; }, zone: null, play: n => mode === 'classic' ? Screens.playLevel(n) : this.track(mode, n) };
   },
-  track(mode, n) { const box = Store.track(mode); if (n > box.max) return; if (box.current.level !== n) { box.current = Store.beginMix(n); Store.flush(); Game.loadTrack(mode); } else if (Game.won || Game.free !== mode) Game.loadTrack(mode); Screens.go('game'); },
+  track(mode, n) { const box = Store.track(mode); if (n > box.max) return; if (box.current.level !== n) { box.current = Store.beginMix(n, mode); Store.flush(); Game.loadTrack(mode); } else if (Game.won || Game.free !== mode) Game.loadTrack(mode); Screens.go('game'); },
   has(mode) { return ['classic', 'river', ...TRACKS].includes(mode); }
 };
 
@@ -11216,7 +11234,7 @@ const Api = {
   async solve(options) {
     const limit = Math.round(numberIn((options || {}).limit, 200000, 1, 1000000)), t = performance.now();
     Game.assisted();
-    const r = await (Game.limit ? Modes.tip(Game.tubes, Game.left, limit) : Solver.solve(Game.tubes, limit));
+    const r = await (Game.limit ? Modes.tip(Game.tubes, Game.left, limit) : Solver.solve(Game.tubes, limit, !(options || {}).limit));
     return { status: r.status, moves: r.path.map(m => ({ from: m.a, to: m.b, amount: m.n })), nodes: r.nodes, ms: Math.round(performance.now() - t) };
   },
   load(level) {
@@ -11463,7 +11481,7 @@ const Game = {
   },
   loadTrack(mode) { this.open(Object.assign({ free: mode }, Store.track(mode).current)); },
   save() {
-    if (TRACKS.includes(this.free)) Store.track(this.free).current = this.won ? Store.beginMix(this.level + 1) : { level: this.level, extra: this.extra, moves: this.hist.map(m => [m.a, m.b]), engine: this.engine, form: Modes.FORM };
+    if (TRACKS.includes(this.free)) Store.track(this.free).current = this.won ? Store.beginMix(this.level + 1, this.free) : { level: this.level, extra: this.extra, moves: this.hist.map(m => [m.a, m.b]), engine: this.engine, form: Modes.form(this.free) };
     if (!this.free) {
       Store.data.current = this.won
         ? Store.begin(this.level + 1)
@@ -11715,7 +11733,7 @@ const Game = {
       if (this.thinking) return;
       const key = this.key();
       this.thinking = true;
-      (this.limit ? Modes.tip(this.tubes, this.left) : Solver.solve(this.tubes, 60000)).then(r => {
+      (this.limit ? Modes.tip(this.tubes, this.left) : Solver.solve(this.tubes, 60000, true)).then(r => {
         this.thinking = false; this.ui();
         if (this.key() !== key || !this.calm()) return;   // inzwischen weitergespielt
         if (!r.ok) { toast(r.over ? 'Kein Tipp gefunden. Nimm am besten ein paar Züge zurück.' : this.limit ? 'Mit den übrigen Zügen geht es von hier aus nicht mehr. Nimm Züge zurück.' : 'Von hier aus ist das Level nicht mehr lösbar. Nimm Züge zurück.'); return; }
@@ -11735,7 +11753,7 @@ const Game = {
     if (this.free === 'duel') { Duel.stop(); this.load(); Screens.back(); return; }
     if (this.free === 'race') { Race.finish(); return; }
     if (this.hist.length && !Wallet.free) Wallet.data.streak = 0;
-    if (TRACKS.includes(this.free)) { Store.track(this.free).current = Store.beginMix(this.level); this.load(); Screens.back(); return; }
+    if (TRACKS.includes(this.free)) { Store.track(this.free).current = Store.beginMix(this.level, this.free); this.load(); Screens.back(); return; }
     if (this.free === 'own') { this.load(); Screens.back(); return; }
     if (!this.free) Store.data.current = Store.begin(this.level);
     this.load(); Overview.open('classic');

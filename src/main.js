@@ -24,7 +24,7 @@ const Game = {
   },
   loadTrack(mode) { this.open(Object.assign({ free: mode }, Store.track(mode).current)); },
   save() {
-    if (TRACKS.includes(this.free)) Store.track(this.free).current = this.won ? Store.beginMix(this.level + 1) : { level: this.level, extra: this.extra, moves: this.hist.map(m => [m.a, m.b]), engine: this.engine, form: Modes.FORM };
+    if (TRACKS.includes(this.free)) Store.track(this.free).current = this.won ? Store.beginMix(this.level + 1, this.free) : { level: this.level, extra: this.extra, moves: this.hist.map(m => [m.a, m.b]), engine: this.engine, form: Modes.form(this.free) };
     if (!this.free) {
       Store.data.current = this.won
         ? Store.begin(this.level + 1)
@@ -276,7 +276,7 @@ const Game = {
       if (this.thinking) return;
       const key = this.key();
       this.thinking = true;
-      (this.limit ? Modes.tip(this.tubes, this.left) : Solver.solve(this.tubes, 60000)).then(r => {
+      (this.limit ? Modes.tip(this.tubes, this.left) : Solver.solve(this.tubes, 60000, true)).then(r => {
         this.thinking = false; this.ui();
         if (this.key() !== key || !this.calm()) return;   // inzwischen weitergespielt
         if (!r.ok) { toast(r.over ? 'Kein Tipp gefunden. Nimm am besten ein paar Züge zurück.' : this.limit ? 'Mit den übrigen Zügen geht es von hier aus nicht mehr. Nimm Züge zurück.' : 'Von hier aus ist das Level nicht mehr lösbar. Nimm Züge zurück.'); return; }
@@ -296,7 +296,7 @@ const Game = {
     if (this.free === 'duel') { Duel.stop(); this.load(); Screens.back(); return; }
     if (this.free === 'race') { Race.finish(); return; }
     if (this.hist.length && !Wallet.free) Wallet.data.streak = 0;
-    if (TRACKS.includes(this.free)) { Store.track(this.free).current = Store.beginMix(this.level); this.load(); Screens.back(); return; }
+    if (TRACKS.includes(this.free)) { Store.track(this.free).current = Store.beginMix(this.level, this.free); this.load(); Screens.back(); return; }
     if (this.free === 'own') { this.load(); Screens.back(); return; }
     if (!this.free) Store.data.current = Store.begin(this.level);
     this.load(); Overview.open('classic');

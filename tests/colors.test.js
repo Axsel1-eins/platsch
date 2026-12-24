@@ -34,6 +34,13 @@ test('Fassung 2 der Level ist unverändert, angefangene Level bleiben darin', ()
   assert.deepEqual(h.T.Game.start, T); assert.equal(h.T.Game.hist.length, 1); assert.equal(h.T.Store.data.settings.labels, 'symbols');
 });
 
+test('Fassung 4 ist ebenso unverändert, und Fassung 5 mischt den Anfang mehr durch', () => {
+  const g = start(), { buildLevel, levelSpec, Position, Levels } = g.T; g.stop(); const lines = []; for (let L = 1; L <= 120; L++) { const b = buildLevel(L, 4); lines.push(Position.write(b.tubes) + ' ' + b.par); }
+  assert.equal(crypto.createHash('sha256').update(lines.join('\n')).digest('hex'), require('./level-golden.json').formula4);
+  const S = Array.from({ length: 12 }, (_, i) => levelSpec(i + 1)), form = S.map(s => s.colors + '+' + s.empty); assert.ok(new Set(form).size >= 7, form.join(' ')); for (let i = 2; i < 12; i++) assert.ok(!(form[i] === form[i - 1] && form[i] === form[i - 2]), form.join(' '));
+  const T = buildLevel(20, 4).tubes, m = g.T.solve(T, 12000).path[0], h = start({ storage: { 'reagenz-sortierer-v2': JSON.stringify({ v: 2, current: { level: 20, formula: 4, moves: [[m.a, m.b]] } }) } }); h.stop(); assert.deepEqual(h.T.Game.start, T); assert.equal(h.T.Game.hist.length, 1);
+});
+
 test('Größtes Level: 24 Farben, Extra-Glas, alles auf dem Bildschirm, Engine löst es', async t => {
   const g = start({ width: 375, height: 760 }), { WS, T } = g; t.after(() => g.stop());
   let L = 800; while (T.levelSpec(L).colors < 24) L++;

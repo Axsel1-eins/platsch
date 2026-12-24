@@ -16,7 +16,7 @@ const Coach = {
   move() {                                                // wer der Hand folgt, bleibt auf demselben Weg; sonst wird neu gerechnet
     const key = Game.key(), q = this.plan, n = Game.hist.length, l = Game.hist[n - 1]; if (q.key === key) return q.way[0] || null;
     const m = q.way[0], same = m && l && n === q.n + 1 && l.a === m.a && l.b === m.b && key.startsWith(Game.session + '/') && q.key.startsWith(Game.session + '/');
-    this.plan = { key, n, way: same ? q.way.slice(1) : Logic.won(Game.tubes) ? [] : solve(Game.tubes, 20000).path || [] }; return this.plan.way[0] || null;
+    this.plan = { key, n, way: same ? q.way.slice(1) : Logic.won(Game.tubes) ? [] : bestWay(Game.tubes, 20000).path || [] }; return this.plan.way[0] || null;
   },
   show(kind) {                                            // Hand auf dem Glas, das als nächstes dran ist
     if (pours.length || Game.won) return null; const m = this.move(), a = Game.sel; if (!m) return null;

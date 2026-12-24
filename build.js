@@ -6,8 +6,8 @@ const read = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8').replac
 // Logik und Solver stecken in einer Funktion, damit derselbe Code auch im Web Worker läuft.
 const core = [
   'function coreModule() {', "'use strict';", read('logic.js'), read('solver.js'), read('mix.js'),
-  'return { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, mixUp, decorate, difficulty, LEVEL_FORMULA, LEVEL_MAX };', '}',
-  'const { CAP, Logic, Position, solve, solveSteps, rng, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, mixUp, decorate, difficulty, LEVEL_FORMULA, LEVEL_MAX } = coreModule();'
+  'return { CAP, Logic, Position, solve, solveSteps, shortest, bestWay, rng, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, mixUp, decorate, difficulty, LEVEL_FORMULA, LEVEL_MAX };', '}',
+  'const { CAP, Logic, Position, solve, solveSteps, shortest, bestWay, rng, makeLevel, buildLevel, packLevel, levelSpec, levelSpecials, RECIPES, mixOf, partsOf, mixSpec, mixLevel, mixUp, decorate, difficulty, LEVEL_FORMULA, LEVEL_MAX } = coreModule();'
 ].join('\n');
 const parts = ['worker.js', 'store.js', 'physics.js', 'sound.js', 'colors.js', 'pad.js', 'render.js', 'wallet.js', 'skins.js', 'pics.js', 'special.js', 'lab.js', 'mixer.js', 'craft.js', 'editor.js', 'duel.js', 'modes.js', 'touch.js', 'paint.js', 'fluid.js', 'tank.js', 'grain.js', 'bodies.js', 'heat.js', 'pudding.js', 'dye.js', 'wet.js', 'pool.js', 'jelly.js', 'gift.js', 'gel.js', 'blobs.js', 'octo.js', 'scene.js', 'stars.js', 'flows.js', 'worlds.js', 'river.js', 'klecks.js', 'raum.js', 'isle.js', 'rig.js', 'crew3.js', 'sea.js', 'world3.js', 'look3.js', 'yard.js', 'coach.js', 'screens.js', 'hub.js', 'api.js', 'main.js'].map(read);
 const js = ["(function () {", "'use strict';", core, ...parts, '})();'].join('\n\n');

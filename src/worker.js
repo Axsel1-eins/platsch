@@ -9,7 +9,7 @@ const Solver = {
     if (this.worker || this.broken) return;
     try {
       const code = coreModule.toString() + '\nconst core = coreModule();\n' +
-        'onmessage = e => { const d = e.data; postMessage({ id: d.id, result: d.level ? core.packLevel(d.level, d.formula) : core.solve(core.Position.read(d.text), d.limit) }); };';
+        'onmessage = e => { const d = e.data; postMessage({ id: d.id, result: d.level ? core.packLevel(d.level, d.formula) : core[d.tip ? "bestWay" : "solve"](core.Position.read(d.text), d.limit) }); };';
       // window.Blob, denn Blob allein ist hier die Klecks-Figur
       const url = URL.createObjectURL(new window.Blob([code], { type: 'text/javascript' }));
       this.worker = new Worker(url);
@@ -26,7 +26,7 @@ const Solver = {
     this.worker = null;
     const open = [...this.jobs.values()];
     this.jobs.clear();
-    for (const j of open) if (j.level) j.done(null); else this.slices(j.tubes, j.limit).then(j.done);
+    for (const j of open) if (j.level) j.done(null); else if (j.tip) j.done(bestWay(j.tubes, j.limit)); else this.slices(j.tubes, j.limit).then(j.done);
   },
   slices(tubes, limit) {
     return new Promise(done => {
@@ -46,13 +46,13 @@ const Solver = {
     return new Promise(done => {
       const id = ++this.id;
       this.jobs.set(id, Object.assign({ done }, job));
-      this.worker.postMessage({ id, text: job.text, limit: job.limit, level: job.level, formula: job.formula });
+      this.worker.postMessage({ id, text: job.text, limit: job.limit, level: job.level, formula: job.formula, tip: job.tip });
     });
   },
-  solve(tubes, limit) {
+  solve(tubes, limit, tip) {                              // tip: möglichst die kürzeste Lösung, daran messen sich die Sterne
     const copy = Logic.copy(tubes);
     this.start();
-    return this.worker ? this.post({ text: Position.write(copy), tubes: copy, limit }) : this.slices(copy, limit);
+    return this.worker ? this.post({ text: Position.write(copy), tubes: copy, limit, tip }) : tip && !tubes.mix ? Promise.resolve(bestWay(copy, limit)) : this.slices(copy, limit);
   }
 };
 
@@ -80,7 +80,7 @@ const Levels = {
   open(q) {
     try {
       const tubes = Position.read(q.text);
-      return !Logic.won(tubes) && solve(tubes, 12000).path.length === q.par ? tubes : null;
+      if (Logic.won(tubes)) return null; const r = solve(tubes, 12000); return r.ok && q.par > 0 && q.par <= r.path.length ? tubes : null;
     } catch (e) { return null; }
   },
   get(level, formula) {

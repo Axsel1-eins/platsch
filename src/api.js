@@ -111,7 +111,7 @@ const Api = {
   async solve(options) {
     const limit = Math.round(numberIn((options || {}).limit, 200000, 1, 1000000)), t = performance.now();
     Game.assisted();
-    const r = await (Game.limit ? Modes.tip(Game.tubes, Game.left, limit) : Solver.solve(Game.tubes, limit));
+    const r = await (Game.limit ? Modes.tip(Game.tubes, Game.left, limit) : Solver.solve(Game.tubes, limit, !(options || {}).limit));
     return { status: r.status, moves: r.path.map(m => ({ from: m.a, to: m.b, amount: m.n })), nodes: r.nodes, ms: Math.round(performance.now() - t) };
   },
   load(level) {

@@ -18,7 +18,12 @@ function pigments(colors, each) {
 
 function mixSpec(L) {
   const open = [[1, 0], [3, 1], [6, 2], [12, 3], [18, 4]].filter(x => L >= x[0]).map(x => RECIPES[x[1]]);
-  return { open, orders: Math.min(10, 1 + Math.floor(1.5 * Math.log2(L + 1))) - (L > 22 ? [0, 3, 1, 4, 0, 2, 5, 1][Math.floor(rng(L * 101 + 9)() * 8)] : 0), share: L > 22 ? [.35, .62, .8, 1][Math.floor(rng(L * 57 + 3)() * 4)] : .62, same: L > 22 && L % 3 === 0 ? 3 : 2, fresh: [3, 6, 12, 18].includes(L) ? open[open.length - 1] : null, picks: L < 8 ? 2 : 3 };
+  return { open, orders: Math.min(10, 1 + Math.floor(1.5 * Math.log2(L + 1))) - (L > 22 ? [0, 3, 1, 4, 0, 2, 5, 1][Math.floor(rng(L * 101 + 9)() * 8)] : 0), share: L > 22 ? [.35, .62, .8, 1][Math.floor(rng(L * 57 + 3)() * 4)] : .62, same: L > 22 && L % 3 === 0 ? 3 : 2, fresh: [3, 6, 12, 18].includes(L) ? open[open.length - 1] : null, picks: L < 8 ? 2 : L < 10 ? 3 : 6 };
+}
+
+// Wie oft gewinnt, wer einfach irgendetwas gießt? 0 = nie, 1 = immer
+function luck(tubes, rnd, runs = 16) {
+  let won = 0; for (let r = 0; r < runs; r++) { const T = Logic.copy(tubes); for (let n = 0; n < 160; n++) { if (Logic.won(T)) { won++; break; } const m = candidateMoves(T); if (!m.length) break; const x = m[Math.floor(rnd() * m.length)]; Logic.move(T, x.a, x.b, x.n); } } return won / runs;
 }
 
 function mixLevel(L) {
@@ -43,8 +48,9 @@ function mixLevel(L) {
       const r = solve(tubes, 3000);
       if (!r.ok) continue;
       found++;
-      if (!best || r.path.length > best.par) best = { tubes, par: r.path.length, boss: false };
+      const lucky = L < 10 ? 0 : Math.max(0, luck(tubes, rng(L * 131 + attempt)) - .25), worth = r.path.length - 60 * lucky;      // ab Level 10 zählt Glück gegen eine Mischung
+      if (!best || worth > best.worth) best = { tubes, par: r.path.length, boss: false, worth };
     }
-    if (best) return best;
+    if (best) { delete best.worth; return best; }
   }
 }

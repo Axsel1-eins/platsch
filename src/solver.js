@@ -103,8 +103,10 @@ function makeLevel(level) {
    Fassung 1 (makeLevel) und 2 (höchstens 10 Farben) bleiben nur für
    angefangene alte Level. Fassung 3 geht nach Level 40 weiter bis 24 Farben,
    Fassung 4 bringt ab Level 15 Spezialgläser dazu.
+   Fassung 5 mischt die ersten Level mehr durch, wird mit vielen Farben nicht mehr leichter
+   und misst die Sterne an der kürzesten Lösung.
    --------------------------------------------------------------------- */
-const LEVEL_FORMULA = 4, LEVEL_MAX = 2000000000;
+const LEVEL_FORMULA = 5, LEVEL_MAX = 2000000000;
 
 const SPECIAL_START = [[15, 'L'], [22, 'F'], [29, 'V'], [36, 'Z']];
 
@@ -124,15 +126,15 @@ function levelSpecials(L) {
 
 function levelSpec(L, formula) {
   const late = formula === 2 ? 0 : Math.max(0, L - 40);
-  const tight = L >= 9 && L % 9 === 0;                    // seltene Level mit nur einem leeren Glas
+  const neu = formula === undefined || formula >= 5, tight = L >= 9 && L % 9 === 0 || neu && L === 6;                    // seltene Level mit nur einem leeren Glas
   const wave = (1.2 * Math.min(1, L / 10) + 3 * Math.min(1, late / 300)) * Math.sin(2 * Math.PI * (L % 10) / 10);
-  let colors = Math.min(formula === 2 ? 10 : 24, Math.max(3, Math.round(3 + 7 * (1 - Math.exp(-(L - 1) / 18)) + 14 * (1 - Math.exp(-late / 250)) + wave)));
+  let colors = Math.min(formula === 2 ? 10 : 24, Math.max(3, Math.round(3 + 7 * (1 - Math.exp(-(L - 1) / (neu ? 14 : 18))) + 14 * (1 - Math.exp(-late / 250)) + wave)));
   const specials = formula === undefined || formula >= 4 ? levelSpecials(L) : [];
-  if (tight || SPECIAL_START.some(x => x[0] === L) && specials.length) colors = Math.min(colors, 5);
+  if (tight || SPECIAL_START.some(x => x[0] === L) && specials.length) colors = Math.min(colors, !neu ? 5 : L < 9 ? 4 : tight && L >= 100 ? 7 : tight && L >= 40 ? 6 : 5);
   return {
     colors, specials, empty: tight ? 1 : colors <= 13 ? 2 : colors <= 18 ? 3 : 4, boss: L % 10 === 0,
     picks: Math.min(12, 32 - Math.clz32(L)),              // 1 + floor(log2 L)
-    target: 1 - 1 / (1 + L / 40)
+    target: neu ? .4 + .55 * (1 - Math.exp(-L / 25)) : 1 - 1 / (1 + L / 40), hard: neu && colors > 13, neu
   };
 }
 
@@ -189,6 +191,47 @@ function mixUp(spec, attempt) {
   return tubes;
 }
 
+/* Kürzeste Lösung per A*. Ein Zug vereint höchstens zwei Farbblöcke, also braucht man mindestens
+   so viele Züge, wie es Blöcke mehr als Farben gibt. Nur für normale Gläser ohne Mischen. */
+function shortest(start, limit) {
+  const S = start.map(t => t.map(c => String.fromCharCode(65 + c)).join('')), seen = new Map(), open = [];
+  const blocks = s => { let n = 0; for (let i = 0; i < s.length; i++) if (s[i] !== s[i - 1]) n++; return n; };
+  const push = q => { (open[q.g + q.h] = open[q.g + q.h] || []).push(q); };
+  let nodes = 0;
+  const end = (status, path) => ({ ok: status === 'solvable', over: status === 'unknown', status, path, nodes });
+  push({ s: S, g: 0, h: S.reduce((n, s) => n + blocks(s), 0) - new Set(S.join('')).size, p: null, m: null });
+  for (let f = 0; f < open.length; f++) while (open[f] && open[f].length) {
+    const q = open[f].pop();
+    if (!q.h) { const path = []; for (let x = q; x.p; x = x.p) path.unshift(x.m); return end('solvable', path); }
+    const k = q.s.slice().sort().join('|');
+    if (seen.get(k) <= q.g) continue;
+    seen.set(k, q.g);
+    if (++nodes > limit) return end('unknown', []);
+    for (let a = 0; a < q.s.length; a++) {
+      const A = q.s[a], c = A[A.length - 1];
+      let n = 1, empty = false;
+      while (n < A.length && A[A.length - 1 - n] === c) n++;
+      if (!A || n === CAP) continue;
+      for (let b = 0; b < q.s.length; b++) {
+        const B = q.s[b];
+        if (a === b || B.length >= CAP) continue;
+        if (B ? B[B.length - 1] !== c : empty || n === A.length) continue;         // von mehreren leeren Gläsern genügt eines
+        if (!B) empty = true;
+        const u = Math.min(n, CAP - B.length), s = q.s.slice();
+        s[a] = A.slice(0, -u); s[b] = B + c.repeat(u);
+        push({ s, g: q.g + 1, h: q.h - (B && u === n ? 1 : 0), p: q, m: { a, b, n: u } });
+      }
+    }
+  }
+  return end('unsolvable', []);
+}
+
+// Für Tipps: die kürzeste Lösung, wo sie schnell zu finden ist, sonst irgendeine gute
+function bestWay(tubes, limit) {
+  if (!tubes.mix && !(tubes.kinds || []).some(Boolean) && new Set(tubes.flat()).size <= 12) { const r = shortest(tubes, 40000); if (r.ok) return r; }
+  return solve(tubes, limit);
+}
+
 function buildLevel(L, formula) {
   if (formula === 1) { const tubes = makeLevel(L); return { tubes, par: solve(tubes, 40000).path.length, boss: false, score: 0 }; }
   const spec = levelSpec(L, formula), palette = Array.from({ length: Math.max(10, spec.colors) }, (_, i) => i);
@@ -210,10 +253,13 @@ function buildLevel(L, formula) {
       const r = solve(tubes, 12000);
       if (!r.ok) continue;
       found++;
-      const score = difficulty(tubes, r.path.length, rnd), miss = spec.boss ? -score : Math.abs(score - spec.target);
+      const score = difficulty(tubes, r.path.length, rnd), miss = spec.boss || spec.hard ? -score : Math.abs(score - spec.target);
       if (!best || miss < best.miss) best = { tubes, par: r.path.length, boss: spec.boss, score, miss };
     }
-    if (best) { delete best.miss; return best; }
+    if (best) {
+      delete best.miss; if (spec.neu && spec.colors <= 12 && !spec.specials.length) { const r = shortest(best.tubes, 40000); if (r.ok) best.par = r.path.length; }
+      return best;
+    }
   }
 }
 

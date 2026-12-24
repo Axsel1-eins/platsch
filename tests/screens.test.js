@@ -81,7 +81,7 @@ test('Angefangenes Level der alten Fassung wird unverändert zu Ende gespielt', 
   t.after(() => g.stop());
   assert.deepEqual(g.T.Game.start, old); assert.equal(g.T.Game.hist.length, 1); assert.equal(g.T.Store.data.results[1].stars, 1);
   g.WS.speed(10); g.T.Screens.go('game'); await solveLevel(g); g.T.Game.next();
-  assert.equal(g.T.Game.level, 8); assert.equal(g.T.Game.formula, 4); assert.deepEqual(g.T.Game.start, g.T.buildLevel(8, 4).tubes);
+  assert.equal(g.T.Game.level, 8); assert.equal(g.T.Game.formula, 5); assert.deepEqual(g.T.Game.start, g.T.buildLevel(8, 5).tubes);
 });
 
 test('Levelübersicht zeigt nur sichtbare Zellen, auch bei Level 5000', () => {

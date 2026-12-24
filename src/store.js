@@ -9,12 +9,12 @@ const Store = {
   fresh() {
     return {
       v: 2, sound: true, settings: { effects: true, calm: null, tilt: null, labels: 'auto' },
-      current: this.begin(1), max: 1, known: [], taught: [], results: {}, mix: Modes.track(null), modes: Modes.fresh(), river: River.fresh(), klecks: Klecks.fresh(), isle: Isle.fresh(),
+      current: this.begin(1), max: 1, known: [], taught: [], results: {}, mix: Modes.track(null, 'mix'), modes: Modes.fresh(), river: River.fresh(), klecks: Klecks.fresh(), isle: Isle.fresh(),
       wallet: Wallet.fresh(), own: [], look: Look.fresh(), looks: Look.cleanSaved(null, []), wild: false, lab: Mixer.clean(null), mine: [], duel: Duel.clean(null)
     };
   },
   begin(level) { return { level: Math.min(level, LEVEL_MAX), formula: LEVEL_FORMULA, extra: false, moves: [], engine: false }; },
-  beginMix(level) { return { level: Math.min(level, LEVEL_MAX), extra: false, moves: [], engine: false, form: Modes.FORM }; },
+  beginMix(level, mode) { return { level: Math.min(level, LEVEL_MAX), extra: false, moves: [], engine: false, form: Modes.form(mode) }; },
   moves(list) { return (Array.isArray(list) ? list : []).filter(m => Array.isArray(m) && Number.isInteger(m[0]) && Number.isInteger(m[1])).map(m => [m[0], m[1]]); },
   results(list, max) {
     const out = {};
@@ -52,7 +52,7 @@ const Store = {
     d.known = Array.isArray(s.known) ? ['L', 'F', 'V', 'Z', 'M'].filter(k => s.known.includes(k)) : [];
     d.max = Math.max(this.level(s.max), d.current.level);
     d.results = this.results(s.results, d.max);
-    d.mix = Modes.track(s.mix); d.modes = Modes.clean(s.modes); d.river = River.clean(s.river); d.klecks = Klecks.clean(s.klecks); d.isle = Isle.clean(s.isle);
+    d.mix = Modes.track(s.mix, 'mix'); d.modes = Modes.clean(s.modes); d.river = River.clean(s.river); d.klecks = Klecks.clean(s.klecks); d.isle = Isle.clean(s.isle);
     d.wallet = Wallet.clean(s.wallet, d.results);
     d.own = Look.cleanOwn(s.own); d.look = Look.clean(s.look, d.own); d.looks = Look.cleanSaved(s.looks, d.own); d.wild = s.wild === true; d.lab = Mixer.clean(s.lab); d.wallet.coins = Math.min(MAX_COINS, d.wallet.coins + Look.refund(s.own)); d.mine = Mine.clean(s.mine); d.duel = Duel.clean(s.duel);
     return d;

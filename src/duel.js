@@ -90,7 +90,7 @@ const Duel = {
     return '';
   },
   dailySpec(day) {
-    const week = new Date(day + 'T12:00:00Z').getUTCDay(), colors = [10, 5, 6, 7, 8, 9, 10][week];                 // montags leicht, am Wochenende mit Spezialgläsern
+    const week = new Date(day + 'T12:00:00Z').getUTCDay(), colors = [10, 6, 7, 8, 8, 9, 10][week];                 // montags leicht, am Wochenende mit Spezialgläsern
     return { colors, glasses: colors + 2, extras: week === 0 || week === 6, seed: +day.replace(/-/g, '') };
   },
   dayName(day) { return day.split('-').reverse().join('.'); },
