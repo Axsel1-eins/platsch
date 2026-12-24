@@ -869,6 +869,14 @@ Eine zweite eigene Seite: `/platsch/waffen/`. Verspielt, nicht blutig: Ziel sind
 - Zurück-Taste in Flitz und Rumms: vom Spiel in die Pause, dann zum Startbild, erst danach von der Seite.
 - Ging die Uhr einmal vor, gibt es morgen wieder ein Geschenk. Bleibt das Spiel über Mitternacht offen, taucht das neue Geschenk von selbst auf.
 
+## 64. Firefox und Safari
+
+- Geprüft mit Firefox und mit WebKit, dem Kern von Safari: alle Bildschirme, alle vier Seiten, echte Klicks, Fingertipps und Tasten.
+- In Firefox kostet jedes Kopieren von der Grafikkarte aufs Blatt Zeit, und zwar je Bildpunkt. Beim Start misst `Gpu.probe`, ob das so ist. Dann holt das Spiel nur den Ausschnitt, in dem Farbe ist, legt die Strahlen dafür dicht nebeneinander und holt jedes Bild nur einmal. Das Ergebnis muss gleich aussehen wie ohne diesen Weg.
+- Ton darf erst nach einer anerkannten Geste starten: Loslassen des Fingers, Klick oder Taste, nicht schon beim Aufsetzen.
+- Safari meldet einen eigenen Schritt zurück im Verlauf manchmal spät. Diese Meldung darf kein Spiel anhalten.
+- Regler, Zahlenfelder und Rollbalken sind überall dunkel.
+
 ## Stand
 
 | Etappe | Stand |
@@ -910,6 +918,7 @@ Eine zweite eigene Seite: `/platsch/waffen/`. Verspielt, nicht blutig: Ziel sind
 | Eigene Seite *Flitz*: Rennen mit endlosen Strecken und Garage | fertig |
 | Eigene Seite *Rumms*: Burgen einreißen mit sechs Waffen und Spielplatz | fertig |
 | Zweite, dritte und vierte Fehlersuche auf allen Seiten | fertig |
+| Prüfung in Firefox und Safari-Kern (WebKit) | fertig, auf einem echten iPhone noch offen |
 | Duelle per Link, Tagesrätsel | fertig |
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |

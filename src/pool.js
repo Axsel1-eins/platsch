@@ -88,7 +88,7 @@ class Basin extends Tank {
     if (!own) { this.show(c, alpha, look, null); return; }
     const p = this.sheet || (this.sheet = document.createElement('canvas')), g = p.getContext('2d'); if (p.width !== W || p.height !== H) { p.width = W; p.height = H; }      // Bewohner des Beckens nur dort, wo Wasser ist
     g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); this.show(g, 1, look, tone); g.save(); g.globalCompositeOperation = 'source-atop'; Look.inPool(g, key); g.restore();
-    this.copy = [p, 0, 0, W, H]; c.save(); c.globalAlpha *= alpha; c.drawImage(p, 0, 0, W, H); c.restore();
+    this.copy = [p, 0, 0, W, H]; this.lies = this.part4 = null; c.save(); c.globalAlpha *= alpha; c.drawImage(p, 0, 0, W, H); c.restore();
   }
 }
 const Pool = new Basin();

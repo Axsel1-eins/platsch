@@ -43,3 +43,10 @@ test('Bausteine für die Grafikkarte: kein Kommentar verschluckt die nächste Ze
 test('Die 3D-Welt und die Lösungssuche rechnen wirklich im Hintergrund, wenn der Browser das kann', () => {
   const da = []; class W { constructor(url) { this.url = url; this.post = []; da.push(this); } postMessage(m) { this.post.push(m); } terminate() { this.weg = true; } } const g = start({ worker: W }), { Yard } = g.T; g.stop(); const vor = da.length; assert.ok(vor >= 1, 'Lösungssuche'); assert.ok(da.every(w => !w.weg && /^blob:/.test(w.url))); Yard.link = null; Yard.wire(); assert.equal(da.length, vor + 1); Yard.tell('load', 'damm'); assert.deepEqual(da[vor].post, [{ a: 'load', v: ['damm'] }]);
 });
+
+test('Wo das Kopieren von der Grafikkarte teuer ist, wird nur der nasse Ausschnitt geholt', () => {
+  const g = start(), { Gpu, Dye } = g.T; g.stop(); const war = { gl: Gpu.gl, cv: Gpu.cv, slow: Gpu.slow }; let sicht = null; Gpu.gl = { bindFramebuffer() {}, viewport: (...a) => { sicht = a; } }; Gpu.cv = { width: 16, height: 16 };
+  Gpu.slow = false; let a = Gpu.area(1000, 700, 100, 500, 300, 150); assert.deepEqual([Gpu.cv.width, Gpu.cv.height, sicht, a.from.slice(1), a.off], [1000, 700, [0, 0, 1000, 700], [100, 500, 300, 150], [0, 0]]);
+  Gpu.slow = true; a = Gpu.area(1000, 700, 100, 500, 300, 150); assert.deepEqual([Gpu.cv.width, Gpu.cv.height, sicht, a.from.slice(1), a.off], [320, 160, [-100, -50, 1000, 700], [0, 10, 300, 150], [100, 50]]); Object.assign(Gpu, war);
+  const nass = t => Dye.prototype.wet.call({ t: { X: 10, Y: 20, w: 400, h: 200, s: 5, ...t } }, 800, 400); assert.deepEqual(nass({ n: 0, x: [], y: [] }), [0, 0, 0, 0]); const [x, y, w, h] = nass({ n: 2, x: [110, 210], y: [170, 219] }); assert.deepEqual([x, y, w, h], [168, 268, 264, 132], 'mit Rand für die Haut, aber nie über das Becken hinaus');
+});

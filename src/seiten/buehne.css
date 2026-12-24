@@ -1,4 +1,4 @@
-:root { --ink: #f6f2ff; --soft: #c6bcf0; --panel: rgba(34, 20, 82, .82); --line: rgba(200, 186, 255, .28); --gold: #ffd23e; --go: #ffd23e; --dark: #1a0f42; }
+:root { color-scheme: dark; --ink: #f6f2ff; --soft: #c6bcf0; --panel: rgba(34, 20, 82, .82); --line: rgba(200, 186, 255, .28); --gold: #ffd23e; --go: #ffd23e; --dark: #1a0f42; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #150c38; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { position: fixed; inset: 0; color: var(--ink); font: 600 16px/1.35 ui-rounded, "SF Pro Rounded", "Segoe UI Variable Display", "Segoe UI", Roboto, system-ui, sans-serif; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }

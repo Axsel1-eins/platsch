@@ -111,7 +111,7 @@ const Game = {
     this.hint = null;
     finishTransfers();
     const g = glasses[i];
-    if (g.role || this.late.length) { if (this.late.length < 4) this.late.push(i); return; }      // das Glas gießt noch: Der Tipp wird gemerkt und gilt, sobald es frei ist
+    if (g.role || this.late.length) { if (this.late.length < 8) this.late.push(i); return; }      // das Glas gießt noch: Der Tipp wird gemerkt und gilt, sobald es frei ist
     if (this.sel < 0) {
       const say = Special.why(this.tubes, i);
       if (say) { g.wig = .5; Sound.bad(); toast(say); return; }
@@ -362,7 +362,7 @@ canvas.addEventListener('pointerdown', e => {
   if (best >= 0) Game.tap(best);
   else if (Game.sel >= 0) { Game.drop(); Sound.drop(); }
 });
-for (const ev of ['pointerdown', 'pointerup', 'keydown']) window.addEventListener(ev, () => { Sound.unlock(); if (ev !== 'pointerdown') Tilt.again(); }, { capture: true, passive: true });
+for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, () => { Sound.unlock(); if (!ev.startsWith('pointer')) Tilt.again(); }, { capture: true, passive: true });
 $('bUndo').onclick = $('bStuckUndo').onclick = () => { if (Game.hist.length) Wallet.press('undo', () => Game.undo()); };
 $('bRestart').onclick = $('bStuckRestart').onclick = () => { if (Game.hist.length) Wallet.press('restart', () => Game.restart()); else Game.restart(); };
 $('bExtra').onclick = $('bStuckExtra').onclick = () => { if (!Game.extra) Wallet.press('extra', () => Game.addGlass()); };

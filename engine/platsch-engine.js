@@ -380,10 +380,10 @@ class Tank {
   show(c, alpha, look, tone) {
     if (Gpu.init()) { (this.dye || (this.dye = new Dye(this))).draw(c, alpha, look); return; }
     if (this.fresh || tone || !this.cv) this.paint(tone);
-    this.copy = [this.cv, 0, 0, this.cv.width, this.cv.height]; this.lies = null; this.stamp(c, alpha);
+    this.copy = [this.cv, 0, 0, this.cv.width, this.cv.height]; this.lies = this.part4 = null; this.stamp(c, alpha);
   }
   stamp(c, alpha) {                                       // das fertige Bild hinlegen; lies: genau auf diese Bildpunkte
-    c.save(); c.globalAlpha *= alpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; if (this.lies) { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(...this.copy, ...this.lies); } else c.drawImage(...this.copy, this.X, this.Y, this.w, this.h); c.restore();
+    c.save(); c.globalAlpha *= alpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; if (this.lies) { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(...this.copy, ...this.lies); } else c.drawImage(...this.copy, ...(this.part4 || [this.X, this.Y, this.w, this.h])); c.restore();
   }
   veil(c, alpha, who) {                                    // dasselbe Wasser noch einmal zart über die Bewohner, genau in ihrem Umriss; nur gleich nach draw möglich
     if (!this.copy || !who.length) return; c.save(); c.beginPath(); for (const b of who) b.outline(c); c.clip(); this.stamp(c, alpha); c.restore();
@@ -1359,8 +1359,19 @@ const Gpu = {
       this.dots = make(this.DOTS, this.DOTF); this.flow = make(this.QUAD, this.FLOW); this.calm = make(this.QUAD, this.CALM); this.comb = make(this.QUAD, this.COMB); this.look = make(this.QUAD, this.LIGHT + this.LOOK); this.make = make; const K = '#define STUFF\n'; this.dots2 = make(this.DOTS, this.DOTF, K); this.flow2 = make(this.QUAD, this.FLOW, K); this.calm2 = make(this.QUAD, this.CALM, K); this.look2 = make(this.QUAD, this.LIGHT + this.WEB + this.BODY + this.STUFF); this.sandy = make(this.GRITV, this.GRITF);
       this.none = gl.createVertexArray(); this.ok = gl.getError() === gl.NO_ERROR;
       const t = this.texture(8, 8), f = this.frame([t]); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) this.ok = false; gl.deleteFramebuffer(f); gl.deleteTexture(t);
+      this.slow = this.ok && this.probe();
     } catch (e) { this.ok = false; console.warn('Ohne Grafikkarte: ' + e.message); }
     return this.ok;
+  },
+  /* In Firefox kostet jeder Weg von der Grafikkarte aufs Blatt Zeit, und zwar je Bildpunkt. Dort wird nur der Ausschnitt geholt, in dem etwas ist, und jedes Bild nur einmal. */
+  probe() {
+    const v = document.createElement('canvas'), c = v.getContext('2d'), gl = this.gl, cv = this.cv; v.width = v.height = cv.width = cv.height = 512; let best = 1e9;
+    for (let k = 0; k < 3 && best > 2.5; k++) { const at = performance.now(); for (let i = 0; i < 4; i++) { gl.clearColor(0, 0, 0, i / 9); gl.clear(gl.COLOR_BUFFER_BIT); c.drawImage(cv, 0, 0); } best = Math.min(best, performance.now() - at); } return best > 2.5;
+  },
+  /* Ziel für den Ausschnitt x, y, w, h (von oben gezählt) eines Bildes W × H. Zurück: woher man ihn danach nimmt, und um wie viel er verschoben ist */
+  area(W, H, x, y, w, h) {
+    const gl = this.gl, cv = this.cv, low = H - y - h, S = this.slow; if (S) { const a = w + 31 & ~31, b = h + 31 & ~31; if (cv.width !== a || cv.height !== b) { cv.width = a; cv.height = b; } } else if (cv.width < W || cv.height < H) { cv.width = Math.max(cv.width, W); cv.height = Math.max(cv.height, H); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(S ? -x : 0, S ? -low : 0, W, H); return { from: S ? [cv, 0, cv.height - h, w, h] : [cv, x, cv.height - H + y, w, h], off: S ? [x, low] : [0, 0], at: S ? [0, 0, w, h] : [x, low, w, h] };
   },
   texture(w, h, two) {
     const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, two ? gl.RG16F : gl.RGBA16F, w, h, 0, two ? gl.RG : gl.RGBA, gl.FLOAT, null);
@@ -1422,13 +1433,17 @@ class Dye {
     /* Bildpunkt auf Bildpunkt: Das Becken wird genau so fein gerechnet, wie es auf dem Schirm steht, auch wenn das Spielfeld vergrößert ist. Sonst wird es beim Vergrößern weich. */
     const M = c.getTransform(), z = Math.hypot(M.a, M.b) || 1, flat = M.a > 0 && Math.abs(M.b) < 1e-6, q = Gpu.zoom(z, t.w, t.h, look.fine), px = Math.round(M.a * t.X + M.e), py = Math.round(M.d * t.Y + M.f), pw = Math.max(1, (t.whole ? c.canvas.width : Math.round(M.a * (t.X + t.w) + M.e)) - px), ph = Math.max(1, (t.whole ? c.canvas.height : Math.round(M.d * (t.Y + t.h) + M.f)) - py);
     const w = Math.max(1, Math.round(flat ? pw * q / z : t.w * q)), h = Math.max(1, Math.round(flat ? ph * q / z : t.h * q)), l = Math.hypot(look.gx, look.gy) || 1, ux = look.gx / l, uy = look.gy / l, far = (Math.abs(ux) * t.w + Math.abs(uy) * t.h) / 2, span = Math.max(20, t.n * t.area / (Math.abs(uy) * t.w + Math.abs(ux) * t.h + 1));
-    if (Gpu.cv.width < w || Gpu.cv.height < h) { Gpu.cv.width = Math.max(Gpu.cv.width, w); Gpu.cv.height = Math.max(Gpu.cv.height, h); }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.bindVertexArray(Gpu.none);
+    const [bx, by, bw, bh] = Gpu.slow ? this.wet(w, h) : [0, 0, w, h]; if (bw < 1 || bh < 1) { t.copy = null; return; } const to = Gpu.area(w, h, bx, by, bw, bh); gl.bindVertexArray(Gpu.none);
     const base = look.base || [0, 0, 0], amp = look.amp || [0, 0, 0, 0], r = t.core;
     Gpu.use(this.kinds ? Gpu.look2 : Gpu.look, { E: this.e[0], K: this.mixed, time: t.time, relief: t.relief, S: this.s[1], soft: look.soft === undefined ? .55 : look.soft, D: this.d[0], A: this.a, B: this.b, dim, down: [ux, uy], box, core: r ? [r.x - t.X, r.y - t.Y, r.w, r.r] : [0, 0, 0, 0], base: [...base.map(v => v / 255), look.base ? look.tint || .62 : 0], amp: [amp[0] / 255, amp[1] / 255, amp[2] / 255, amp[3]], deep: [far - span, far, look.shade || 0], size: t.s, cut: look.cut || 1.9, vivid: look.base ? 0 : t.vivid }); gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (this.kinds && t.sandy && t.n) { gl.bindVertexArray(this.vao); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for (const layer of [0, 1]) { Gpu.use(Gpu.sandy, { S: this.s[1], box, dim, shift: [t.X, t.Y], size: t.s, zoom: q, layer }); gl.drawArrays(gl.POINTS, 0, t.n); } gl.disable(gl.BLEND); gl.bindVertexArray(Gpu.none); }
-    Gpu.rim(0, 0, w, h);
-    t.copy = [Gpu.cv, 0, Gpu.cv.height - h, w, h]; t.lies = flat ? [px, py, pw, ph] : null; t.stamp(c, alpha);
+    Gpu.rim(...to.at); t.copy = to.from;
+    if (Gpu.slow) { const v = this.keep || (this.keep = document.createElement('canvas')), g = v.getContext('2d'); if (v.width < bw || v.height < bh) { v.width = Math.max(v.width, bw); v.height = Math.max(v.height, bh); } g.clearRect(0, 0, bw, bh); g.drawImage(...to.from, 0, 0, bw, bh); t.copy = [v, 0, 0, bw, bh]; }
+    const kx = pw / w, ky = ph / h; t.lies = flat ? [px + bx * kx, py + by * ky, bw * kx, bh * ky] : null; t.part4 = [t.X + bx / w * t.w, t.Y + by / h * t.h, bw / w * t.w, bh / h * t.h]; t.stamp(c, alpha);
+  }
+  wet(w, h) {                                             // der Ausschnitt in Bildpunkten, in dem überhaupt Flüssigkeit ist
+    const { n, x, y, X, Y, s } = this.t; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < n; i++) { const a = x[i], b = y[i]; if (a < x0) x0 = a; if (a > x1) x1 = a; if (b < y0) y0 = b; if (b > y1) y1 = b; } if (!n) return [0, 0, 0, 0];
+    const m = 3.2 * s, kx = w / this.t.w, ky = h / this.t.h, a = Math.max(0, Math.floor((x0 - X - m) * kx)), b = Math.max(0, Math.floor((y0 - Y - m) * ky)); return [a, b, Math.min(w, Math.ceil((x1 - X + m) * kx)) - a, Math.min(h, Math.ceil((y1 - Y + m) * ky)) - b];
   }
 }
 

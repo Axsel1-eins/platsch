@@ -314,10 +314,10 @@ class Tank {
   show(c, alpha, look, tone) {
     if (Gpu.init()) { (this.dye || (this.dye = new Dye(this))).draw(c, alpha, look); return; }
     if (this.fresh || tone || !this.cv) this.paint(tone);
-    this.copy = [this.cv, 0, 0, this.cv.width, this.cv.height]; this.lies = null; this.stamp(c, alpha);
+    this.copy = [this.cv, 0, 0, this.cv.width, this.cv.height]; this.lies = this.part4 = null; this.stamp(c, alpha);
   }
   stamp(c, alpha) {                                       // das fertige Bild hinlegen; lies: genau auf diese Bildpunkte
-    c.save(); c.globalAlpha *= alpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; if (this.lies) { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(...this.copy, ...this.lies); } else c.drawImage(...this.copy, this.X, this.Y, this.w, this.h); c.restore();
+    c.save(); c.globalAlpha *= alpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; if (this.lies) { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(...this.copy, ...this.lies); } else c.drawImage(...this.copy, ...(this.part4 || [this.X, this.Y, this.w, this.h])); c.restore();
   }
   veil(c, alpha, who) {                                    // dasselbe Wasser noch einmal zart über die Bewohner, genau in ihrem Umriss; nur gleich nach draw möglich
     if (!this.copy || !who.length) return; c.save(); c.beginPath(); for (const b of who) b.outline(c); c.clip(); this.stamp(c, alpha); c.restore();

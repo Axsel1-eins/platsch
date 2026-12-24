@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root {
+    color-scheme: dark;
     --ink: #f3efff;
     --ink-soft: #b9aee6;
     --panel: rgba(44, 28, 96, .72);
@@ -89,6 +90,7 @@
     #coach:is([data-at="river"], [data-at="klecks"], [data-at="isle"]) { left: auto; top: auto; bottom: 24vh; width: min(390px, 50vw - var(--half) - 34px); transform: none; right: calc(50% + var(--half) + 18px); }
     #coach[data-at="river"] { --half: calc(.33 * (100vh - 80px)); } #coach[data-at="klecks"] { --half: calc(.35 * (100vh - 208px)); } #coach[data-at="isle"] { --half: calc(.33 * (100vh - 248px)); }
     #coach[data-at="mixer"] { left: calc(50% + 190px); transform: none; width: min(360px, 50vw - 210px); }
+    @media (min-width: 1240px) { #coach:is([data-at="build"], [data-at="duel"]) { left: calc(50% + 342px); bottom: 24px; transform: none; width: min(350px, 50vw - 360px); } }
   }
   #coHand, #coRing { position: absolute; left: 0; top: 0; z-index: 13; opacity: 0; pointer-events: none; will-change: transform; } #coHand { width: 54px; height: 54px; fill: #fff; stroke: #2a1458; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 4px 7px rgba(8, 2, 30, .5)); transform-origin: 23px 7px; } #coHand .line { fill: none; stroke-width: 1.2; }
   #coRing { width: 48px; height: 48px; border-radius: 50%; border: 4px solid #ffe08a; box-shadow: 0 0 0 3px rgba(36, 19, 79, .45); }
@@ -195,6 +197,8 @@
   .panel .first { margin: 0 4px 8px; } .seg.pair { grid-template-columns: 1fr 1fr; padding-bottom: 12px; } .two.gap { margin: 14px 0; } .two.gap [hidden] { display: none; }
   .panel { padding: 14px 16px 6px; border-radius: 16px; background: rgba(28, 13, 66, .82); border: 1px solid var(--line); }
   .slide { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-bottom: 12px; font-size: 16px; font-weight: 700; } .slide b { font-size: 20px; font-variant-numeric: tabular-nums; }
+  @supports (-moz-appearance: none) { input[type=range] { background: none !important; border: 0 !important; padding: 0 !important; } }
+  input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(190, 172, 255, .2); } input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: #ffd23e; } input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #ffd23e; }      /* Firefox malt die freie Hälfte sonst weiß */
   .slide input { grid-column: span 2; width: 100%; height: 36px; margin: 0; accent-color: #ffd23e; touch-action: pan-y; }
   .seg.three { grid-template-columns: repeat(3, 1fr); padding-bottom: 12px; }
   .seed { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; } .seed label { flex: 1; font-weight: 700; } .seed small { display: block; font-size: 13px; font-weight: 500; color: var(--ink-soft); } .seed input { width: 112px; } .seed button { min-height: 44px; padding: 0 13px; }
@@ -5318,10 +5322,10 @@ class Tank {
   show(c, alpha, look, tone) {
     if (Gpu.init()) { (this.dye || (this.dye = new Dye(this))).draw(c, alpha, look); return; }
     if (this.fresh || tone || !this.cv) this.paint(tone);
-    this.copy = [this.cv, 0, 0, this.cv.width, this.cv.height]; this.lies = null; this.stamp(c, alpha);
+    this.copy = [this.cv, 0, 0, this.cv.width, this.cv.height]; this.lies = this.part4 = null; this.stamp(c, alpha);
   }
   stamp(c, alpha) {                                       // das fertige Bild hinlegen; lies: genau auf diese Bildpunkte
-    c.save(); c.globalAlpha *= alpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; if (this.lies) { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(...this.copy, ...this.lies); } else c.drawImage(...this.copy, this.X, this.Y, this.w, this.h); c.restore();
+    c.save(); c.globalAlpha *= alpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; if (this.lies) { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(...this.copy, ...this.lies); } else c.drawImage(...this.copy, ...(this.part4 || [this.X, this.Y, this.w, this.h])); c.restore();
   }
   veil(c, alpha, who) {                                    // dasselbe Wasser noch einmal zart über die Bewohner, genau in ihrem Umriss; nur gleich nach draw möglich
     if (!this.copy || !who.length) return; c.save(); c.beginPath(); for (const b of who) b.outline(c); c.clip(); this.stamp(c, alpha); c.restore();
@@ -6297,8 +6301,19 @@ const Gpu = {
       this.dots = make(this.DOTS, this.DOTF); this.flow = make(this.QUAD, this.FLOW); this.calm = make(this.QUAD, this.CALM); this.comb = make(this.QUAD, this.COMB); this.look = make(this.QUAD, this.LIGHT + this.LOOK); this.make = make; const K = '#define STUFF\n'; this.dots2 = make(this.DOTS, this.DOTF, K); this.flow2 = make(this.QUAD, this.FLOW, K); this.calm2 = make(this.QUAD, this.CALM, K); this.look2 = make(this.QUAD, this.LIGHT + this.WEB + this.BODY + this.STUFF); this.sandy = make(this.GRITV, this.GRITF);
       this.none = gl.createVertexArray(); this.ok = gl.getError() === gl.NO_ERROR;
       const t = this.texture(8, 8), f = this.frame([t]); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) this.ok = false; gl.deleteFramebuffer(f); gl.deleteTexture(t);
+      this.slow = this.ok && this.probe();
     } catch (e) { this.ok = false; console.warn('Ohne Grafikkarte: ' + e.message); }
     return this.ok;
+  },
+  /* In Firefox kostet jeder Weg von der Grafikkarte aufs Blatt Zeit, und zwar je Bildpunkt. Dort wird nur der Ausschnitt geholt, in dem etwas ist, und jedes Bild nur einmal. */
+  probe() {
+    const v = document.createElement('canvas'), c = v.getContext('2d'), gl = this.gl, cv = this.cv; v.width = v.height = cv.width = cv.height = 512; let best = 1e9;
+    for (let k = 0; k < 3 && best > 2.5; k++) { const at = performance.now(); for (let i = 0; i < 4; i++) { gl.clearColor(0, 0, 0, i / 9); gl.clear(gl.COLOR_BUFFER_BIT); c.drawImage(cv, 0, 0); } best = Math.min(best, performance.now() - at); } return best > 2.5;
+  },
+  /* Ziel für den Ausschnitt x, y, w, h (von oben gezählt) eines Bildes W × H. Zurück: woher man ihn danach nimmt, und um wie viel er verschoben ist */
+  area(W, H, x, y, w, h) {
+    const gl = this.gl, cv = this.cv, low = H - y - h, S = this.slow; if (S) { const a = w + 31 & ~31, b = h + 31 & ~31; if (cv.width !== a || cv.height !== b) { cv.width = a; cv.height = b; } } else if (cv.width < W || cv.height < H) { cv.width = Math.max(cv.width, W); cv.height = Math.max(cv.height, H); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(S ? -x : 0, S ? -low : 0, W, H); return { from: S ? [cv, 0, cv.height - h, w, h] : [cv, x, cv.height - H + y, w, h], off: S ? [x, low] : [0, 0], at: S ? [0, 0, w, h] : [x, low, w, h] };
   },
   texture(w, h, two) {
     const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, two ? gl.RG16F : gl.RGBA16F, w, h, 0, two ? gl.RG : gl.RGBA, gl.FLOAT, null);
@@ -6360,13 +6375,17 @@ class Dye {
     /* Bildpunkt auf Bildpunkt: Das Becken wird genau so fein gerechnet, wie es auf dem Schirm steht, auch wenn das Spielfeld vergrößert ist. Sonst wird es beim Vergrößern weich. */
     const M = c.getTransform(), z = Math.hypot(M.a, M.b) || 1, flat = M.a > 0 && Math.abs(M.b) < 1e-6, q = Gpu.zoom(z, t.w, t.h, look.fine), px = Math.round(M.a * t.X + M.e), py = Math.round(M.d * t.Y + M.f), pw = Math.max(1, (t.whole ? c.canvas.width : Math.round(M.a * (t.X + t.w) + M.e)) - px), ph = Math.max(1, (t.whole ? c.canvas.height : Math.round(M.d * (t.Y + t.h) + M.f)) - py);
     const w = Math.max(1, Math.round(flat ? pw * q / z : t.w * q)), h = Math.max(1, Math.round(flat ? ph * q / z : t.h * q)), l = Math.hypot(look.gx, look.gy) || 1, ux = look.gx / l, uy = look.gy / l, far = (Math.abs(ux) * t.w + Math.abs(uy) * t.h) / 2, span = Math.max(20, t.n * t.area / (Math.abs(uy) * t.w + Math.abs(ux) * t.h + 1));
-    if (Gpu.cv.width < w || Gpu.cv.height < h) { Gpu.cv.width = Math.max(Gpu.cv.width, w); Gpu.cv.height = Math.max(Gpu.cv.height, h); }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.bindVertexArray(Gpu.none);
+    const [bx, by, bw, bh] = Gpu.slow ? this.wet(w, h) : [0, 0, w, h]; if (bw < 1 || bh < 1) { t.copy = null; return; } const to = Gpu.area(w, h, bx, by, bw, bh); gl.bindVertexArray(Gpu.none);
     const base = look.base || [0, 0, 0], amp = look.amp || [0, 0, 0, 0], r = t.core;
     Gpu.use(this.kinds ? Gpu.look2 : Gpu.look, { E: this.e[0], K: this.mixed, time: t.time, relief: t.relief, S: this.s[1], soft: look.soft === undefined ? .55 : look.soft, D: this.d[0], A: this.a, B: this.b, dim, down: [ux, uy], box, core: r ? [r.x - t.X, r.y - t.Y, r.w, r.r] : [0, 0, 0, 0], base: [...base.map(v => v / 255), look.base ? look.tint || .62 : 0], amp: [amp[0] / 255, amp[1] / 255, amp[2] / 255, amp[3]], deep: [far - span, far, look.shade || 0], size: t.s, cut: look.cut || 1.9, vivid: look.base ? 0 : t.vivid }); gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (this.kinds && t.sandy && t.n) { gl.bindVertexArray(this.vao); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for (const layer of [0, 1]) { Gpu.use(Gpu.sandy, { S: this.s[1], box, dim, shift: [t.X, t.Y], size: t.s, zoom: q, layer }); gl.drawArrays(gl.POINTS, 0, t.n); } gl.disable(gl.BLEND); gl.bindVertexArray(Gpu.none); }
-    Gpu.rim(0, 0, w, h);
-    t.copy = [Gpu.cv, 0, Gpu.cv.height - h, w, h]; t.lies = flat ? [px, py, pw, ph] : null; t.stamp(c, alpha);
+    Gpu.rim(...to.at); t.copy = to.from;
+    if (Gpu.slow) { const v = this.keep || (this.keep = document.createElement('canvas')), g = v.getContext('2d'); if (v.width < bw || v.height < bh) { v.width = Math.max(v.width, bw); v.height = Math.max(v.height, bh); } g.clearRect(0, 0, bw, bh); g.drawImage(...to.from, 0, 0, bw, bh); t.copy = [v, 0, 0, bw, bh]; }
+    const kx = pw / w, ky = ph / h; t.lies = flat ? [px + bx * kx, py + by * ky, bw * kx, bh * ky] : null; t.part4 = [t.X + bx / w * t.w, t.Y + by / h * t.h, bw / w * t.w, bh / h * t.h]; t.stamp(c, alpha);
+  }
+  wet(w, h) {                                             // der Ausschnitt in Bildpunkten, in dem überhaupt Flüssigkeit ist
+    const { n, x, y, X, Y, s } = this.t; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < n; i++) { const a = x[i], b = y[i]; if (a < x0) x0 = a; if (a > x1) x1 = a; if (b < y0) y0 = b; if (b > y1) y1 = b; } if (!n) return [0, 0, 0, 0];
+    const m = 3.2 * s, kx = w / this.t.w, ky = h / this.t.h, a = Math.max(0, Math.floor((x0 - X - m) * kx)), b = Math.max(0, Math.floor((y0 - Y - m) * ky)); return [a, b, Math.min(w, Math.ceil((x1 - X + m) * kx)) - a, Math.min(h, Math.ceil((y1 - Y + m) * ky)) - b];
   }
 }
 
@@ -6385,10 +6404,10 @@ const Wet = {
     void main() { q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; float s = sin(more.x), c = cos(more.x); vec2 e = q * (spot.zw + 1.), p = spot.xy + vec2(e.x * c - e.y * s, e.x * s + e.y * c); q *= (spot.zw + 1.) / spot.zw; gl_Position = vec4(p.x / area.x * 2. - 1., 1. - p.y / area.y * 2., 0, 1); col = ink; way = vec3(more.yz, min(spot.z, spot.w)); }`,
   FRAG: `in vec2 q; in vec4 col; in vec3 way; layout(location=0) out vec4 a; layout(location=1) out vec4 b;
     void main() { float d = dot(q, q); if (d > 1.) discard; float w = (1. - d) * (1. - d) * way.y, m = w * w; m *= m; a = col * m; b = vec4(w, m, way.x * m, way.z * w); }`,
-  LOOK: `uniform sampler2D A, B; uniform vec2 dot2; uniform float alpha, calm; out vec4 o;
+  LOOK: `uniform sampler2D A, B; uniform vec2 dot2, off; uniform float alpha, calm; out vec4 o;
     float Z(ivec2 p) { return sqrt(texelFetch(B, clamp(p, ivec2(0), textureSize(B, 0) - 1), 0).x) - .5; }
     void main() {
-      ivec2 p = ivec2(gl_FragCoord.xy); vec4 b = texelFetch(B, p, 0); if (b.x < .02) { o = vec4(0); return; }
+      ivec2 p = ivec2(gl_FragCoord.xy + off); vec4 b = texelFetch(B, p, 0); if (b.x < .02) { o = vec4(0); return; }
       vec2 g = vec2(Z(p + ivec2(1, 0)) - Z(p - ivec2(1, 0)), Z(p - ivec2(0, 1)) - Z(p + ivec2(0, 1))) * .5; float z = sqrt(b.x) - .5, al = clamp(z / max(length(g), .004) + .5, 0., 1.); if (al <= 0.) { o = vec4(0); return; }
       float R = b.w / b.x * dot2.x, m = 1.; int e = int(clamp(R * calm + .5, 0., 14.));
       if (e > 1) { g *= .25; z *= .25; m = .25; for (int i = 0; i < 8; i++) { float t = float(i) * .7854; ivec2 s = ivec2(round(vec2(cos(t), sin(t)) * float(e))); float v = Z(p + s) + .5; z += v * .09375 - .046875; g += vec2(cos(t), -sin(t)) * v * .1875 / float(e); } }      // breiter getastet: die einzelnen Teilchen verschwinden, die Form bleibt
@@ -6413,11 +6432,18 @@ const Wet = {
   batch(c, f, calm = 0) {
     if (this.on || !this.init()) { this.calm = Math.max(this.calm, calm); f(); return; } this.on = true; this.calm = calm; this.n = 0; this.x0 = this.y0 = 1e9; this.x1 = this.y1 = -1e9; try { f(); } finally { this.on = false; } if (!this.n) return;
     const gl = Gpu.gl, z = c.getTransform().a || 1, q = Gpu.zoom(z, c.canvas.width / z, c.canvas.height / z), x0 = Math.max(0, Math.floor(this.x0 * q)), y0 = Math.max(0, Math.floor(this.y0 * q)); this.fit(Math.ceil(c.canvas.width / z * q), Math.ceil(c.canvas.height / z * q)); const w = Math.min(this.w, Math.ceil(this.x1 * q)) - x0, h = Math.min(this.h, Math.ceil(this.y1 * q)) - y0; if (w < 1 || h < 1) return;
-    if (Gpu.cv.width < this.w || Gpu.cv.height < this.h) { Gpu.cv.width = Math.max(Gpu.cv.width, this.w); Gpu.cv.height = Math.max(Gpu.cv.height, this.h); }
     const low = this.h - y0 - h; gl.disable(gl.DEPTH_TEST); gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, low, w, h); gl.viewport(0, 0, this.w, this.h); gl.bindFramebuffer(gl.FRAMEBUFFER, this.f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.data, 0, this.n * this.N); Gpu.use(this.dots, { area: [this.w / q, this.h / q, 0] }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n);
-    gl.disable(gl.BLEND); gl.bindVertexArray(Gpu.none); gl.bindFramebuffer(gl.FRAMEBUFFER, null); Gpu.use(this.look, { A: this.a, B: this.b, dot2: [q, 0], alpha: 1, calm: this.calm }); gl.drawArrays(gl.TRIANGLES, 0, 3); Gpu.rim(x0, low, w, h);
-    c.drawImage(Gpu.cv, x0, Gpu.cv.height - this.h + y0, w, h, x0 / q, y0 / q, w / q, h / q);
+    gl.disable(gl.BLEND); gl.bindVertexArray(Gpu.none); if (Gpu.slow) { this.strips(c, q, x0, y0, w, h, low); return; } const to = Gpu.area(this.w, this.h, x0, y0, w, h); gl.scissor(...to.at); Gpu.use(this.look, { off: to.off, A: this.a, B: this.b, dot2: [q, 0], alpha: 1, calm: this.calm }); gl.drawArrays(gl.TRIANGLES, 0, 3); Gpu.rim(...to.at);
+    c.drawImage(...to.from, x0 / q, y0 / q, w / q, h / q);
+  },
+  /* Wo das Kopieren teuer ist: Spalten ohne Farbe weglassen, die übrigen dicht nebeneinander legen, einmal holen und dann verteilen */
+  strips(c, q, x0, y0, w, h, low) {
+    const gl = Gpu.gl, B = 24, d = this.data, on = this.cols && this.cols.length > this.w / B + 2 ? this.cols.fill(0) : (this.cols = new Uint8Array(Math.ceil(this.w / B) + 4)); for (let i = 0; i < this.n; i++) { const k = i * this.N, m = Math.max(d[k + 2], d[k + 3]) + 2; for (let e = Math.max(0, Math.floor((d[k] - m) * q / B)), z = Math.min(on.length - 1, Math.floor((d[k] + m) * q / B)); e <= z; e++) on[e] = 1; }
+    const list = []; let sum = 0; for (let e = 0; e < on.length; e++) if (on[e]) { let z = e; while (on[z + 1]) z++; const a = Math.max(x0, e * B), b = Math.min(x0 + w, (z + 1) * B); if (b > a) { list.push([a, b - a, sum]); sum += b - a + 8; } e = z; } if (!list.length) return;
+    const to = Gpu.area(this.w, this.h, 0, y0, sum, h); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
+    for (const [a, b, at] of list) { gl.viewport(at - a, -low, this.w, this.h); gl.scissor(at, 0, b, h); Gpu.use(this.look, { off: [a - at, low], A: this.a, B: this.b, dot2: [q, 0], alpha: 1, calm: this.calm }); gl.drawArrays(gl.TRIANGLES, 0, 3); } gl.disable(gl.SCISSOR_TEST);
+    const v = this.keep || (this.keep = document.createElement('canvas')), g = v.getContext('2d'); if (v.width < sum || v.height < h) { v.width = Math.max(v.width, sum); v.height = Math.max(v.height, h); } g.clearRect(0, 0, sum, h); g.drawImage(...to.from, 0, 0, sum, h); for (const [a, b, at] of list) c.drawImage(v, at, 0, b, h, a / q, y0 / q, b / q, h / q);
   }
 };
 
@@ -6511,7 +6537,7 @@ class Basin extends Tank {
     if (!own) { this.show(c, alpha, look, null); return; }
     const p = this.sheet || (this.sheet = document.createElement('canvas')), g = p.getContext('2d'); if (p.width !== W || p.height !== H) { p.width = W; p.height = H; }      // Bewohner des Beckens nur dort, wo Wasser ist
     g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); this.show(g, 1, look, tone); g.save(); g.globalCompositeOperation = 'source-atop'; Look.inPool(g, key); g.restore();
-    this.copy = [p, 0, 0, W, H]; c.save(); c.globalAlpha *= alpha; c.drawImage(p, 0, 0, W, H); c.restore();
+    this.copy = [p, 0, 0, W, H]; this.lies = this.part4 = null; c.save(); c.globalAlpha *= alpha; c.drawImage(p, 0, 0, W, H); c.restore();
   }
 }
 const Pool = new Basin();
@@ -11010,7 +11036,7 @@ const Game = {
     this.hint = null;
     finishTransfers();
     const g = glasses[i];
-    if (g.role || this.late.length) { if (this.late.length < 4) this.late.push(i); return; }      // das Glas gießt noch: Der Tipp wird gemerkt und gilt, sobald es frei ist
+    if (g.role || this.late.length) { if (this.late.length < 8) this.late.push(i); return; }      // das Glas gießt noch: Der Tipp wird gemerkt und gilt, sobald es frei ist
     if (this.sel < 0) {
       const say = Special.why(this.tubes, i);
       if (say) { g.wig = .5; Sound.bad(); toast(say); return; }
@@ -11261,7 +11287,7 @@ canvas.addEventListener('pointerdown', e => {
   if (best >= 0) Game.tap(best);
   else if (Game.sel >= 0) { Game.drop(); Sound.drop(); }
 });
-for (const ev of ['pointerdown', 'pointerup', 'keydown']) window.addEventListener(ev, () => { Sound.unlock(); if (ev !== 'pointerdown') Tilt.again(); }, { capture: true, passive: true });
+for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, () => { Sound.unlock(); if (!ev.startsWith('pointer')) Tilt.again(); }, { capture: true, passive: true });
 $('bUndo').onclick = $('bStuckUndo').onclick = () => { if (Game.hist.length) Wallet.press('undo', () => Game.undo()); };
 $('bRestart').onclick = $('bStuckRestart').onclick = () => { if (Game.hist.length) Wallet.press('restart', () => Game.restart()); else Game.restart(); };
 $('bExtra').onclick = $('bStuckExtra').onclick = () => { if (!Game.extra) Wallet.press('extra', () => Game.addGlass()); };
