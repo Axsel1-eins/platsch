@@ -877,6 +877,26 @@ Eine zweite eigene Seite: `/platsch/waffen/`. Verspielt, nicht blutig: Ziel sind
 - Safari meldet einen eigenen Schritt zurück im Verlauf manchmal spät. Diese Meldung darf kein Spiel anhalten.
 - Regler, Zahlenfelder und Rollbalken sind überall dunkel.
 
+## 65. Rumms neu: ein Schießstand in 3D
+
+Wunsch des Besitzers: Rumms und Flitz sollen echtes 3D sein, nicht von der Seite. Ersetzt Abschnitt 60.
+
+- Man steht selbst am Stand und schaut über Kimme und Korn. Maus oder Finger zielt, die Waffe in der Hand bewegt sich mit, schießt mit Rückstoß, wirft Hülsen aus und wird nachgeladen.
+- Ziele: Kisten, Wasserballons, Flaschen, Dosen, Melonen, Glasscheiben, Stahlplatten, Enten auf der Schiene, Tontauben, Wasserfässer und Fässer, die explodieren. Nie Menschen oder Tiere, die leiden.
+- **Alles rechnet die eigene Engine:** Kisten zerfallen in Bretter, ein geplatzter Ballon wird zu echtem Wasser, ein Fass läuft aus jedem Einschussloch aus, bis der Wasserstand darunter liegt.
+- Pistole, Schnellfeuer, Flinte, Fernrohr, Raketenwerfer, Farbkugeln, Wasserwerfer. Jede kommt in einem eigenen Level dazu.
+- Endlose Level aus Nummern, Sterne nach Zeit. **Spielplatz:** alles frei, herumlaufen, Zeitlupe.
+
+## 66. Flitz neu: Formelrennen in 3D
+
+Ersetzt Abschnitt 59. Vorbild ist das Gefühl von F1 25, aber mit eigenen Teams, Namen und Strecken und ohne fremde Marken.
+
+- Offene Rennwagen mit Halo, Flügeln und Federung. Reifen, Abtrieb, Gewicht, Windschatten und Motor mit acht Gängen rechnet die eigene Engine.
+- Rundstrecken aus Nummern, jede geschlossen und fahrbar: Randsteine, Kies, Tribünen, Boxengebäude, Bäume, Hügel, Sonne, Abend, Nacht und Regen.
+- Fünf rote Lichter, Startaufstellung, Gegner, die Ideallinie fahren, bremsen und überholen. Rundenzeiten, Rangliste, Streckenkarte, Drehzahl, Gang, Batterie und Klappflügel im Bild.
+- Kameras: hinter dem Wagen, über dem Fahrer, im Cockpit. Hilfen wie die bunte Ideallinie kann man abschalten.
+- Tastatur, Gamepad und Handy. Garage mit Wagen zum Drehen. Zeitfahren gegen den eigenen Geist.
+
 ## Stand
 
 | Etappe | Stand |
@@ -915,8 +935,8 @@ Eine zweite eigene Seite: `/platsch/waffen/`. Verspielt, nicht blutig: Ziel sind
 | Engine als einzelne Datei mit Anleitung und Beispiel | fertig, nur nicht kommerziell nutzbar |
 | Webseite aus Spielersicht: scharf auf jedem Schirm, nichts verdeckt, breite Spieleliste | fertig |
 | Engine mit Autos, Geschossen, Explosionen, Zerbrechen, Laser und schwarzem Loch | fertig |
-| Eigene Seite *Flitz*: Rennen mit endlosen Strecken und Garage | fertig |
-| Eigene Seite *Rumms*: Burgen einreißen mit sechs Waffen und Spielplatz | fertig |
+| Eigene Seite *Flitz*: Formelrennen in 3D | in Arbeit |
+| Eigene Seite *Rumms*: Schießstand in 3D | fertig |
 | Zweite, dritte und vierte Fehlersuche auf allen Seiten | fertig |
 | Prüfung in Firefox und Safari-Kern (WebKit) | fertig, auf einem echten iPhone noch offen |
 | Duelle per Link, Tagesrätsel | fertig |

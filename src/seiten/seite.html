@@ -13,7 +13,7 @@
 </style>
 </head>
 <body>
-<canvas id="bild" aria-label="Spielfeld"></canvas>
+<canvas id="bild" aria-label="Spielfeld"></canvas>{{HUD}}
 <div class="ecke l imSpiel" hidden><button class="runde" id="bPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button></div>
 {{IMSPIEL}}
 <div id="ruf" aria-live="polite"></div>
@@ -42,8 +42,7 @@
   <div class="tafel"><div id="eSterne"></div><h2 id="eTitel"></h2><p id="eText"></p><button class="gold" id="eWeiter" type="button">Nächstes Level</button><button id="eNeu" type="button">Noch einmal</button><button id="eMenu" type="button">Alle Level</button></div>
 </section>
 {{SCHIRME}}
-<script src="../engine/platsch-engine.js?v={{ENGINE}}"></script>
-<script>
+{{ENGINE}}<script>
 {{JS}}
 </script>
 </body>

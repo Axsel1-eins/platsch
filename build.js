@@ -30,7 +30,7 @@ console.log('platsch-engine.js: ' + (Buffer.byteLength(engine) / 1024).toFixed(0
 
 // Die Seiten neben dem Spiel: src/seiten/ ergibt rennen/index.html und so weiter. Alle holen sich die Engine von nebenan
 const short = text => require('crypto').createHash('sha256').update(text).digest('hex').slice(0, 10), pages = require('./src/seiten/seiten.js').map(q => {
-  const code = ['buehne.js', ...q.js].map(f => read('seiten/' + f)).join('\n\n'), css = ['buehne.css', ...q.css].map(f => read('seiten/' + f)).join('\n'), fill = { CSS: css, JS: "(function () {\n'use strict';\n" + code + '\n})();', ENGINE: short(engine), ...q.text }; if (/<\/script/i.test(code)) throw new Error('Kein schließendes script-Tag im Code von ' + q.name);
+  const code = ['buehne.js', ...q.js].map(f => read('seiten/' + f)).join('\n\n'), css = ['buehne.css', ...q.css].map(f => read('seiten/' + f)).join('\n'), fill = { CSS: css, JS: "(function () {\n'use strict';\n" + code + '\n})();', ENGINE: q.drei ? '' : '<script src="../engine/platsch-engine.js?v=' + short(engine) + '"></script>\n', HUD: q.drei ? '\n<canvas id="hud" aria-hidden="true"></canvas>' : '', ...q.text }; if (/<\/script/i.test(code)) throw new Error('Kein schließendes script-Tag im Code von ' + q.name);
   const out = read('seiten/seite.html').replace(/\{\{([A-Z]+)\}\}/g, (_, k) => fill[k] === undefined ? '' : fill[k]) + '\n'; fs.mkdirSync(path.join(__dirname, q.name), { recursive: true }); fs.writeFileSync(path.join(__dirname, q.name, 'index.html'), out); console.log(q.name + '/index.html: ' + (Buffer.byteLength(out) / 1024).toFixed(0) + ' KB'); return out;
 });
 

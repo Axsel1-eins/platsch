@@ -20,10 +20,13 @@ const Zufall = seed => { let a = seed * 2654435761 >>> 0 || 1; return () => { a 
 
 const Buehne = {
   ZEICHEN: { zurueck: '<path d="m15 5-7 7 7 7"/>', pause: '<path d="M9 5v14M15 5v14"/>', ton: '<path d="M4 10v4h4l5 4V6L8 10H4Z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>', stumm: '<path d="M4 10v4h4l5 4V6L8 10H4Z"/><path d="m16.5 9.5 5 5m0-5-5 5"/>', neu: '<path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5"/><path d="M4 4v4.5h4.5"/>', schloss: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', stern: '<path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8Z"/>' },
+  raum() {                                                // für die 3D-Seiten: Grafikkarte holen; ohne sie gibt es einen ehrlichen Satz statt eines schwarzen Bilds
+    if (matchMedia('(pointer: coarse)').matches) Raum.stufe = 1; if (Raum.init($('bild'))) return true; $('sMenu').innerHTML = '<div class="tafel"><h2>Kein 3D möglich</h2><p>Dieser Browser gibt die Grafikkarte nicht frei. Mit einem aktuellen Chrome, Edge, Firefox oder Safari klappt es.</p></div>' + $('sMenu').querySelector('.mehr').outerHTML; return false;
+  },
   icon(n, cls = '') { return `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${this.ZEICHEN[n]}</svg>`; },
   sterne(n) { return `<span class="sterne" role="img" aria-label="${n} von 3 Sternen">${[1, 2, 3].map(i => this.icon('stern', i <= n ? 'an' : '')).join('')}</span>`; },
   los(o) {
-    this.o = o; this.akte = this.lies(); Ton.an = this.akte.ton; this.bild = $('bild'); this.c = this.bild.getContext('2d'); this.wo = 'menu'; this.zeit = 1;
+    this.o = o; this.akte = this.lies(); Ton.an = this.akte.ton; this.bild = $('hud') || $('bild'); this.c = this.bild.getContext('2d'); this.wo = 'menu'; this.zeit = 1;
     let dichte = 0; const auf = () => { dichte = window.devicePixelRatio; const d = this.dpr = Math.min(3, dichte || 1), b = document.documentElement.getBoundingClientRect(); this.w = b.width; this.h = b.height; this.bild.width = Math.ceil(b.width * d); this.bild.height = Math.ceil(b.height * d); this.bild.style.width = this.bild.width / d + 'px'; this.bild.style.height = this.bild.height / d + 'px'; if (o.size) o.size(this.w, this.h); }; auf(); addEventListener('resize', auf);
     const tun = (id, f) => { const b = $(id); if (b) b.addEventListener('click', () => { Ton.wach(); Ton.klick(); f(); }); };
     tun('mStart', () => this.spiel(this.akte.level)); tun('mLevels', () => this.liste()); tun('lZurueck', () => this.menu()); tun('bPause', () => this.pause()); tun('pWeiter', () => this.weiter()); tun('pNeu', () => this.spiel(this.n)); tun('pLevels', () => this.liste()); tun('pMenu', () => this.menu()); tun('eNeu', () => this.spiel(this.n)); tun('eWeiter', () => this.spiel(this.n + 1)); tun('eMenu', () => this.liste()); tun('lMehr', () => { this.seite += 48; this.liste(true); });
