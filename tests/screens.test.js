@@ -5,7 +5,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 const solveLevel = async g => {                            // spielt das offene Level mit Tippen durch
   const { Game } = g.T;
-  for (const m of g.T.solve(Game.tubes, 60000).path) { Game.tap(m.a); Game.tap(m.b); while (g.T.pours.length) await wait(1); }
+  for (const m of (r => r.ok ? r : g.T.solve(Game.tubes, 60000))(g.T.shortest(Game.tubes, 40000)).path) { Game.tap(m.a); Game.tap(m.b); while (g.T.pours.length) await wait(1); }
   assert.ok(Game.won);
 };
 

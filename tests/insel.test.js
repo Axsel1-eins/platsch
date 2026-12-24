@@ -64,3 +64,12 @@ test('Lange Zeit mit Schütteln, Neigen und wildem Tippen: alles bleibt im Rahme
   const g = isle(), { I, T } = g, { Tilt } = T; I.octo.left = 0; let s = 7; const r = (a, b) => { s = (s * 16807) % 2147483647; return a + (b - a) * (s % 1000) / 1000; }, tools = ['pour', 'seed', 'draw', 'blob', 'wipe'];
   for (let i = 0; i < 40; i++) { I.tool = tools[i % 5]; I.color = i % 4; I.seed = Object.keys(T.PLANTS)[i % 4]; if (I.tool === 'pour') g.pour(r(20, 340), i % 4, .35, r(40, 300)); else g.drag([[r(0, 360), r(40, 500)], [r(0, 360), r(40, 500)]]); Tilt.gx = i % 8 < 4 ? 0 : .6; Tilt.gy = .8; Tilt.shake = i % 9 === 0 ? 1 : 0; g.run(.15); T.render(); assert.ok(I.list.every(b => Number.isFinite(b.x + b.y + b.r) && b.x > -90 && b.x < 450), 'Kleckse'); assert.ok(I.tank.n <= I.tank.cap && I.plants.length <= 24 && I.strokes.length <= 24); }
 });
+
+test('Wünsche: immer genau einer offen, drei am Tag bringen Münzen, er übersteht Neuladen und Aufräumen', async () => {
+  const g = isle(), { I, T } = g, w = () => I.data.wish, coins = () => T.Store.data.wallet.coins; for (let n = 1; n < 400; n++) { const v = I.dream(n); assert.ok(v.i > 3 && v.many >= 1 && v.many <= 3 && v.text.length < 32, v.text); assert.notEqual(v.text, I.dream(n + 1).text); }
+  assert.equal(g.el('isWant').textContent, 'Eine Palme in Himmelblau'); g.el('isWish').onclick(); assert.equal(I.tool, 'seed'); assert.equal(I.seed, 'palme');
+  const bring = (k, i) => { const c = T.Book.all[i], q = { k, x: 200, n: 999, p: c.p.slice(), t: c.top, s: 0, v: 0, joy: 0 }; if (I.plants.length > 9) I.plants.length = 1; I.plants.push(q); I.bloom(q); }; I.data.book = T.Book.all.map(q => q.i); const start0 = coins();
+  bring('pilz', 8); bring('palme', 4); assert.equal(w().n, 1, 'falsche Pflanze oder Farbe zählt nicht'); bring('palme', 8); assert.equal(w().n, 2); assert.equal(coins(), start0 + 15); bring('palme', 8); assert.equal(w().n, 2);
+  for (let n = 2; n < 6; n++) { const v = I.dream(n); for (let i = 0; i < v.many; i++) { assert.equal(w().n, n); assert.equal(w().got, i); bring(v.k, v.i); } } assert.equal(w().n, 6); assert.equal(coins(), start0 + 45, 'höchstens drei am Tag');
+  assert.deepEqual(plain(T.Store.readCode(T.Store.write())), plain(T.Store.data)); T.Ask.open = async () => true; await I.clear(); assert.equal(w().n, 6); assert.deepEqual(plain(I.clean({ wish: { n: -4, got: 7, day: 'x', paid: 99 } }).wish), { n: 1, got: 0, day: '', paid: 0 });
+});

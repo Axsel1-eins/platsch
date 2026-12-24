@@ -475,7 +475,7 @@ $('bPause').onclick = () => Screens.pause(true);
 $('bResume').onclick = () => Screens.pause(false);
 $('bGiveUp').onclick = () => Game.giveUp();
 $('bHome').onclick = $('bWinHome').onclick = () => Screens.home();
-$('isBack').onclick = () => Screens.back(); $('isBook').onclick = () => { Sound.pick(); Isle.book(); }; $('bkDone').onclick = () => $('vBook').classList.remove('on');
+$('isBack').onclick = () => Screens.back(); $('isBook').onclick = () => { Sound.pick(); Isle.book(); }; $('isWish').onclick = () => Isle.ask(); $('bkDone').onclick = () => $('vBook').classList.remove('on');
 for (const k of ['pour', 'seed', 'draw', 'blob', 'wipe']) $('is-' + k).onclick = () => Isle.use(k);
 $('gaYard').onclick = () => Screens.go('yard'); $('ydBack').onclick = () => Screens.back(); $('ydPause').onclick = () => { Yard.still = !Yard.still; Sound.pick(); Yard.show(); }; $('ydStep').onclick = () => Yard.once(); $('ydSlow').onclick = () => { Yard.slow = !Yard.slow; Sound.pick(); Yard.show(); };
 for (const k of ['hand', 'thing', 'pour', 'hose', 'rub', 'scene', 'cam', 'clear']) $('yd-' + k).onclick = () => Yard.use(k);

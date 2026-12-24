@@ -972,6 +972,21 @@ Prompt: „Wir brauchen auch einen iPad-Support.“
 - **Safari-Eigenheiten:** kein versehentliches Vergrößern der Seite, kein Zurückblättern beim Malen am Rand, Fenster rücken über die Bildschirmtastatur. Mit zwei Fingern auf dem Trackpad zoomt man im 3D-Spielplatz und im Bauplatz.
 - **Handy und Computer** behalten ihre Aufteilung. Geprüft wird das in `tests/pad.test.js`.
 
+## 73. Alle Spiele auf Schwierigkeit und Langeweile geprüft
+
+Prompt: „Noch einen Subagent, um die Spiele auf Schwierigkeit und Langeweile zu überprüfen.“
+
+Gemessen haben Bots: einer spielt blind, einer nimmt den nächstbesten Zug, einer denkt drei Züge voraus. In Rumms zielen drei Schützen unterschiedlich gut.
+
+- **Rumms:** Ab Level 3 gibt es zwei, ab Level 15 drei Runden, jedes zehnte Level ab 20 eine mehr. Raketen sind knapp, am Rand der Explosion bleiben Platten stehen. Die Sterne richten sich nach der Zeit und stehen oben im Bild. Der Wasserstrahl trifft, worauf man zielt, und fliegt nicht mehr durch kleine Dinge hindurch.
+- **Zeitrennen:** 90 Sekunden, 6 je Farbe, und es gießt schneller. Vorher ging die meiste Zeit fürs Zusehen drauf.
+- **Flitz:** Der stärkste Gegner fährt denselben Wagen wie der Spieler, die anderen kaum schwächere. Nur Gas halten gewinnt 8 statt 16 von 24 Rennen.
+- **Farbfluss:** Der Anstieg in Level 5 bis 10 ist gleichmäßiger. Der erste Tipp ist frei, ab dem zweiten gibt es höchstens zwei Sterne.
+- **Sortieren, Fassung 5 der Level-Formel:** Die ersten Level wechseln öfter die Form, ab Level 101 wird es nicht mehr leichter. Die Sterne messen sich an der kürzesten Lösung, und Tipps zeigen genau die. Angefangene Level bleiben in ihrer Fassung.
+- **Mischlabor:** Ab Level 10 fliegen Mischungen raus, die man mit blindem Gießen löst.
+- **Tagesrätsel:** Montag und Dienstag haben je eine Farbe mehr, der Mittwoch auch.
+- **Farbinsel:** Es ist immer ein Wunsch offen, zum Beispiel „2 Pilze in Lila“. Die ersten drei am Tag bringen je 15 Münzen.
+
 ## Stand
 
 | Etappe | Stand |
@@ -1023,3 +1038,4 @@ Prompt: „Wir brauchen auch einen iPad-Support.“
 | GitHub Pages, installierbare App | fertig, online unter https://axsel1-eins.github.io/platsch/ |
 | Live-Partien, Community-Level, Bestenlisten | offen, braucht ein Firebase-Projekt des Besitzers |
 | iPad: eigene Aufteilung quer und hochkant, geteilter Bildschirm, Pencil und Handballen | fertig |
+| Alle Spiele auf Schwierigkeit und Langeweile geprüft und nachgestellt | fertig |

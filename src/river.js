@@ -144,7 +144,7 @@ const River = {
   },
   next() { this.start(this.level + 1); },
   tip() {                                                 // zeigt die Rampen der Lösung, bei jedem Tippen eine mehr; die erste ist frei, danach sind höchstens zwei Sterne drin
-    if (this.won) return; const n = this.map.way.length; if (this.tips >= n) { this.octo.tell('Mehr Rampen braucht es nicht!', 3); return; } this.tips++; this.octo.point(this.map.way[this.tips - 1][0]); this.octo.tell(this.tips === 2 ? 'Und hier entlang! Jetzt sind noch zwei Sterne drin.' : this.tips > 1 ? 'Und hier entlang!' : 'Mal hier entlang!', this.tips === 2 ? 6 : 4); Sound.pick(); this.show();
+    if (this.won) return; const n = this.map.way.length; if (this.tips >= n) { this.octo.tell('Mehr Rampen braucht es nicht!', 3); return; } this.tips++; this.octo.point(this.map.way[this.tips - 1][0]); this.octo.tell(this.tips === 2 ? 'Ab jetzt höchstens 2 Sterne!' : this.tips > 1 ? 'Und hier entlang!' : 'Mal hier entlang!', 4); Sound.pick(); this.show();
   },
   again() { this.start(this.level); },
   world(w) { return Worlds.realm(w); },

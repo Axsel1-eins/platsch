@@ -1,6 +1,7 @@
 /* =====================================================================
    FARBINSEL  –  die eigene Insel zum Gießen
-   Kein Ziel, keine Uhr. Man lässt Farbe regnen, sät Pflanzen, malt Rampen
+   Keine Uhr, und Ziele nur, wer mag: Der Oktopus wünscht sich immer etwas.
+   Man lässt Farbe regnen, sät Pflanzen, malt Rampen
    und setzt Kleckse aus. Pflanzen trinken, was sie berührt, wachsen und
    bekommen genau diese Farbe. Auch der Boden saugt sich voll.
    Neue Mischungen kommen ins Farbbuch. Jede Farbe hat ihren eigenen Ton,
@@ -21,12 +22,12 @@ const Book = {
 /* Umriss der Insel: runde Kurve durch wenige Punkte, die ersten zwölf davon sind die Oberseite */
 const BAY = [[62, 446], [84, 424], [112, 408], [134, 404], [156, 416], [182, 423], [208, 415], [230, 399], [257, 390], [288, 399], [310, 422], [322, 446], [300, 474], [262, 494], [205, 506], [150, 502], [100, 486], [74, 466]], SHORE = 11 * 5 + 1;
 const LAND = BAY.flatMap((b, i) => { const n = BAY.length, [a, c, d] = [BAY[(i + n - 1) % n], BAY[(i + 1) % n], BAY[(i + 2) % n]]; return Array.from({ length: 5 }, (_, k) => { const t = k / 5; return [0, 1].map(e => .5 * (2 * b[e] + (c[e] - a[e]) * t + (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e]) * t * t + (3 * b[e] - a[e] - 3 * c[e] + d[e]) * t * t * t)); }); });
-const PLANTS = { blume: ['Blume', 60], baum: ['Baum', 130], pilz: ['Pilz', 45], palme: ['Palme', 110] };      // Name und Durst
+const PLANTS = { blume: ['Blume', 60, 'Blumen', 'eine'], baum: ['Baum', 130, 'Bäume', 'einen'], pilz: ['Pilz', 45, 'Pilze', 'einen'], palme: ['Palme', 110, 'Palmen', 'eine'] };      // Name, Durst, mehrere davon, „säe …“
 
 const Isle = new (class extends Flock {
   constructor() {
     super();
-    Object.assign(this, { MOST: 5, exact: true, stride: 9, leap: .75, R: 4.6, CELLS: 40, tank: new Tank(), bars: [], strokes: [], plants: [], soil: [], tool: 'pour', color: 0, seed: 'blume', open: false, time: 0, wait: 0, old: 0, rain: 0, notes: [], cur: null, k: 1, ox: 0, oy: 0 });
+    Object.assign(this, { MOST: 5, PAID: 3, GIFT: 15, exact: true, stride: 9, leap: .75, R: 4.6, CELLS: 40, tank: new Tank(), bars: [], strokes: [], plants: [], soil: [], tool: 'pour', color: 0, seed: 'blume', open: false, time: 0, wait: 0, old: 0, rain: 0, notes: [], cur: null, k: 1, ox: 0, oy: 0 });
     this.hand = { on: false, x: 0, y: 0, vx: 0, vy: 0, down: false, still: 1, finger: null }; new Octo(this);
   }
   get w() { return RIVER_W; }
@@ -40,10 +41,11 @@ const Isle = new (class extends Flock {
   get paint() { return Book.all[this.color]; }
 
   /* ---- Speichern ---- */
-  fresh() { return { book: [0, 1, 2, 3], plants: [{ k: 'blume', x: 118, n: 0, p: [0, 0, 0], t: 0 }], strokes: [], blobs: [], soil: [] }; }
+  fresh() { return { book: [0, 1, 2, 3], wish: { n: 1, got: 0, day: '', paid: 0 }, plants: [{ k: 'blume', x: 118, n: 0, p: [0, 0, 0], t: 0 }], strokes: [], blobs: [], soil: [] }; }
   clean(q) {
     const f = this.fresh(); if (!q || typeof q !== 'object') return f; const num = (v, a, b) => typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b, dye = o => Array.isArray(o.p) && o.p.length === 3 && o.p.every(v => num(v, 0, 1)) && num(o.t, 0, 1), list = (a, n) => Array.isArray(a) ? a.slice(0, n) : [], r3 = p => p.map(v => Math.round(v * 1000) / 1000);
     f.book = [...new Set([0, 1, 2, 3, ...list(q.book, 99).filter(i => Number.isInteger(i) && i >= 0 && i < PAGES.length)])];
+    const w = q.wish; if (w && typeof w === 'object') f.wish = { n: Number.isInteger(w.n) && num(w.n, 1, 1e9) ? w.n : 1, got: Number.isInteger(w.got) && num(w.got, 0, 2) ? w.got : 0, day: typeof w.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(w.day) ? Wallet.past(w.day) : '', paid: Number.isInteger(w.paid) && num(w.paid, 0, this.PAID) ? w.paid : 0 };
     if (Array.isArray(q.plants)) f.plants = list(q.plants, 24).filter(o => o && Object.keys(PLANTS).includes(o.k) && num(o.x, 60, 324) && num(o.n, 0, 500) && dye(o)).map(o => ({ k: o.k, x: o.x, n: Math.min(o.n, PLANTS[o.k][1]), p: r3(o.p), t: o.t }));
     f.strokes = list(q.strokes, 24).filter(s => Array.isArray(s) && s.length > 1 && s.length < 80 && s.every(p => Array.isArray(p) && num(p[0], 0, RIVER_W) && num(p[1], 0, RIVER_H))).map(s => s.map(p => [Math.round(p[0]), Math.round(p[1])]));
     f.blobs = list(q.blobs, 5).filter(o => o && num(o.x, 0, RIVER_W) && num(o.y, 0, RIVER_H) && num(o.r, 6, 70) && dye(o)).map(o => ({ x: Math.round(o.x), y: Math.round(o.y), r: Math.round(o.r * 10) / 10, p: r3(o.p), t: o.t }));
@@ -52,7 +54,7 @@ const Isle = new (class extends Flock {
   }
   save() {
     if (!this.open) return; const pack = b => ({ x: clamp(b.x, 0, RIVER_W), y: clamp(b.y, 0, RIVER_H), r: b.r, p: b.p, t: b.top });
-    Store.data.isle = this.clean({ book: this.data.book, plants: this.plants.map(q => ({ k: q.k, x: q.x, n: q.n, p: q.p, t: q.t })), strokes: this.strokes, blobs: this.list.filter(b => b.loose && b.area > 60).map(pack), soil: this.soil }); this.old = 0; Store.flush();
+    Store.data.isle = this.clean({ book: this.data.book, wish: this.data.wish, plants: this.plants.map(q => ({ k: q.k, x: q.x, n: q.n, p: q.p, t: q.t })), strokes: this.strokes, blobs: this.list.filter(b => b.loose && b.area > 60).map(pack), soil: this.soil }); this.old = 0; Store.flush();
   }
 
   /* ---- Aufbau ---- */
@@ -76,7 +78,7 @@ const Isle = new (class extends Flock {
     this.full = t.n; t.tops.fill(t.h - level);
   }
   layout() {                                              // quer stehen die Werkzeuge rechts neben der Insel
-    const short = view.ch < 480, [top, low] = Pad.room('isBook', 'isTools', short ? 16 : 76, short ? 9 : 172, 30), h = view.ch - top - low; this.k = Math.min(view.cw / RIVER_W, h / RIVER_H); this.ox = (view.cw - RIVER_W * this.k) / 2; this.oy = top + (h - RIVER_H * this.k) / 2;
+    const short = view.ch < 480, [top, low] = Pad.room('isWish', 'isTools', short ? 16 : 136, short ? 9 : 172, 30), h = view.ch - top - low; this.k = Math.min(view.cw / RIVER_W, h / RIVER_H); this.ox = (view.cw - RIVER_W * this.k) / 2; this.oy = top + (h - RIVER_H * this.k) / 2;
   }
 
   /* ---- Ablauf ---- */
@@ -102,12 +104,27 @@ const Isle = new (class extends Flock {
     const w = this.tank, gone = [];
     for (let i = 0; i < w.n; i++) {
       const x = w.x[i], y = w.y[i]; if (x < 60 || x > 324 || y > 452) continue; const top = this.top(x); if (top === null) continue; const up = top - y; if (up > 84 || up < -4) continue;
-      let taken = false; for (const q of this.plants) { const need = PLANTS[q.k][1]; if (q.n >= need || Math.abs(x - q.x) > 13 || up > 16 + q.n / need * 50 || Math.random() > .34) continue; const k = 1 / (q.n + 1); q.p = [lerp(q.p[0], w.r[i], k), lerp(q.p[1], w.ye[i], k), lerp(q.p[2], w.b[i], k)]; q.t = lerp(q.t, w.top[i], k); q.n++; q.v += rand(-.5, .5); gone.push(i); taken = true; if (q.n >= need) this.bloom(q); break; }
+      let taken = false; for (const q of this.plants) { const need = PLANTS[q.k][1]; if (q.n >= need || Math.abs(x - q.x) > 13 || up > 16 + q.n / need * 50 || Math.random() > .24) continue; const k = 1 / (q.n + 1); q.p = [lerp(q.p[0], w.r[i], k), lerp(q.p[1], w.ye[i], k), lerp(q.p[2], w.b[i], k)]; q.t = lerp(q.t, w.top[i], k); q.n++; q.v += rand(-.5, .5); gone.push(i); taken = true; if (q.n >= need) this.bloom(q); break; }
       if (!taken && up < 15 && Math.abs(w.vx[i]) + Math.abs(w.vy[i]) < 140 && Math.random() < .03) { const s = this.soil[clamp((x - 62) / 260 * this.CELLS | 0, 0, this.CELLS - 1)], k = .12; s.p = [lerp(s.p[0], w.r[i], s.k ? k : 1), lerp(s.p[1], w.ye[i], s.k ? k : 1), lerp(s.p[2], w.b[i], s.k ? k : 1)]; s.t = lerp(s.t, w.top[i], s.k ? k : 1); s.k = Math.min(1, s.k + .03); if (Math.random() < .35) gone.push(i); }
     }
     for (let i = gone.length - 1; i >= 0; i--) w.drop(gone[i]); if (gone.length) w.calm = 0;
   }
-  bloom(q) { q.joy = 2.5; q.v += 5; const [c] = Book.near(q.p, q.t); Book.ring(c.i); this.find(q.p, q.t, q.x, this.top(q.x) - 90); q.seen = true; this.save(); }
+  bloom(q) { q.joy = 2.5; q.v += 5; const [c, d] = Book.near(q.p, q.t); Book.ring(c.i); this.find(q.p, q.t, q.x, this.top(q.x) - 90); if (d < .2) this.grant(q, c); q.seen = true; this.save(); }
+
+  /* ---- Wünsche: Es ist immer genau einer offen, die ersten drei am Tag bringen Münzen ---- */
+  dream(n) {                                              // erst einfache Mischungen, dann alle; Pflanze und Zahl wechseln
+    const far = n < 4 ? 2 : n < 10 ? 3 : 9, all = Book.all.filter(q => q.mix.length > 1 && q.mix.length <= far), q = all[(n * 7 + 3) % all.length], k = Object.keys(PLANTS)[(n * 3 + (n >> 2)) % 4], many = n < 4 ? 1 : 1 + n % 3, P = PLANTS[k];
+    return { k, i: q.i, many, q, text: (many > 1 ? many + ' ' + P[2] : (P[3] === 'eine' ? 'Eine ' : 'Ein ') + P[0]) + ' in ' + q.name };
+  }
+  grant(p, c) {
+    const w = this.data.wish, v = this.dream(w.n); if (p.k !== v.k || c.i !== v.i) return; if (++w.got < v.many) { this.wishes(); return; }
+    const t = Wallet.today(); if (t > w.day) { w.day = t; w.paid = 0; } const coins = w.paid < this.PAID ? this.GIFT : 0; if (coins) { w.paid++; Wallet.earn(coins); } w.n++; w.got = 0;
+    this.notes.push({ x: clamp(p.x, 110, RIVER_W - 110), y: clamp(this.top(p.x) - 134, 70, 400), t: 0, text: 'Wunsch erfüllt!', css: '#ffd23e' }); this.octo.joy = 3; Sound.win(); burstConfetti(); toast('„' + v.text + '“ ist erfüllt.' + (coins ? ' +' + coins + ' Münzen' : ' Der nächste Wunsch wartet schon.')); this.wishes();
+  }
+  wishes() { const w = this.data.wish, v = this.dream(w.n); $('isDrip').style.background = v.q.css; $('isWant').textContent = v.text; $('isGot').textContent = v.many > 1 ? w.got + '/' + v.many : ''; $('isWish').setAttribute('aria-label', 'Wunsch: ' + v.text + (v.many > 1 ? ', ' + w.got + ' von ' + v.many + ' fertig' : '')); }
+  ask() {                                                 // angetippt: Samen liegt bereit, und es steht da, was darauf gehört
+    const v = this.dream(this.data.wish.n), P = PLANTS[v.k], has = this.data.book.includes(v.i); this.seed = v.k; this.tool = 'seed'; if (has) this.color = v.i; this.show(); Sound.pick(); toast('Säe ' + P[3] + ' ' + P[0] + ' und gieß ' + (has ? v.q.name : Book.recipe(v.q)) + ' darauf.');
+  }
   find(p, top, x, y) {                                    // steht diese Mischung schon im Farbbuch?
     const [q, d] = Book.near(p, top); if (d > Book.NEAR || this.data.book.includes(q.i)) return false;
     this.data.book.push(q.i); const all = this.data.book.length === PAGES.length; Wallet.earn(all ? 210 : 10); this.notes.push({ x: clamp(x, 80, RIVER_W - 80), y: clamp(y, 60, 400) + this.notes.length * 30, t: 0, text: 'Neu: ' + q.name + '!', css: q.css }); Book.ring(q.i, .26); Sound.cling(); if (all) burstConfetti(); toast(all ? 'Alle ' + PAGES.length + ' Farben entdeckt! +210 Münzen' : q.name + ' steht jetzt im Farbbuch. +10 Münzen'); this.save(); this.show(); return true;
@@ -146,13 +163,13 @@ const Isle = new (class extends Flock {
   }
   async clear() {
     if (!await Ask.open('Insel leer räumen?', 'Alle Pflanzen, Rampen und Kleckse verschwinden. Dein Farbbuch bleibt.', 'Leer räumen', 'Abbrechen') || !this.open) return;
-    const book = this.data.book, f = this.fresh(); f.book = book; f.plants = []; Store.data.isle = f; Store.flush(); this.start(); toast('Platz für eine neue Insel.');
+    const { book, wish } = this.data, f = this.fresh(); f.book = book; f.wish = wish; f.plants = []; Store.data.isle = f; Store.flush(); this.start(); toast('Platz für eine neue Insel.');
   }
 
   /* ---- Leisten ---- */
   use(tool) { this.tool = tool; this.show(); Sound.pick(); }
   show() {
-    for (const k of ['pour', 'seed', 'draw', 'blob', 'wipe']) $('is-' + k).setAttribute('aria-pressed', String(this.tool === k)); $('isCount').textContent = this.data.book.length + '/' + PAGES.length;
+    this.wishes(); for (const k of ['pour', 'seed', 'draw', 'blob', 'wipe']) $('is-' + k).setAttribute('aria-pressed', String(this.tool === k)); $('isCount').textContent = this.data.book.length + '/' + PAGES.length;
     const box = $('isPick'), kind = this.tool === 'pour' || this.tool === 'blob' ? 'c' + this.data.book.length : this.tool; if (this.kind !== kind) {
       this.kind = kind; box.textContent = ''; const add = (key, label, css, act) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.key = key; if (css) { const i = document.createElement('i'); i.className = 'drip'; i.style.background = css; b.append(i); } const s = document.createElement('small'); s.textContent = label; b.append(s); b.onclick = act; box.append(b); };
       if (kind[0] === 'c') for (const i of this.data.book) { const q = Book.all[i]; add('c' + i, q.name, q.css, () => { this.color = i; Book.ring(i, .14); this.show(); }); }
